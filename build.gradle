@@ -1,0 +1,4 @@
+
+
+assert JavaVersion.current().java8Compatible:
+        'At least Java $javaVersion is required, current JVM is ${JavaVersion.current()}'

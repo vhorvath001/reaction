@@ -1,0 +1,14 @@
+<ehcache name="REACTION-STORE">
+    <diskStore path="java.io.tmpdir"/>
+    <cache name="errorSource"
+           maxElementsInMemory="1000"
+           eternal="tru"
+           timeToIdleSeconds="0"
+           timeToLiveSeconds="0"
+           overflowToDisk="true"
+           maxElementsOnDisk="10000000"
+           diskPersistent="true"
+           diskExpiryThreadIntervalSeconds="120"
+           memoryStoreEvictionPolicy="LRU"/>
+    
+</ehcache>

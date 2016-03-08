@@ -1,0 +1,145 @@
+package org.reaction.engine.persistence.model;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+
+import org.reaction.common.contants.InternalTaskEnum;
+import org.reaction.common.contants.OperationEnum;
+
+import lombok.Builder;
+
+
+@Entity
+@Builder
+public class TaskEntity {
+
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	private long id;
+
+	@Column(name = "COMMAND")
+	private String command;
+	
+	@Column(name = "HOST")
+	private String host;
+	
+	@Column(name = "INTERNAL_TASK")
+	@Enumerated(EnumType.STRING)
+	private InternalTaskEnum internalTask;
+	
+	@Column(name = "SLEEPING_TIME")
+	private Long sleepingTime;
+	
+	@Column(name = "IF_OPERATION")
+	@Enumerated(EnumType.STRING)
+	private OperationEnum ifOperation;
+
+	@Column(name = "IF_VALUE")
+	private String ifValue;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "WORKFLOW_ID")
+	private WorkflowEntity workflowEntity;
+	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "PRIMARY_TASK_ID")
+	// it is for the commands if the 'if' condition is true; or for the commands in a 'loop' task
+	private TaskEntity primaryTaskEntity;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "SECONDARY_TASK_ID")
+	// it is for the commands if the 'if' condition is false; it doesn't make sense for 'loop'
+	private TaskEntity secondaryTaskEntity;
+
+	
+	public long getId() {
+		return id;
+	}
+
+	public void setId(long id) {
+		this.id = id;
+	}
+
+	public String getCommand() {
+		return command;
+	}
+
+	public void setCommand(String command) {
+		this.command = command;
+	}
+
+	public String getHost() {
+		return host;
+	}
+
+	public void setHost(String host) {
+		this.host = host;
+	}
+
+	public InternalTaskEnum getInternalTask() {
+		return internalTask;
+	}
+
+	public void setInternalTask(InternalTaskEnum internalTask) {
+		this.internalTask = internalTask;
+	}
+
+	public Long getSleepingTime() {
+		return sleepingTime;
+	}
+
+	public void setSleepingTime(Long sleepingTime) {
+		this.sleepingTime = sleepingTime;
+	}
+
+	public WorkflowEntity getWorkflowEntity() {
+		return workflowEntity;
+	}
+
+	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
+		this.workflowEntity = workflowEntity;
+	}
+
+	public OperationEnum getIfOperation() {
+		return ifOperation;
+	}
+
+	public void setIfOperation(OperationEnum ifOperation) {
+		this.ifOperation = ifOperation;
+	}
+
+	public String getIfValue() {
+		return ifValue;
+	}
+
+	public void setIfValue(String ifValue) {
+		this.ifValue = ifValue;
+	}
+
+	public TaskEntity getPrimaryTaskEntity() {
+		return primaryTaskEntity;
+	}
+
+	public void setPrimaryTaskEntity(TaskEntity primaryTaskEntity) {
+		this.primaryTaskEntity = primaryTaskEntity;
+	}
+
+	public TaskEntity getSecondaryTaskEntity() {
+		return secondaryTaskEntity;
+	}
+
+	public void setSecondaryTaskEntity(TaskEntity secondaryTaskEntity) {
+		this.secondaryTaskEntity = secondaryTaskEntity;
+	}
+	
+	
+
+}

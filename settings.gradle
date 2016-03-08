@@ -1,0 +1,4 @@
+include 'reaction-engine'
+include 'common'
+
+rootProject.name = 'reaction'
