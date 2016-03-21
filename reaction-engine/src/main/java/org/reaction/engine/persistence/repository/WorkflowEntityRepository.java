@@ -5,6 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WorkflowEntityRepository extends JpaRepository<WorkflowEntity, Long> {
 
-	public WorkflowEntity findByErrorNameAndSystem(String errorName, String system);
 	
 }

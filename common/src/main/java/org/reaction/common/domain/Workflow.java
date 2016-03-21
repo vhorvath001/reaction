@@ -10,8 +10,7 @@ import lombok.Data;
 public class Workflow {
 
 	
-	private String errorName;
-	private String system;
+	private long id;
 	private List<Command> tasks;
 	
 }

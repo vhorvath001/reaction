@@ -6,12 +6,16 @@ import java.util.stream.Collectors;
 
 public interface SuperConverter<A, B> extends Function<A, B> {
 	
-	default B convertToDomain(final A a) {
+	default B convert(final A a) {
 		return apply(a);
 	}
 
-	default List<B> convertToDomainList(final List<A> as) {
-		return as.stream().map(this::apply).collect(Collectors.toList());
+	default List<B> convertToList(final List<A> as) {
+		if (as == null) {
+			return null;
+		} else {
+			return as.stream().map(this::apply).collect(Collectors.toList());
+		}
 	}
 
 }

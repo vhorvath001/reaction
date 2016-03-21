@@ -2,17 +2,18 @@ package org.reaction.engine.persistence.model;
 
 import java.util.List;
 
-import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.OneToMany;
+import javax.persistence.Table;
 
 import lombok.Builder;
 
 @Entity
+@Table(name = "WORKFLOW")
 @Builder
 public class WorkflowEntity {
 
@@ -21,37 +22,16 @@ public class WorkflowEntity {
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	private long id;
 	
-	@Column(name = "ERROR_NAME")
-	private String errorName;
-	
-	@Column(name = "SYSTEM")
-	private String system;
-	
 	@OneToMany(fetch = FetchType.LAZY, targetEntity = TaskEntity.class)
 	private List<TaskEntity> tasks;
 
+	
 	public long getId() {
 		return id;
 	}
 
 	public void setId(long id) {
 		this.id = id;
-	}
-
-	public String getErrorName() {
-		return errorName;
-	}
-
-	public void setErrorName(String errorName) {
-		this.errorName = errorName;
-	}
-
-	public String getSystem() {
-		return system;
-	}
-
-	public void setSystem(String system) {
-		this.system = system;
 	}
 
 	public List<TaskEntity> getTasks() {
@@ -61,5 +41,6 @@ public class WorkflowEntity {
 	public void setTasks(List<TaskEntity> tasks) {
 		this.tasks = tasks;
 	}
+
 	
 }

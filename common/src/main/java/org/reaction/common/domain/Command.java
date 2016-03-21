@@ -2,6 +2,6 @@ package org.reaction.common.domain;
 
 public interface Command {
 
-	public String execute(String value);
+	public void execute(Long eventLifeId);
 	
 }

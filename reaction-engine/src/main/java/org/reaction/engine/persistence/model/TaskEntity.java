@@ -10,6 +10,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.Table;
 
 import org.reaction.common.contants.InternalTaskEnum;
 import org.reaction.common.contants.OperationEnum;
@@ -18,6 +19,7 @@ import lombok.Builder;
 
 
 @Entity
+@Table(name = "TASK")
 @Builder
 public class TaskEntity {
 
@@ -25,6 +27,9 @@ public class TaskEntity {
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	private long id;
 
+	@Column(name = "ORDER")
+	private Integer order;
+	
 	@Column(name = "COMMAND")
 	private String command;
 	
@@ -138,6 +143,14 @@ public class TaskEntity {
 
 	public void setSecondaryTaskEntity(TaskEntity secondaryTaskEntity) {
 		this.secondaryTaskEntity = secondaryTaskEntity;
+	}
+
+	public Integer getOrder() {
+		return order;
+	}
+
+	public void setOrder(Integer order) {
+		this.order = order;
 	}
 	
 	
