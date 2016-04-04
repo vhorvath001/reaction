@@ -11,4 +11,7 @@ public abstract class SuperCommand {
 		// executing the execute() method of the next task
 	}
 	
+	
+	public abstract Long getTaskId();
+
 }

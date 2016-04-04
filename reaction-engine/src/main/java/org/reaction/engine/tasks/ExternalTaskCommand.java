@@ -31,5 +31,11 @@ public class ExternalTaskCommand extends SuperCommand implements Command {
 		repositoryCommandsToBeExecutedService.save(d);
 	}
 
+
+	@Override
+	public Long getTaskId() {
+		return externalTask.getId();
+	}
+
 		
 }
