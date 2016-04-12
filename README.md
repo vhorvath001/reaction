@@ -4,7 +4,7 @@
 
 ### What is this repository for? ###
 
-* Quick summary
+* Quick summary    
 The application is (will be) able to execute commands automatically on machines based on predefined workflow steps. The workflow is triggered by observed log files.
 3 main parts:
  - worker: It is an agent-like Java application that runs on a specific machine and observers one or more log files. If a WARN or ERROR log message is written to the log file then the worker will send it to the reaction engine.
