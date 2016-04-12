@@ -10,25 +10,25 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "ERROR_SOURCE")
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
 public class ErrorSourceEntity {
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
-	private long id;
+	private Long id;
 	
 	@Column(name = "ERROR_NAME")
 	private String errorName;
-	
-	@Column(name = "SYSTEM")
-	private String system;
-	
-	@Column(name = "HOST")
-	private String host;
 	
 	@Column(name = "MESSAGE")
 	private String message;
@@ -37,12 +37,16 @@ public class ErrorSourceEntity {
 	@JoinColumn(name = "WORKFLOW_ID")
 	private WorkflowEntity workflowEntity;
 
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "SYSTEM_ID")
+	private SystemEntity systemEntity;
+
 	
-	public long getId() {
+	public Long getId() {
 		return id;
 	}
 
-	public void setId(long id) {
+	public void setId(Long id) {
 		this.id = id;
 	}
 
@@ -52,22 +56,6 @@ public class ErrorSourceEntity {
 
 	public void setErrorName(String errorName) {
 		this.errorName = errorName;
-	}
-
-	public String getSystem() {
-		return system;
-	}
-
-	public void setSystem(String system) {
-		this.system = system;
-	}
-
-	public String getHost() {
-		return host;
-	}
-
-	public void setHost(String host) {
-		this.host = host;
 	}
 
 	public String getMessage() {
@@ -84,6 +72,14 @@ public class ErrorSourceEntity {
 
 	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
 		this.workflowEntity = workflowEntity;
+	}
+
+	public SystemEntity getSystemEntity() {
+		return systemEntity;
+	}
+
+	public void setSystemEntity(SystemEntity systemEntity) {
+		this.systemEntity = systemEntity;
 	}
 	
 	

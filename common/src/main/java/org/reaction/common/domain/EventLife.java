@@ -12,12 +12,12 @@ import lombok.Data;
 public class EventLife {
 
 	
-	private long id;
+	private Long id;
 	private Calendar date;
 	private Integer order;
-	private String response;
+	private String result;
 	private EventStatusEnum eventStatus;
 	private Event event;
-	private Command task;
+	private SuperCommand task;
 
 }

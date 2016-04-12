@@ -12,4 +12,6 @@ public interface ErrorSourceEntityRepository extends JpaRepository<ErrorSourceEn
 	// TODO refreshing the cache when the DB is modified
 	public List<ErrorSourceEntity> findByHost(String host);
 	
+	public ErrorSourceEntity findByErrorNameAndSystem(String errorName, String system);
+	
 }

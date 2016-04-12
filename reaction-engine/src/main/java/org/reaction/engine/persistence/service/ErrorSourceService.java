@@ -4,6 +4,6 @@ import org.reaction.common.domain.Event;
 
 public interface ErrorSourceService {
 
-	public void search(Event event);
+	public String search(Event event);
 	
 }

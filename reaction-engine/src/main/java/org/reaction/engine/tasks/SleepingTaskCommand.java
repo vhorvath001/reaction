@@ -1,34 +1,38 @@
 package org.reaction.engine.tasks;
 
-import org.reaction.common.domain.Command;
+import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.InternalSleepingTask;
+import org.reaction.common.domain.task.SuperTask;
 import org.reaction.common.exception.ReactionRuntimeException;
 
-import lombok.Builder;
-import lombok.Data;
 
-
-public class SleepingTaskCommand extends SuperCommand implements Command {
+public class SleepingTaskCommand extends SuperNextCommand {
 
 	
-	private InternalSleepingTask task;
+	private InternalSleepingTask internalSleepingTask;
 	
 	
-	public SleepingTaskCommand(InternalSleepingTask task) {
-		this.task = task;
+	public SleepingTaskCommand(InternalSleepingTask internalSleepingTask) {
+		this.internalSleepingTask = internalSleepingTask;
 	}
 	
 
 	@Override
-	public void execute() {
+	protected void _execute(EventLife eventLife) {
 		// sleeping
 		try {
-			Thread.sleep(task.getMs());
+			Thread.sleep(internalSleepingTask.getMs());
 		} catch (InterruptedException e) {
-			throw new ReactionRuntimeException(e);
+			throw new ReactionRuntimeException("Exception during the sleeping task!", e);
 		}
 		// calling the next task
-		next(task.getId());
+		next(null);
+	}
+
+
+	@Override
+	public SuperTask getSuperTask() {
+		return internalSleepingTask;
 	}
 	 
 }

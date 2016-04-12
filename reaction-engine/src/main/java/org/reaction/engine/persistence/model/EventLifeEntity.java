@@ -18,27 +18,33 @@ import javax.persistence.TemporalType;
 
 import org.reaction.common.contants.EventStatusEnum;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "EVENT_LIFE")
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
 public class EventLifeEntity {
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
-	private long id;
+	private Long id;
 	
 	@Column(name = "DATE")
 	@Temporal(TemporalType.TIMESTAMP)
 	private Calendar date;
 	
-	@Column(name = "ORDER")
+	@Column(name = "ORDR")
 	private Integer order;
 	
 	// it is the response of the external task
-	@Column(name = "RESPONSE")
-	private String response;
+	@Column(name = "RESULT")
+	private String result;
 	
 	@Column(name = "STATUS")
 	@Enumerated(EnumType.STRING)
@@ -53,11 +59,11 @@ public class EventLifeEntity {
 	private TaskEntity taskEntity;
 
 	
-	public long getId() {
+	public Long getId() {
 		return id;
 	}
 
-	public void setId(long id) {
+	public void setId(Long id) {
 		this.id = id;
 	}
 
@@ -77,12 +83,12 @@ public class EventLifeEntity {
 		this.order = order;
 	}
 
-	public String getResponse() {
-		return response;
+	public String getResult() {
+		return result;
 	}
 
-	public void setResponse(String response) {
-		this.response = response;
+	public void setResult(String result) {
+		this.result = result;
 	}
 
 	public EventStatusEnum getEventStatus() {
@@ -108,6 +114,6 @@ public class EventLifeEntity {
 	public void setTaskEntity(TaskEntity taskEntity) {
 		this.taskEntity = taskEntity;
 	}
-	
-	
+
+
 }

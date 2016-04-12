@@ -1,9 +1,11 @@
 package org.reaction.engine.persistence.service;
 
-import javax.annotation.Resource;
+import java.util.List;
+
 import javax.transaction.Transactional;
 
 import org.reaction.common.domain.CommandsToBeExecuted;
+import org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainConverter;
 import org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityConverter;
 import org.reaction.engine.persistence.model.CommandsToBeExecutedEntity;
 import org.reaction.engine.persistence.repository.CommandsToBeExecutedEntityRepository;
@@ -15,10 +17,12 @@ import org.springframework.stereotype.Service;
 public class RepositoryCommandsToBeExecutedService implements CommandsToBeExecutedService {
 
 	
-	@Resource
+	@Autowired
 	private CommandsToBeExecutedEntityRepository commandsToBeExecutedEntityRepository;
 	@Autowired
 	private CommandsToBeExecutedToEntityConverter<CommandsToBeExecuted, CommandsToBeExecutedEntity> commandsToBeExecutedToEntityConverter;
+	@Autowired
+	private CommandsToBeExecutedToDomainConverter<CommandsToBeExecutedEntity, CommandsToBeExecuted> commandsToBeExecutedToDomainConverter;
 	
 	
 	@Override
@@ -26,6 +30,19 @@ public class RepositoryCommandsToBeExecutedService implements CommandsToBeExecut
 	public void save(CommandsToBeExecuted d) {
 		CommandsToBeExecutedEntity e = commandsToBeExecutedToEntityConverter.convert(d);
 		commandsToBeExecutedEntityRepository.save(e);
+	}
+
+
+	@Override
+	@Transactional
+	public List<CommandsToBeExecuted> processCommandsToBeExecuted(String host) {
+		// executing a SELECT ... FOR UPDATE
+		List<CommandsToBeExecutedEntity> commandsToBeExecutedEntities = commandsToBeExecutedEntityRepository.getCommandsToBeExecutedEntityByHost(host);
+		// updating the executed to true
+		commandsToBeExecutedEntities.stream().forEach(c -> c.setExecuted(true));
+		commandsToBeExecutedEntityRepository.save(commandsToBeExecutedEntities);
+		// returning the result
+		return commandsToBeExecutedToDomainConverter.convertToList(commandsToBeExecutedEntities);
 	}
 
 }

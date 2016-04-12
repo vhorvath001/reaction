@@ -1,7 +1,5 @@
 package org.reaction.common.domain;
 
-import java.util.List;
-
 import lombok.Builder;
 import lombok.Data;
 
@@ -10,7 +8,7 @@ import lombok.Data;
 public class Workflow {
 
 	
-	private long id;
-	private List<Command> tasks;
+	private Long id;
+	private String name;
 	
 }

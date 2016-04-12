@@ -10,11 +10,10 @@ import lombok.Data;
 public class ErrorSource {
 
 	
-	private long id;
+	private Long id;
 	private String errorName;
-	private String system;
-	private String host;
 	private String message;
 	private Workflow workflow;
+	private System system;
 	
 }

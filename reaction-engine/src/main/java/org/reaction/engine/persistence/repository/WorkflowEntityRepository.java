@@ -4,6 +4,5 @@ import org.reaction.engine.persistence.model.WorkflowEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WorkflowEntityRepository extends JpaRepository<WorkflowEntity, Long> {
-
 	
 }

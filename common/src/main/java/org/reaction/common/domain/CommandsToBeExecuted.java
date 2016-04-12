@@ -8,7 +8,7 @@ import lombok.Data;
 public class CommandsToBeExecuted {
 
 	
-	private long id;
+	private Long id;
 	private Boolean executed;
 	private EventLife eventLife;
 

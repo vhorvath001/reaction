@@ -1,20 +1,19 @@
 package org.reaction.engine.tasks;
 
-import org.reaction.common.domain.Command;
 import org.reaction.common.domain.CommandsToBeExecuted;
+import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.ExternalTask;
-import org.reaction.engine.persistence.service.RepositoryCommandsToBeExecutedService;
+import org.reaction.common.domain.task.SuperTask;
+import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import lombok.Data;
 
-
-public class ExternalTaskCommand extends SuperCommand implements Command {
+public class ExternalTaskCommand extends SuperNextCommand {
 
 	
 	private ExternalTask externalTask;
 	@Autowired
-	private RepositoryCommandsToBeExecutedService repositoryCommandsToBeExecutedService;
+	private CommandsToBeExecutedService repositoryCommandsToBeExecutedService;
 	
 	
 	public ExternalTaskCommand(ExternalTask externalTask) {
@@ -23,12 +22,19 @@ public class ExternalTaskCommand extends SuperCommand implements Command {
 	
 	
 	@Override
-	public void execute(Long eventLifeId) {
-		// storing the external task in the COMMANDS_TO_BE_EXECUTED table
+	// the external commands are executed asynchronously => only save the CommandsToBeExecuted to DB here and the worker will poll the WorkerController.checkCommand(...)
+	protected void _execute(EventLife eventLife) {
+		// storing the external task in the COMMANDS_TO_BE_EXECUTED table -> the record will be read in WorkerController.checkCommand(...)
 		CommandsToBeExecuted d = CommandsToBeExecuted.builder()
 													 .executed(false)
 													 .eventLife(eventLife).build();
 		repositoryCommandsToBeExecutedService.save(d);
+	}
+
+
+	@Override
+	public SuperTask getSuperTask() {
+		return externalTask;
 	}
 
 		

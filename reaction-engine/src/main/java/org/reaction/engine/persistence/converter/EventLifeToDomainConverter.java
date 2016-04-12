@@ -19,13 +19,16 @@ public class EventLifeToDomainConverter<A, B> implements SuperConverter<EventLif
 	
 	@Override
 	public EventLife apply(EventLifeEntity e) {
+		if (e == null) {
+			return null;
+		}
 		EventLife d = EventLife.builder()
 							   .date(e.getDate())
 							   .event( eventToDomainConverter.convert(e.getEventEntity()) )
 							   .eventStatus(e.getEventStatus())
 							   .id(e.getId())
 							   .order(e.getOrder())
-							   .response(e.getResponse())
+							   .result(e.getResult())
 							   .task( taskToDomainConverter.convert(e.getTaskEntity()) ).build();
 		return d;
 	}

@@ -6,6 +6,7 @@ import org.reaction.engine.persistence.model.ErrorSourceEntity;
 import org.reaction.engine.persistence.model.WorkflowEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 
+
 public class ErrorSourceToDomainConverter<A, B> implements SuperConverter<ErrorSourceEntity, ErrorSource> {
 
 	
@@ -15,13 +16,16 @@ public class ErrorSourceToDomainConverter<A, B> implements SuperConverter<ErrorS
 	
 	@Override
 	public ErrorSource apply(ErrorSourceEntity e) {
+		if (e == null) {
+			return null;
+		}
 		ErrorSource d = ErrorSource.builder()
-				                   .host(e.getHost())
 				                   .errorName(e.getErrorName())
-				                   .system(e.getSystem())
 				                   .message(e.getMessage())
 				                   .id(e.getId())
-				                   .workflow(workflowToDomainConverter.convert(e.getWorkflowEntity())).build();
+				                   .workflow(workflowToDomainConverter.convert(e.getWorkflowEntity()))
+				                   .system(e.g)
+				                   .build();
 		return d;
 	}
 

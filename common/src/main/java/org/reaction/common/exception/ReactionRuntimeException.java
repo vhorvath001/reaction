@@ -11,5 +11,9 @@ public class ReactionRuntimeException extends RuntimeException {
 	public ReactionRuntimeException(String message) {
 		super(message);
 	}
+
+	public ReactionRuntimeException(String message, Throwable t) {
+		super(message, t);
+	}
 	
 }

@@ -8,8 +8,10 @@ import lombok.Data;
 public abstract class SuperTask {
 
 	
-	private long id;
+	private Long id;
 	private Integer order;
 	private Workflow workflow;
+	private Long primaryTaskId;
+	private Long secondaryTaskId;
 	
 }

@@ -15,19 +15,25 @@ import javax.persistence.Table;
 import org.reaction.common.contants.InternalTaskEnum;
 import org.reaction.common.contants.OperationEnum;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 
 @Entity
 @Table(name = "TASK")
 @Builder
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
 public class TaskEntity {
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
-	private long id;
+	private Long id;
 
-	@Column(name = "ORDER")
+	@Column(name = "ORDR")
 	private Integer order;
 	
 	@Column(name = "COMMAND")
@@ -65,12 +71,20 @@ public class TaskEntity {
 	private TaskEntity secondaryTaskEntity;
 
 	
-	public long getId() {
+	public Long getId() {
 		return id;
 	}
 
-	public void setId(long id) {
+	public void setId(Long id) {
 		this.id = id;
+	}
+
+	public Integer getOrder() {
+		return order;
+	}
+
+	public void setOrder(Integer order) {
+		this.order = order;
 	}
 
 	public String getCommand() {
@@ -105,14 +119,6 @@ public class TaskEntity {
 		this.sleepingTime = sleepingTime;
 	}
 
-	public WorkflowEntity getWorkflowEntity() {
-		return workflowEntity;
-	}
-
-	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
-		this.workflowEntity = workflowEntity;
-	}
-
 	public OperationEnum getIfOperation() {
 		return ifOperation;
 	}
@@ -127,6 +133,14 @@ public class TaskEntity {
 
 	public void setIfValue(String ifValue) {
 		this.ifValue = ifValue;
+	}
+
+	public WorkflowEntity getWorkflowEntity() {
+		return workflowEntity;
+	}
+
+	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
+		this.workflowEntity = workflowEntity;
 	}
 
 	public TaskEntity getPrimaryTaskEntity() {
@@ -145,14 +159,5 @@ public class TaskEntity {
 		this.secondaryTaskEntity = secondaryTaskEntity;
 	}
 
-	public Integer getOrder() {
-		return order;
-	}
-
-	public void setOrder(Integer order) {
-		this.order = order;
-	}
-	
-	
 
 }

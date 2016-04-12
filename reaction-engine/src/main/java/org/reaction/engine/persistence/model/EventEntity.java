@@ -17,16 +17,22 @@ import javax.persistence.Table;
 
 import org.reaction.common.contants.LogLevelEnum;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "EVENT")
 @Builder
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
 public class EventEntity {
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
-	private long id;
+	private Long id;
 	
 	@Column(name = "IDENTIFIER")
 	private String identifier;
@@ -45,15 +51,12 @@ public class EventEntity {
 	@JoinColumn(name = "ERROR_SOURCE_ID")
 	private ErrorSourceEntity errorSourceEntity;
 	
-	@OneToMany(fetch = FetchType.LAZY, targetEntity = EventLifeEntity.class)
-	private List<EventLifeEntity> eventLifeEntities;
-
 	
-	public long getId() {
+	public Long getId() {
 		return id;
 	}
 
-	public void setId(long id) {
+	public void setId(Long id) {
 		this.id = id;
 	}
 
@@ -95,14 +98,6 @@ public class EventEntity {
 
 	public void setErrorSourceEntity(ErrorSourceEntity errorSourceEntity) {
 		this.errorSourceEntity = errorSourceEntity;
-	}
-
-	public List<EventLifeEntity> getEventLifeEntities() {
-		return eventLifeEntities;
-	}
-
-	public void setEventLifeEntities(List<EventLifeEntity> eventLifeEntities) {
-		this.eventLifeEntities = eventLifeEntities;
 	}
 
 	

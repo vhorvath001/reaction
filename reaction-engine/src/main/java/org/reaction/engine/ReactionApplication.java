@@ -5,11 +5,16 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.ImportResource;
 
 @Configuration
-@ComponentScan(basePackages = "org.reaction.engine.collector.controller")
+@ComponentScan(basePackages = {"org.reaction.engine.collector.controller", 
+		                       "org.reaction.engine.persistence.service",
+		                       "org.reaction.engine.persistence.converter"})
 @EnableAutoConfiguration
+@ImportResource("classpath:applicationContext.xml")
 public class ReactionApplication {
+
 
 	public static void main(String[] args) {
 		ApplicationContext ctx = SpringApplication.run(ReactionApplication.class, args);
@@ -23,4 +28,10 @@ public class ReactionApplication {
 //		}
 	}
 
-}
+
+//	@Bean
+//	@Scope("singleton")
+//	public ErrorSourceToDomainConverter<ErrorSourceEntity, ErrorSource> errorSourceToDomainConverter() {
+//		return new ErrorSourceToDomainConverter<>();
+//	}
+} 

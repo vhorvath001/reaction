@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:jpa="http://www.springframework.org/schema/data/jpa"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans			http://www.springframework.org/schema/beans/spring-beans.xsd
+                        http://www.springframework.org/schema/context		http://www.springframework.org/schema/context/spring-context-4.0.xsd
+                        http://www.springframework.org/schema/data/jpa		http://www.springframework.org/schema/data/jpa/spring-jpa.xsd
+                        http://www.springframework.org/schema/tx			http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+	<bean id="errorSourceToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorSourceToDomainConverter" scope="singleton"/>
+	
+	<bean id="eventToEntityConverter" class="org.reaction.engine.persistence.converter.EventToEntityConverter" scope="singleton"/>
+	
+	<bean id="eventToDomainConverter" class="org.reaction.engine.persistence.converter.EventToDomainConverter" scope="singleton"/>
+	
+	<bean id="eventLifeToEntityConverter" class="org.reaction.engine.persistence.converter.EventLifeToEntityConverter" scope="singleton"/>
+	
+	<bean id="eventLifeToDomainConverter" class="org.reaction.engine.persistence.converter.EventLifeToDomainConverter" scope="singleton"/>
+
+	<bean id="taskToDomainConverter" class="org.reaction.engine.persistence.converter.TaskToDomainConverter" scope="singleton"/>
+
+	<bean id="workflowToDomainConverter" class="org.reaction.engine.persistence.converter.WorkflowToDomainConverter" scope="singleton"/>
+
+	<bean id="commandsToBeExecutedToEntityConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityConverter" scope="singleton"/>
+	
+	<bean id="commandsToBeExecutedToDomainConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainConverter" scope="singleton"/>
+	
+<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
+<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
+<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
+<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
+<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
+<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
+
+</beans>

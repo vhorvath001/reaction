@@ -5,19 +5,15 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 
-import org.reaction.common.contants.OperationEnum;
-import org.reaction.common.domain.Command;
+import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.InternalIfElseTask;
+import org.reaction.common.domain.task.SuperTask;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import lombok.Builder;
-import lombok.Data;
-
-public class IfElseTaskCommand implements Command {
+public class IfElseTaskCommand extends SuperNextCommand {
 
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(IfElseTaskCommand.class);
@@ -31,25 +27,24 @@ public class IfElseTaskCommand implements Command {
 	
 	
 	@Override
-	public void execute() {
-		// if the task is an if-else then the previous task has to provide a value that can be used to evaluate the condition in if-else => at this moment the value has to be ready
-		// evaluate the condition in 'if'
-		// if the condition is true then execute the 'if' commands
+	protected void _execute(EventLife eventLife) {
+		// if the task is an if-else then the previous task has to provide a value that can be used to evaluate the condition in if-else => at this moment the value has to be ready to evaluate the condition in 'if'
+		// the 'value' has to be retrieved from EventLife
+		String value = eventLife.getResult();
+		// comparing the value in EventLife and the ifValue in TaskEntity
 		if (evaluate(value)) {
-			for(Command task : internalIfElseTask.getIfBranchCommands()) {
-				returnedValue = task.execute(returnedValue);
-			}
+			next(internalIfElseTask.getFirstCommandInIf().getSuperTask().getId());
 		} 
-		// otherwise execute the 'else' commands
 		else {
-			for(Command task : internalIfElseTask.getElseBranchCommands()) {
-				returnedValue = task.execute(returnedValue);
-			}
+			next(internalIfElseTask.getFirstCommandInElse().getSuperTask().getId());
 		}
 	}
 	
 	
 	private boolean evaluate(String value) {
+		if (value == null || value.length() == 0) {
+			throw new ReactionRuntimeException("The response value in Task entity is null or empty (it might mean that the external command didn't respond with a value for the if-else task)!");
+		}
 		// converting the values to their type
 		Object convertedValue = convert(value);
 		Object convertedIfValue = convert(internalIfElseTask.getIfValue());
@@ -91,7 +86,7 @@ public class IfElseTaskCommand implements Command {
 				try {
 					return Double.valueOf(value);
 				} catch(NumberFormatException nfe) {
-					throw new ReactionRuntimeException("The value '" + value + "' is not a dateTime (yyy-MM-dd HH:mm:ss), a date (yyyy-MM-dd) or a double value!");
+					throw new ReactionRuntimeException("The value '" + value + "' is neither a dateTime (yyy-MM-dd HH:mm:ss) nor a date (yyyy-MM-dd) nor a double value!");
 				}
 			}
 			
@@ -100,6 +95,12 @@ public class IfElseTaskCommand implements Command {
 	
 
 	public InternalIfElseTask getInternalIfElseTask() {
+		return internalIfElseTask;
+	}
+
+
+	@Override
+	public SuperTask getSuperTask() {
 		return internalIfElseTask;
 	}
 
