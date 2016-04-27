@@ -3,6 +3,7 @@ package org.reaction.engine.persistence.converter;
 import org.reaction.common.domain.ErrorSource;
 import org.reaction.common.domain.Workflow;
 import org.reaction.engine.persistence.model.ErrorSourceEntity;
+import org.reaction.engine.persistence.model.SystmEntity;
 import org.reaction.engine.persistence.model.WorkflowEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -12,6 +13,8 @@ public class ErrorSourceToDomainConverter<A, B> implements SuperConverter<ErrorS
 	
 	@Autowired
 	private WorkflowToDomainConverter<WorkflowEntity, Workflow> workflowToDomainConverter;
+	@Autowired
+	private SystmToDomainConverter<SystmEntity, System> systmToDomainConverter;
 
 	
 	@Override
@@ -24,7 +27,7 @@ public class ErrorSourceToDomainConverter<A, B> implements SuperConverter<ErrorS
 				                   .message(e.getMessage())
 				                   .id(e.getId())
 				                   .workflow(workflowToDomainConverter.convert(e.getWorkflowEntity()))
-				                   .system(e.g)
+				                   .system(systmToDomainConverter.convert(e.getSystmEntity()))
 				                   .build();
 		return d;
 	}

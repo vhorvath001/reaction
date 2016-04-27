@@ -1,0 +1,202 @@
+package org.reaction.worker.log;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.reaction.common.domain.Systm;
+import org.reaction.worker.constants.LogHeaderPatternTypeEnum;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
+public class LogAnalyzer {
+
+	
+	private static final String BRACKET_PATTERN = "\\[\\~[^\\[\\~\\]]*\\]";
+	private static final Logger LOGGER = LoggerFactory.getLogger(LogAnalyzer.class);
+	
+	// -> SystemEntity
+	private String logLevel = null;
+	private LocalDateTime dateTime = null;
+	private String component = null;
+	private String errorCode = null;
+	private String message = null;
+	private String clazz = null;
+	private List<String> unknown = null;
+	
+	private Systm systm = null;
+	
+
+	public LogAnalyzer(Systm systm) {
+		this.systm = systm;
+	}
+	
+	
+	public boolean process(String line) {
+		final String logHeaderPattern = systm.getLogHeaderPattern();
+		// 1. check if the line contains the header
+		// <23-Jun-2014 15:10:34 o'clock BST> <Error> <oracle.soa.adapter> <BEA-000000> <JCABinding=>  CaseDataBamUtil:LPCaseWorkflowTasksDO_BamAdapter [ writetoBAM_ptt::write
+		// ...
+		// >
+		// <[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> <[~LOGLEVEL]> <[~COMPONENT]> <[~ERROR-CODE]> <[~MESSAGE]
+		// 1.1. find a good enough candidate -> replace the [~...] to .* and match the new pattern
+		String logHeaderRegExpr = logHeaderPattern.replaceAll(BRACKET_PATTERN, ".*");
+		Pattern pattern = Pattern.compile( logHeaderRegExpr );
+		if (pattern.matcher(line).matches()) {
+			// 1.2 finding the markers in the pattern and extracting the values from the line 
+			pattern = Pattern.compile(BRACKET_PATTERN);
+			Matcher matcher = pattern.matcher(logHeaderPattern);
+			// the characters that are in front of the current marker (e.g. DATE) in the logHeaderPattern
+			String startingChars = null;
+			// the characters that are after the current marker (e.g. DATE) in the logHeaderPattern
+			String trailingChars = null;
+			int startingInd = 0;
+			int trailingInd = 0;
+			// I collect starting character from l to get the current value (e.g. first '<', then '<23-Jun-2014 15:10:34 o'clock BST> <' and then ...)
+			StringBuffer cumulated = new StringBuffer();
+			boolean go = true;
+			if (!matcher.find()) {
+				go = false;
+			}
+			int numberOfMarkersInLogHeaderPattern = 0;
+			Map<String, String> extractedValues = new HashMap<>();
+			while (go) {
+				// 1.2.1. find the info marker (e.g. [~LOGLEVEL]) in the logHeaderPattern and extract the characters that are before the marker in the pattern and the other characters that after it
+				//     e.g. for DATE: starting chars : '<', trailing chars: ' o'clock BST> <'
+				// finding the starting chars
+				trailingInd = matcher.start();
+				startingChars = logHeaderPattern.substring(startingInd, trailingInd);
+				startingInd = matcher.end();
+				// getting the key from logHeaderPattern (e.g. DATE)
+				String key = logHeaderPattern.substring(trailingInd+2, startingInd-1);
+				boolean likelyRealKey = false;
+				for (LogHeaderPatternTypeEnum e : Arrays.asList(LogHeaderPatternTypeEnum.values())) {
+					if (key.equals(e.name()) || key.startsWith(LogHeaderPatternTypeEnum.DATE.name()+":")) {
+						likelyRealKey = true;
+						break;
+					}
+				}
+				if (likelyRealKey) {
+					// finding the trailing chars
+					if (matcher.find()) {
+						trailingInd = matcher.start();
+					} else {
+						trailingInd = logHeaderPattern.length();
+						go = false;
+					}
+					trailingChars = logHeaderPattern.substring(startingInd, trailingInd);
+					// with the starting and trailing chars find the value in the line and extract it
+					cumulated.append(startingChars);
+					String value = null;
+					if (line.indexOf(cumulated.toString()) == 0) {
+						int trailingIndinL = -1;
+						if (trailingChars.length() == 0) {
+							trailingIndinL = line.length();
+						} else {
+							trailingIndinL = line.indexOf(trailingChars, cumulated.length());
+						}
+						value = line.substring(cumulated.length(), trailingIndinL);
+						cumulated.append(value);
+					}
+					// setting the value to a property of LogAnalyser
+					extractedValues.put(key, value);
+					numberOfMarkersInLogHeaderPattern++;
+				}
+			}
+			
+			// setting the value to a property of LogAnalyser if the extractedValues contains all the keys that defined in logHeaderPattern
+			if (numberOfMarkersInLogHeaderPattern == extractedValues.keySet().size()) {
+				extractedValues.keySet().stream().forEach(k -> setValue(k, extractedValues.get(k)));
+				return true;
+			} else {
+				LOGGER.info("The line below is rejected as it doesn't contain the log header.\n  line: {}\n  log header:{}", line, logHeaderPattern);
+			}
+		}
+		return false;
+	}
+
+
+	private void setValue(String key, String value) {
+		if (key.equals(LogHeaderPatternTypeEnum.LOGLEVEL.name())) {
+			this.logLevel = value;
+		}
+		else if (key.equals(LogHeaderPatternTypeEnum.COMPONENT.name())) {
+			this.component = value;
+		}
+		else if (key.equals(LogHeaderPatternTypeEnum.ERRORCODE.name())) {
+			this.errorCode = value;
+		}
+		else if (key.equals(LogHeaderPatternTypeEnum.MESSAGE.name())) {
+			this.message = value;
+		}
+		else if (key.equals(LogHeaderPatternTypeEnum.CLASS.name())) {
+			this.clazz = value;
+		}
+		else if (key.equals(LogHeaderPatternTypeEnum.UNKNOWN.name())) {
+		}
+		else if (key.startsWith(LogHeaderPatternTypeEnum.DATE.name() + ":")) {
+			// getting the date format and parse the date
+			// 'DATE:dd-MMM-yyyy HH:mm:ss'
+			String dateFormatText = key.replace(LogHeaderPatternTypeEnum.DATE.name() + ":", "");
+			try {
+				DateTimeFormatter formatter = DateTimeFormatter.ofPattern(dateFormatText);
+				dateTime = LocalDateTime.parse(value, formatter);
+			} catch(IllegalArgumentException iae) {
+				LOGGER.warn("The dateformate string ({}) in DATE is not valid! The value won't be taken into account.", dateFormatText);
+				LOGGER.warn("The exception is", iae);
+			} catch(DateTimeParseException dtpe) {
+				LOGGER.warn("The value ({}) cannot be parsed to date! The value won't be taken into account.", value);
+				LOGGER.warn("The exception is", dtpe);
+			}
+		}
+	}
+
+
+	public String getLogLevel() {
+		return logLevel;
+	}
+
+	public String getComponent() {
+		return component;
+	}
+
+	public String getErrorCode() {
+		return errorCode;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public String getClazz() {
+		return clazz;
+	}
+
+	public List<String> getUnknown() {
+		return unknown;
+	}
+	
+	public LocalDateTime getDateTime() {
+		return dateTime;
+	}
+
+
+	public static void main(String[] args) {
+		String line = "<23-Jun-2014 15:10:34 o'clock BST> 1<Error> 2<oracle.soa.adapter> 3<BEA-000000> 4<JCABinding=>  CaseDataBamUtil:LPCaseWorkflowTasksDO_BamAdapter [ writetoBAM_ptt::write";
+		
+		String logHeaderPattern = "<[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> 1<[~LOGLEVEL]> 2<[~COMPONENT]> 3<[~ERROR-CODE]> 4<[~MESSAGE]";
+		Systm systm = new Systm(null, null, null, null, logHeaderPattern, null, null, null, null);
+
+		LogAnalyzer logAnalyzer = new LogAnalyzer(systm);
+		logAnalyzer.process(line);
+	}
+	
+
+}

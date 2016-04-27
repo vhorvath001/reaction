@@ -1,5 +1,7 @@
-include 'reaction-engine'
 include 'common'
+include 'reaction-engine'
 include 'worker'
+include 'test-web'
+include 'test-client'
 
 rootProject.name = 'reaction'

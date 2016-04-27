@@ -1,5 +1,6 @@
 package org.reaction.common.domain;
 
+import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.SystemTypeEnum;
 
 import lombok.AllArgsConstructor;
@@ -10,15 +11,17 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 @Builder
-public class System {
+public class Systm {
 
 
 	private Long id;
 	private String name;
 	private String host;
 	private String logPath;
+	private String logHeaderPattern;
 	private String description;
 	private SystemTypeEnum type;
-	private System parent;
+	private LogLevelEnum logLevel;
+	private Systm parent;
 	
 }

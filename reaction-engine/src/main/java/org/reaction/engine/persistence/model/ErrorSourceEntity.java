@@ -38,8 +38,8 @@ public class ErrorSourceEntity {
 	private WorkflowEntity workflowEntity;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "SYSTEM_ID")
-	private SystemEntity systemEntity;
+	@JoinColumn(name = "SYSTM_ID")
+	private SystmEntity systmEntity;
 
 	
 	public Long getId() {
@@ -74,12 +74,12 @@ public class ErrorSourceEntity {
 		this.workflowEntity = workflowEntity;
 	}
 
-	public SystemEntity getSystemEntity() {
-		return systemEntity;
+	public SystmEntity getSystmEntity() {
+		return systmEntity;
 	}
 
-	public void setSystemEntity(SystemEntity systemEntity) {
-		this.systemEntity = systemEntity;
+	public void setSystmEntity(SystmEntity systmEntity) {
+		this.systmEntity = systmEntity;
 	}
 	
 	

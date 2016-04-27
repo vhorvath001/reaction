@@ -5,17 +5,17 @@ insert into WORKFLOW (ID, NAME) values
 (1, 'Melius restart due to NullPointerException');
 
 -- SYSTEM
-insert into SYSTEM (ID, NAME, HOST, LOG_PATH, TYP, DESCRIPTION, PARENT_ID) values
+insert into SYSTM (ID, NAME, HOST, LOG_PATH, TYP, DESCRIPTION, PARENT_ID) values
 (0, 'Melius', null, null, 'APPLICATION', 'Melius SOA application', null);
-insert into SYSTEM (ID, NAME, HOST, LOG_PATH, TYP, DESCRIPTION, PARENT_ID) values
+insert into SYSTM (ID, NAME, HOST, LOG_PATH, TYP, DESCRIPTION, PARENT_ID) values
 (1, 'Melius / soa_server1 / out.file', 'ormlprap60', '/user_projects/.../soa_server1.out', 'LOG_FILE', 'the .out file of the SOA_SERVER1 managed server in Melius', 0);
 
 -- ERROR_SOURCE
-insert into ERROR_SOURCE (ID, ERROR_NAME, MESSAGE, WORKFLOW_ID, SYSTEM_ID) values
+insert into ERROR_SOURCE (ID, ERROR_NAME, MESSAGE, WORKFLOW_ID, SYSTM_ID) values
 (0, 'something else',  
 '[P][o][o][l][ ][a-z]*[ ][i][s][ ][S][u][s][p][e][n][d][e][d][,][ ][c][a][n][n][o][t][ ][a][l][l][o][c][a][t][e][ ][r][e][s][o][u][r][c][e][s][ ][t][o][ ][a][p][p][l][i][c][a][t][i][o][n][s]',
 0, 1);
-insert into ERROR_SOURCE (ID, ERROR_NAME, SYSTEM, HOST, MESSAGE, WORKFLOW_ID, SYSTEM_ID) values
+insert into ERROR_SOURCE (ID, ERROR_NAME, MESSAGE, WORKFLOW_ID, SYSTM_ID) values
 (1, 'Melius-suspended-datasource',  
 '[P][o][o][l][ ][a-zA-Z]*[ ][i][s][ ][S][u][s][p][e][n][d][e][d][,][ ][c][a][n][n][o][t][ ][a][l][l][o][c][a][t][e][ ][r][e][s][o][u][r][c][e][s][ ][t][o][ ][a][p][p][l][i][c][a][t][i][o][n][s]',
 1, 1);

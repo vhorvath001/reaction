@@ -7,13 +7,16 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.reaction.common.contants.EventStatusEnum;
+import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
+import org.reaction.common.domain.Systm;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.ErrorSourceService;
 import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,15 +41,21 @@ public class WorkerController {
 	private EventLifeService eventLifeService;
 	@Autowired
 	private CommandsToBeExecutedService commandsToBeExecutedService;
+	@Autowired
+	private SystmService systmService;
 	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = "application/json")
 	public @ResponseBody String reportEvent(@RequestBody Map<String, String> request) {
 		LOGGER.info("An event has just arrived: {}", request);
 		// searching for an ErrorSource record -> checking if the error is registered in the database and action (workflow) should be taken
+		String host = request.get("host");
+		String message = request.get("message");
+		LogLevelEnum logLevel = LogLevelEnum.convert(request.get("logLevel"));
 		Event event = Event.builder()
-				           .host(request.get("host"))
-				           .message(request.get("message")).build();
+				           .host(host)
+				           .logLevel(logLevel )
+				           .message(message).build();
 		return errorSourceService.search(event);
 	}
 	
@@ -54,8 +63,11 @@ public class WorkerController {
 	// the worker polls this endpoint to check if there is a command to be executed (the server doesn't send request to the worker i.e. no server has to be set up in the worker)
 	@RequestMapping(value = "command", method = RequestMethod.GET)
 	public List<Map<String,String>> checkCommand(String host) {
+		LOGGER.info("A request has just come from the host {} to check if there is any command to be executed.", host);
 		// querying and updating (executed=true) the CommandsToBeExecuted for the specific host
 		List<CommandsToBeExecuted> listCommandsToBeExecuted = commandsToBeExecutedService.processCommandsToBeExecuted(host);
+		LOGGER.debug("Commands to be executed:");
+		listCommandsToBeExecuted.forEach(c -> LOGGER.debug("{}", c.toString()));
 		// updating the status of EventLife to STARTED
 		listCommandsToBeExecuted.stream().forEach(c -> {
 			EventLife eventLife = c.getEventLife();
@@ -77,15 +89,34 @@ public class WorkerController {
 	// the external tasks are executed asynchronously -> the worker can send the result of the external task via this endpoint
 	@RequestMapping(value = "commandResult", method = RequestMethod.POST)
 	public void getCommandResult(Map<String,String> commandResult) {
+		LOGGER.info("A command result has arrived! {}", commandResult);
 		// save the result of the command and update the status of EventLife record
 		Long eventLifeId = Long.valueOf(commandResult.get("eventLifeId"));
 		String result = commandResult.get("result");
+		String successful = commandResult.get("successful");
 		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
 		eventLife.setResult(result);
+		eventLife.setExtCommandSuccesful(successful.toUpperCase().equals("TRUE"));
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
 		eventLifeService.save(eventLife);
-		// call the next() method of the current Command
-		eventLife.getTask().next(null);
+		// call the next() method of the current Command if successful
+		if (eventLife.getExtCommandSuccesful()) {
+			LOGGER.debug("The command was executed successfully so calling the next command.");
+			eventLife.getTask().next(null);
+		} else {
+			LOGGER.debug("The command WASN'T executed successfully so I terminated the workflow.");
+			// TODO notify somebody??
+		}
 	}
 	
+	
+	// it is called be the worker every 1-10 mins to refresh its cache 
+	@RequestMapping(value = "systemRefresh", method = RequestMethod.GET)
+	public List<Systm> refreshSystem(String host) {
+		LOGGER.info("A host {} wants to refresh its systm cache.", host);
+		List<Systm> systms = systmService.getSystmByHost(host);
+		LOGGER.debug("Systm records to be sent back:");
+		systms.forEach(s -> LOGGER.debug("{}", s.toString()));
+		return systms;
+	}
 }

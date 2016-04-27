@@ -1,4 +1,4 @@
-package org.reaction.engine.persistence.service;
+package org.reaction.engine.persistence.service.impl;
 
 import java.util.List;
 
@@ -9,6 +9,7 @@ import org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainCon
 import org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityConverter;
 import org.reaction.engine.persistence.model.CommandsToBeExecutedEntity;
 import org.reaction.engine.persistence.repository.CommandsToBeExecutedEntityRepository;
+import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

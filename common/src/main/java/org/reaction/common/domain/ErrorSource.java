@@ -14,6 +14,6 @@ public class ErrorSource {
 	private String errorName;
 	private String message;
 	private Workflow workflow;
-	private System system;
+	private Systm system;
 	
 }

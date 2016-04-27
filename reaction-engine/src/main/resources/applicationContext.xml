@@ -28,6 +28,8 @@
 	
 	<bean id="commandsToBeExecutedToDomainConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainConverter" scope="singleton"/>
 	
+	<bean id="systmToDomainConverter" class="org.reaction.engine.persistence.converter.SystmToDomainConverter" scope="singleton"/>
+	
 <!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
 <!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
 <!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->

@@ -16,6 +16,7 @@ public class EventLife {
 	private Calendar date;
 	private Integer order;
 	private String result;
+	private Boolean extCommandSuccesful;
 	private EventStatusEnum eventStatus;
 	private Event event;
 	private SuperCommand task;

@@ -1,4 +1,4 @@
-package org.reaction.engine.persistence.service;
+package org.reaction.engine.persistence.service.impl;
 
 import java.util.List;
 
@@ -9,6 +9,7 @@ import org.reaction.common.domain.SuperCommand;
 import org.reaction.engine.persistence.converter.TaskToDomainConverter;
 import org.reaction.engine.persistence.model.TaskEntity;
 import org.reaction.engine.persistence.repository.TaskEntityRepository;
+import org.reaction.engine.persistence.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

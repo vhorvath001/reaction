@@ -1,3 +1,9 @@
-- maintenance window for each system -> the server cannot be restarted/... right away if a maintenance window is set -> only to store this wish in a table and scheduled it for that time (e.g. using a dedicated thread that runs forever and polls this table) 
+- maintenance window for each system -> the server cannot be restarted/... right away if a maintenance window is set -> only to store this wish in a table and scheduled it for that time (e.g. using a dedicated thread that runs forever and polls this table)
+	https://www.ibm.com/support/knowledgecenter/SSAW57_8.5.5/com.ibm.websphere.nd.doc/ae/cspr_design.html
+		"You can use the CommonJ WorkManager scheduling package in the Spring Framework to work with threads that are managed by the application server. Avoid using other packages, such as the Quartz scheduler, or the Timer in the Java SE Development Kit (JDK), because they can start unmanaged threads."
+
 - being able to set the number of the occurences of the same exception before starting the workflow (e.g. in Melius the NullpointerException has to occur more than one time before the restart)
+
 - security: authentication and encrypted messages
+
+- use Django + Angular JS to develop the web UI!

@@ -1,4 +1,4 @@
-package org.reaction.engine.persistence.service;
+package org.reaction.engine.persistence.service.impl;
 
 import java.util.Calendar;
 import java.util.List;
@@ -28,6 +28,7 @@ import org.reaction.engine.persistence.repository.ErrorSourceEntityRepository;
 import org.reaction.engine.persistence.repository.EventEntityRepository;
 import org.reaction.engine.persistence.repository.EventLifeEntityRepository;
 import org.reaction.engine.persistence.repository.TaskEntityRepository;
+import org.reaction.engine.persistence.service.ErrorSourceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

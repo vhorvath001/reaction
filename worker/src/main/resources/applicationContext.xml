@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans		http://www.springframework.org/schema/beans/spring-beans.xsd
+	                    http://www.springframework.org/schema/context	http://www.springframework.org/schema/context/spring-context.xsd">
+
+
+	<bean id="executor" class="org.reaction.worker.Executor" scope="singleton">
+		<property name="osCommandExecutor" ref="osCommandExecutor"/>
+		<property name="restClient" ref="restClient"/>
+	</bean>
+	
+	<bean id="osCommandExecutor" class="org.reaction.worker.execution.OSCommanExecutor" scope="prototype"/>
+
+	<bean id="reader" class="org.reaction.worker.Reader" scope="singleton">
+		<property name="storage" ref="storage"/>
+		<property name="restClient" ref="restClient"/>
+	</bean>
+	
+	<bean id="logReader" class="org.reaction.worker.LogReader" scope="prototype">
+		<constructor-arg name="systm" value="" />
+		<property name="storage" ref="storage"/>
+		<property name="restClient" ref="restClient"/>
+	</bean>
+
+	<bean id="tailInputStream" class="org.reaction.worker.inputstream.TailInputStream" scope="prototype">
+		<constructor-arg name="file" value="" />
+	</bean>
+
+	<bean id="logAnalyzer" class="org.reaction.worker.log.LogAnalyzer" scope="prototype">
+		<constructor-arg name="readLines" value="" />
+	</bean>
+
+	<bean id="storage" class="org.reaction.worker.storeage.Storage" scope="singleton"/>
+	
+	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="singleton"/>
+	
+	<!-- ******************************************************************************* -->
+	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate"/>
+	
+
+</beans>

@@ -46,6 +46,9 @@ public class EventLifeEntity {
 	@Column(name = "RESULT")
 	private String result;
 	
+	@Column(name = "EXT_COMMAND_SUCCESSFUL")
+	private Boolean extCommandSuccesful;
+
 	@Column(name = "STATUS")
 	@Enumerated(EnumType.STRING)
 	private EventStatusEnum eventStatus;
@@ -113,6 +116,14 @@ public class EventLifeEntity {
 
 	public void setTaskEntity(TaskEntity taskEntity) {
 		this.taskEntity = taskEntity;
+	}
+
+	public Boolean getExtCommandSuccesful() {
+		return extCommandSuccesful;
+	}
+
+	public void setExtCommandSuccesful(Boolean extCommandSuccesful) {
+		this.extCommandSuccesful = extCommandSuccesful;
 	}
 
 

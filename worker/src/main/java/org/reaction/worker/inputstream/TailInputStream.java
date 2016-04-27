@@ -17,8 +17,8 @@ import java.io.InputStream;
 public class TailInputStream extends InputStream {
 	
 	
-	File file;
-	InputStream in;
+	private File file;
+	private InputStream in;
 	
 
 	public TailInputStream(File file) throws FileNotFoundException {
@@ -74,5 +74,6 @@ public class TailInputStream extends InputStream {
 	public void close() throws IOException {
 		in.close();
 	}
-	
+
+
 }

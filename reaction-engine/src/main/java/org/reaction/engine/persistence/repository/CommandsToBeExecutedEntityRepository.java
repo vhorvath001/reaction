@@ -5,6 +5,7 @@ import java.util.List;
 import org.reaction.engine.persistence.model.CommandsToBeExecutedEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface CommandsToBeExecutedEntityRepository extends JpaRepository<CommandsToBeExecutedEntity, Long> {
 
@@ -20,6 +21,6 @@ public interface CommandsToBeExecutedEntityRepository extends JpaRepository<Comm
 		           "c.is_executed = false " +
 		           "FOR UPDATE",
 		   nativeQuery = true)
-	public List<CommandsToBeExecutedEntity> getCommandsToBeExecutedEntityByHost(String host);
+	public List<CommandsToBeExecutedEntity> getCommandsToBeExecutedEntityByHost(@Param("host") String host);
 	
 }

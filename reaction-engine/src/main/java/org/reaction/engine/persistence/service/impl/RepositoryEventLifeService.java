@@ -1,4 +1,4 @@
-package org.reaction.engine.persistence.service;
+package org.reaction.engine.persistence.service.impl;
 
 import javax.transaction.Transactional;
 
@@ -7,6 +7,7 @@ import org.reaction.engine.persistence.converter.EventLifeToDomainConverter;
 import org.reaction.engine.persistence.converter.EventLifeToEntityConverter;
 import org.reaction.engine.persistence.model.EventLifeEntity;
 import org.reaction.engine.persistence.repository.EventLifeEntityRepository;
+import org.reaction.engine.persistence.service.EventLifeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
