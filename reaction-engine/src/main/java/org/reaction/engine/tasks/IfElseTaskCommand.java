@@ -5,20 +5,33 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.domain.task.SuperTask;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.engine.persistence.service.EventLifeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import lombok.ToString;
+
+
+@ToString(exclude = {"eventLifeService"})
 public class IfElseTaskCommand extends SuperNextCommand {
 
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(IfElseTaskCommand.class);
 
 	private InternalIfElseTask internalIfElseTask;
+	@Autowired
+	private EventLifeService eventLifeService;
 	
 	
 	public IfElseTaskCommand(InternalIfElseTask internalIfElseTask) {
@@ -27,15 +40,38 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	
 	
 	@Override
-	protected void _execute(EventLife eventLife) {
+	protected void _execute(EventLife eventLife) throws ReactionWorkflowException {
+		LOGGER.debug("Executing an if-else command. eventLife: {}", eventLife);
 		// if the task is an if-else then the previous task has to provide a value that can be used to evaluate the condition in if-else => at this moment the value has to be ready to evaluate the condition in 'if'
 		// the 'value' has to be retrieved from EventLife
-		String value = eventLife.getResult();
+		// TODO but it is stored in the previous eventLife record (at the external command)
+		EventLife prevEventLife = eventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
+		if (prevEventLife == null) {
+			throw new ReactionWorkflowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an external command doesn't precede it!");
+		}
+		String value = prevEventLife.getResult();
 		// comparing the value in EventLife and the ifValue in TaskEntity
-		if (evaluate(value)) {
+		boolean inIf = evaluate(value);
+		// updating the EventLife with FINISHED
+		//   first adding the current state to the history
+		Map<String, Object> historyRec = new HashMap<>();
+		historyRec.put("date", eventLife.getDate());
+		historyRec.put("eventStatus", eventLife.getEventStatus());
+		historyRec.put("comment", inIf ? "Executing the 'if' branch" : "Executing the 'else' branch");
+		List<Map<String, Object>> historyMap = eventLife.historyToMap();
+		historyMap.add(historyRec);
+		//   and then altering the EventLife
+		eventLife.setDate(Calendar.getInstance());
+		eventLife.setEventStatus(EventStatusEnum.FINISHED);
+		eventLife.setHistory(eventLife.historyToString(historyMap));
+		eventLifeService.save(eventLife);
+				
+		if (inIf) {
+			LOGGER.debug("It is true: {} {} {}", value, internalIfElseTask.getIfOperation().getMark(), internalIfElseTask.getIfValue());
 			next(internalIfElseTask.getFirstCommandInIf().getSuperTask().getId());
 		} 
 		else {
+			LOGGER.debug("It NOT is true: {} {} {}", value, internalIfElseTask.getIfOperation().getMark(), internalIfElseTask.getIfValue());
 			next(internalIfElseTask.getFirstCommandInElse().getSuperTask().getId());
 		}
 	}

@@ -14,7 +14,7 @@ import java.io.InputStream;
  *    http://m.alvinalexander.com/java/jwarehouse/eclipse/org.eclipse.ui.views.log/src/org/eclipse/ui/internal/views/log/TailInputStream.java.shtml
  *    https://github.com/facebook/conceal/blob/master/java/com/facebook/crypto/streams/TailInputStream.java
  */
-public class TailInputStream extends InputStream {
+public class TailInputStream extends InputStream implements AutoCloseable {
 	
 	
 	private File file;

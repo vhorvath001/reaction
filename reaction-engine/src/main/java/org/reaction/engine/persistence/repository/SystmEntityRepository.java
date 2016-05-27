@@ -9,4 +9,6 @@ public interface SystmEntityRepository extends JpaRepository<SystmEntity, Long> 
 	
 	public List<SystmEntity> findByHost(String host);
 	
+	public List<SystmEntity> findByParent(SystmEntity parent);
+	
 }

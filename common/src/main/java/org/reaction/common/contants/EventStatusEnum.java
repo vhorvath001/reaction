@@ -2,8 +2,10 @@ package org.reaction.common.contants;
 
 public enum EventStatusEnum {
 
-	BEFORE_START,
+	WAITING_FOR_OTHERS,
 	STARTED,
+	WAITING_FOR_EXECUTION,
+	EXECUTION_STARTED,
 	FINISHED;
 	
 }

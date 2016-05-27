@@ -3,9 +3,9 @@ package org.reaction.worker;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.Systm;
 import org.reaction.worker.call.RestClient;
-import org.reaction.worker.constants.Constants;
 import org.reaction.worker.log.LogReader;
 import org.reaction.worker.storage.Storage;
 import org.slf4j.Logger;
@@ -40,15 +40,15 @@ public class Reader {
 			// call the engine with authentication
 			LOGGER.debug("I'll call the engine to get the systems.");
 			List<Systm> systms = restClient.getSystms();
-			systms.stream().forEach(s -> LOGGER.debug("{}", s));
+			LOGGER.debug("systms: {}", systms.stream().map(Systm::toString).collect(Collectors.joining(", ")));
 			
 			// 2. start the Log Reader thread(s) -> only if it is new log file
 			// 2.1. remove those systems where the system name and the log path match
 			List<Systm> systmsToBeObserved = systms.stream().filter(s -> storage.getObservedSystems().get(s.getName()) == null || 
 					                                                     !storage.getObservedSystems().get(s.getName()).getLogPath().equals(s.getLogPath()))
 															.collect(Collectors.toList());
-			LOGGER.debug("Remove those systems where the system name and the log path match. The remaining systems:");
-			systmsToBeObserved.stream().forEach(s -> LOGGER.debug("{}", s));
+			LOGGER.debug("Remove those systems where the system name and the log path match. The remaining systems: \n{}", 
+					systmsToBeObserved.stream().map(Systm::toString).collect(Collectors.joining(", ")));
 			
 			// 2.2. if the system name matches but the log path doesn't then there is an existing thread running -> stop it (i.e. remove it from observedSystems; see in LogReader)
 			systms.stream().filter(s -> storage.getObservedSystems().get(s.getName()) != null && 
@@ -57,8 +57,9 @@ public class Reader {
 			// 2.3. if the system name doesn't arrive for a running thread then it was deleted so stop the thread
 			systms.stream().filter(s -> storage.getObservedSystems().get(s.getName()) == null )
                            .forEach(s -> storage.removedFromObservedSystems(s.getName()));
-			LOGGER.debug("If the system name matches but the log path doesn't then there is an existing thread running -> stop it. If the system name doesn't arrive for a running thread then it was deleted so stop the thread.");
-			storage.getObservedSystems().values().stream().forEach(s -> LOGGER.debug("{}", s));
+			LOGGER.debug("If the system name matches but the log path doesn't then there is an existing thread running -> stop it. If the system name doesn't arrive for a " +
+					"running thread then it was deleted so stop the thread. The Observed systms are {}", 
+					storage.getObservedSystems().values().stream().map(Systm::toString).collect(Collectors.joining(", ")));
 			
 			// 2.4. start a new thread
 			systmsToBeObserved.stream().forEach(s -> {

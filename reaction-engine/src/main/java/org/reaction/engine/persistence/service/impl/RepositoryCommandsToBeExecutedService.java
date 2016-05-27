@@ -10,6 +10,8 @@ import org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityCon
 import org.reaction.engine.persistence.model.CommandsToBeExecutedEntity;
 import org.reaction.engine.persistence.repository.CommandsToBeExecutedEntityRepository;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +32,8 @@ public class RepositoryCommandsToBeExecutedService implements CommandsToBeExecut
 	@Transactional
 	public void save(CommandsToBeExecuted d) {
 		CommandsToBeExecutedEntity e = commandsToBeExecutedToEntityConverter.convert(d);
-		commandsToBeExecutedEntityRepository.save(e);
+		CommandsToBeExecutedEntity savedE = commandsToBeExecutedEntityRepository.save(e);
+		//return commandsToBeExecutedToDomainConverter.convert(savedE);
 	}
 
 

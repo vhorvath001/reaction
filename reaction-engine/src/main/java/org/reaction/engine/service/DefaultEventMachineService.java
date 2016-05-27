@@ -1,0 +1,237 @@
+package org.reaction.engine.service;
+
+import java.util.Calendar;
+
+import org.reaction.common.contants.Constants;
+import org.reaction.common.contants.EventStatusEnum;
+import org.reaction.common.domain.Event;
+import org.reaction.common.domain.EventLife;
+import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.persistence.service.EventService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+
+@Service
+public class DefaultEventMachineService implements EventMachineService {
+
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultEventMachineService.class);
+	
+	@Autowired
+	private EventService eventService;
+	@Autowired
+	private EventLifeService eventLifeService;
+	@Autowired
+	private WorkflowMachineService workflowMachineService;
+	
+	
+	/*
+	 * The Reader worker can report an event occurred in the log
+	 * case 1 - the workflow needs only one event to be started AND 
+	 *          the same workflow hasn't been started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions > current time)
+	 *        => start it
+	 *        -> if the 2nd condition doesn't fulfil then ignore the exception
+	 * case 2 - the workflow needs more events to be started AND 
+	 *          this exception is the n-times one in the given period
+	 *        => start it
+	 *        -> if the exception is the first one then store an Event and EventLife (with WAITING_FOR_OTHERS status) record
+	 *        -> if the exception is not the first one but not the last then 
+	 *        		check if we are in the timeframe (first EventLife timestamp - current timestamp > WorkflowEntity.multipleEventsTimeframe) then
+	 *        			store the new EventLife record (with WAITING_FOR_OTHERS status)
+	 *        		else 
+	 *        			find the last EventLife record that is in the timeframe
+	 *        			if found then
+	 *        				creating a new Event record and attach this EventLife record to it (and delete the old Event and EventLife records -> likely shouldn't as these records can be handy for monitoring)
+	 *        			else
+	 *        				store an Event and EventLife (with WAITING_FOR_OTHERS status) record
+	 */
+	@Override
+	public void processEvent(final Event event) throws ReactionWorkflowException {
+		LOGGER.debug("Starting the processEvent method. \n{}", event);
+		
+		// get the latest finished event (for START_SINGLE) and latest event (for START_MULTIPLE)
+		Event latestFinishedEvent = eventService.getLatestFinishedEventByWorkflow(event.getErrorSource().getWorkflow());
+		LOGGER.trace("latestFinishedEvent = {}", latestFinishedEvent);
+		Event latestEvent = eventService.getLatestEventByWorkflow(event.getErrorSource().getWorkflow());
+		LOGGER.trace("latestEvent = {}", latestEvent);
+		
+		// getting the status for the workflow start
+		Status status = getStatus(Status.THE_BEGINNING, event, latestEvent, latestFinishedEvent);
+		
+		// start the workflow
+		switch(status) {
+			case START_SINGLE: workflowMachineService.startIt(event);
+							   break;
+			case START_MULTIPLE: workflowMachineService.startIt(latestEvent);
+			   					 break;
+			case END_OF_PROCESSING: // doing nothing
+									break;
+			default: throw new ReactionWorkflowException("Unexpected status when starting the workflow: " + status.name());
+		}
+	}
+	
+
+	private Status getStatus(final Status status, final Event event, final Event latestEvent, final Event latestFinishedEvent) throws ReactionWorkflowException {
+		LOGGER.trace("++++++++++++++++++ {}", status.getDescription());
+
+		switch(status) {
+			// the process has just started
+			case THE_BEGINNING:
+							// **************** case 1 ****************
+							// the workflow needs only one event to start
+							if (isOneEventNeeded(event)) {
+								// the same workflow hasn't been started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions > current time)
+								if (hasSameWorkflowNotStarted(event, latestFinishedEvent)) {
+									//start it
+									//workflowMachineService.startIt(event, errorSource);
+									return Status.START_SINGLE;
+								}
+								else {
+									// ignore the exception
+									LOGGER.info("The event will be ignored as the same worklow has been started already!");
+									return Status.END_OF_PROCESSING;
+								}
+							}
+							// the workflow needs more events to be started
+							else {
+								return getStatus(Status.START_MULTIPLE, event, latestEvent, latestFinishedEvent);
+							}
+							
+			// **************** case 2 ****************
+			// the workflow needs more events to be started
+			case START_MULTIPLE:
+							// this exception is the n-times one in the given period
+							if (isEventTheNtimes(event, latestEvent)) {
+								return Status.START_MULTIPLE;
+							} else {
+								return Status.END_OF_PROCESSING;
+							}
+
+			default: 
+							throw new ReactionWorkflowException("Unexpected status when processing the event: " + status.name());
+		}
+		
+	}
+
+	
+	private boolean isEventTheNtimes(Event event, Event latestEvent) {
+		// there isn't latest event yet
+		if (latestEvent == null) {
+			LOGGER.trace("There isn't latest event yet -> creating a new Event + EventLife record");
+			// creating a new Event + EventLife record
+			saveEventLife( saveEvent(event), 0);
+			return false;
+		} else {
+			// this exception is the n-times one in the given period
+			//    check if it is in the given period: now - firstEventArrived < multipleEventsTimeframe*1000
+			LOGGER.trace("{} <? {}", Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis(), (latestEvent.getErrorSource().getWorkflow().getMultipleEventsTimeframe() * 1000));
+			if ( Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis() < (latestEvent.getErrorSource().getWorkflow().getMultipleEventsTimeframe() * 1000) ) {
+				LOGGER.trace("The event is in the given period.");
+				//    check if it is the n-times one
+				int cnt = eventLifeService.getCountByEvent(latestEvent);
+				int multipleEventsCnt = latestEvent.getErrorSource().getWorkflow().getMultipleEventsCnt();
+				LOGGER.trace("The count of the eventLife records (without the current one) is {} and the count needed to start the workflow is {}.", cnt, multipleEventsCnt);
+				if (cnt == multipleEventsCnt - 1) {
+					// inserting an EventLife record with WAITING_FOR_OTHERS status
+					saveEventLife(latestEvent, cnt);
+					return true;
+				} else if (cnt > multipleEventsCnt - 1) {
+					LOGGER.trace("The latest stored Event has all the necessary EventLife records to start the workflow (likely it has started already) so new Event and EventLife (with WAITING_FOR_OTHERS status) records have to be stored.");
+					// creating a new Event + EventLife record with WAITING_FOR_OTHERS status
+					Event savedEvent = saveEvent(event);
+					saveEventLife(savedEvent , 0);
+					return false;
+				} else /*if (cnt < multipleEventsCnt - 1)*/ {
+					LOGGER.trace("We don't have necessary EventLife records to start the workflow, inserting a new EventLife (with WAITING_FOR_OTHERS status) record.");
+					// inserting an EventLife record with WAITING_FOR_OTHERS status
+					saveEventLife(latestEvent, cnt);
+					return false;
+				}
+			} else {
+				LOGGER.debug("The event has arrived too late so it cannot be used for the latest event. Creating a new Event record and EventLife entity.");
+				// the event has arrived too late so it cannot be used for the latest event (i.e. cannot be inserted it as a WAITING_FOR_OTHERS EventLife)
+				// however it doesn't mean that we have to leave it to be lost => creating a new Event record and EventLife entity with WAITING_FOR_OTHERS status
+				Event savedEvent = saveEvent(event);
+				saveEventLife( savedEvent, 0);
+				return false;
+			}
+		}
+	}
+
+
+	private EventLife saveEventLife(Event event, int order) {
+		// storing an eventLife
+		Calendar now = Calendar.getInstance();
+		EventLife eventLife = EventLife.builder()
+									   .date(now)
+									   .event(event)
+									   .eventStatus(EventStatusEnum.WAITING_FOR_OTHERS)
+									   .order(order).build();
+		EventLife savedEventLife = eventLifeService.save( eventLife );
+		LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
+		return savedEventLife;
+	}
+
+
+	private Event saveEvent(Event event) {
+		// storing an event
+		Calendar now = Calendar.getInstance();
+//		Event newEvent = Event.builder()
+//							  .errorSource(event.getErrorSource())
+//							  .firstEventArrived(now)
+//							  .logLevel(event.getLogLevel())
+//							  .message(event.getMessage())
+//							  .systmId(event.getSystmId()).build();
+		event.setFirstEventArrived(now);
+		Event savedNewEvent = eventService.save(event);
+		LOGGER.debug("The following Event is saved: \n{}", savedNewEvent);
+		return savedNewEvent;
+	}
+
+	
+	// the same workflow hasn't been started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions > current time)
+	private boolean hasSameWorkflowNotStarted(Event event, Event latestEvent) {
+		if (latestEvent == null) {
+			LOGGER.trace("There isn't latest event yet.");
+			return true;
+		} else if (latestEvent.getEndDate() == null) {
+			LOGGER.trace("The endDate of the same succesful workflow is null.");
+			return true;
+		} else {
+			boolean b = latestEvent.getEndDate().getTimeInMillis() + (event.getErrorSource().getWorkflow().getTimeBetweenExecutions() * 1000) > Calendar.getInstance().getTimeInMillis();
+			LOGGER.trace("The endDate of the same succesful workflow is {} and the value of the hasSameWorkflowNotStarted is {}.", Constants.getDateFormat().format(latestEvent.getEndDate().getTime()), b);
+			return b;
+		}
+	}
+
+
+	private boolean isOneEventNeeded(Event event) {
+		return event.getErrorSource().getWorkflow().getMultipleEventsCnt() == null;
+	}
+	
+
+enum Status {
+	
+	THE_BEGINNING("Start the processing"),
+	START_SINGLE("Start a single workflow"),
+	START_MULTIPLE("Start a workflow that need more events to be started"),
+	END_OF_PROCESSING("Finish the processing")
+	;
+	
+	private String description = null;
+	
+	private Status(String description) {
+		this.description = description;
+	}
+	
+	public String getDescription() {
+		return description;
+	}
+	
+}
+
+}

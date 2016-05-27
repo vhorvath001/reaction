@@ -52,7 +52,10 @@ public class EventLifeEntity {
 	@Column(name = "STATUS")
 	@Enumerated(EnumType.STRING)
 	private EventStatusEnum eventStatus;
-
+	
+	@Column(name = "HISTORY")
+	private String history;
+	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EVENT_ID")
 	private EventEntity eventEntity;
@@ -124,6 +127,14 @@ public class EventLifeEntity {
 
 	public void setExtCommandSuccesful(Boolean extCommandSuccesful) {
 		this.extCommandSuccesful = extCommandSuccesful;
+	}
+
+	public String getHistory() {
+		return history;
+	}
+
+	public void setHistory(String history) {
+		this.history = history;
 	}
 
 

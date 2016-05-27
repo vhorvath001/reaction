@@ -10,5 +10,8 @@ public class Workflow {
 	
 	private Long id;
 	private String name;
+	private Integer timeBetweenExecutions;
+	private Integer multipleEventsCnt;
+	private Integer multipleEventsTimeframe;
 	
 }

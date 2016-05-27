@@ -35,8 +35,8 @@ dependencies {
     //providedRuntime 'mysql:mysql-connector-java:5.1.38'
     
     testCompile 'org.springframework.boot:spring-boot-starter-test'
-    //testRuntime 'org.hsqldb:hsqldb:2.3.3'
-    testRuntime 'com.h2database:h2'
+    testRuntime 'org.hsqldb:hsqldb'
+    //testRuntime 'com.h2database:h2'
     testCompile 'com.jayway.restassured:rest-assured:2.9.0'
     
 }

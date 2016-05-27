@@ -6,10 +6,10 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.Systm;
 import org.reaction.worker.call.RestClient;
-import org.reaction.worker.constants.Constants;
 import org.reaction.worker.inputstream.TailInputStream;
 import org.reaction.worker.storage.Storage;
 import org.slf4j.Logger;
@@ -34,12 +34,12 @@ public class LogReader implements Runnable {
 	
 	@Override
 	public void run() {
-		try {
-			// initializing the InputStream
-			TailInputStream tailInputStream = (TailInputStream) context.getBean("tailInputStream", new File(systm.getLogPath()));
-		    InputStreamReader readerIn = new InputStreamReader(tailInputStream);
-		    BufferedReader in = new BufferedReader(readerIn);
-	
+		try (
+				// initialising the InputStream
+				TailInputStream tailInputStream = (TailInputStream) context.getBean("tailInputStream", new File(systm.getLogPath()));
+			    InputStreamReader readerIn = new InputStreamReader(tailInputStream);
+			    BufferedReader in = new BufferedReader(readerIn);
+			) {
 		    List<String> readLines = new ArrayList<>();
 		    
 		    // the thread has to run until the system in the storage.observedSystems
@@ -58,7 +58,7 @@ public class LogReader implements Runnable {
 			    		LogLevelEnum logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
 			    		if (logLevel.isHigerOrEqual(systm.getLogLevel())) {
 			    			// send it to the engine
-			    			restClient.sendEvent(l, logLevel);
+			    			restClient.reportEvent(l, logLevel, systm.getId());
 			    		}
 			    	}
 			    });
@@ -68,7 +68,7 @@ public class LogReader implements Runnable {
 			    Thread.sleep(500);
 			}
 		} catch(Throwable t) {
-			LOGGER.error("Error during the run of LogReader! system={}\n{}", systm, t);
+			LOGGER.error("Error during the run of LogReader! \n{}\n{}", systm, t);
 		}
 	}
 	

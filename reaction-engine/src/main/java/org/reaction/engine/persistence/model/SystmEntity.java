@@ -43,6 +43,7 @@ public class SystmEntity {
 	private String logPath;
 
 	// see the end of the class
+	// e.g. <[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> <[~LOGLEVEL]> <[~COMPONENT]> <[~ERRORCODE]> <[~MESSAGE]>
 	@Column(name = "LOG_HEADER_PATTERN")
 	private String logHeaderPattern;
 

@@ -33,7 +33,7 @@ public class RestClient {
 	}
 
 
-	public void sendEvent(String l, LogLevelEnum logLevel) {
+	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId) {
 		// TODO Auto-generated method stub
 		
 	}

@@ -23,7 +23,7 @@ public enum OperationEnum {
 	}
 	
 	public boolean evaluate(int comparison) {
-		return evalFunct.equals(comparison);
+		return evalFunct.apply(comparison);
 	}
 	
 }

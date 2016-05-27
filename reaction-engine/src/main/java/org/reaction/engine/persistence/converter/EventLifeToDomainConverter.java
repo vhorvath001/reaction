@@ -22,6 +22,7 @@ public class EventLifeToDomainConverter<A, B> implements SuperConverter<EventLif
 		if (e == null) {
 			return null;
 		}
+		e.getTaskEntity().getCommand();
 		EventLife d = EventLife.builder()
 							   .date(e.getDate())
 							   .event( eventToDomainConverter.convert(e.getEventEntity()) )
@@ -29,6 +30,7 @@ public class EventLifeToDomainConverter<A, B> implements SuperConverter<EventLif
 							   .id(e.getId())
 							   .order(e.getOrder())
 							   .result(e.getResult())
+							   .history(e.getHistory())
 							   .extCommandSuccesful(e.getExtCommandSuccesful())
 							   .task( taskToDomainConverter.convert(e.getTaskEntity()) ).build();
 		return d;

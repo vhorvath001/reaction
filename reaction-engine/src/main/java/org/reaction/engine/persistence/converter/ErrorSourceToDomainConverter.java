@@ -24,7 +24,7 @@ public class ErrorSourceToDomainConverter<A, B> implements SuperConverter<ErrorS
 		}
 		ErrorSource d = ErrorSource.builder()
 				                   .errorName(e.getErrorName())
-				                   .message(e.getMessage())
+				                   .messagePattern(e.getMessagePattern())
 				                   .id(e.getId())
 				                   .workflow(workflowToDomainConverter.convert(e.getWorkflowEntity()))
 				                   .system(systmToDomainConverter.convert(e.getSystmEntity()))

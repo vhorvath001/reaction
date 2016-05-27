@@ -30,8 +30,8 @@ public class ErrorSourceEntity {
 	@Column(name = "ERROR_NAME")
 	private String errorName;
 	
-	@Column(name = "MESSAGE")
-	private String message;
+	@Column(name = "MESSAGE_PATTERN")
+	private String messagePattern;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "WORKFLOW_ID")
@@ -58,14 +58,6 @@ public class ErrorSourceEntity {
 		this.errorName = errorName;
 	}
 
-	public String getMessage() {
-		return message;
-	}
-
-	public void setMessage(String message) {
-		this.message = message;
-	}
-
 	public WorkflowEntity getWorkflowEntity() {
 		return workflowEntity;
 	}
@@ -80,6 +72,14 @@ public class ErrorSourceEntity {
 
 	public void setSystmEntity(SystmEntity systmEntity) {
 		this.systmEntity = systmEntity;
+	}
+
+	public String getMessagePattern() {
+		return messagePattern;
+	}
+
+	public void setMessagePattern(String messagePattern) {
+		this.messagePattern = messagePattern;
 	}
 	
 	

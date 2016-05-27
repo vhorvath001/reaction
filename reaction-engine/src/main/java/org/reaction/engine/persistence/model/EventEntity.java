@@ -1,5 +1,7 @@
 package org.reaction.engine.persistence.model;
 
+import java.util.Calendar;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -11,6 +13,8 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import org.reaction.common.contants.LogLevelEnum;
 
@@ -41,8 +45,25 @@ public class EventEntity {
 	@Column(name = "MESSAGE")
 	private String message;
 	
-	@Column(name = "HOST")
-	private String host;
+	@Column(name = "SYSTM_ID")
+	private Long systmId;
+
+	@Column(name = "START_DATE")
+	@Temporal(TemporalType.TIMESTAMP)
+	private Calendar startDate;
+
+	@Column(name = "END_DATE")
+	@Temporal(TemporalType.TIMESTAMP)
+	private Calendar endDate;
+	
+	// it makes sense only at events where more exceptions are needed to start the workflow (MULTIPLE... are set)
+	// it contains the date of the first event arrived -> it is here only for performance reasons
+	@Column(name = "FIRST_EVENT_ARRIVED")
+	@Temporal(TemporalType.TIMESTAMP)
+	private Calendar firstEventArrived;
+
+	@Column(name = "SUCCESSFUL")
+	private Boolean successful;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "ERROR_SOURCE_ID")
@@ -81,20 +102,52 @@ public class EventEntity {
 		this.message = message;
 	}
 
-	public String getHost() {
-		return host;
-	}
-
-	public void setHost(String host) {
-		this.host = host;
-	}
-
 	public ErrorSourceEntity getErrorSourceEntity() {
 		return errorSourceEntity;
 	}
 
 	public void setErrorSourceEntity(ErrorSourceEntity errorSourceEntity) {
 		this.errorSourceEntity = errorSourceEntity;
+	}
+
+	public Long getSystmId() {
+		return systmId;
+	}
+
+	public void setSystmId(Long systmId) {
+		this.systmId = systmId;
+	}
+
+	public Calendar getStartDate() {
+		return startDate;
+	}
+
+	public void setStartDate(Calendar startDate) {
+		this.startDate = startDate;
+	}
+
+	public Calendar getEndDate() {
+		return endDate;
+	}
+
+	public void setEndDate(Calendar endDate) {
+		this.endDate = endDate;
+	}
+
+	public Boolean getSuccessful() {
+		return successful;
+	}
+
+	public void setSuccessful(Boolean successful) {
+		this.successful = successful;
+	}
+
+	public Calendar getFirstEventArrived() {
+		return firstEventArrived;
+	}
+
+	public void setFirstEventArrived(Calendar firstEventArrived) {
+		this.firstEventArrived = firstEventArrived;
 	}
 
 	

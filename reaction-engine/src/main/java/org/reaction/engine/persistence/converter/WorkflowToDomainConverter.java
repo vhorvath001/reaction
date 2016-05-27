@@ -16,6 +16,9 @@ public class WorkflowToDomainConverter<A, B> implements SuperConverter<WorkflowE
 		// setting the basic properties
 		Workflow workflow = Workflow.builder()
                                     .id(e.getId())
+                                    .multipleEventsCnt(e.getMultipleEventsCnt())
+                                    .multipleEventsTimeframe(e.getMultipleEventsTimeframe())
+                                    .timeBetweenExecutions(e.getTimeBetweenExecutions())
                                     .name(e.getName()).build();
 		return workflow;
 	}

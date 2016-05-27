@@ -3,8 +3,8 @@ package org.reaction.worker;
 import java.util.List;
 import java.util.Map;
 
+import org.reaction.common.contants.Constants;
 import org.reaction.worker.call.RestClient;
-import org.reaction.worker.constants.Constants;
 import org.reaction.worker.execution.OSCommanExecutor;
 import org.reaction.worker.log.LogReader;
 import org.slf4j.Logger;

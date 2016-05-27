@@ -1,6 +1,8 @@
 package org.reaction.common.domain;
 
 
+import java.util.Calendar;
+
 import org.reaction.common.contants.LogLevelEnum;
 
 import lombok.AllArgsConstructor;
@@ -19,7 +21,11 @@ public class Event {
 	private String identifier;
 	private LogLevelEnum logLevel;
 	private String message;
-	private String host;
+	private Long systmId;
 	private ErrorSource errorSource;
+	private Calendar startDate;
+	private Calendar endDate;
+	private Calendar firstEventArrived;
+	private Boolean successful;
 
 }

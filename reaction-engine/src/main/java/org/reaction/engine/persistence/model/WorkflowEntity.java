@@ -24,9 +24,24 @@ public class WorkflowEntity {
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	private Long id;
-	
+
 	@Column(name = "NAME")
 	private String name;
+	
+	// the time to wait until a new wofklow can be started
+	// e.g. the same exception arrives 10 times in one minute -> should the workflow be started 10 times...? NO but ignore the exceptions until the workflow finished and the TIME_BETWEEN_EXEC passed
+	// in seconds
+	@Column(name = "TIME_BETWEEN_EXEC")
+	private Integer timeBetweenExecutions;
+	
+	// multiple exceptions (events) are needed to start the worklfow -> how many?
+	@Column(name = "MULTIPLE_EVENTS_CNT")
+	private Integer multipleEventsCnt;
+	
+	// multiple exceptions (events) are needed to start the worklfow -> in what time frame? e.g. 3 exceptions in 20 mins
+	// in seconds
+	@Column(name = "MULTIPLE_EVENTS_TIMEFR")
+	private Integer multipleEventsTimeframe;
 
 	
 	public Long getId() {
@@ -35,6 +50,18 @@ public class WorkflowEntity {
 
 	public String getName() {
 		return name;
+	}
+
+	public Integer getTimeBetweenExecutions() {
+		return timeBetweenExecutions;
+	}
+
+	public Integer getMultipleEventsCnt() {
+		return multipleEventsCnt;
+	}
+
+	public Integer getMultipleEventsTimeframe() {
+		return multipleEventsTimeframe;
 	}
 
 	

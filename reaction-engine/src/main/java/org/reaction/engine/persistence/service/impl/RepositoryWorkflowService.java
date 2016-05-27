@@ -4,7 +4,7 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.domain.ErrorSource;
 import org.reaction.common.domain.Workflow;
-import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.common.exception.ReactionWorkflowException;
 import org.reaction.engine.persistence.converter.WorkflowToDomainConverter;
 import org.reaction.engine.persistence.model.ErrorSourceEntity;
 import org.reaction.engine.persistence.model.WorkflowEntity;
@@ -25,11 +25,11 @@ public class RepositoryWorkflowService implements WorkflowService {
 	
 	@Override
 	@Transactional
-	public Workflow getWorkflow(ErrorSource errorSource) {
+	public Workflow getWorkflow(ErrorSource errorSource) throws ReactionWorkflowException {
 		// searching for the workflow in the DB
 		ErrorSourceEntity errorSourceEntity = errorSourceEntityRepository.findByErrorNameAndSystem(errorSource.getErrorName(), errorSource.getSystem().getName());
 		if (errorSourceEntity.getWorkflowEntity() == null) {
-			throw new ReactionRuntimeException("The ErrorSource entity doesn't have a joined Workflow entity!");
+			throw new ReactionWorkflowException("The ErrorSource entity doesn't have a joined Workflow entity!");
 		}
 		Workflow workflow = converter.convert(errorSourceEntity.getWorkflowEntity());
 		

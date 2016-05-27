@@ -2,9 +2,12 @@ package org.reaction.engine.persistence.service.impl;
 
 import javax.transaction.Transactional;
 
+import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.engine.persistence.converter.EventLifeToDomainConverter;
 import org.reaction.engine.persistence.converter.EventLifeToEntityConverter;
+import org.reaction.engine.persistence.converter.EventToEntityConverter;
+import org.reaction.engine.persistence.model.EventEntity;
 import org.reaction.engine.persistence.model.EventLifeEntity;
 import org.reaction.engine.persistence.repository.EventLifeEntityRepository;
 import org.reaction.engine.persistence.service.EventLifeService;
@@ -21,6 +24,8 @@ public class RepositoryEventLifeService implements EventLifeService {
 	private EventLifeToDomainConverter<EventLifeEntity, EventLife> eventLifeToDomainConverter;
 	@Autowired
 	private EventLifeToEntityConverter<EventLifeEntity, EventLife> eventLifeToEntityConverter;
+	@Autowired
+	private EventToEntityConverter<Event, EventEntity> eventToEntityConverter;
 	
 	
 	@Override
@@ -39,7 +44,26 @@ public class RepositoryEventLifeService implements EventLifeService {
 	public EventLife save(EventLife eventLife) {
 		EventLifeEntity entity = eventLifeToEntityConverter.convert(eventLife);
 		EventLifeEntity savedEntity = eventLifeEntityRepository.save(entity);
-		return eventLifeToDomainConverter.convert(savedEntity);
+		eventLife.setId(savedEntity.getId());
+		return eventLife;
 	}
+
+	
+	@Override
+	@Transactional
+	public EventLife getEventLifeByOrderAndEvent(Integer order, Event event) {
+		EventEntity eventEntity = eventToEntityConverter.convert(event);
+		EventLifeEntity prevEventLifeEntity = eventLifeEntityRepository.findByOrderAndEventEntity(--order, eventEntity );
+		return eventLifeToDomainConverter.convert(prevEventLifeEntity);
+	}
+
+
+	@Override
+	@Transactional
+	public int getCountByEvent(Event latestEvent) {
+		EventEntity latestEventEntity = eventToEntityConverter.convert(latestEvent);
+		return eventLifeEntityRepository.countByEventEntity(latestEventEntity);
+	}
+
 
 }

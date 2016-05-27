@@ -10,31 +10,28 @@
                         http://www.springframework.org/schema/data/jpa		http://www.springframework.org/schema/data/jpa/spring-jpa.xsd
                         http://www.springframework.org/schema/tx			http://www.springframework.org/schema/tx/spring-tx.xsd">
 
+	<!-- ************** converters ************** -->
 	<bean id="errorSourceToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorSourceToDomainConverter" scope="singleton"/>
-	
 	<bean id="eventToEntityConverter" class="org.reaction.engine.persistence.converter.EventToEntityConverter" scope="singleton"/>
-	
 	<bean id="eventToDomainConverter" class="org.reaction.engine.persistence.converter.EventToDomainConverter" scope="singleton"/>
-	
 	<bean id="eventLifeToEntityConverter" class="org.reaction.engine.persistence.converter.EventLifeToEntityConverter" scope="singleton"/>
-	
 	<bean id="eventLifeToDomainConverter" class="org.reaction.engine.persistence.converter.EventLifeToDomainConverter" scope="singleton"/>
-
 	<bean id="taskToDomainConverter" class="org.reaction.engine.persistence.converter.TaskToDomainConverter" scope="singleton"/>
-
 	<bean id="workflowToDomainConverter" class="org.reaction.engine.persistence.converter.WorkflowToDomainConverter" scope="singleton"/>
-
+	<bean id="workflowToEntityConverter" class="org.reaction.engine.persistence.converter.WorkflowToEntityConverter" scope="singleton"/>
 	<bean id="commandsToBeExecutedToEntityConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityConverter" scope="singleton"/>
-	
 	<bean id="commandsToBeExecutedToDomainConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainConverter" scope="singleton"/>
-	
 	<bean id="systmToDomainConverter" class="org.reaction.engine.persistence.converter.SystmToDomainConverter" scope="singleton"/>
-	
-<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
-<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
-<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
-<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
-<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
-<!-- 	<bean id="" class="org.reaction.engine.persistence.converter." scope="singleton"/> -->
 
+	<!-- ************** commands ************** -->
+	<bean id="externalTaskCommand" class="org.reaction.engine.tasks.ExternalTaskCommand" scope="prototype">
+		<constructor-arg name="externalTask" value="" />
+	</bean>
+	<bean id="ifElseTaskCommand" class="org.reaction.engine.tasks.IfElseTaskCommand" scope="prototype">
+		<constructor-arg name="internalIfElseTask" value="" />
+	</bean>
+	<bean id="sleepingTaskCommand" class="org.reaction.engine.tasks.SleepingTaskCommand" scope="prototype">
+		<constructor-arg name="internalSleepingTask" value="" />
+	</bean>
+		
 </beans>

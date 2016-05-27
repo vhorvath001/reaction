@@ -6,8 +6,11 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.domain.Command;
 import org.reaction.common.domain.SuperCommand;
+import org.reaction.common.domain.Workflow;
 import org.reaction.engine.persistence.converter.TaskToDomainConverter;
+import org.reaction.engine.persistence.converter.WorkflowToEntityConverter;
 import org.reaction.engine.persistence.model.TaskEntity;
+import org.reaction.engine.persistence.model.WorkflowEntity;
 import org.reaction.engine.persistence.repository.TaskEntityRepository;
 import org.reaction.engine.persistence.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +24,8 @@ public class RepositoryTaskService implements TaskService {
 	private TaskEntityRepository taskEntityRepository;
 	@Autowired
 	private TaskToDomainConverter<TaskEntity, Command> taskToDomainConverter;
+	@Autowired
+	private WorkflowToEntityConverter<Workflow, WorkflowEntity> workflowToEntityConverter;
 	
 	
 	@Override
@@ -60,6 +65,15 @@ public class RepositoryTaskService implements TaskService {
 		List<TaskEntity> primaries = taskEntityRepository.findBySecondaryTaskEntityOrderByOrderAsc(taskEntity);
 		
 		return taskToDomainConverter.convertToList(primaries);
+	}
+
+
+	@Override
+	@Transactional
+	public SuperCommand getTopByWorkflowEntityOrderByOrderAsc(Workflow workflow) {
+		TaskEntity taskEntity = taskEntityRepository.findTopByWorkflowEntityOrderByOrderAsc( workflowToEntityConverter.convert(workflow) );
+		
+		return taskToDomainConverter.convert(taskEntity);
 	}
 
 }

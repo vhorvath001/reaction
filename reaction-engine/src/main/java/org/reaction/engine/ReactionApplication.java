@@ -10,7 +10,8 @@ import org.springframework.context.annotation.ImportResource;
 @Configuration
 @ComponentScan(basePackages = {"org.reaction.engine.collector.controller", 
 		                       "org.reaction.engine.persistence.service",
-		                       "org.reaction.engine.persistence.converter"})
+		                       "org.reaction.engine.persistence.converter",
+		                       "org.reaction.engine.service"})
 @EnableAutoConfiguration
 @ImportResource("classpath:applicationContext.xml")
 public class ReactionApplication {
@@ -29,9 +30,4 @@ public class ReactionApplication {
 	}
 
 
-//	@Bean
-//	@Scope("singleton")
-//	public ErrorSourceToDomainConverter<ErrorSourceEntity, ErrorSource> errorSourceToDomainConverter() {
-//		return new ErrorSourceToDomainConverter<>();
-//	}
 } 

@@ -17,10 +17,14 @@ public class EventToEntityConverter<A, B> implements SuperConverter<Event, Event
 		
 		EventEntity e = EventEntity.builder()
 								   .errorSourceEntity(errorSourceEntity)
-								   .host(d.getHost())
+								   .systmId(d.getSystmId())
 								   .id(d.getId())
 								   .identifier(d.getIdentifier())
 								   .logLevel(d.getLogLevel())
+							 	   .startDate(d.getStartDate())
+							 	   .endDate(d.getEndDate())
+							 	   .firstEventArrived(d.getFirstEventArrived())
+							 	   .successful(d.getSuccessful())								   
 								   .message(d.getMessage()).build();
 		return e;
 	}

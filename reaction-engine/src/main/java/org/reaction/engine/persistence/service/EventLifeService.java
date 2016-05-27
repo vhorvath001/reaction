@@ -1,5 +1,6 @@
 package org.reaction.engine.persistence.service;
 
+import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 
 public interface EventLifeService {
@@ -7,5 +8,9 @@ public interface EventLifeService {
 	public EventLife getEventLife(Long eventLifeId);
 	
 	public EventLife save(EventLife eventLife);
+
+	public EventLife getEventLifeByOrderAndEvent(Integer order, Event event);
+
+	public int getCountByEvent(Event latestEvent);
 	
 }

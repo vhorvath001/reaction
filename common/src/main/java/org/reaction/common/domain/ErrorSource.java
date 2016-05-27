@@ -12,7 +12,7 @@ public class ErrorSource {
 	
 	private Long id;
 	private String errorName;
-	private String message;
+	private String messagePattern;
 	private Workflow workflow;
 	private Systm system;
 	

@@ -1,8 +1,36 @@
 package org.reaction.engine.persistence.repository;
 
+
+import java.util.List;
+
 import org.reaction.engine.persistence.model.EventEntity;
+import org.reaction.engine.persistence.model.WorkflowEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 
 public interface EventEntityRepository extends JpaRepository<EventEntity, Long> {
 	
+	@Query(value = "SELECT ee " +
+	               "FROM EventEntity ee " +
+			       "WHERE ee.successful = true AND " +
+	               "ee.endDate in " +
+			       "(SELECT MAX(ee.endDate) " +
+                   "FROM EventEntity ee LEFT JOIN ee.errorSourceEntity ese " +
+			       "WHERE ese.workflowEntity = :workflowEntity AND " +
+                   "ee.successful = true AND " +
+			       "ee.endDate is not null)")
+	public List<EventEntity> findLatestFinishedEventEntityByWorkflow(@Param("workflowEntity") WorkflowEntity workflowEntity);
+	
+	
+	@Query(value = "SELECT ee " +
+                   "FROM EventEntity ee " +
+                   "WHERE ee.firstEventArrived in " +
+                   "(SELECT MAX(ee.firstEventArrived) " +
+                   "FROM EventEntity ee LEFT JOIN ee.errorSourceEntity ese " +
+                   "WHERE ese.workflowEntity = :workflowEntity AND " +
+                   "ee.firstEventArrived is not null)")
+	public List<EventEntity> findLatestEventEntityByWorkflow(@Param("workflowEntity") WorkflowEntity workflowEntity);
+
 }
