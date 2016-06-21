@@ -10,9 +10,7 @@ import java.util.Map;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.exception.ReactionRuntimeException;
 
-import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.Builder;
@@ -30,6 +28,7 @@ public class EventLife {
 	private Boolean extCommandSuccesful;
 	private EventStatusEnum eventStatus;
 	private String history;
+	private String errorMessage;
 	private Event event;
 	private SuperCommand task;
 

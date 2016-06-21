@@ -1,5 +1,7 @@
 package org.reaction.engine.service;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.Calendar;
 
 import org.reaction.common.contants.Constants;
@@ -9,6 +11,7 @@ import org.reaction.common.domain.EventLife;
 import org.reaction.common.exception.ReactionWorkflowException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +30,8 @@ public class DefaultEventMachineService implements EventMachineService {
 	private EventLifeService eventLifeService;
 	@Autowired
 	private WorkflowMachineService workflowMachineService;
+	@Autowired
+	private ErrorHandler errorHandler;
 	
 	
 	/*
@@ -53,24 +58,29 @@ public class DefaultEventMachineService implements EventMachineService {
 	public void processEvent(final Event event) throws ReactionWorkflowException {
 		LOGGER.debug("Starting the processEvent method. \n{}", event);
 		
-		// get the latest finished event (for START_SINGLE) and latest event (for START_MULTIPLE)
-		Event latestFinishedEvent = eventService.getLatestFinishedEventByWorkflow(event.getErrorSource().getWorkflow());
-		LOGGER.trace("latestFinishedEvent = {}", latestFinishedEvent);
-		Event latestEvent = eventService.getLatestEventByWorkflow(event.getErrorSource().getWorkflow());
-		LOGGER.trace("latestEvent = {}", latestEvent);
-		
-		// getting the status for the workflow start
-		Status status = getStatus(Status.THE_BEGINNING, event, latestEvent, latestFinishedEvent);
-		
-		// start the workflow
-		switch(status) {
-			case START_SINGLE: workflowMachineService.startIt(event);
-							   break;
-			case START_MULTIPLE: workflowMachineService.startIt(latestEvent);
-			   					 break;
-			case END_OF_PROCESSING: // doing nothing
-									break;
-			default: throw new ReactionWorkflowException("Unexpected status when starting the workflow: " + status.name());
+		try {
+			// get the latest finished event (for START_SINGLE) and latest event (for START_MULTIPLE)
+			Event latestFinishedEvent = eventService.getLatestFinishedEventByWorkflow(event.getErrorSource().getWorkflow());
+			LOGGER.trace("latestFinishedEvent = {}", latestFinishedEvent);
+			Event latestEvent = eventService.getLatestEventByWorkflow(event.getErrorSource().getWorkflow());
+			LOGGER.trace("latestEvent = {}", latestEvent);
+			
+			// getting the status for the workflow start
+			Status status = getStatus(Status.THE_BEGINNING, event, latestEvent, latestFinishedEvent);
+			
+			// start the workflow
+			switch(status) {
+				case START_SINGLE: workflowMachineService.startIt(event);
+								   break;
+				case START_MULTIPLE: workflowMachineService.startIt(latestEvent);
+				   					 break;
+				case END_OF_PROCESSING: // doing nothing
+										break;
+				default: throw new ReactionWorkflowException("Unexpected status when starting the workflow: " + status.name());
+			}
+		} catch(Throwable t) {
+			LOGGER.error("Error happened when processing the event!", t);
+			errorHandler.handleError(event, t);
 		}
 	}
 	
@@ -123,7 +133,8 @@ public class DefaultEventMachineService implements EventMachineService {
 		if (latestEvent == null) {
 			LOGGER.trace("There isn't latest event yet -> creating a new Event + EventLife record");
 			// creating a new Event + EventLife record
-			saveEventLife( saveEvent(event), 0);
+			//saveEventLife( saveEvent(event), 0);
+			saveEventLife( saveEvent(event));
 			return false;
 		} else {
 			// this exception is the n-times one in the given period
@@ -132,23 +143,26 @@ public class DefaultEventMachineService implements EventMachineService {
 			if ( Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis() < (latestEvent.getErrorSource().getWorkflow().getMultipleEventsTimeframe() * 1000) ) {
 				LOGGER.trace("The event is in the given period.");
 				//    check if it is the n-times one
-				int cnt = eventLifeService.getCountByEvent(latestEvent);
+				int cnt = eventLifeService.getCountByEventWhereStatusIsWaitingForOthers(latestEvent);
 				int multipleEventsCnt = latestEvent.getErrorSource().getWorkflow().getMultipleEventsCnt();
 				LOGGER.trace("The count of the eventLife records (without the current one) is {} and the count needed to start the workflow is {}.", cnt, multipleEventsCnt);
 				if (cnt == multipleEventsCnt - 1) {
 					// inserting an EventLife record with WAITING_FOR_OTHERS status
-					saveEventLife(latestEvent, cnt);
+					//saveEventLife(latestEvent, cnt);
+					saveEventLife(latestEvent);
 					return true;
 				} else if (cnt > multipleEventsCnt - 1) {
 					LOGGER.trace("The latest stored Event has all the necessary EventLife records to start the workflow (likely it has started already) so new Event and EventLife (with WAITING_FOR_OTHERS status) records have to be stored.");
 					// creating a new Event + EventLife record with WAITING_FOR_OTHERS status
 					Event savedEvent = saveEvent(event);
-					saveEventLife(savedEvent , 0);
+					//saveEventLife(savedEvent , 0);
+					saveEventLife(savedEvent);
 					return false;
 				} else /*if (cnt < multipleEventsCnt - 1)*/ {
 					LOGGER.trace("We don't have necessary EventLife records to start the workflow, inserting a new EventLife (with WAITING_FOR_OTHERS status) record.");
 					// inserting an EventLife record with WAITING_FOR_OTHERS status
-					saveEventLife(latestEvent, cnt);
+					//saveEventLife(latestEvent, cnt);
+					saveEventLife(latestEvent);
 					return false;
 				}
 			} else {
@@ -156,21 +170,22 @@ public class DefaultEventMachineService implements EventMachineService {
 				// the event has arrived too late so it cannot be used for the latest event (i.e. cannot be inserted it as a WAITING_FOR_OTHERS EventLife)
 				// however it doesn't mean that we have to leave it to be lost => creating a new Event record and EventLife entity with WAITING_FOR_OTHERS status
 				Event savedEvent = saveEvent(event);
-				saveEventLife( savedEvent, 0);
+				//saveEventLife( savedEvent, 0);
+				saveEventLife( savedEvent);
 				return false;
 			}
 		}
 	}
 
 
-	private EventLife saveEventLife(Event event, int order) {
+	private EventLife saveEventLife(Event event) {
 		// storing an eventLife
 		Calendar now = Calendar.getInstance();
 		EventLife eventLife = EventLife.builder()
 									   .date(now)
 									   .event(event)
 									   .eventStatus(EventStatusEnum.WAITING_FOR_OTHERS)
-									   .order(order).build();
+									   .order(-1).build();
 		EventLife savedEventLife = eventLifeService.save( eventLife );
 		LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
 		return savedEventLife;
@@ -180,12 +195,6 @@ public class DefaultEventMachineService implements EventMachineService {
 	private Event saveEvent(Event event) {
 		// storing an event
 		Calendar now = Calendar.getInstance();
-//		Event newEvent = Event.builder()
-//							  .errorSource(event.getErrorSource())
-//							  .firstEventArrived(now)
-//							  .logLevel(event.getLogLevel())
-//							  .message(event.getMessage())
-//							  .systmId(event.getSystmId()).build();
 		event.setFirstEventArrived(now);
 		Event savedNewEvent = eventService.save(event);
 		LOGGER.debug("The following Event is saved: \n{}", savedNewEvent);

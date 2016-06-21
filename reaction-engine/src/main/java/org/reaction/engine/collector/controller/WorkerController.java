@@ -24,6 +24,7 @@ import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
+import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +53,8 @@ public class WorkerController extends ParentController {
 	private SystmService systmService;
 	@Autowired
 	private EventMachineService eventMachineService;
+	@Autowired
+	private ErrorHandler errorHandler;	
 	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = "application/json")
@@ -76,7 +79,6 @@ public class WorkerController extends ParentController {
 		// process the event -> start a workflow or ignore the event
 		if (errorSource != null) {
 			LOGGER.debug("I have found the following ErrorSource for the event: \n{}", errorSource);
-			// TODO start the processEvent(...) in a different thread
 			event.setErrorSource(errorSource);
 			eventMachineService.processEvent(event);
 		} else {
@@ -122,42 +124,53 @@ public class WorkerController extends ParentController {
 	}
 	
 	
-	// the external tasks are executed asynchronously -> the worker can send the result of the external task via this endpoint
+	// the external tasks are executed asynchronously -> the worker can send back the result of the external task via this endpoint
 	@RequestMapping(value = "/commandResult", method = RequestMethod.POST, consumes = "application/json")
 	public @ResponseBody String setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionWorkflowException {
 		LOGGER.info("A command result has arrived! \n{}", commandResult);
-		// get the date from the req and retrieve the EventLife
-		Long eventLifeId = Long.valueOf(commandResult.get("eventLifeId"));
-		String result = commandResult.get("result");
-		String successful = commandResult.get("successful");
-		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
-		// adding the current state to the history
-		Map<String, Object> historyRec = new HashMap<>();
-		historyRec.put("date", eventLife.getDate());
-		historyRec.put("eventStatus", eventLife.getEventStatus());
-		List<Map<String, Object>> historyMap = eventLife.historyToMap();
-		historyMap.add(historyRec);
-		// save the result of the command and update the status of EventLife record
-		eventLife.setResult(result);
-		eventLife.setDate(Calendar.getInstance());
-		eventLife.setExtCommandSuccesful(successful.toUpperCase().equals("TRUE"));
-		eventLife.setEventStatus(EventStatusEnum.FINISHED);
-		eventLife.setHistory(eventLife.historyToString(historyMap));
-		eventLifeService.save(eventLife);
-		// call the next() method of the current Command if successful
-		if (eventLife.getExtCommandSuccesful()) {
-			LOGGER.debug("The command was executed successfully so calling the next command.");
-			eventLife.getTask().setEventLife(eventLife);
-			eventLife.getTask().next(null);
-		} else {
-			LOGGER.info("The command WASN'T executed successfully so I terminated the workflow.");
-			// TODO notify somebody??
+		EventLife eventLife = null;
+		try {
+			// get the date from the req and retrieve the EventLife
+			Long eventLifeId = Long.valueOf(commandResult.get("eventLifeId"));
+			String result = commandResult.get("result");
+			String successful = commandResult.get("successful");
+			eventLife = eventLifeService.getEventLife(eventLifeId);
+			// adding the current state to the history
+			Map<String, Object> historyRec = new HashMap<>();
+			historyRec.put("date", eventLife.getDate());
+			historyRec.put("eventStatus", eventLife.getEventStatus());
+			List<Map<String, Object>> historyMap = eventLife.historyToMap();
+			historyMap.add(historyRec);
+			// save the result of the command and update the status of EventLife record
+			eventLife.setResult(result);
+			eventLife.setDate(Calendar.getInstance());
+			eventLife.setExtCommandSuccesful(successful.toUpperCase().equals("TRUE"));
+			eventLife.setEventStatus(EventStatusEnum.FINISHED);
+			eventLife.setHistory(eventLife.historyToString(historyMap));
+			eventLifeService.save(eventLife);
+			// call the next() method of the current Command if successful
+			if (eventLife.getExtCommandSuccesful()) {
+				LOGGER.debug("The command was executed successfully so calling the next command.");
+				eventLife.getTask().setEventLife(eventLife);
+				eventLife.getTask().next(null);
+			} else {
+				LOGGER.warn("The command WASN'T executed successfully so I terminated the workflow.");
+				// TODO notify somebody??
+			}
+			return OK;
+		} catch(Throwable t) {
+			LOGGER.error("Error happened when processing the event!", t);
+			if (eventLife != null) {
+				errorHandler.handleError(eventLife.getEvent(), t);
+			} else {
+				LOGGER.error("The event cannot be retrieved from the database so the error won't be attached to the any of the events!", t);
+			}
+			return ERROR;
 		}
-		return OK;
 	}
 	
 	
-	// it is called be the worker every 1-10 mins to refresh its cache 
+	// it is called by the worker every 1-10 mins to refresh its cache 
 	@RequestMapping(value = "/systemRefresh/{host}", method = RequestMethod.GET)
 	public @ResponseBody List<Systm> refreshSystem(@PathVariable String host) {
 		LOGGER.info("A host {} wants to refresh its systm cache.", host);

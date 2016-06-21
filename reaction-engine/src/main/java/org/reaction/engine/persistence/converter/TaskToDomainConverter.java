@@ -6,12 +6,10 @@ import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.domain.Workflow;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
-import org.reaction.common.domain.task.InternalSleepingTask;
 import org.reaction.engine.persistence.model.TaskEntity;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.reaction.engine.tasks.IfElseTaskCommand;
-import org.reaction.engine.tasks.SleepingTaskCommand;
 import org.reaction.engine.tasks.SuperNextCommand;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -66,17 +64,6 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 internalIfElseTask.setIfValue(t.getIfValue());
                 internalIfElseTask.setIfOperation(t.getIfOperation());
 				command = (IfElseTaskCommand) context.getBean("ifElseTaskCommand", internalIfElseTask);
-				break;
-			case SLEEPING:
-				InternalSleepingTask internalSleepingTask = InternalSleepingTask.builder()
-                                                                                .ms(t.getSleepingTime()).build();
-                internalSleepingTask.setId(t.getId());
-                internalSleepingTask.setOrder(t.getOrder());
-                internalSleepingTask.setWorkflow(workflow);
-                internalSleepingTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());
-                internalSleepingTask.setSecondaryTaskId(t.getSecondaryTaskEntity() == null ? null : t.getSecondaryTaskEntity().getId());
-                internalSleepingTask.setMs(t.getSleepingTime());
-				command = (SleepingTaskCommand) context.getBean("sleepingTaskCommand", internalSleepingTask);
 				break;
 		}
 		return command;

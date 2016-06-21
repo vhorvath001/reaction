@@ -58,6 +58,26 @@ public class SystmEntity {
 	@Column(name = "LOG_LEVEL")
 	@Enumerated(EnumType.STRING)
 	private LogLevelEnum logLevel;
+	
+	/*
+	 * Storing the maintenance window in JSON
+			{ "Sun": "14:00-04:00",
+			  "Mon": "23:00-04:00",
+			  "Tue": "23:00-04:00",
+			  "Wed": "23:00-04:00",
+			  "Thu": "23:00-04:00",
+			  "Fri": "23:00-04:00",
+			  "Sat": "20:00-04:00" }
+		In this example the Mon is missing (it is covered at Sun) and Sat has 2 periods
+			{ "Sun": "14:00-04:00",
+			  "Tue": "01:00-04:00",
+			  "Wed": "01:00-04:00",
+			  "Thu": "01:00-04:00",
+			  "Fri": "01:00-04:00",
+			  "Sat": ["01:00-04:00", "20:00-04:00"] }
+  	 */
+	@Column(name = "MAINTENANCE_WINDOW")
+	private String maintenanceWindow;
 
 	// a hierarchy can be built (e.g. Melius is the highest level -> SYSTEM) and it has 4 servers (SERVER)
 	@ManyToOne(fetch = FetchType.LAZY)
@@ -134,6 +154,14 @@ public class SystmEntity {
 
 	public void setLogHeaderPattern(String logHeaderPattern) {
 		this.logHeaderPattern = logHeaderPattern;
+	}
+
+	public String getMaintenanceWindow() {
+		return maintenanceWindow;
+	}
+
+	public void setMaintenanceWindow(String maintenanceWindow) {
+		this.maintenanceWindow = maintenanceWindow;
 	}
 
 	

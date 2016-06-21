@@ -56,26 +56,4 @@ public class RepositorySystmService implements SystmService {
 	}
 
 
-	public static void main(String[] args) {
-		SystmEntity melius = SystmEntity.builder()
-						.name("Melius")
-						.type(SystemTypeEnum.APPLICATION).build();
-		SystmEntity soa_server1 = SystmEntity.builder()
-				.name("soa_server1")
-				.type(SystemTypeEnum.GROUP)
-				.parent(melius)
-				.host("ormlprap60").build();
-		SystmEntity outFile = SystmEntity.builder()
-				.name("out file")
-				.parent(soa_server1)
-				.type(SystemTypeEnum.LOG_FILE).build();
-		SystmEntity logFile = SystmEntity.builder()
-				.name("log file")
-				.parent(soa_server1)
-				.type(SystemTypeEnum.LOG_FILE).build();
-		
-		List<SystmEntity> a = new RepositorySystmService().dig(Arrays.asList(soa_server1));
-		System.out.println(a);
-	}
-	
 }

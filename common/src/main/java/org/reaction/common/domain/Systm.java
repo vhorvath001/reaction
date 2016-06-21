@@ -22,6 +22,7 @@ public class Systm {
 	private String description;
 	private SystemTypeEnum type;
 	private LogLevelEnum logLevel;
+	private MaintenanceWindow maintenanceWindow;
 	private Systm parent;
 	
 }

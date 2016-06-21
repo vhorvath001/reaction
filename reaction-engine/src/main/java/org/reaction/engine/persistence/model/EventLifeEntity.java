@@ -56,6 +56,9 @@ public class EventLifeEntity {
 	@Column(name = "HISTORY")
 	private String history;
 	
+	@Column(name = "ERROR_MESSAGE")
+	private String errorMessage;
+	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EVENT_ID")
 	private EventEntity eventEntity;
@@ -135,6 +138,14 @@ public class EventLifeEntity {
 
 	public void setHistory(String history) {
 		this.history = history;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
 	}
 
 

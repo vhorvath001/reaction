@@ -1,6 +1,7 @@
 package org.reaction.engine.persistence.converter;
 
 
+import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.common.domain.Systm;
 import org.reaction.engine.persistence.model.SystmEntity;
 
@@ -23,6 +24,7 @@ public class SystmToDomainConverter<A, B> implements SuperConverter<SystmEntity,
                               .parent(convert(e.getParent()))
                               .logLevel(e.getLogLevel())
                               .logHeaderPattern(e.getLogHeaderPattern())
+                              .maintenanceWindow(new MaintenanceWindow(e.getMaintenanceWindow()))
                               .type(e.getType()).build();
 		return system;
 	}

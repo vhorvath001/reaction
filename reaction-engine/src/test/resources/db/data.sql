@@ -37,25 +37,19 @@ insert into ERROR_SOURCE (ID, ERROR_NAME, MESSAGE_PATTERN, WORKFLOW_ID, SYSTM_ID
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
 	values (       0, 0,     'df -kh',                                  'ormlprap60', 'EXTERNAL',    null,          null,           null,     1,            null,             null);
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       1, 1,     null,                                      null,         'IF_ELSE',     null,          'GREATER_THAN','90',     1,            null,             null);
+	values (       1, 1,     null,                                      null,         'IF_ELSE',     null,          'GREATER_THAN','90',      1,            null,             null);
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       2, 0,     'rm *',                                    'ormlprap60', 'EXTERNAL',    null,          null,         null,     null,         1,                null);
+	values (       2, 0,     'rm *',                                    'ormlprap60', 'EXTERNAL',    null,          null,         null,     null,              1,             null);
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       3, 1,     null,                                      null,         'SLEEPING',    5000,          null,         null,     null,         1,                null);
+	values (       3, 1,     'restart.sh',                              'ormlprap60', 'EXTERNAL',    null,          null,         null,     null,              1,             null);
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       4, 2,     'restart.sh',                              'ormlprap60', 'EXTERNAL',    null,          null,         null,     null,         1,                null);
+	values (       4, 0,     'df -kh',                                  'ormlprap60', 'EXTERNAL',    null,          null,         null,     null,           null,                1);
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       5, 0,     'df -kh',                                  'ormlprap60', 'EXTERNAL',    null,          null,         null,     null,         null,             1);
+	values (       5, 1,     null,                                      null,         'IF_ELSE',     null,        'LESS_THAN_OR_EQUAL_TO','50',    null,    null,                1);
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       6, 1,     null,                                      null,         'IF_ELSE',     null,        'LESS_THAN_OR_EQUAL_TO','50',    null,           null,                1);
+	values (       6, 1,     'send_sms.sh',                             'sms-g-net', 'EXTERNAL',    null,          null,         null,     null,               5,             null);
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       7, 0,     null,                                      null,         'SLEEPING',    6000,                 null,     null,     null,               6,                null);
-insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       8, 1,     'send_sms.sh',                             'sms-g-net', 'EXTERNAL',    null,          null,         null,     null,         6,                null);
-insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (       9, 2,     null,                                      null,         'SLEEPING',    4000,          null,         null,     1,            null,             null);
-insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
-	values (      10, 3,     'send_mail.sh',                            'mail-group',  'EXTERNAL',    null,          null,         null,     1,            null,             null);
+	values (       7, 2,     'send_mail.sh',                            'mail-group',  'EXTERNAL',    null,          null,         null,     1,             null,             null);
 	
 insert into TASK (ID, ORDR, COMMAND,                                    HOST,        INTERNAL_TASK, SLEEPING_TIME, IF_OPERATION, IF_VALUE, WORKFLOW_ID, PRIMARY_TASK_ID, SECONDARY_TASK_ID)
 	values (      11, 0,     'restart.sh',                              'ormlprap60', 'EXTERNAL',            null,         null,     null,           2,            null,              null);

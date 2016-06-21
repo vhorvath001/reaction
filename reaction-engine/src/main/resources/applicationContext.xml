@@ -30,8 +30,22 @@
 	<bean id="ifElseTaskCommand" class="org.reaction.engine.tasks.IfElseTaskCommand" scope="prototype">
 		<constructor-arg name="internalIfElseTask" value="" />
 	</bean>
-	<bean id="sleepingTaskCommand" class="org.reaction.engine.tasks.SleepingTaskCommand" scope="prototype">
-		<constructor-arg name="internalSleepingTask" value="" />
-	</bean>
-		
+	
+	<!-- ************** others ************** -->
+	<bean id="defaultErrorHandler" class="org.reaction.engine.utils.DefaultErrorHandler" scope="singleton"/>
+	
+	<!-- ************** scheduling ************** -->
+	<!-- taskexecutor for Weblogic/Websphere -->
+	<bean id="timerManagerTaskScheduler" class="org.springframework.scheduling.commonj.TimerManagerTaskScheduler" scope="singleton">
+    	<property name="timerManagerName" value="java:comp/env/tm/ReactionTimerManager"/>
+	</bean> 
+    <!-- taskexecutor for Tomcat -->
+    <bean id="threadPoolTaskScheduler" class="org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler">
+    	<property name="poolSize" value="10" />
+     	<property name="waitForTasksToCompleteOnShutdown" value="true" />
+     	<property name="rejectedExecutionHandler">
+        	<bean class="java.util.concurrent.ThreadPoolExecutor$CallerRunsPolicy"/>
+        </property>
+    </bean>
+    
 </beans>

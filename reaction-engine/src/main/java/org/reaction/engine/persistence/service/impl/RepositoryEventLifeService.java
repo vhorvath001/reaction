@@ -2,6 +2,7 @@ package org.reaction.engine.persistence.service.impl;
 
 import javax.transaction.Transactional;
 
+import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.engine.persistence.converter.EventLifeToDomainConverter;
@@ -60,9 +61,9 @@ public class RepositoryEventLifeService implements EventLifeService {
 
 	@Override
 	@Transactional
-	public int getCountByEvent(Event latestEvent) {
+	public int getCountByEventWhereStatusIsWaitingForOthers(Event latestEvent) {
 		EventEntity latestEventEntity = eventToEntityConverter.convert(latestEvent);
-		return eventLifeEntityRepository.countByEventEntity(latestEventEntity);
+		return eventLifeEntityRepository.countByEventEntityAndEventStatus(latestEventEntity, EventStatusEnum.WAITING_FOR_OTHERS);
 	}
 
 

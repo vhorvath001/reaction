@@ -11,6 +11,6 @@ public interface EventLifeService {
 
 	public EventLife getEventLifeByOrderAndEvent(Integer order, Event event);
 
-	public int getCountByEvent(Event latestEvent);
+	public int getCountByEventWhereStatusIsWaitingForOthers(Event latestEvent);
 	
 }

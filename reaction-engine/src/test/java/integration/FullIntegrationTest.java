@@ -3,11 +3,12 @@ package integration;
 import static com.jayway.restassured.RestAssured.get;
 import static com.jayway.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
-import org.hsqldb.util.DatabaseManagerSwing;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -61,13 +62,20 @@ public class FullIntegrationTest {
 	private JdbcTemplate jdbcTemplate;	
 	
 	
+	@PostConstruct
+	public void startDBManager() {
+			
+		// hsqldb
+		// the following is working DO NOT REMOVE IT! it might be needed for debugging
+//		System.setProperty("java.awt.headless", "false");
+//		DatabaseManagerSwing.main(new String[] { "--url", "jdbc:hsqldb:mem:testdb", "--user", "sa", "--password", "" });
+	}
+
+	
 	@Before
     public void setUp() {
 		RestAssured.port = port;
-		
-//		org.hsqldb.util.DatabaseManagerSwing.main(new String[] {
-//				  "--url",  "jdbc:hsqldb:mem:testdb", "--noexit"
-//				});
+		System.out.println("\n\n\n\n*************************************************************************\n\n\n\n");
 	}
 	
 	
@@ -77,39 +85,22 @@ id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERA
 0           0               df -kh            A                                                               0
 1           1                                                           >                   90%               0
 2           1.0             rm *              A                                                                                    1
-3           1.1                                         3600                                                                       1
-4           1.2             restart.sh        A                                                                                    1
+4           1.1             restart.sh        A                                                                                    1
 5           1.0             df -kh            A                                                                                                        1
 6           1.1                                                         >                   50%                                                        1
-7           1.1.0                                       60                                                                         6
-8           1.1.1           send_sms.sh       A                                                                                    6
-9           2                                           600                                                   0
-10          3               send_mail.sh      A                                                               0
+8           1.1.0           send_sms.sh       A                                                                                    6
+10          2               send_mail.sh      A                                                               0
 
 0.external
 1.if
     1.0.external
-    1.1.sleeping
-    1.2.external
+    1.1.external
   else
     1.0.external
     1.1.if
-        1.1.0.sleeping
-        1.1.1.external
-2.sleeping
-3.external	
- */
-	
-	
-	@PostConstruct
-	public void startDBManager() {
-			
-		//hsqldb
-//		System.setProperty("java.awt.headless", "false");
-//		DatabaseManagerSwing.main(new String[] { "--url", "jdbc:hsqldb:mem:testdb", "--user", "sa", "--password", "" });
-	}
-	
-	
+        1.1.0.external
+2.external	
+ */	
 	@Test
 	// workflow = 1; one event is needed but the workflow is pretty sophisticated
 	public void testFullProcess_successful_oneEventIsNeeded() throws InterruptedException, SQLException, JsonParseException, JsonMappingException, IOException {
@@ -167,8 +158,7 @@ id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERA
 		ObjectMapper mapper = new ObjectMapper();
 		List<Map<String, Object>> eventLifes = jdbcTemplate.queryForList("select * from EVENT_LIFE");
 		
-		//System.out.println("\n\n\n\n"+eventLifes+"\n\n\n\n");
-		assertEquals(7, eventLifes.size());
+		assertEquals(5, eventLifes.size());
 		
 		List<Map<String,?>> histories = mapper.readValue(eventLifes.get(0).get("HISTORY").toString(), new TypeReference<List<Map<String,?>>>(){});
 		assertEquals(true, eventLifes.get(0).get("EXT_COMMAND_SUCCESSFUL"));
@@ -176,16 +166,15 @@ id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERA
 		assertEquals(3, histories.size());
 		assertEquals("EXECUTION_STARTED", histories.get(2).get("eventStatus"));
 		
-		histories = mapper.readValue(eventLifes.get(6).get("HISTORY").toString(), new TypeReference<List<Map<String,?>>>(){});
-		assertEquals(true, eventLifes.get(6).get("EXT_COMMAND_SUCCESSFUL"));
-		assertEquals("", eventLifes.get(6).get("RESULT"));
+		histories = mapper.readValue(eventLifes.get(4).get("HISTORY").toString(), new TypeReference<List<Map<String,?>>>(){});
+		assertEquals(true, eventLifes.get(4).get("EXT_COMMAND_SUCCESSFUL"));
+		assertEquals("", eventLifes.get(4).get("RESULT"));
 		assertEquals(3, histories.size());
 		assertEquals("EXECUTION_STARTED", histories.get(2).get("eventStatus"));
 		
 		// 		EVENT
 		List<Map<String, Object>> events = jdbcTemplate.queryForList("select * from EVENT");
 		
-		//System.out.println("\n\n\n\n"+events+"\n\n\n\n");
 		assertEquals(1, events.size());
 		assertEquals(true, events.get(0).get("SUCCESSFUL"));
 		assertEquals("ERROR", events.get(0).get("LOG_LEVEL"));
@@ -256,7 +245,6 @@ id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERA
 		// 		EVENT
 		List<Map<String, Object>> events = jdbcTemplate.queryForList("select * from EVENT");
 		
-		System.out.println("\n\n\n\n"+events+"\n\n\n\n");
 		assertEquals(1, events.size());
 		assertEquals(true, events.get(0).get("SUCCESSFUL"));
 		assertEquals("ERROR", events.get(0).get("LOG_LEVEL"));
@@ -286,6 +274,12 @@ id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERA
 	}
 
 
+	@After
+	public void tearDown() {
+		jdbcTemplate.execute("TRUNCATE SCHEMA PUBLIC RESTART IDENTITY AND COMMIT NO CHECK");
+	}
+	
+	
 	private Response checkCommand(String host) {
 		Response response = get("/worker/command/"+host);
 		response.then()

@@ -1,3 +1,21 @@
+
+- being able to schedule to run workflows or to run a workflow later in the maintenance window
+  Spring: http://docs.spring.io/spring/docs/current/spring-framework-reference/html/scheduling.html
+	a. Weblogic: commonj.timer (http://stackoverflow.com/questions/13640700/start-thread-on-server-startup-in-weblogic-using-spring,
+	                            https://docs.oracle.com/cd/E12839_01/web.1111/e13733/toc.htm#COMMJ109, 
+	                            http://www.dba-oracle.com/t_weblogic_cluster_timer.htm, 
+	                            non-cluster: http://biemond.blogspot.co.uk/2009/09/job-scheduling-in-weblogic.html, 
+	                            cluster: http://prsync.com/oracle/a-simple-job-scheduler-example---weblogic-server-clustered-timer-3557/)
+	b. Websphere: commonj.timer (http://stackoverflow.com/questions/8930098/spring-commonj-workmanager-in-websphere)
+	c. JBoss (different implementations for different JBoss versions (+Wildfly) ???)
+	    As of JBoss/WildFly 8, a DefaultManagedTaskExecutor may be used, following JSR-236 support in Java EE 7.
+		* JBoss6: org.jboss.varia.scheduler.Scheduler - http://middlewaremagic.com/jboss/?p=320, http://kveeresham.blogspot.co.uk/2013/03/scheduling-in-jboss.html
+		* JBoss7: org.jboss.varia.scheduler.Schedule is no longer supported. (EJB @Schedule could be used but I don't want to use any EJB stuff)
+					created a stackoverflow question
+		* Wildfly: created a stackoverflow question
+	d. Tomcat: I think I need the following: http://stackoverflow.com/questions/11050186/tomcat-6-thread-pool-for-asynchronous-processing
+		http://stackoverflow.com/questions/12815614/shutdown-executorservice-gracefully-in-webapp
+
 - cache with @Cacheable
 
 - maintenance window for each system -> the server cannot be restarted/... right away if a maintenance window is set -> only to store this wish in a table and scheduled it for that time (e.g. using a dedicated thread that runs forever and polls this table)
@@ -9,8 +27,6 @@
 - what if the execution of external command lasts for 4 hours instead of 20 mins? -> timeout
 
 - being able to set the number of the occurences of the same exception before starting the workflow (e.g. in Melius the NullpointerException has to occur more than one time before the restart)
-
-- being able to schedule to run workflows
 
 - security: authentication and encrypted messages
 
