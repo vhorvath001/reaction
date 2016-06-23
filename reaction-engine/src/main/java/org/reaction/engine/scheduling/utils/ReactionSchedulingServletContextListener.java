@@ -12,7 +12,7 @@ public class ReactionSchedulingServletContextListener implements ServletContextL
 
 	
 	@Autowired 
-	ThreadPoolTaskScheduler scheduler;
+	private ThreadPoolTaskScheduler scheduler;
 	
 	@Override
 	public void contextInitialized(ServletContextEvent sce) {
@@ -20,7 +20,9 @@ public class ReactionSchedulingServletContextListener implements ServletContextL
 
 	@Override
 	public void contextDestroyed(ServletContextEvent sce) {
-		scheduler.shutdown();
+		if (scheduler != null) {
+			scheduler.shutdown();
+		}
 		//scheduler.setAwaitTerminationSeconds(awaitTerminationSeconds);
 	}
 

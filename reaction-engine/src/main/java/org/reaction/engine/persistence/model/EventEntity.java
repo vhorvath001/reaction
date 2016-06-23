@@ -16,6 +16,7 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
+import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.contants.LogLevelEnum;
 
 import lombok.AllArgsConstructor;
@@ -42,6 +43,10 @@ public class EventEntity {
 	@Enumerated(EnumType.STRING)
 	private LogLevelEnum logLevel;
 	
+	@Column(name = "EVENT_TYPE")
+	@Enumerated(EnumType.STRING)
+	private EventTypeEnum eventType;
+
 	@Column(name = "MESSAGE")
 	private String message;
 	
@@ -64,10 +69,24 @@ public class EventEntity {
 
 	@Column(name = "SUCCESSFUL")
 	private Boolean successful;
+	
+	// set a reason why the workflow is started manually
+	// no meaning for INITIATED_BY_LOG events
+	@Column(name = "REASON")
+	private String reason;
 
+	// it will have value only at START_MANUALLY events
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "WORKFLOW_ID")
+	private WorkflowEntity workflowEntity;
+	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "ERROR_SOURCE_ID")
 	private ErrorSourceEntity errorSourceEntity;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "SCHEDULED_EVENT_ID")
+	private ScheduledEventEntity scheduledEventEntity;
 	
 	
 	public Long getId() {
@@ -150,5 +169,36 @@ public class EventEntity {
 		this.firstEventArrived = firstEventArrived;
 	}
 
+	public EventTypeEnum getEventType() {
+		return eventType;
+	}
+
+	public void setEventType(EventTypeEnum eventType) {
+		this.eventType = eventType;
+	}
+
+	public WorkflowEntity getWorkflowEntity() {
+		return workflowEntity;
+	}
+
+	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
+		this.workflowEntity = workflowEntity;
+	}
+
+	public String getReason() {
+		return reason;
+	}
+
+	public void setReason(String reason) {
+		this.reason = reason;
+	}
+
+	public ScheduledEventEntity getScheduledEventEntity() {
+		return scheduledEventEntity;
+	}
+
+	public void setScheduledEventEntity(ScheduledEventEntity scheduledEventEntity) {
+		this.scheduledEventEntity = scheduledEventEntity;
+	}
 	
 }

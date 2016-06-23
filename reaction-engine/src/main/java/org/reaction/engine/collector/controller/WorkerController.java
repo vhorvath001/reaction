@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.reaction.common.contants.EventStatusEnum;
+import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.ErrorSource;
@@ -74,6 +75,7 @@ public class WorkerController extends ParentController {
 				           .logLevel(logLevel )
 				           .identifier(UUID.randomUUID().toString())
 				           .systmId(systmId)
+				           .eventType(EventTypeEnum.INITIATED_BY_LOG)
 				           .message(message).build();
 		ErrorSource errorSource = errorSourceService.search(event);
 		// process the event -> start a workflow or ignore the event
@@ -125,6 +127,7 @@ public class WorkerController extends ParentController {
 	
 	
 	// the external tasks are executed asynchronously -> the worker can send back the result of the external task via this endpoint
+	// TODO using PUT instead of POST!!!! this call has to be made to be idempotent!!!!
 	@RequestMapping(value = "/commandResult", method = RequestMethod.POST, consumes = "application/json")
 	public @ResponseBody String setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionWorkflowException {
 		LOGGER.info("A command result has arrived! \n{}", commandResult);

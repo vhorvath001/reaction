@@ -5,6 +5,7 @@ import java.util.Calendar;
 import javax.transaction.Transactional;
 
 import org.reaction.common.contants.EventStatusEnum;
+import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ScheduledTask;
@@ -15,6 +16,7 @@ import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledTaskService;
 import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.scheduling.Scheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,13 +36,15 @@ public class DefaultWorkflowMachineService implements WorkflowMachineService {
 	private TaskService taskService;
 	@Autowired
 	private ScheduledTaskService scheduledTaskService;
+	@Autowired
+	private Scheduler scheduler;
 
 	
 	@Override
 	@Transactional
 	public void startIt(Event event) throws ReactionWorkflowException {
 		// checking if maintenance window is set for the system and if we are in this window
-		if (event.getErrorSource().getSystem().getMaintenanceWindow().isInMaintenanceWindow()) {
+		if (event.getErrorSource().getSystem().getMaintenanceWindow().isInMaintenanceWindow() || event.getEventType().equals(EventTypeEnum.START_MANUALLY)) {
 			LOGGER.info("A workflow will be started for \n{}.", event);
 			// storing an EventEntity
 			Calendar now = Calendar.getInstance();
@@ -72,15 +76,18 @@ public class DefaultWorkflowMachineService implements WorkflowMachineService {
 		}
 		// the workflow cannot be started now but schedule it to run in the next maintenance window
 		else {
-			// storing the workflow into the DB
+			// storing the event
+			Event savedEvent = eventService.save(event);
+			
+			// storing the ScheduledTask to the DB
 			Calendar next = event.getErrorSource().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
 			ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
 																 .isStarted(false)
-																 .event(event).build();
+																 .event(savedEvent).build();
 			ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
 			
 			// scheduling it to run in the maintenance window
-			// TODO
+			scheduler.schedule(storedScheduledTask);
 		}
 		
 	}

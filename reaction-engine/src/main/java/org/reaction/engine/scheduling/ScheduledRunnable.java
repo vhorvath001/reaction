@@ -1,16 +1,22 @@
-package org.reaction.engine.scheduling.utils;
+package org.reaction.engine.scheduling;
+
+import java.util.Calendar;
+import java.util.UUID;
 
 import javax.transaction.Transactional;
 
+import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledTask;
-import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.ScheduledTaskService;
 import org.reaction.engine.service.WorkflowMachineService;
 import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.support.CronSequenceGenerator;
 
 public class ScheduledRunnable implements Runnable {
 
@@ -24,6 +30,10 @@ public class ScheduledRunnable implements Runnable {
 	private ScheduledTaskService scheduledTaskService;
 	@Autowired
 	private ErrorHandler errorHandler;
+	@Autowired
+	private EventService eventService;
+	@Autowired
+	private ScheduledEventService scheduledEventService;
 	
 	
 	public ScheduledRunnable(ScheduledTask scheduledTask) {
@@ -45,6 +55,26 @@ public class ScheduledRunnable implements Runnable {
 			// updating the isStarted of ScheduledTask to true
 			scheduledTask.setIsStarted(true);
 			scheduledTaskService.save(scheduledTask);
+			
+			// if the event is a SCHEDULED event then a new record has to be inserted to the ScheduledTask with the next date
+			// creating an Event and store it
+			Event event = Event.builder()
+							   .identifier(UUID.randomUUID().toString())
+							   .eventType(EventTypeEnum.SCHEDULED)
+							   .workflow(scheduledTask.getEvent().getWorkflow())
+							   .scheduledEvent(scheduledTask.getEvent().getScheduledEvent()).build();
+			Event savedEvent = eventService.save(event);
+			LOGGER.debug("The following Event is saved: \n{}", savedEvent);
+
+			// storing the workflow into the DB
+			CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledTask.getEvent().getScheduledEvent().getCronExpression());
+			Calendar next = Calendar.getInstance();
+			next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));
+			ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
+																 .isStarted(false)
+																 .event(savedEvent).build();
+			ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
+			LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
 			
 			// start the workflow
 			workflowMachineService.startIt(scheduledTask.getEvent());

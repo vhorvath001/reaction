@@ -8,28 +8,54 @@
 	                            cluster: http://prsync.com/oracle/a-simple-job-scheduler-example---weblogic-server-clustered-timer-3557/)
 	b. Websphere: commonj.timer (http://stackoverflow.com/questions/8930098/spring-commonj-workmanager-in-websphere)
 	c. JBoss (different implementations for different JBoss versions (+Wildfly) ???)
-	    As of JBoss/WildFly 8, a DefaultManagedTaskExecutor may be used, following JSR-236 support in Java EE 7.
+	    Only Wildfly will be supported: http://blog.chris-ritchie.com/2013/09/how-to-configure-scheduled-tasks-in-wildfly..html
 		* JBoss6: org.jboss.varia.scheduler.Scheduler - http://middlewaremagic.com/jboss/?p=320, http://kveeresham.blogspot.co.uk/2013/03/scheduling-in-jboss.html
 		* JBoss7: org.jboss.varia.scheduler.Schedule is no longer supported. (EJB @Schedule could be used but I don't want to use any EJB stuff)
 					created a stackoverflow question
 		* Wildfly: created a stackoverflow question
 	d. Tomcat: I think I need the following: http://stackoverflow.com/questions/11050186/tomcat-6-thread-pool-for-asynchronous-processing
 		http://stackoverflow.com/questions/12815614/shutdown-executorservice-gracefully-in-webapp
+		
+	profiles:
+		- commonjWorkmanager: for Weblogic and Wepshere
+		- threadPool: for Tomcat and application (e.g. microservice)
+		- jboss: for JBoss
+	what has to be done:
+		- Weblogic/Websphere: defining the workmanager in the web.xml
+		- Tomcat: defining the listener-class in the web.xml
+		- application(e.g. microservice): nothing
+		- JBoss: defining the managed-scheduled-executor-service in the JBoss config -> http://blog.chris-ritchie.com/2013/09/how-to-configure-scheduled-tasks-in-wildfly..html
+					<managed-scheduled-executor-services>
+                    	...
+                    	<managed-scheduled-executor-service name="myScheduledExecutorService" jndi-name="java:jboss/ee/concurrency/scheduler/ReactionScheduledExectutorService" hung-task-threshold="50000" core-threads="15" keepalive-time="30000" reject-policy="RETRY_ABORT"/>
+                	</managed-scheduled-executor-services>
+
 
 - cache with @Cacheable
+
 
 - maintenance window for each system -> the server cannot be restarted/... right away if a maintenance window is set -> only to store this wish in a table and scheduled it for that time (e.g. using a dedicated thread that runs forever and polls this table)
 	https://www.ibm.com/support/knowledgecenter/SSAW57_8.5.5/com.ibm.websphere.nd.doc/ae/cspr_design.html
 		"You can use the CommonJ WorkManager scheduling package in the Spring Framework to work with threads that are managed by the application server. Avoid using other packages, such as the Quartz scheduler, or the Timer in the Java SE Development Kit (JDK), because they can start unmanaged threads."
 
+
+- scheduled task -> what if the scheduled timestamp is outside the maintenance window??? -> warning on the UI and it won't be executed on that time but putting an ERROR message in the log
+
+
 - SleepingTaskCommand - mustn't use the Thread.sleep!! 2 options: removing the SleepingTaskCommand or ending the execution when the sleep start (like at external command) and start it (what can start it? ScheduledExecutorService?)
+	I removed the SleepingTaskCommand -> if sleeping is needed then put it in the external command (waiting in the thread of the engine is not a good idea)
+
 
 - what if the execution of external command lasts for 4 hours instead of 20 mins? -> timeout
 
-- being able to set the number of the occurences of the same exception before starting the workflow (e.g. in Melius the NullpointerException has to occur more than one time before the restart)
+
+- being able to set the number of the occurrences of the same exception before starting the workflow (e.g. in Melius the NullpointerException has to occur more than one time before the restart)
+
 
 - security: authentication and encrypted messages
 
+
 - the worker should send a letter(header+body) and not just the data?
+
 
 - use Django + Angular JS to develop the web UI!

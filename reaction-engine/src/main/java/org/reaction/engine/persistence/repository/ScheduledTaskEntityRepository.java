@@ -2,7 +2,6 @@ package org.reaction.engine.persistence.repository;
 
 import java.util.List;
 
-import org.reaction.engine.persistence.model.CommandsToBeExecutedEntity;
 import org.reaction.engine.persistence.model.ScheduledTaskEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

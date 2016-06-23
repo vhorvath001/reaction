@@ -4,18 +4,12 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
-import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.ScheduledTask;
 import org.reaction.common.exception.ReactionRuntimeException;
-import org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainConverter;
-import org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityConverter;
 import org.reaction.engine.persistence.converter.ScheduledTaskToDomainConverter;
 import org.reaction.engine.persistence.converter.ScheduledTaskToEntityConverter;
-import org.reaction.engine.persistence.model.CommandsToBeExecutedEntity;
 import org.reaction.engine.persistence.model.ScheduledTaskEntity;
-import org.reaction.engine.persistence.repository.CommandsToBeExecutedEntityRepository;
 import org.reaction.engine.persistence.repository.ScheduledTaskEntityRepository;
-import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.ScheduledTaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

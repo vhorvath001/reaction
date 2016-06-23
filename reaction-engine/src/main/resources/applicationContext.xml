@@ -35,17 +35,27 @@
 	<bean id="defaultErrorHandler" class="org.reaction.engine.utils.DefaultErrorHandler" scope="singleton"/>
 	
 	<!-- ************** scheduling ************** -->
-	<!-- taskexecutor for Weblogic/Websphere -->
-	<bean id="timerManagerTaskScheduler" class="org.springframework.scheduling.commonj.TimerManagerTaskScheduler" scope="singleton">
-    	<property name="timerManagerName" value="java:comp/env/tm/ReactionTimerManager"/>
-	</bean> 
-    <!-- taskexecutor for Tomcat -->
-    <bean id="threadPoolTaskScheduler" class="org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler">
-    	<property name="poolSize" value="10" />
-     	<property name="waitForTasksToCompleteOnShutdown" value="true" />
-     	<property name="rejectedExecutionHandler">
-        	<bean class="java.util.concurrent.ThreadPoolExecutor$CallerRunsPolicy"/>
-        </property>
-    </bean>
+	<!-- scheduling for Weblogic / Websphere -->
+	<beans profile="commonjWorkmanager">
+		<bean id="timerManagerTaskScheduler" class="org.springframework.scheduling.commonj.TimerManagerTaskScheduler" scope="singleton">
+	    	<property name="timerManagerName" value="java:comp/env/tm/ReactionTimerManager"/>
+		</bean> 
+		<bean id="commonJWorkmanagerScheduler" class="org.reaction.engine.scheduling.CommonJWorkmanagerScheduler" scope="singleton"/>
+	</beans>
+    <!-- scheduling for Tomcat / application(e.g. microservice)-->
+    <beans profile="threadPool">
+	    <bean id="threadPoolTaskScheduler" class="org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler" scope="singleton">
+	    	<property name="poolSize" value="10" />
+	     	<property name="waitForTasksToCompleteOnShutdown" value="true" />
+	     	<property name="rejectedExecutionHandler">
+	        	<bean class="java.util.concurrent.ThreadPoolExecutor$CallerRunsPolicy"/>
+	        </property>
+	    </bean>
+	    <bean id="threadPoolScheduler" class="org.reaction.engine.scheduling.ThreadPoolScheduler" scope="singleton"/>
+    </beans>
+    <!-- scheduling for WildFly-->
+    <beans profile="jboss">
+	    <bean id="jbossScheduler" class="org.reaction.engine.scheduling.JBossScheduler" scope="singleton"/>
+    </beans>
     
 </beans>
