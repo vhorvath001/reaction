@@ -59,17 +59,17 @@ public class WorkerController extends ParentController {
 	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = "application/json")
-	public @ResponseBody String reportEvent(@RequestBody Map<String, String> request) throws ReactionWorkflowException {
-		LOGGER.info("An event has just arrived: \n{}", request);
+	public @ResponseBody String reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionWorkflowException {
+		LOGGER.info("An event has just arrived: \n{}", eventMap);
 		// searching for an ErrorSource record -> checking if the error is registered in the database and action (workflow) should be taken
-		String message = request.get("message");
+		String message = eventMap.get("message");
 		Long systmId = null;
 		try {
-			systmId = Long.valueOf(request.get("systmId"));
+			systmId = Long.valueOf(eventMap.get("systmId"));
 		} catch(NumberFormatException nfe) {
 			throw new ReactionRuntimeException("The 'systmId' cannot be found in the request!");
 		}
-		LogLevelEnum logLevel = LogLevelEnum.convert(request.get("logLevel"));
+		LogLevelEnum logLevel = LogLevelEnum.convert(eventMap.get("logLevel"));
 		
 		Event event = Event.builder()
 				           .logLevel(logLevel )
@@ -128,7 +128,7 @@ public class WorkerController extends ParentController {
 	
 	// the external tasks are executed asynchronously -> the worker can send back the result of the external task via this endpoint
 	// TODO using PUT instead of POST!!!! this call has to be made to be idempotent!!!!
-	@RequestMapping(value = "/commandResult", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/command/result", method = RequestMethod.POST, consumes = "application/json")
 	public @ResponseBody String setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionWorkflowException {
 		LOGGER.info("A command result has arrived! \n{}", commandResult);
 		EventLife eventLife = null;
@@ -174,7 +174,7 @@ public class WorkerController extends ParentController {
 	
 	
 	// it is called by the worker every 1-10 mins to refresh its cache 
-	@RequestMapping(value = "/systemRefresh/{host}", method = RequestMethod.GET)
+	@RequestMapping(value = "/systm/{host}", method = RequestMethod.GET)
 	public @ResponseBody List<Systm> refreshSystem(@PathVariable String host) {
 		LOGGER.info("A host {} wants to refresh its systm cache.", host);
 		List<Systm> systms = systmService.getSystmByHost(host);

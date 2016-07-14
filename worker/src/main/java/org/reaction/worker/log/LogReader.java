@@ -42,7 +42,7 @@ public class LogReader implements Runnable {
 			) {
 		    List<String> readLines = new ArrayList<>();
 		    
-		    // the thread has to run until the system in the storage.observedSystems
+		    // the thread has to run until the systm exists in the storage.observedSystems (e.g. if the systm (logfile) was removed on server side then it doesn't have to be watched anymore)
 			while (storage.getObservedSystems().get(systm.getName()) != null) {
 				// reading all the lines from file that have just been written
 			    String line = null;
@@ -64,8 +64,8 @@ public class LogReader implements Runnable {
 			    });
 			    
 			    readLines.clear();
-			    // waiting for a few milisec
-			    Thread.sleep(500);
+			    // waiting for a 2 sec: too low value -> the application cannot write the whole log to the file before the reading, too high value: big delay
+			    Thread.sleep(4000);
 			}
 		} catch(Throwable t) {
 			LOGGER.error("Error during the run of LogReader! \n{}\n{}", systm, t);

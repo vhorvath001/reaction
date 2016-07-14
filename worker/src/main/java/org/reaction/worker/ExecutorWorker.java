@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 
-public class Executor {
+public class ExecutorWorker {
 
 	
 	private static ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext(Constants.APPLICATION_CONTEXT_PATH);
@@ -23,7 +23,7 @@ public class Executor {
 
 	
 	public static void main(String[] args) throws InterruptedException {
-		Executor executor = (Executor) context.getBean("executor");
+		ExecutorWorker executor = (ExecutorWorker) context.getBean("executor");
 		try {
 			executor.doWhatYouHaveToDo();
 		} finally {

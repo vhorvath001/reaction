@@ -188,15 +188,15 @@ public class LogAnalyzer {
 	}
 
 
-	public static void main(String[] args) {
-		String line = "<23-Jun-2014 15:10:34 o'clock BST> 1<Error> 2<oracle.soa.adapter> 3<BEA-000000> 4<JCABinding=>  CaseDataBamUtil:LPCaseWorkflowTasksDO_BamAdapter [ writetoBAM_ptt::write";
-		
-		String logHeaderPattern = "<[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> 1<[~LOGLEVEL]> 2<[~COMPONENT]> 3<[~ERROR-CODE]> 4<[~MESSAGE]";
-		Systm systm = new Systm(null, null, null, null, logHeaderPattern, null, null, null, null);
-
-		LogAnalyzer logAnalyzer = new LogAnalyzer(systm);
-		logAnalyzer.process(line);
-	}
+//	public static void main(String[] args) {
+//		String line = "<23-Jun-2014 15:10:34 o'clock BST> 1<Error> 2<oracle.soa.adapter> 3<BEA-000000> 4<JCABinding=>  CaseDataBamUtil:LPCaseWorkflowTasksDO_BamAdapter [ writetoBAM_ptt::write";
+//		
+//		String logHeaderPattern = "<[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> 1<[~LOGLEVEL]> 2<[~COMPONENT]> 3<[~ERROR-CODE]> 4<[~MESSAGE]";
+//		Systm systm = new Systm(null, null, null, null, logHeaderPattern, null, null, null, null);
+//
+//		LogAnalyzer logAnalyzer = new LogAnalyzer(systm);
+//		logAnalyzer.process(line);
+//	}
 	
 
 }

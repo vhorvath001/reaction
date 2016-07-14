@@ -5,15 +5,16 @@
 	xsi:schemaLocation="http://www.springframework.org/schema/beans		http://www.springframework.org/schema/beans/spring-beans.xsd
 	                    http://www.springframework.org/schema/context	http://www.springframework.org/schema/context/spring-context.xsd">
 
+	<context:annotation-config/>
 
-	<bean id="executor" class="org.reaction.worker.Executor" scope="singleton">
+	<bean id="executor" class="org.reaction.worker.ExecutorWorker" scope="singleton">
 		<property name="osCommandExecutor" ref="osCommandExecutor"/>
 		<property name="restClient" ref="restClient"/>
 	</bean>
 	
 	<bean id="osCommandExecutor" class="org.reaction.worker.execution.OSCommanExecutor" scope="prototype"/>
 
-	<bean id="reader" class="org.reaction.worker.Reader" scope="singleton">
+	<bean id="reader" class="org.reaction.worker.ReaderWorker" scope="singleton">
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="restClient"/>
 	</bean>
@@ -32,12 +33,17 @@
 		<constructor-arg name="readLines" value="" />
 	</bean>
 
-	<bean id="storage" class="org.reaction.worker.storeage.Storage" scope="singleton"/>
+	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="singleton"/>
 	
 	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="singleton"/>
 	
 	<!-- ******************************************************************************* -->
 	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate"/>
 	
-
+	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
+		<property name="resources" value="../conf/worker.yml"/>
+	</bean>
+	
+	<context:property-placeholder properties-ref="yamlProperties"/>
+	
 </beans>

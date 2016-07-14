@@ -1,0 +1,5 @@
+database = reactionstore
+user = reaction
+password = reaction
+host = localhost
+port = 3306
