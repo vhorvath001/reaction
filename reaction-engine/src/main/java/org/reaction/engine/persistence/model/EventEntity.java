@@ -50,9 +50,6 @@ public class EventEntity {
 	@Column(name = "MESSAGE")
 	private String message;
 	
-	@Column(name = "SYSTM_ID")
-	private Long systmId;
-
 	@Column(name = "START_DATE")
 	@Temporal(TemporalType.TIMESTAMP)
 	private Calendar startDate;
@@ -83,6 +80,10 @@ public class EventEntity {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "ERROR_SOURCE_ID")
 	private ErrorSourceEntity errorSourceEntity;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "SYSTM_ID")
+	private SystmEntity systmEntity;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "SCHEDULED_EVENT_ID")
