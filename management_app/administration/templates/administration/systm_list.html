@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Systm administration{% endblock %}
+
+{% block content %}
+    <div class="path_at_systm">
+    Path: <a href="{% url 'admin_systm_list' %}">*</a> <b>/</b>
+    {% for station in path %}
+        <a href="{% url 'admin_systm_list' parent_id=station.id %}">{{ station.name }}</a>
+         <b>/</b>
+    {% endfor %}
+    </div>
+
+    <table class="data_table">
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+        </tr>
+    {% for systm in object_list %}
+        <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
+            <td>{{ systm.name }}</td>
+            <td>{{ systm.type }}</td>
+            <td><a href="{% url 'admin_systm_update' pk=systm.id %}">Edit</a></td>
+            <td><a href="{% url 'admin_systm_delete' pk=systm.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
+            {% if systm.type != 'LOG_FILE' %}<td><a href="{% url 'admin_systm_list' parent_id=systm.id %}">...</a> </td>{% endif %}
+        </tr>
+    {% endfor %}
+        <tr>
+            <td colspan="5">
+                <a href="{% url 'admin_systm_create' %}">Create {{ parent_id }}</a>
+                <a href="http://stackoverflow.com/questions/32044/how-can-i-render-a-tree-structure-recursive-using-a-django-template">the whole tree</a>
+            </td>
+        </tr>
+    </table>
+
+{% endblock %}

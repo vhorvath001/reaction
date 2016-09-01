@@ -17,6 +17,6 @@ from django.conf.urls import include, url
 from django.contrib import admin
 
 urlpatterns = [
-    url(r'^administration/', include('administration.urls')),
+    url(r'^reaction/', include('administration.urls')),
     url(r'^admin/', admin.site.urls),
 ]

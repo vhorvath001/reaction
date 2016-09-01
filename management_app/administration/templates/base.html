@@ -1,0 +1,33 @@
+<html>
+
+<head>
+	{% load static %}
+	<link rel="stylesheet" href="{% static 'management_app.css' %}">
+	<script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+
+	<title>{% block title %}{% endblock %}</title>
+</head>
+
+<body>
+
+
+	<div class="header">
+		reaction Management Application
+		<nav>
+			<a href="">Systm admin</a>
+			<a href="">Workflow admin</a>
+			<a href="">Error source admin</a>
+			<a href="">Scheduled esvent admin</a>
+		</nav>
+	</div>
+	<hr class="separator_header_content"/>
+
+	<div class="content">
+		<div>{% block content %}{% endblock %}</div>
+
+		<div class="footer">footer</div>
+	</div>
+
+</body>
+
+</html>

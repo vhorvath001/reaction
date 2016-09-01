@@ -1,3 +1,8 @@
 from django.contrib import admin
+from administration.models import Systm
 
-# Register your models here.
+
+class SystmAdmin(admin.ModelAdmin):
+    pass
+
+admin.site.register(Systm, SystmAdmin)
