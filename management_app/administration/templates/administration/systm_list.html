@@ -30,7 +30,7 @@
                 {% if parent_id == None %}
                     <a href="{% url 'admin_systm_create'%}">Create</a>
                 {% else %}
-                    <a href="{% url 'admin_systm_create' pparentid=parent_id %}">Create {{ parent_id }}</a>
+                    <a href="{% url 'admin_systm_create' parent_id=parent_id %}">Create {{ parent_id }}</a>
                 {% endif %}
                 <a href="http://stackoverflow.com/questions/32044/how-can-i-render-a-tree-structure-recursive-using-a-django-template">the whole tree</a>
             </td>

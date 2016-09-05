@@ -46,10 +46,12 @@ class ReactionUpdateCreateView:
             return reverse_lazy('admin_systm_list', kwargs={'parent_id': self.object.parent.id})
 
     def get_context_data(self, **kwargs):
-        pparent_id = self.kwargs['pparentid']
+        # setting the parent combo box
         context = super(ReactionUpdateCreateView, self).get_context_data(**kwargs)
         context['form'].fields['parent'].queryset = Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP'))
         context['form'].fields['parent'] = None
+        if 'parent_id' in self.kwargs:
+            context['form'].fields['parent'] = self.kwargs['parent_id']
         return context
 
 
