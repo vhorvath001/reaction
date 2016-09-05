@@ -23,11 +23,15 @@
             <td><a href="{% url 'admin_systm_update' pk=systm.id %}">Edit</a></td>
             <td><a href="{% url 'admin_systm_delete' pk=systm.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
             {% if systm.type != 'LOG_FILE' %}<td><a href="{% url 'admin_systm_list' parent_id=systm.id %}">...</a> </td>{% endif %}
-        </tr>
+        </tr>s
     {% endfor %}
         <tr>
             <td colspan="5">
-                <a href="{% url 'admin_systm_create' %}">Create {{ parent_id }}</a>
+                {% if parent_id == None %}
+                    <a href="{% url 'admin_systm_create'%}">Create</a>
+                {% else %}
+                    <a href="{% url 'admin_systm_create' pparentid=parent_id %}">Create {{ parent_id }}</a>
+                {% endif %}
                 <a href="http://stackoverflow.com/questions/32044/how-can-i-render-a-tree-structure-recursive-using-a-django-template">the whole tree</a>
             </td>
         </tr>

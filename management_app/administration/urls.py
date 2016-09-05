@@ -15,7 +15,7 @@ urlpatterns = [
         views.SystmUpdate.as_view(),
         name = 'admin_systm_update'),
 
-    url(r'^admin/systm/create$',
+    url(r'^admin/systm/(?P<pparentid>[0-9]+)/create$',
         views.SystmCreate.as_view(),
         name = 'admin_systm_create'),
 

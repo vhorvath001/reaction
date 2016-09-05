@@ -43,10 +43,10 @@ class ReactionUpdateCreateView:
         if self.object.parent is None:
             return reverse_lazy('admin_systm_list')
         else:
-            aaa = self.object.parent
             return reverse_lazy('admin_systm_list', kwargs={'parent_id': self.object.parent.id})
 
     def get_context_data(self, **kwargs):
+        pparent_id = self.kwargs['pparentid']
         context = super(ReactionUpdateCreateView, self).get_context_data(**kwargs)
         context['form'].fields['parent'].queryset = Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP'))
         context['form'].fields['parent'] = None
