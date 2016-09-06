@@ -12,9 +12,9 @@ class SystmList(ListView):
     def get_queryset(self):
         if 'parent_id' in self.kwargs:
             parent_id = self.kwargs['parent_id']
-            return Systm.objects.filter(parent = parent_id)
+            return Systm.objects.filter(parent = parent_id).order_by('name')
         else:
-            return Systm.objects.filter(parent__isnull=True)
+            return Systm.objects.filter(parent__isnull=True).order_by('name')
 
     def get_path(self, kkkwargs):
         path = []
@@ -49,9 +49,6 @@ class ReactionUpdateCreateView:
         # setting the parent combo box
         context = super(ReactionUpdateCreateView, self).get_context_data(**kwargs)
         context['form'].fields['parent'].queryset = Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP'))
-        context['form'].fields['parent'] = None
-        if 'parent_id' in self.kwargs:
-            context['form'].fields['parent'] = self.kwargs['parent_id']
         return context
 
 
@@ -60,7 +57,12 @@ class SystmUpdate(ReactionUpdateCreateView, UpdateView):
 
 
 class SystmCreate(ReactionUpdateCreateView, CreateView):
-    pass
+
+    def get_initial(self):
+        initial = super(SystmCreate, self).get_initial()
+        if 'parent_id' in self.kwargs:
+            initial['parent'] = Systm.objects.get(id = self.kwargs['parent_id'])
+        return initial
 
 
 def delete_systm(request, pk):
