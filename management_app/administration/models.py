@@ -77,7 +77,7 @@ class Systm(ParentModel):
 	type = models.CharField(choices=ParentModel.SYSTM_TYPES, max_length = 40)
 	log_level = models.CharField(choices=ParentModel.LOG_LEVELS, max_length = 40, blank = True, null = True)
 	maintenance_window = models.CharField(max_length=100, blank = True, null = True)
-	parent = models.ForeignKey('self', on_delete=models.CASCADE, blank = True, null = True, verbose_name="Parent systm")
+	parent = models.ForeignKey('self', on_delete=models.CASCADE, blank = True, null = True, related_name="children")
 
 	class Meta:
 		db_table = 'SYSTM'

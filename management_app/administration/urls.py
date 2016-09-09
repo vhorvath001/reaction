@@ -25,4 +25,8 @@ urlpatterns = [
     url(r'^admin/systm/(?P<pk>[0-9]+)/delete$',
         views.delete_systm,
         name = 'admin_systm_delete'),
+
+    url(r'^admin/systm/tree$',
+        views.tree_systm,
+        name = 'admin_systm_tree'),
 ]

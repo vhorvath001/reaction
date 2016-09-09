@@ -1,6 +1,7 @@
 from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 from django.core.urlresolvers import reverse_lazy
 from django.db.models import Q
+from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from administration.models import Systm
 
@@ -23,7 +24,7 @@ class SystmList(ListView):
             systm = Systm.objects.get(id=parent_id)
             path.append({'id':systm.id, 'name': systm.name})
             while systm.parent is not None:
-                systm = Systm.objects.get(id=parent_id)
+                systm = Systm.objects.get(id = systm.parent.id)
                 path.append({'id': systm.id, 'name': systm.name})
         path.reverse()
         return path
@@ -68,3 +69,8 @@ class SystmCreate(ReactionUpdateCreateView, CreateView):
 def delete_systm(request, pk):
     Systm.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_systm_list'))
+
+
+def tree_systm(request):
+    context = {'parent' : Systm.objects.get(id=1)}
+    return render(request, 'administration/systm_tree.html', context)
