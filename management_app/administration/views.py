@@ -69,8 +69,3 @@ class SystmCreate(ReactionUpdateCreateView, CreateView):
 def delete_systm(request, pk):
     Systm.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_systm_list'))
-
-
-def tree_systm(request):
-    context = {'parent' : Systm.objects.get(id=1)}
-    return render(request, 'administration/systm_tree.html', context)
