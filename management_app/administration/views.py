@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from administration.models import Systm
+from rest_framework.views import APIView
 
 # Create your views here.
 
@@ -69,3 +70,9 @@ class SystmCreate(ReactionUpdateCreateView, CreateView):
 def delete_systm(request, pk):
     Systm.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_systm_list'))
+
+
+class SystmTreeList(APIView):
+
+    def get(selfself, request):
+        pass
