@@ -4,11 +4,42 @@
 
 {% block content %}
 
-{% load staticfiles %}
+    {% load staticfiles %}
+
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.0.css' %}" />
     <script src="{% static 'jquery-3.1.0.min.js' %}"></script>
     <script src="{% static 'jquery-ui-1.12.0.js' %}"></script>
 
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        #tree_dialog {
+            display: none;
+        }
+    </style>
+
+    <!-- jQuery for displaying the systm tree dialog -->
+    <script>
+        $( function() {
+            $("#tree_dialog").dialog({
+            autoOpen: false,
+            height: 500,
+            width: 700,
+            modal: false,
+            buttons: {
+                Cancel: function() {
+                    $("#tree_dialog").dialog("close");
+                }
+            }
+            });
+
+            $("#button_open_tree").on( "click", function(e) {
+                $( "#tree_dialog" ).dialog( "open" );
+            });
+        } );
+    </script>
+
+
+    <!-------------------------------------- MAIN CONTENT -------------------------------------------->
     <div class="path_at_systm">
     Path: <a href="{% url 'admin_systm_list' %}">*</a> <b>/</b>
     {% for station in path %}
@@ -38,38 +69,15 @@
                 {% else %}
                     <a href="{% url 'admin_systm_create' parent_id=parent_id %}">Create</a>
                 {% endif %}
-                <a href="http://stackoverflow.com/questions/32044/how-can-i-render-a-tree-structure-recursive-using-a-django-template">the whole tree</a>
-                <a id="open_tree" href="">Tree</a>
+                <button id="button_open_tree">Tree</button>
             </td>
         </tr>
     </table>
 
 
-    <!-- displaying the systm tree-->
-    <script>
-        dialog = $("#tree_dialog").dialog({
-            autoOpen: false,
-            height: 500px,
-            width: 700px,
-            modal: true,
-            buttons: {
-                Cancel: function() {
-                }
-            }
-        });
-
-    $( function() {
-        $("#open_tree").click(function(e) {
-            e.preventDefault();
-            $( "#dialog" ).dialog();
-            e.preventDefault();
-            return false;
-        });
-    } );
-    </script>
-
+    <!-- the div element for displaying the systm tree dialog -->
     <div id="tree_dialog" title="System tree view">
-        <p>This is the default dialog which is useful for displaying information. The dialog window can be moved, resized and closed with the 'x' icon.</p>
+
     </div>
 
 {% endblock %}

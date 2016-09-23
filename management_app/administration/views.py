@@ -74,5 +74,5 @@ def delete_systm(request, pk):
 
 class SystmTreeList(APIView):
 
-    def get(selfself, request):
+    def get(self, request):
         pass

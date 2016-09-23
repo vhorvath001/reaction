@@ -26,4 +26,5 @@ urlpatterns = [
         views.delete_systm,
         name = 'admin_systm_delete'),
 
+
 ]
