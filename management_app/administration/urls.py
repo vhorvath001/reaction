@@ -26,5 +26,8 @@ urlpatterns = [
         views.delete_systm,
         name = 'admin_systm_delete'),
 
+    url(r'^admin/systm/tree$',
+        views.SystmTreeList.as_view(),
+        name='admin_systm_tree')
 
 ]

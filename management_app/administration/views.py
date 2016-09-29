@@ -4,7 +4,9 @@ from django.db.models import Q
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from administration.models import Systm
+from administration.serializers import SystmSerializer
 from rest_framework.views import APIView
+from rest_framework.response import Response
 
 # Create your views here.
 
@@ -74,5 +76,10 @@ def delete_systm(request, pk):
 
 class SystmTreeList(APIView):
 
-    def get(self, request):
-        pass
+    def get_queryset(self):
+        return Systm.objects.order_by('name')
+
+    def get(self, request, format=None):
+        queryset = Systm.objects.filter(parent=None).order_by('name')
+        serializer = SystmSerializer(queryset, many=True)
+        return Response(serializer.data)
