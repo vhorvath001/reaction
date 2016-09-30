@@ -27,4 +27,4 @@ class SystmSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.Systm
-        fields = ('id', 'name', 'type', 'children')
+        fields = ('id', 'name', 'type', 'host', 'log_path', 'log_header_pattern', 'description', 'log_level', 'maintenance_window', 'children')
