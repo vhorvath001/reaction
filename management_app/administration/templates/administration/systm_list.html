@@ -128,6 +128,19 @@
             <th>Name</th>
             <th>Type</th>
         </tr>
+        <tr>
+            <form method="get" action="{% url 'admin_systm_list' parent_id=parent_id %}">
+            <td>
+                <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
+            </td>
+            <td>
+                <input type="text" value="{{filter_type}}" name="filter_type" style="width: 100%;"/>
+            </td>
+            <td>
+                <input type="submit" name="submit" value="Filter!"/>
+            </td>
+            </form>
+        </tr>
     {% for systm in object_list %}
         <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
             <td>{{ systm.name }}</td>
@@ -135,8 +148,29 @@
             <td><a href="{% url 'admin_systm_update' pk=systm.id %}">Edit</a></td>
             <td><a href="{% url 'admin_systm_delete' pk=systm.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
             {% if systm.type != 'LOG_FILE' %}<td><a href="{% url 'admin_systm_list' parent_id=systm.id %}">...</a> </td>{% endif %}
-        </tr>s
+        </tr>
     {% endfor %}
+        <tr>
+            {# .... **Now the pagination section** .... #}
+            <td colspan="5">
+            {% if is_paginated %}
+                <span class="pagination">
+                    <span class="page-links">
+                        {% if page_obj.has_previous %}
+                            <a href="{% url 'admin_systm_list' parent_id=parent_id %}?page={{ page_obj.previous_page_number }}">previous</a>
+                        {% endif %}
+                        <span class="page-current">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                        </span>
+                        {% if page_obj.has_next %}
+                            <a href="{% url 'admin_systm_list' parent_id=parent_id %}?page={{ page_obj.next_page_number }}">next</a>
+                        {% endif %}
+                    </span>
+                </span>
+            {% endif %}
+            </td>
+        </tr>
+        {# .... **the Create,... buttons** .... #}
         <tr>
             <td colspan="5">
                 {% if parent_id == None %}

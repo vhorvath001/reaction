@@ -149,3 +149,36 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly'
     ]
 }
+
+# configuring logging
+LOGGING = {
+    'version' : 1,
+    'disable_existing_loggers' : False,
+    'formatters' : {
+        'standard' : {
+            'format' : '%(asctime)s [%(levelname)s] %(name)s: %(message)s'
+        }
+    },
+    'handlers' : {
+        'file' : {
+            'level' : 'DEBUG',
+            'class' : 'logging.handlers.RotatingFileHandler',
+            'filename' : 'reaction_debug.log',
+            'maxBytes': 1024*1024*5, # 5 MB
+            'backupCount': 5,
+            'formatter': 'standard'
+        },
+        'console' : {
+            'level' : 'DEBUG',
+            'class' : 'logging.StreamHandler',
+            'formatter': 'standard'
+        }
+    },
+    'loggers' : {
+        'root' : {
+            'handlers' : ['file', 'console'],
+            'level' : 'DEBUG',
+            'propagate' : True
+        }
+    }
+}

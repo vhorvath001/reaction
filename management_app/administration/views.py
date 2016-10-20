@@ -7,23 +7,46 @@ from administration.models import Systm
 from administration.serializers import SystmSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
+import logging
 
 # Create your views here.
 
 class SystmList(ListView):
-    #queryset = Systm.objects.order_by('name')
+    # Get an instance of a logger
+    logger = logging.getLogger('root')
+    logger.debug('SystmList is called - %s' % __name__)
+    paginate_by = 2
 
     def get_queryset(self):
+        filter = self.build_filter()
+        return Systm.objects.filter(**filter).order_by('name')
+
+    def build_filter(self):
+        # adding the parent_id part to the filter
         if 'parent_id' in self.kwargs:
             parent_id = self.kwargs['parent_id']
-            return Systm.objects.filter(parent = parent_id).order_by('name')
+            filter = {
+                '{0}__{1}'.format('parent', ''): parent_id
+            }
         else:
-            return Systm.objects.filter(parent__isnull=True).order_by('name')
+            filter = {
+                '{0}__{1}'.format('parent', 'isnull'): True
+            }
+        # adding the filters coming from the GUI
+        for param in self.request.GET:
+            self.logger.debug('param : %s' % (param))
+            if (param.startswith('filter_')):
+                value = self.request.GET.get(param)
+                if value:
+                    key = param[7:]
+                    filter[key + '__contains'] = value
+        self.logger.debug('filter text: %s' % filter)
+        return filter
 
-    def get_path(self, kkkwargs):
+    def get_path(self, args):
         path = []
-        if 'parent_id' in kkkwargs:
-            parent_id = kkkwargs['parent_id']
+        if 'parent_id' in args:
+            parent_id = args['parent_id']
             systm = Systm.objects.get(id=parent_id)
             path.append({'id':systm.id, 'name': systm.name})
             while systm.parent is not None:
@@ -35,7 +58,9 @@ class SystmList(ListView):
     def get_context_data(self, **kwargs):
         context = super(SystmList, self).get_context_data(**kwargs)
         context['path'] = self.get_path(self.kwargs)
-        context['parent_id'] = None if 'parent_id' not in self.kwargs else self.kwargs['parent_id']
+        if 'parent_id' in self.kwargs:
+            context['parent_id'] = self.kwargs['parent_id']
+        context['filter_name'] = self.request.GET.get('filter_name', '')
         return context
 
 
