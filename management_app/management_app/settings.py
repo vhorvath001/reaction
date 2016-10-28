@@ -31,7 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'administration',
+    'admin_system',
     'django.contrib.staticfiles',
     'django.contrib.admin',
     'django.contrib.auth',

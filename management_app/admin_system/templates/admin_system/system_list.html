@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}System administration{% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.0.css' %}" />
+    <script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+    <script src="{% static 'jquery-ui-1.12.0.js' %}"></script>
+
+
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        #tree_dialog {
+            display: none;
+        }
+    </style>
+
+
+    <script>
+        $( function() {
+            // ---------------------- jQuery for configuring the system tree dialog ----------------------
+            $("#tree_dialog").dialog({
+                autoOpen: false,
+                height: 500,
+                width: 700,
+                modal: false,
+                buttons: {
+                    Cancel: function() {
+                        $("#tree_dialog").dialog("close");
+                    }
+                }
+            });
+
+            // ---------------------- jQuery for controlling the tooltips ----------------------
+            $( document ).tooltip({
+                // it is needed to make the table in tooltip work
+                content:function(){
+                    return this.getAttribute("title");
+                },
+                position: {
+                    my: "left bottom",
+                    at: "center"
+                }
+            });
+
+            // ---------------------- jQuery for opening the system tree dialog ----------------------
+            $("#button_open_tree").on( "click", function(e) {
+                // opening the dialog
+                $( "#tree_dialog" ).dialog( "open" );
+                // calling the REST service to populate the tree
+                $.ajax({
+                    url: "{% url 'admin_system_tree' %}",
+                    accepts: {
+                        text: "application/json"
+                    }
+                }).then(function(systems) {
+                    html = "<button id='all'>Expand All</button>";
+                    html += buildTreeContent(systems);
+                    $("#tree_dialog").html( html );
+                    buildTree();
+                });
+            });
+        } );
+
+        function buildTreeContent(systems) {
+            var treeHtml = "<ul>";
+            systems.forEach(function(system) {
+                var liClass = system.children.length > 0 ? "" : "active";
+                treeHtml += "<li class='" + liClass  + "'><a title='" + getTooltip(system) + "' class='tree_node_" + system.type.toLowerCase()+ "'>" + system.name + " [" + system.type + "]</a>";
+                var url = '{% url 'admin_system_list' parent_id="972563956385638462754839" %}';
+                url = url.replace('972563956385638462754839', system.id);
+                treeHtml += "&nbsp;<input type='button' onclick='location.href=&apos;" + url + "&apos;;' value='...' />";
+                treeHtml += buildTreeContent(system.children);
+            });
+            treeHtml += "</ul>";
+            return treeHtml;
+        }
+
+        function getTooltip(system) {
+            tooltip = "<table>";
+            tooltip += system.host != "" ? "<tr><td><b>Host:</b></td><td>" + system.host + "</td></tr>" : "";
+            tooltip += system.log_path != "" ? "<tr><td><b>Log file path:</b></td><td>" + system.log_path + "</td></tr>" : "";
+            tooltip += system.log_header_pattern != "" ? "<tr><td><b>Log header pattern:</b></td><td>" + system.log_header_pattern + "</td></tr>" : "";
+            tooltip += system.description != "" ? "<tr><td><b>Description:</b></td><td>" + system.description + "</td></tr>" : "";
+            tooltip += system.log_level != null ? "<tr><td><b>Log level:</b></td><td>" + system.log_level + "</td></tr>" : "";
+            tooltip += system.maintenance_window != "" ? "<tr><td><b>Maintenance window:</b></td><td>" + system.maintenance_window + "</td></tr>" : "";
+            tooltip += "</table>";
+            return tooltip;
+        }
+
+        function buildTree() {
+            $( '.tree li' ).each( function() {
+                if( $( this ).children( 'ul' ).length > 0 ) {
+                    $( this ).addClass( 'parent' );
+                }
+            });
+
+            $( '.tree li.parent > a' ).click( function( ) {
+                $( this ).parent().toggleClass( 'active' );
+                $( this ).parent().children( 'ul' ).slideToggle( 'fast' );
+            });
+
+            $( '#all' ).click( function() {
+                $( '.tree li' ).each( function() {
+                    $( this ).addClass( 'active' );
+                    $( this ).children( 'ul' ).slideDown( 'fast' );
+                });
+            });
+        }
+
+    </script>
+
+
+    <!-------------------------------------- MAIN CONTENT -------------------------------------------->
+    <div class="path_at_system">
+    Path: <a href="{% url 'admin_system_list' %}">*</a> <b>/</b>
+    {% for station in path %}
+        <a href="{% url 'admin_system_list' parent_id=station.id %}">{{ station.name }}</a>
+         <b>/</b>
+    {% endfor %}
+    </div>
+
+    <table class="data_table">
+        <tr>
+            <th>
+                <!--a href="?{{GET_params.urlencode}}&amp;order=name">Name</a-->
+                <a href="?{% url_replace filter_name=filter_name filter_type=filter_type order='name'%}">Name</a>
+            </th>
+            <th>
+                <a href="?{% url_replace filter_name=filter_name filter_type=filter_type order='type'%}">Type</a>
+            </th>
+        </tr>
+        <tr>
+            <form method="get" action="{% url 'admin_system_list' parent_id=parent_id %}">
+
+            <td>
+                <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
+            </td>
+            <td>
+                <input type="text" value="{{filter_type}}" name="filter_type" style="width: 100%;"/>
+            </td>
+            <td>
+                <input type="submit" name="submit" value="Filter!"/>
+            </td>
+            </form>
+        </tr>
+    {% for system in object_list %}
+        <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
+            <td>{{ system.name }}</td>
+            <td>{{ system.type }}</td>
+            <td><a href="{% url 'admin_system_update' pk=system.id %}">Edit</a></td>
+            <td><a href="{% url 'admin_system_delete' pk=system.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
+            {% if system.type != 'LOG_FILE' %}<td><a href="{% url 'admin_system_list' parent_id=system.id %}">...</a> </td>{% endif %}
+        </tr>
+    {% endfor %}
+        <tr>
+            {# .... **Now the pagination section** .... #}
+            <td colspan="5">
+            {% if is_paginated %}
+                <span class="pagination">
+                    <span class="page-links">
+                        {% if page_obj.has_previous %}
+                            <!--a href="?{{GET_params.urlencode}}&amp;page={{ page_obj.previous_page_number }}">previous</a-->
+                            <!--a href="?page={{ page_obj.previous_page_number }}">previous</a-->
+                            <a href="?{% url_replace page=page_obj.previous_page_number %}">previous</a>
+                        {% endif %}
+                        <span class="page-current">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                        </span>
+                        {% if page_obj.has_next %}
+                            <!--a href="?page={{ page_obj.next_page_number }}">next</a-->
+                            <a href="?{% url_replace page=page_obj.next_page_number %}">next</a>
+                        {% endif %}
+                    </span>
+                </span>
+            {% endif %}
+            </td>
+        </tr>
+        {# .... **the Create,... buttons** .... #}
+        <tr>
+            <td colspan="5">
+                {% if parent_id == None %}
+                    <a href="{% url 'admin_system_create'%}">Create</a>
+                {% else %}
+                    <a href="{% url 'admin_system_create' parent_id=parent_id %}">Create</a>
+                {% endif %}
+                <button id="button_open_tree">Tree</button>
+            </td>
+        </tr>
+    </table>
+
+
+    <!-- the div element for displaying the system tree dialog -->
+    <div id="tree_dialog" title="System tree dialog" class="tree">
+    </div>
+
+{% endblock %}
