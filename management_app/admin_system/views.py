@@ -7,7 +7,6 @@ from .serializers import SystemSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 import logging
-from django.http import QueryDict
 
 
 # Create your views here.

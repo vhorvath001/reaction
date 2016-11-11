@@ -3,9 +3,28 @@ import urllib
 
 register = template.Library()
 
-
+# it is for keeping the
 @register.simple_tag(takes_context=True)
 def url_replace(context, **kwargs):
-   query = context['request'].GET.dict()
-   query.update(kwargs)
-   return urllib.parse.urlencode(query)
+    # storing a copy of the request parameters
+    query = context['request'].GET.copy()
+
+    # the the 'order' is in the kwargs (table header was clicked on) then check the URL parameters (that basically belong to the previous clicking) anf decide if the ASC or DESC
+    field = None
+    if 'order' in kwargs:
+        field = kwargs['order']
+        if 'order' in query.keys():
+            if query['order'].startswith('-') and query['order'].lstrip('-') == field:
+                None
+            elif query['order'].lstrip('-') == field:
+                field = "-" + field
+            else:
+                None
+
+    # update all the incoming parameter with the GET parameters (so keep the URL GET parameters!)
+    query.update(kwargs)
+    # update the order if had value
+    if field != None:
+        query['order'] = field
+
+    return urllib.parse.urlencode(query)

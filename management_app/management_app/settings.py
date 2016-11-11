@@ -31,7 +31,6 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'admin_system',
     'django.contrib.staticfiles',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -39,6 +38,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'rest_framework',
+    'admin_workflow',
+    'admin_errorsource',
+    'admin_system',
 ]
 
 MIDDLEWARE_CLASSES = [
@@ -150,7 +152,9 @@ REST_FRAMEWORK = {
     ]
 }
 
+
 # configuring logging
+
 LOGGING = {
     'version' : 1,
     'disable_existing_loggers' : False,
