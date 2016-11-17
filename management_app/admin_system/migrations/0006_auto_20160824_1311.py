@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('admin_system', '0005_auto_20160824_1307'),
+        ('admin_errorsource', '0005_auto_20160824_1307'),
     ]
 
     operations = [

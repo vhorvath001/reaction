@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Error source administration{% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+
+    <!-------------------------------------- MAIN CONTENT -------------------------------------------->
+    <table class="data_table">
+        <tr>
+            <th>
+                <a href="?{% url_replace order='error_name' filter_name=filter_error_name filter_message_pattern=filter_message_pattern %}">Name</a>
+            </th>
+            <th>
+                <a href="?{% url_replace order='message_pattern' filter_name=filter_error_name filter_message_pattern=filter_message_pattern %}">Name</a>
+            </th>
+        </tr>
+        <tr>
+            <form method="get" action="{% url 'admin_errorsource_list' %}">
+
+            <td>
+                <input type="text" value="{{filter_error_name}}" name="filter_error_name" style="width: 100%;"/>
+            </td>
+            <td>
+                <input type="text" value="{{filter_message_pattern}}" name="filter_message_pattern" style="width: 100%;"/>
+            </td>
+            <td>
+                <input type="submit" name="submit" value="Filter!"/>
+            </td>
+            </form>
+        </tr>
+    {% for errorSource in object_list %}
+        <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
+            <td>{{ errorSource.error_name }}</td>
+            <td>{{ errorSource.message_pattern }}</td>
+            <td><a href="{% url 'admin_errorsource_update' pk=errorSource.id %}">Edit</a></td>
+            <td><a href="{% url 'admin_errorsource_delete' pk=errorSource.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
+        </tr>
+    {% endfor %}
+        <tr>
+            {# .... **Now the pagination section** .... #}
+            <td colspan="5">
+            {% if is_paginated %}
+                <span class="pagination">
+                    <span class="page-links">
+                        {% if page_obj.has_previous %}
+                            <a href="?{% url_replace page=page_obj.previous_page_number %}">previous</a>
+                        {% endif %}
+                        <span class="page-current">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                        </span>
+                        {% if page_obj.has_next %}
+                            <a href="?{% url_replace page=page_obj.next_page_number %}">next</a>
+                        {% endif %}
+                    </span>
+                </span>
+            {% endif %}
+            </td>
+        </tr>
+        {# .... **the Create,... buttons** .... #}
+        <tr>
+            <td colspan="5">
+                <a href="{% url 'admin_errorsource_create'%}">Create</a>
+            </td>
+        </tr>
+    </table>
+
+
+{% endblock %}

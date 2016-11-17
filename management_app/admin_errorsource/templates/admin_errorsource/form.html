@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Editing an Error source{% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+
+	<form method="post" class="model_form">
+		{% csrf_token %}
+		<table>
+			{{ form.as_table }}
+		</table>
+		<input type="submit" value="Save"/>
+		<a href="{% url 'admin_errorsource_list' %}" >Cancel</a>
+	</form>
+
+{% endblock %}

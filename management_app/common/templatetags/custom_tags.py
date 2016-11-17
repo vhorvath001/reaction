@@ -23,7 +23,7 @@ def url_replace(context, **kwargs):
 
     # update all the incoming parameter with the GET parameters (so keep the URL GET parameters!)
     query.update(kwargs)
-    # update the order if had value
+    # update the order if it has value
     if field != None:
         query['order'] = field
 

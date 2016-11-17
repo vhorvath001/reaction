@@ -9,7 +9,7 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('admin_system', '0004_systm'),
+        ('admin_errorsource', '0004_systm'),
     ]
 
     operations = [
@@ -42,7 +42,7 @@ class Migration(migrations.Migration):
                 ('event_type', models.CharField(choices=[('INITIATED_BY_LOG', 'INITIATED_BY_LOG'), ('START_MANUALLY', 'START_MANUALLY'), ('SCHEDULED', 'SCHEDULED')], max_length=40)),
                 ('message', models.TextField()),
                 ('reason', models.CharField(max_length=4000)),
-                ('error_source', models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_system.ErrorSource')),
+                ('error_source', models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_errorsource.ErrorSource')),
             ],
             options={
                 'db_table': 'EVENT',
@@ -54,7 +54,7 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('status', models.CharField(choices=[('WAITING_FOR_OTHERS', 'WAITING_FOR_OTHERS'), ('STARTED', 'STARTED'), ('WAITING_FOR_EXECUTION', 'WAITING_FOR_EXECUTION'), ('EXECUTION_STARTED', 'EXECUTION_STARTED'), ('INTERNAL_ERROR', 'INTERNAL_ERROR'), ('FINISHED', 'FINISHED')], max_length=40)),
                 ('history', models.TextField(max_length=8000)),
-                ('event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_system.Event')),
+                ('event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_errorsource.Event')),
             ],
             options={
                 'db_table': 'EVENT_LIFE',
@@ -75,7 +75,7 @@ class Migration(migrations.Migration):
             name='ScheduledTask',
             fields=[
                 ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_system.Event')),
+                ('event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_errorsource.Event')),
             ],
             options={
                 'db_table': 'SCHEDULED_TASK',
@@ -90,8 +90,8 @@ class Migration(migrations.Migration):
                 ('internal_task', models.CharField(choices=[('IF_ELSE', 'If-else internal task'), ('EXTERNAL', 'External task')], max_length=40)),
                 ('if_operation', models.CharField(choices=[('GREATER_THAN', '>'), ('GREATER_THAN_OR_EQUAL_TO', '>='), ('EQUAL_TO', '='), ('LESS_THAN_OR_EQUAL_TO', '<='), ('LESS_THAN', '<')], max_length=40)),
                 ('if_value', models.CharField(max_length=100)),
-                ('primary_task', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='Task_primary_task', to='admin_system.Task')),
-                ('secondary_task', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='Task_secondary_task', to='admin_system.Task')),
+                ('primary_task', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='Task_primary_task', to='admin_errorsource.Task')),
+                ('secondary_task', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='Task_secondary_task', to='admin_errorsource.Task')),
             ],
             options={
                 'db_table': 'TASK',
@@ -115,7 +115,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='systm',
             name='parent',
-            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='admin_system.Systm'),
+            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='admin_errorsource.Systm'),
         ),
         migrations.AlterField(
             model_name='systm',
@@ -130,46 +130,46 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='task',
             name='workflow',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_system.Workflow'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_errorsource.Workflow'),
         ),
         migrations.AddField(
             model_name='scheduledevent',
             name='workflow',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_system.Workflow'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_errorsource.Workflow'),
         ),
         migrations.AddField(
             model_name='eventlife',
             name='task',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_system.Task'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_errorsource.Task'),
         ),
         migrations.AddField(
             model_name='event',
             name='scheduled_event',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_system.ScheduledEvent'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_errorsource.ScheduledEvent'),
         ),
         migrations.AddField(
             model_name='event',
             name='systm',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_system.Systm'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_errorsource.Systm'),
         ),
         migrations.AddField(
             model_name='event',
             name='workflow',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_system.Workflow'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_errorsource.Workflow'),
         ),
         migrations.AddField(
             model_name='errorsource',
             name='systm',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_system.Systm'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_errorsource.Systm'),
         ),
         migrations.AddField(
             model_name='errorsource',
             name='workflow',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_system.Workflow'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, to='admin_errorsource.Workflow'),
         ),
         migrations.AddField(
             model_name='commandstobeexecuted',
             name='event_life',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_system.EventLife'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='admin_errorsource.EventLife'),
         ),
     ]

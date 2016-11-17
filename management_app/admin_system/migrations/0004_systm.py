@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('admin_system', '0003_delete_systm'),
+        ('admin_errorsource', '0003_delete_systm'),
     ]
 
     operations = [
