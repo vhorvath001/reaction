@@ -10,9 +10,9 @@ urlpatterns = [
     url(r'^admin/system/(?P<pk>[0-9]+)/update$',                         views.SystemUpdate.as_view(),          name = 'admin_system_update'),
 
     url(r'^admin/system/(?P<parent_id>[0-9]+)/create$',                  views.SystemCreate.as_view(),          name = 'admin_system_create'),
-    url(r'^admin/system/create$',                                        views.SystemCreate.as_view(),          name='admin_system_create'),
+    url(r'^admin/system/create$',                                        views.SystemCreate.as_view(),          name = 'admin_system_create'),
 
     url(r'^admin/system/(?P<pk>[0-9]+)/delete$',                         views.delete_system,                   name = 'admin_system_delete'),
 
-    url(r'^admin/system/tree$',                                          views.SystemTreeList.as_view(),        name='admin_system_tree')
+    url(r'^admin/system/tree$',                                          views.SystemTreeList.as_view(),        name = 'admin_system_tree')
 ]

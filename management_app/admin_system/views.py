@@ -16,7 +16,7 @@ class SystemList(ListView):
     # Get an instance of a logger
     logger.debug('SystemList is called - %s' % __name__)
     paginate_by = 2
-    template_name = 'admin_errorsource/list.html'
+    template_name = 'admin_system/list.html'
 
     def get_queryset(self):
         filter = self.build_filter()
@@ -26,6 +26,7 @@ class SystemList(ListView):
 
     # building the filter for the query in get_queryset
     def build_filter(self):
+        filter = {}
         # adding the parent_id part to the filter
         if 'parent_id' in self.kwargs:
             filter = {
@@ -75,7 +76,7 @@ class SystemUpdateCreateView:
     logger.debug('SystemUpdateCreateView is called - %s' % __name__)
     model = Systm
     fields = ['name', 'host', 'log_path', 'log_header_pattern', 'description', 'type', 'log_level', 'maintenance_window', 'parent']
-    template_name = 'admin_errorsource/form.html'
+    template_name = 'admin_system/form.html'
 
     def get_success_url(self):
         if self.object.parent is None:

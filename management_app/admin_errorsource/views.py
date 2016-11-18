@@ -12,6 +12,7 @@ import logging
 # Create your views here.
 logger = logging.getLogger('root')
 
+
 class ErrorSourceList(ListView):
     # Get an instance of a logger
     logger.debug('ErrorSourceList is called - %s' % __name__)
@@ -19,13 +20,14 @@ class ErrorSourceList(ListView):
     template_name = 'admin_errorsource/list.html'
 
     def get_queryset(self):
-        myfilter = self.build_filter()
+        filter = self.build_filter()
         order = ['error_name' if 'order' not in self.request.GET else self.request.GET.get('order') , 'id']
-        logger.debug('get_queryset - %s|  filter :%s,    order: %s' % (__name__, myfilter, order))
-        return ErrorSource.objects.filter(**myfilter).order_by(*order)
+        logger.debug('get_queryset - %s|  filter :%s,    order: %s' % (__name__, filter, order))
+        return ErrorSource.objects.filter(**filter).order_by(*order)
 
     # building the filter for the query in get_queryset
     def build_filter(self):
+        filter = {}
         # adding the filters coming from the GUI
         for param in self.request.GET:
             if param.startswith('filter_'):
@@ -50,10 +52,10 @@ class ErrorSourceUpdateCreateView:
     logger.debug('ErrorSourceUpdateCreateView is called - %s' % __name__)
     model = ErrorSource
     fields = ['error_name', 'message_pattern', 'workflow', 'systm']
-    template_name = 'admin_errorsource/errorsource_form.html'
+    template_name = 'admin_errorsource/form.html'
 
     def get_success_url(self):
-        return reverse_lazy('errorsource_list')
+        return reverse_lazy('admin_errorsource_list')
 
     def get_context_data(self, **kwargs):
         # setting the parent combo box

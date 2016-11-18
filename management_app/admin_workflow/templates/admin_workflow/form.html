@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Editing an Error source{% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+
+	<script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+
+	<script>
+        var config = {
+            startOnLoad:true,
+            flowchart:{
+                    useMaxWidth:false,
+                    htmlLabels:true
+            }
+        };
+        mermaid.initialize(config);
+        mermaid.startOnLoad = true;
+	</script>
+
+
+	<form method="post" class="model_form">
+		{% csrf_token %}
+		<table>
+			{{ form.as_table }}
+		</table>
+
+		<div class="mermaid" id="mermaidChart0">
+				graph LR;
+					A-->B;
+					click A callback "Tooltip for a callback"
+					click B "http://www.github.com" "This is a tooltip for a link"
+		</div>
+
+		<input type="submit" value="Save"/>
+		<a href="{% url 'admin_errorsource_list' %}" >Cancel</a>
+	</form>
+
+{% endblock %}
