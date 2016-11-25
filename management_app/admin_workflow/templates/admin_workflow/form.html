@@ -7,9 +7,12 @@
     {% load staticfiles %}
 
 	<script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+
 	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+	<link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
 
 	<script>
+		// ---------------------- mermaid initialization ----------------------
         var config = {
             startOnLoad:true,
             flowchart:{
@@ -17,8 +20,15 @@
                     htmlLabels:true
             }
         };
-        mermaid.initialize(config);
-        mermaid.startOnLoad = true;
+		mermaid.initialize(config);
+	</script>
+
+	<script>
+        // ---------------------- functions for mermaid  ----------------------
+        function callback_2(nodeId) {
+        	alert(nodeId);
+        }
+
 	</script>
 
 
@@ -28,11 +38,24 @@
 			{{ form.as_table }}
 		</table>
 
-		<div class="mermaid" id="mermaidChart0">
+					{{mermaid_flow}}
+
+		<div class="mermaid" id="flowDiv">
 				graph LR;
-					A-->B;
-					click A callback "Tooltip for a callback"
-					click B "http://www.github.com" "This is a tooltip for a link"
+					id0(Getting the status)-->id1;
+					id1{Is it OK?}-- =OK -->id2
+					id1-- !=OK -->id3(Send mail)
+
+					id2(Restart SOA server 1)-->id4{Is it OK?};
+					id4-- =notsure what it means but I hope the best that it is equal -->id5(Restart SOA server 2)
+					id4-- !=OK -->id6(Send mail)
+
+					id5-->id7{Is it OK?};
+					id7-- =OK -->id8(Restart SOA server 3) "aaaa" callback_2
+					id7-- !=OK -->id9(Send mail)
+
+					click id0,id1,id2,id3 callback_2 "This is a tooltip<br> for a link"
+
 		</div>
 
 		<input type="submit" value="Save"/>

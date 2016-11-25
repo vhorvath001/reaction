@@ -29,6 +29,7 @@ class ScheduledEvent(ParentModel):
 
 # ################################## Task ##################################
 class Task(ParentModel):
+	name = models.CharField(max_length=40, unique=True)
 	ordr = models.IntegerField
 	command = models.CharField(max_length=400)
 	host = models.CharField(max_length=100)

@@ -33,6 +33,9 @@ public class TaskEntity {
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	private Long id;
 
+	@Column(name = "NAME")
+	private String name;
+
 	@Column(name = "ORDR")
 	private Integer order;
 	
@@ -77,6 +80,14 @@ public class TaskEntity {
 
 	public void setId(Long id) {
 		this.id = id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
 	}
 
 	public Integer getOrder() {

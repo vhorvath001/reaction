@@ -7,6 +7,8 @@ from .models import Workflow
 from rest_framework.views import APIView
 from rest_framework.response import Response
 import logging
+from .mermaid import FlowNodes
+
 
 
 # Create your views here.
@@ -60,11 +62,16 @@ class WorkflowUpdateCreateView:
     def get_context_data(self, **kwargs):
         # setting the parent combo box
         context = super(WorkflowUpdateCreateView, self).get_context_data(**kwargs)
+        context['mermaid_flow'] = self.build_mermaid_flow()
         return context
+
+    def build_mermaid_flow(self):
+        return FlowNodes.definition() + "\n" + FlowNodes.start()
 
 
 class WorkflowUpdate(WorkflowUpdateCreateView, UpdateView):
-    pass
+    def build_mermaid_flow(self):
+        return self.kwargs['id']
 
 
 class WorkflowCreate(WorkflowUpdateCreateView, CreateView):

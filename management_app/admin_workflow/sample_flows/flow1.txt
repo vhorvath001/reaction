@@ -1,0 +1,14 @@
+				graph LR;
+					id0(Getting the status)-->id1{Is it OK?};
+					id1-- =OK -->id2(Restart SOA server 1)
+					id1-- !=OK -->id3(Send mail)
+
+					id2-->id4{Is it OK?};
+					id4-- =notsure what it means but I hope the best that it is equal -->id5(Restart SOA server 2)
+					id4-- !=OK -->id6(Send mail)
+
+					id5-->id7{Is it OK?};
+					id7-- =OK -->id8(Restart SOA server 3)
+					id7-- !=OK -->id9(Send mail)
+
+					click id0,id1,id2,id3 callback_2 "This is a tooltip<br> for a link"
