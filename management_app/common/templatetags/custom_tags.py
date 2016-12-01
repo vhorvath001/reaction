@@ -1,5 +1,6 @@
 from django import template
 import urllib
+from django.utils.safestring import mark_safe
 
 register = template.Library()
 
@@ -28,3 +29,8 @@ def url_replace(context, **kwargs):
         query['order'] = field
 
     return urllib.parse.urlencode(query)
+
+
+@register.filter()
+def nbsp(value):
+    return mark_safe("&nbsp;".join(value.split(' ')))

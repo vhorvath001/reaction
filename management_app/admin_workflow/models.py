@@ -9,10 +9,9 @@ import admin_errorsource.models
 # ################################## Workflow ##################################
 class Workflow(ParentModel):
 	name = models.CharField(max_length=200)
-	time_between_exec = models.IntegerField
-	multiple_events_cnt = models.IntegerField
-	multiple_events_timefr = models.IntegerField
-
+	time_between_exec = models.IntegerField(blank = True, null = True)
+	multiple_events_cnt = models.IntegerField(blank = True, null = True)
+	multiple_events_timefr = models.IntegerField(blank = True, null = True)
 	class Meta:
 		db_table = 'WORKFLOW'
 
@@ -29,20 +28,23 @@ class ScheduledEvent(ParentModel):
 
 # ################################## Task ##################################
 class Task(ParentModel):
-	name = models.CharField(max_length=40, unique=True)
-	ordr = models.IntegerField
-	command = models.CharField(max_length=400)
-	host = models.CharField(max_length=100)
+	name = models.CharField(max_length=40)
+	ordr = models.IntegerField(default=1)
+	command = models.CharField(max_length=400, blank = True, null = True)
+	host = models.CharField(max_length=100, blank = True, null = True)
 	internal_task = models.CharField(choices=ParentModel.INTERNAL_TASKS, max_length = 40)
-	sleeping_time = models.IntegerField
-	if_operation = models.CharField(choices=ParentModel.OPERATIONS, max_length = 40)
-	if_value = models.CharField(max_length=100)
-	workflow = models.ForeignKey(Workflow, on_delete=models.CASCADE)
-	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task')
-	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task')
+	sleeping_time = models.IntegerField(blank = True, null = True)
+	if_operation = models.CharField(choices=ParentModel.OPERATIONS, max_length = 40, blank = True, null = True)
+	if_value = models.CharField(max_length=100, blank = True, null = True)
+	workflow = models.ForeignKey(Workflow, on_delete=models.CASCADE, blank = True, null = True)
+	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task', blank = True, null = True)
+	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task', blank = True, null = True)
 
 	class Meta:
 		db_table = 'TASK'
+		unique_together = ('name', 'workflow')
+		unique_together = ('name', 'primary_task')
+		unique_together = ('name', 'secondary_task')
 
 
 # ################################## Event ##################################
@@ -50,11 +52,11 @@ class Event(ParentModel):
 	identifier = models.CharField(max_length = 40)
 	log_level = models.CharField(choices = ParentModel.LOG_LEVELS, max_length = 40)
 	event_type = models.CharField(choices = ParentModel.EVENT_TYPES, max_length = 40)
-	message = models.TextField()
-	start_date = models.DateTimeField
-	end_date = models.DateTimeField
-	first_event_arrived = models.DateTimeField
-	successful = models.BooleanField
+	message = models.TextField(blank = True, null = True)
+	start_date = models.DateTimeField(blank = True, null = True)
+	end_date = models.DateTimeField(blank = True, null = True)
+	first_event_arrived = models.DateTimeField(blank = True, null = True)
+	successful = models.BooleanField(default=False)
 	reason = models.CharField(max_length=4000)
 	workflow = models.ForeignKey(Workflow, on_delete=models.DO_NOTHING)
 	error_source = models.ForeignKey("admin_errorsource.ErrorSource", on_delete=models.DO_NOTHING)
@@ -67,13 +69,13 @@ class Event(ParentModel):
 
 # ################################## EventLife ##################################
 class EventLife(ParentModel):
-	date = models.DateTimeField
-	ordr = models.IntegerField
-	result = models.TextField
-	ext_command_successful = models.BooleanField
+	date = models.DateTimeField(blank = True, null = True)
+	ordr = models.IntegerField(default=1)
+	result = models.TextField(blank = True, null = True)
+	ext_command_successful = models.BooleanField(default=False)
 	status = models.CharField(choices = ParentModel.EVENT_STATUSES, max_length = 40)
 	history = models.TextField(max_length=8000)
-	error_message = models.TextField
+	error_message = models.TextField(blank = True, null = True)
 	event = models.ForeignKey(Event, on_delete = models.CASCADE)
 	task = models.ForeignKey(Task, on_delete = models.DO_NOTHING)
 
@@ -83,7 +85,7 @@ class EventLife(ParentModel):
 
 # ################################## CommandsToBeExecuted ##################################
 class CommandsToBeExecuted(ParentModel):
-	is_executed = models.BooleanField
+	is_executed = models.BooleanField(default=False)
 	event_life = models.ForeignKey(EventLife, on_delete = models.CASCADE)
 
 	class Meta:
@@ -92,8 +94,8 @@ class CommandsToBeExecuted(ParentModel):
 
 # ################################## ScheduledTask ##################################
 class ScheduledTask(ParentModel):
-	scheduled_start_date = models.DateTimeField
-	is_started = models.BooleanField
+	scheduled_start_date = models.DateTimeField(blank = True, null = True)
+	is_started = models.BooleanField(default=False)
 	event = models.ForeignKey(Event, on_delete = models.CASCADE)
 
 	class Meta:
