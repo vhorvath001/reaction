@@ -28,7 +28,7 @@
 
 	<script>
         // ---------------------- functions for mermaid  ----------------------
-        function callback_2(nodeId) {
+        function open_detail_dialog(nodeId) {
         	alert(nodeId);
         }
 
@@ -41,9 +41,8 @@
 			{{ form.as_table }}
 		</table>
 
-
 		<div class="mermaid" id="flowDiv">
-            {{ mermaid_flow | nbsp | linebreaks }}
+            {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
 		</div>
 
 		<input type="submit" value="Save"/>
