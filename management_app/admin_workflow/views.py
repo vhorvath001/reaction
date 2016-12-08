@@ -10,6 +10,10 @@ import logging
 from .mermaid import FlowNodes, FlowBuilder
 from .models import Workflow, Task
 from django.db.models.functions import Coalesce
+from .serializers import TaskSerializer
+from rest_framework import status
+from django.shortcuts import get_object_or_404
+
 
 # Create your views here.
 logger = logging.getLogger('root')
@@ -83,3 +87,21 @@ def delete_workflow(request, pk):
 	logger.debug('delete_workflow is called - %s' % __name__)
 	Workflow.objects.filter(id=pk).delete()
 	return HttpResponseRedirect(reverse_lazy('admin_workflow_list'))
+
+
+class WorkflowTask(APIView):
+	logger.debug('WorkflowTask is called - %s' % __name__)
+	
+	def get(self, request, pk, format=None, ):
+		task = get_object_or_404(Task, pk=pk)
+		serializer = TaskSerializer(task, many=False)
+		return Response(serializer.data)
+
+	# for updating
+	def post(self, request, pk, format=None):
+		serializer = TaskSerializer(get_object_or_404(Task, pk=pk), data=request.data, many=False)
+		if serializer.is_valid():
+			serializer.save()
+			return Response(serializer.data, status=status.HTTP_201_CREATED)
+		else:
+			return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

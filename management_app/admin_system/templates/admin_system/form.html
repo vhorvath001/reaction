@@ -6,9 +6,10 @@
 
     {% load staticfiles %}
 
-    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.0.css' %}" />
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+
     <script src="{% static 'jquery-3.1.0.min.js' %}"></script>
-    <script src="{% static 'jquery-ui-1.12.0.js' %}"></script>
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
 
 
     <!-- only for hidden the div of the dialog -->
@@ -38,7 +39,7 @@
                             $("#id_log_header_pattern").val( $("#i_log_header").val() );
                             $("#log_header_pattern_dialog").dialog("close");
                         } else {
-                            alert("The log header pattern input field cannopt be empty!");
+                            alert("The log header pattern input field cannot be empty!");
                         }
                     },
                     Cancel: function() {
@@ -47,7 +48,7 @@
                 }
             });
 
-            // ---------------------- jQuery for bulding the log header accordion ----------------------
+            // ---------------------- jQuery for building the log header accordion ----------------------
             var accordion_log_header_pattern = $("#accordion_log_header_pattern").accordion({
                 heightStyle: "fill",
                 active: 0,
@@ -130,7 +131,7 @@
                 }
             }
 
-            // ---------------------- jQuery for opening the system tree dialog ----------------------
+            // ---------------------- jQuery for opening the log header dialog ----------------------
             $("#button_open_log_header_pattern").click(function(e) {
                 // opening the dialog
                 $("#log_header_pattern_dialog").dialog("open");

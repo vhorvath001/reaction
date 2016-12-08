@@ -7,12 +7,24 @@
     {% load staticfiles %}
     {% load custom_tags %}
 
-	<script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+
+    <script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
 
 	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
 	<link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
 
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        .hide {
+            display: none;
+        }
+    </style>
+
 	<script>
+	    var task;
+
 		// ---------------------- mermaid initialization ----------------------
         var config = {
             startOnLoad:true,
@@ -21,15 +33,168 @@
                     htmlLabels:true
             }
         };
+
+
         $(document).ready(function () {
 			mermaid.initialize(config);
-		});
-	</script>
 
-	<script>
-        // ---------------------- functions for mermaid  ----------------------
-        function open_detail_dialog(nodeId) {
-        	alert(nodeId);
+            // ---------------------- jQuery for configuring the task details dialog ----------------------
+            $("#workflow_task_details_dialog").dialog({
+                autoOpen: false,
+                height: 500,
+                width: 700,
+                modal: true,
+                buttons: {
+                    "save": saveTask,
+                    Cancel: function() {
+                        $("#workflow_task_details_dialog").dialog("close");
+                    }
+                }
+            });
+
+        $('[id^=workflow_node_] > .label').contextmenu(function(e){
+            $("#workflow_task_operations").show();
+            $("#workflow_task_operations").css(
+              {
+                position: "absolute",
+                top: e.pageY,
+                left: e.pageX
+              }
+            );
+            e.preventDefault();
+        });
+
+
+function mouseX(evt) {
+    if (evt.pageX) {
+        return evt.pageX;
+    } else if (evt.clientX) {
+       return evt.clientX + (document.documentElement.scrollLeft ?
+           document.documentElement.scrollLeft :
+           document.body.scrollLeft);
+    } else {
+        return null;
+    }
+}
+
+function mouseY(evt) {
+    if (evt.pageY) {
+        return evt.pageY;
+    } else if (evt.clientY) {
+       return evt.clientY + (document.documentElement.scrollTop ?
+       document.documentElement.scrollTop :
+       document.body.scrollTop);
+    } else {
+        return null;
+    }
+}
+
+$(document).bind("click", function(event) {
+  $("#workflow_task_operations").hide();
+});
+
+            // ---------------------- handling the click events on the workflow nodes ----------------------
+            // change the mouse to pointer when moving to the label
+            $('[id^=workflow_node_] > .label').css('cursor', 'pointer');
+            // preventing to display the context menu of the browser when right click on the label
+            //$('[id^=workflow_node_] > .label').on("contextmenu", function(evt) {evt.preventDefault();});
+            // handling the left and right click
+            $('[id^=workflow_node_] > .label').mousedown(function(event) {
+            switch (event.which) {
+                case 1:
+                    open_details_dialog(event.currentTarget.parentElement.id);
+                    break;
+                //case 3:
+                //    alert('Right Mouse button pressed.');
+                //   break;
+            }
+            });
+
+		});
+        function dummy(nodeId) { }
+
+
+        // ---------------------- opening the details dialog and call the REST to get the details ----------------------
+        function open_details_dialog(nodeId) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+			// calling the REST service to populate the tree
+			var url = '{% url "admin_workflow_task" pk="972563956385638462754839" %}';
+			$.ajax({
+			    type: 'GET',
+				url: url = url.replace('972563956385638462754839', nodeId.substr(14)),
+				accepts: {
+					text: "application/json"
+				},
+                success: function (tasks, text) {
+                    task = tasks;
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // opening the dialog
+                    $( "#workflow_task_details_dialog" ).dialog( "open" );
+                    // based on the task type the info of the other task type has to be hidden and fill the textboxes
+                    $("#i_name").val(task.name);
+                    if (task.internal_task == "IF-ELSE") {
+                        $("#tr_command").hide();
+                        $("#tr_host").hide();
+                        $("#tr_if_operation").show();
+                        $("#tr_if_value").show();
+                        $("#i_if_operation").val(task.if_operation);
+                        $("#i_if_value").val(task.if_value);
+                    } else if (task.internal_task == "EXTERNAL") {
+                        $("#tr_if_operation").hide();
+                        $("#tr_if_value").hide();
+                        $("#tr_command").show();
+                        $("#tr_host").show();
+                        $("#i_command").val(task.command);
+                        $("#i_host").val(task.host);
+                    }
+                },
+                error: function (request, status, error) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // displaying the error
+                    alert("Warning! " + error);
+                }
+			});
+        }
+
+
+        // ---------------------- opening the operations dialog ----------------------
+        function open_operations_dialog(nodeId) {
+            $( "#workflow_task_operations" ).dialog( "open" );
+        }
+
+
+        // ---------------------- calling the REST to save the task ----------------------
+        function saveTask() {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // building the task to be saved
+            task['name'] = $("#i_name").val();
+
+            // calling the REST service to save the Task
+            var url = '{% url "admin_workflow_task" pk="972563956385638462754839" %}';
+            $.ajax({
+			    type: 'POST',
+				url: url = url.replace('972563956385638462754839', task.id),
+				data: task,
+				accepts: {
+					text: "application/json"
+				},
+                success: function (task, text) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // refreshing the workflow
+                    //location.reload();
+                },
+                error: function (request, status, error) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // displaying the error
+                    alert("Warning! " + error);
+                }
+            });
         }
 
 	</script>
@@ -48,5 +213,47 @@
 		<input type="submit" value="Save"/>
 		<a href="{% url 'admin_errorsource_list' %}" >Cancel</a>
 	</form>
+
+
+    <!-- the div element for displaying the details dialog of workflow task -->
+    <div id="workflow_task_details_dialog" title="Workflow task details" class="hide">
+        <table>
+           <tr>
+               <td>Name:</td>
+               <td> <input type="text" id="i_name"> </td>
+           </tr>
+           <tr id="tr_command">
+               <td>Command:</td>
+               <td> <input type="text" id="i_command"> </td>
+           </tr>
+           <tr id="tr_host">
+               <td>Host:</td>
+               <td> <input type="text" id="i_host"> </td>
+           </tr>
+           <tr id="tr_if_operation">
+               <td>IF operation:</td>
+               <td> <input type="text" id="i_if_operation"> </td>
+           </tr>
+           <tr id="tr_if_value">
+               <td>IF value:</td>
+               <td> <input type="text" id="i_if_value"> </td>
+           </tr>
+        </table>
+    </div>
+
+
+    <!-- the div element for displaying a menu with operations when right click occurs -->
+    <div id="workflow_task_operations" title="Workflow task operations" class="hide">
+        <ul id="menu">
+            <li class="ui-widget-header"><div>--------------------</div></li>
+            <li><div>Delete</div></li>
+            <li><div>Move</div></li>
+            <li class="ui-widget-header"><div>--------------------</div></li>
+            <li><div>Insert an EXTERNAL task</div></li>
+            <li><div>Insert an IF-ELSE task with True & False branches</div></li>
+            <li><div>Insert an IF-ELSE task and put the subsequent tasks to the True branch</div></li>
+            <li><div>Insert an IF-ELSE task and put the subsequent tasks to the False branch</div></li>
+        </ul>
+    </div>
 
 {% endblock %}

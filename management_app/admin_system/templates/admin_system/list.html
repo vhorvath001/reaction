@@ -22,6 +22,17 @@
 
     <script>
         $( function() {
+            $( document ).tooltip({
+                tooltipClass: "system-tree-element-tooltip" ,
+                position: {
+                    my: "center bottom-20",
+                    at: "center top",
+                    using: function( position, feedback ) {
+                        $( this ).css( position );
+                        $( "<div>" ).appendTo( this );
+                    }
+                }
+            });
             // ---------------------- jQuery for configuring the system tree dialog ----------------------
             $("#tree_dialog").dialog({
                 autoOpen: false,
@@ -49,19 +60,32 @@
 
             // ---------------------- jQuery for opening the system tree dialog ----------------------
             $("#button_open_tree").on( "click", function(e) {
-                // opening the dialog
-                $( "#tree_dialog" ).dialog( "open" );
+                // displaying the loading DIV
+                $("#loadingDiv").show();
                 // calling the REST service to populate the tree
                 $.ajax({
+                    type: 'GET',
                     url: "{% url 'admin_system_tree' %}",
                     accepts: {
                         text: "application/json"
+                    },
+                    success: function (systems, text) {
+                        // building the HTML for the system tree
+                        html = "<button id='all'>Expand All</button>";
+                        html += buildTreeContent(systems);
+                        $("#tree_dialog").html( html );
+                        buildTree();
+                        // hiding the loading DIV
+                        $("#loadingDiv").hide();
+                        // opening the dialog
+                        $( "#tree_dialog" ).dialog( "open" );
+                    },
+                    error: function (request, status, error) {
+                        // hiding the loading DIV
+                        $("#loadingDiv").hide();
+                        // displaying the error
+                        alert("Warning! " + error);
                     }
-                }).then(function(systems) {
-                    html = "<button id='all'>Expand All</button>";
-                    html += buildTreeContent(systems);
-                    $("#tree_dialog").html( html );
-                    buildTree();
                 });
             });
         } );
@@ -82,14 +106,29 @@
 
         function getTooltip(system) {
             tooltip = "<table>";
-            tooltip += system.host != "" ? "<tr><td><b>Host:</b></td><td>" + system.host + "</td></tr>" : "";
-            tooltip += system.log_path != "" ? "<tr><td><b>Log file path:</b></td><td>" + system.log_path + "</td></tr>" : "";
-            tooltip += system.log_header_pattern != "" ? "<tr><td><b>Log header pattern:</b></td><td>" + system.log_header_pattern + "</td></tr>" : "";
-            tooltip += system.description != "" ? "<tr><td><b>Description:</b></td><td>" + system.description + "</td></tr>" : "";
-            tooltip += system.log_level != null ? "<tr><td><b>Log level:</b></td><td>" + system.log_level + "</td></tr>" : "";
-            tooltip += system.maintenance_window != "" ? "<tr><td><b>Maintenance window:</b></td><td>" + system.maintenance_window + "</td></tr>" : "";
+            tooltip += system.host != null ? "<tr><td><b>Host:</b></td><td>" + escapeHtml(system.host) + "</td></tr>" : "";
+            tooltip += system.log_path != null ? "<tr><td><b>Log file path:</b></td><td>" + escapeHtml(system.log_path) + "</td></tr>" : "";
+            tooltip += system.log_header_pattern != null ? "<tr><td><b>Log header pattern:</b></td><td>" + escapeHtml(system.log_header_pattern) + "</td></tr>" : "";
+            tooltip += system.description != null ? "<tr><td><b>Description:</b></td><td>" + escapeHtml(system.description) + "</td></tr>" : "";
+            tooltip += system.log_level != null ? "<tr><td><b>Log level:</b></td><td>" + escapeHtml(system.log_level) + "</td></tr>" : "";
+            tooltip += system.maintenance_window != null ? "<tr><td><b>Maintenance window:</b></td><td>" + escapeHtml(system.maintenance_window) + "</td></tr>" : "";
             tooltip += "</table>";
             return tooltip;
+        }
+
+        function escapeHtml(text) {
+            if (text) {
+                var map = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                };
+                return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+            } else {
+                return text;
+            }
         }
 
         function buildTree() {

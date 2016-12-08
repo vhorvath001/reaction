@@ -22,7 +22,12 @@
 	<hr class="separator_header_content"/>
 
 	<div class="content">
-		<div>{% block content %}{% endblock %}</div>
+		<div style="position:relative;">
+			<div id="loadingDiv" style="display:none; text-align: center;vertical-align: middle;line-height: 90px;">
+				<h4>Please wait...</h4>
+			</div>
+			{% block content %}{% endblock %}
+		</div>
 
 		<div class="footer">footer</div>
 	</div>

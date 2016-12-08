@@ -114,8 +114,8 @@ def delete_system(request, pk):
 class SystemTreeList(APIView):
     logger.debug('SystemTreeList is called - %s' % __name__)
 
-    def get_queryset(self):
-        return Systm.objects.order_by('name')
+    #def get_queryset(self):
+    #    return Systm.objects.order_by('name')
 
     def get(self, request, format=None):
         queryset = Systm.objects.filter(parent=None).order_by('name')
