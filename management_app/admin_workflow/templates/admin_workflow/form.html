@@ -57,8 +57,8 @@
             $("#workflow_task_operations").css(
               {
                 position: "absolute",
-                top: e.pageY,
-                left: e.pageX
+                top: mouseY(e),
+                left: mouseX(e)
               }
             );
             e.preventDefault();
