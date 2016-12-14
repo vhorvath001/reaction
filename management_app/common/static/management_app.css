@@ -155,3 +155,8 @@ a {
     background-color:grey;
     opacity: .8;
 }
+
+.del_ifelse_warning {
+    color: red;
+    font-weight: bold;
+}

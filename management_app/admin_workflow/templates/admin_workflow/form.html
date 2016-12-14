@@ -24,6 +24,7 @@
 
 	<script>
 	    var task;
+	    var isHoverActive = true;
 
 		// ---------------------- mermaid initialization ----------------------
         var config = {
@@ -42,11 +43,13 @@
             $("#workflow_task_details_dialog").dialog({
                 autoOpen: false,
                 height: 500,
-                width: 700,
+                width: 1000,
                 modal: true,
                 buttons: {
                     "Save": saveTask,
                     Cancel: function() {
+                        isHoverActive = true;
+                        $("#workflow_node_" + task.id + "> .label" ).css('color', '');
                         $("#workflow_task_details_dialog").dialog("close");
                     }
                 }
@@ -55,20 +58,24 @@
             // ---------------------- handling the click events on the workflow nodes ----------------------
             // change the mouse to pointer when moving to the label
             $('[id^=workflow_node_] > .label').css('cursor', 'pointer');
-            $('[id^=workflow_node_] > .label').hover(function() {
-                $( this ).css('color', 'red');
-                $( this ).css('color', 'black');
-            });
+            $('[id^=workflow_node_] > .label').hover(
+                function() {
+                    if (isHoverActive)
+                        $( this ).css('color', 'red');
+                }, function() {
+                    if (isHoverActive)
+                        $( this ).css('color', '');
+                }
+            );
             // handling the left and right click
             $('[id^=workflow_node_] > .label').mousedown(function(event) {
-            switch (event.which) {
-                case 1:
-                    open_details_dialog(event.currentTarget.parentElement.id);
-                    break;
-                //case 3:
-                //    alert('Right Mouse button pressed.');
-                //   break;
-            }
+                switch (event.which) {
+                    case 1:
+                        $( event.currentTarget ).css('color', 'red');
+                        isHoverActive = false;
+                        open_details_dialog(event.currentTarget.parentElement.id.substr(14));
+                        break;
+                }
             });
 
 		});
@@ -76,14 +83,14 @@
 
 
         // ---------------------- opening the details dialog and call the REST to get the details ----------------------
-        function open_details_dialog(nodeId) {
+        function open_details_dialog(taskId) {
             // displaying the loading DIV
             $("#loadingDiv").show();
 			// calling the REST service to populate the tree
 			var url = '{% url "admin_workflow_task" pk="972563956385638462754839" %}';
 			$.ajax({
 			    type: 'GET',
-				url: url = url.replace('972563956385638462754839', nodeId.substr(14)),
+				url: url = url.replace('972563956385638462754839', taskId),
 				accepts: {
 					text: "application/json"
 				},
@@ -96,18 +103,50 @@
                     // based on the task type the info of the other task type has to be hidden and fill the textboxes
                     $("#i_name").val(task.name);
                     if (task.internal_task == "IF_ELSE") {
+                        // hiding / showing the necessary fields
                         $("#tr_command").hide();
                         $("#tr_host").hide();
                         $("#tr_if").show();
-                        $("#i_if_operation").val(task.if_operation);
+                        // setting the textfields
+                        $("#s_if_operation").val(task.if_operation);
                         $("#i_if_value").val(task.if_value);
+                        // showing the warning message that belongs to IF-ELSE
+                        $(".del_ifelse_warning").removeClass("hide");
                     } else if (task.internal_task == "EXTERNAL") {
+                        // hiding / showing the nevessary fields
                         $("#tr_if").hide();
                         $("#tr_command").show();
                         $("#tr_host").show();
+                        // setting the textfields
                         $("#i_command").val(task.command);
                         $("#i_host").val(task.host);
+                        // hiding the warning message that belongs to IF-ELSE
+                        $(".del_ifelse_warning").addClass("hide");
                     }
+
+                    // populating the tasks drop-down
+                    var url = '{% url "admin_workflow_tasks" pk="972563956385638462754838" %}';
+                    $.ajax({
+                        type: 'GET',
+                        url: url = url.replace('972563956385638462754838', getWorkflowId()),
+                        accepts: {
+                            text: "application/json"
+                        },
+                        success: function (_tasks, text) {
+                            var options = '';
+                            $.each(_tasks, function(nr, _task) {
+                                options += '<option value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
+                            });
+                            $("#s_move_after_task").empty();
+                            $("#s_move_after_task").append(options)
+                            $("#s_insert_after_task").empty();
+                            $("#s_insert_after_task").append(options)
+                        },
+                        error: function (request, status, error) {
+                            // displaying the error
+                            alert("Warning! " + error);
+                        }
+                    });
                 },
                 error: function (request, status, error) {
                     // hiding the loading DIV
@@ -118,33 +157,58 @@
 			});
         }
 
-
-        // ---------------------- opening the operations dialog ----------------------
-        function open_operations_dialog(nodeId) {
-            $( "#workflow_task_operations" ).dialog( "open" );
+        function getWorkflowId() {
+            var str = document.documentURI;
+            var matches = str.match('admin/workflow/([0-9]+)/update$');
+            if (matches) {
+                return matches[1];
+            } else {
+                alert('There is a problem with the URL to be called! The pattern is "admin/workflow/([0-9]+)/update$"');
+            }
         }
 
 
         // ---------------------- calling the REST to save the task ----------------------
         function saveTask() {
-            // displaying the loading DIV
-            $("#loadingDiv").show();
             // building the task to be saved
             task['name'] = $("#i_name").val();
             if (task.internal_task == "IF_ELSE") {
-                task['if_operation'] = $("#i_if_operation").val();
+                task['if_operation'] = $("#s_if_operation").val();
                 task['if_value'] = $("#i_if_value").val();
             } else if (task.internal_task == "EXTERNAL") {
                 task['host'] = $("#i_host").val();
                 task['command'] = $("#i_command").val();
             }
 
-            // calling the REST service to save the Task
-            var url = '{% url "admin_workflow_task" pk="972563956385638462754839" %}';
+            doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', data);
+        }
+
+
+        // ---------------------- node operations ----------------------
+        function deleteTask() {
+            doAnOperationAndRefreshPage('DELETE', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', {});
+        }
+
+
+        function moveTask() {
+            var data = {'WHERE': $("#s_move_where").val(),
+                        'TASK': $("#s_move_after_task").val()};
+            doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_move_task" pk="972563956385638462754839" %}', data);
+        }
+
+
+        function insertTask() {
+        }
+
+
+        function doAnOperationAndRefreshPage(operation, reverseUrl, data) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // calling the REST service to delete the Task
             $.ajax({
-			    type: 'POST',
-				url: url = url.replace('972563956385638462754839', task.id),
-				data: task,
+			    type: operation,
+				url: reverseUrl.replace('972563956385638462754839', task.id),
+				data: data,
 				accepts: {
 					text: "application/json"
 				},
@@ -163,31 +227,6 @@
                     alert("Warning! " + error);
                 }
             });
-        }
-
-
-        // ---------------------- node operations ----------------------
-        function deleteNode() {
-        }
-
-
-        function moveNode() {
-        }
-
-
-        function insertExtNode() {
-        }
-
-
-        function insertIFNodeWithTrueFalse() {
-        }
-
-
-        function insertIFNodeToTrue() {
-        }
-
-
-        function insertIFNodeToFalse() {
         }
 
 	</script>
@@ -227,7 +266,7 @@
             <tr id="tr_if">
                 <td>IF condition:</td>
                 <td>
-                    <select id="i_if_operation">
+                    <select id="s_if_operation">
                         <option value="GREATER_THAN">&gt;</option>
                         <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
                         <option value="EQUAL_TO">=</option>
@@ -241,30 +280,18 @@
             </tr>
             <tr>
                 <td colspan="2">
-                    <input id="b_delete" type="button" value="Delete" onclick="deleteNode();" />
-                    <input id="b_move" type="button" value="Move" onclick="moveNode();" />
-                    <input id="b_insert_E" type="button" value="Insert an EXTERNAL task" onclick="insertExtNode();" />
-                    <input id="b_insert_IF_with_TF" type="button" value="Insert an IF-ELSE task with True & False branches" onclick="insertIFNodeWithTrueFalse();" />
-                    <input id="b_insert_IF_to_T" type="button" value="Insert an IF-ELSE task and put the subsequent tasks to the True branch" onclick="insertIFNodeToTrue();" />
-                    <input id="b_insert_IF_to_F" type="button" value="Insert an IF-ELSE task and put the subsequent tasks to the False branch" onclick="insertIFNodeToFalse();" />
+                    <label>Delete the current task: </label> <label class="del_ifelse_warning hide">Warning! All the child elements will be removed!</label> <input id="b_delete" type="button" value="Do it!" onclick="deleteTask();" /> <br>
+
+                    <label>Move the current task <select id="s_move_where"> <option value="AFTER">after</option> <option value="TO_TRUE">to TRUE branch of</option> <option value="TO_FALSE">to FALSE branch of</option> </select> the following task
+                        <select id="s_move_after_task"/> : </label> <input id="b_move" type="button" value="Do it!" onclick="moveTask();" /> <br>
+
+                    <label>Insert a new <select id="s_insert_new_task_type"> <option value="EXTERNAL">External</option> <option value="IF_ELSE">If-Else</option> </select> task
+                        <select id="s_insert_where"> <option value="AFTER">after</option> <option value="TO_TRUE">to TRUE branch of</option> <option value="TO_FALSE">to FALSE branch of</option> </select> the following task
+                        <select id="s_insert_after_task"/> : </label> <input id="b_insert" type="button" value="Do it!" onclick="insertTask();" /> <br>
+
                 </td>
             </tr>
         </table>
-    </div>
-
-
-    <!-- the div element for displaying a menu with operations when right click occurs -->
-    <div id="workflow_task_operations" title="Workflow task operations" class="hide">
-        <ul id="menu">
-            <li class="ui-widget-header"><div>--------------------</div></li>
-            <li><div>Delete</div></li>
-            <li><div>Move</div></li>
-            <li class="ui-widget-header"><div>--------------------</div></li>
-            <li><div></div></li>
-            <li><div></div></li>
-            <li><div></div></li>
-            <li><div>Insert an IF-ELSE task and put the subsequent tasks to the False branch</div></li>
-        </ul>
     </div>
 
 {% endblock %}

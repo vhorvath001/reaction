@@ -13,6 +13,9 @@ from django.db.models.functions import Coalesce
 from .serializers import TaskSerializer
 from rest_framework import status
 from django.shortcuts import get_object_or_404
+from django.db.models import F
+from rest_framework.decorators import api_view
+from django.db.models import Q
 
 
 # Create your views here.
@@ -89,6 +92,8 @@ def delete_workflow(request, pk):
 	return HttpResponseRedirect(reverse_lazy('admin_workflow_list'))
 
 
+# -------------------------------------------------- for REST --------------------------------------------------
+
 class WorkflowTask(APIView):
 	logger.debug('WorkflowTask is called - %s' % __name__)
 	
@@ -98,10 +103,82 @@ class WorkflowTask(APIView):
 		return Response(serializer.data)
 
 	# for updating
-	def post(self, request, pk, format=None):
+	def put(self, request, pk, format=None):
 		serializer = TaskSerializer(get_object_or_404(Task, pk=pk), data=request.data, many=False)
 		if serializer.is_valid():
 			serializer.save()
 			return Response(serializer.data, status=status.HTTP_201_CREATED)
 		else:
 			return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+		
+	def delete(self, request, pk, format=None):
+		# get the record and delete it
+		workflow = get_object_or_404(Workflow, pk=pk)
+		workflow.delete()
+		return Response(status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+def get_tasks_of_workflow(request, pk):
+	tasks_entities = Task.objects.filter(workflow=pk).order_by('ordr')
+	serializer = TaskSerializer(tasks_entities, many=True)
+	tasks = []
+	for task in serializer.data:
+		tasks.extend(_get_tasks_of_workflow(task))
+	return Response(tasks, status=status.HTTP_200_OK)
+def _get_tasks_of_workflow(task):
+	tasks = [task]
+	if task['internal_task'] == 'IF_ELSE':
+		# looping through the IF and ELSE branches
+		tasks_entities = Task.objects.filter(Q(primary_task=task['id']) | Q(secondary_task=task['id'])).order_by('ordr')
+		serializer = TaskSerializer(tasks_entities, many=True)
+		for task in serializer.data:
+			tasks.extend(_get_tasks_of_workflow(task))
+	return tasks
+
+
+@api_view(['DELETE'])
+def delete_task_of_workflow(request, pk):
+	# get the record and delete it
+	task = get_object_or_404(Task, pk=pk)
+	#remove_record(task)
+	task.delete()
+	# update the other tasks on the same level after this one (decreasing the ordr)
+	field_name = 'workflow' if task.workflow != None else 'primary_task' if task.primary_task != None else 'secondary_task'
+	field_value = task.workflow if task.workflow != None else task.primary_task if task.primary_task != None else task.secondary_task
+	filter_text = {
+		'{0}__{1}'.format(field_name, 'exact'): field_value,
+		'{0}__{1}'.format('ordr', 'gt'): task.ordr,
+	}
+	Task.objects.filter(**filter_text).update(ordr=F('ordr') - 1)
+	# return OK
+	return Response(status=status.HTTP_200_OK)
+# def remove_record(self, task):
+# 	# if the task is an IF_ELSE then all the tasks in IF and ELSE branches have to the be removed too
+# 	if task.internal_task == 'IF_ELSE':
+# 		# looping through the IF and ELSE branches
+# 		ts = Task.objects.filter(Q(primary_task=task.id) | Q(secondary_task=task.id))
+# 		for t in ts:
+# 			self.remove_record(t)
+# 	# delete the task
+# 	task.delete()
+
+
+@api_view(['PUT'])
+def move_task(request, pk):
+	request_data = request.json()
+	# get the tasks
+	task_source = get_object_or_404(Task, pk=pk)
+	task_destination = get_object_or_404(Task, pk=request_data['TASK'])
+	# increase the ordr of the task that has to be moved
+	task_source.ordr = task_destination.ordr + 1
+	# decrease the ordr of all the tasks that are between the task_source and task_destination
+	field_name = 'workflow' if task_source.workflow != None else 'primary_task' if task_source.primary_task != None else 'secondary_task'
+	field_value = task_source.workflow if task_source.workflow != None else task_source.primary_task if task_source.primary_task != None else task_source.secondary_task
+	filter_text = {
+		'{0}__{1}'.format(field_name, 'exact'): field_value,
+		'{0}__{1}'.format('ordr', 'gt'): task_source.ordr,
+		'{0}__{1}'.format('ordr', 'lte'): task_destination.ordr,
+	}
+	Task.objects.filter(**filter_text).update(ordr=F('ordr') - 1)
+	return Response(status=status.HTTP_200_OK)

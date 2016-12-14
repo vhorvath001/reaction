@@ -5,4 +5,4 @@ class TaskSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.Task
-        fields = ('id', 'name', 'command', 'host', 'internal_task', 'if_operation', 'if_value')
+        fields = ('id', 'name', 'command', 'host', 'internal_task', 'if_operation', 'if_value', 'workflow', 'primary_task', 'secondary_task')
