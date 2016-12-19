@@ -16,6 +16,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models import F
 from rest_framework.decorators import api_view
 from django.db.models import Q
+from django.db import transaction
 
 
 # Create your views here.
@@ -110,7 +111,8 @@ class WorkflowTask(APIView):
 			return Response(serializer.data, status=status.HTTP_201_CREATED)
 		else:
 			return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-		
+	
+	@transaction.atomic
 	def delete(self, request, pk, format=None):
 		# get the record and delete it
 		workflow = get_object_or_404(Workflow, pk=pk)
@@ -138,6 +140,7 @@ def _get_tasks_of_workflow(task):
 
 
 @api_view(['DELETE'])
+@transaction.atomic
 def delete_task_of_workflow(request, pk):
 	# get the record and delete it
 	task = get_object_or_404(Task, pk=pk)
@@ -165,20 +168,39 @@ def delete_task_of_workflow(request, pk):
 
 
 @api_view(['PUT'])
+@transaction.atomic
 def move_task(request, pk):
-	request_data = request.json()
 	# get the tasks
 	task_source = get_object_or_404(Task, pk=pk)
-	task_destination = get_object_or_404(Task, pk=request_data['TASK'])
-	# increase the ordr of the task that has to be moved
-	task_source.ordr = task_destination.ordr + 1
+	task_destination_ordr = 0
+	task_destination_primary = None
+	task_destination_secondary = None
+	task_destination_workflow = None
+	if not request.data['TASK'].startswith('START'):
+		task_destination = get_object_or_404(Task, pk=request.data['TASK'])
+		task_destination_ordr = task_destination.ordr
+		task_destination_primary = task_destination.primary_task
+		task_destination_secondary = task_destination.secondary_task
+		task_destination_workflow = task_destination.workflow
+	else:
+		task_destination_workflow = request.data['TASK'][:6]
+	# if the source task has to be moved forward then the orders of all the tasks that are in front of it original position have to be decreased
+	# if backward then increase
+	direction = -1 if task_source.ordr < task_destination_ordr else 1
 	# decrease the ordr of all the tasks that are between the task_source and task_destination
 	field_name = 'workflow' if task_source.workflow != None else 'primary_task' if task_source.primary_task != None else 'secondary_task'
 	field_value = task_source.workflow if task_source.workflow != None else task_source.primary_task if task_source.primary_task != None else task_source.secondary_task
 	filter_text = {
 		'{0}__{1}'.format(field_name, 'exact'): field_value,
-		'{0}__{1}'.format('ordr', 'gt'): task_source.ordr,
-		'{0}__{1}'.format('ordr', 'lte'): task_destination.ordr,
+		'{0}__{1}'.format('ordr', 'gte' if task_source.ordr < task_destination_ordr or request.data['TASK'] == 'START' else 'gt'): task_source.ordr if task_source.ordr < task_destination_ordr else task_destination_ordr,
+		'{0}__{1}'.format('ordr', 'lte'): task_destination_ordr if task_source.ordr < task_destination_ordr else task_source.ordr,
 	}
-	Task.objects.filter(**filter_text).update(ordr=F('ordr') - 1)
+	Task.objects.filter(**filter_text).update(ordr=F('ordr') + direction)
+	# increase the ordr of the task that has to be moved
+	task_source.ordr = task_destination_ordr if task_source.ordr < task_destination_ordr or request.data['TASK'] == 'START' else task_destination_ordr + 1
+	task_source.primary_task = task_destination_primary
+	task_source.secondary_task = task_destination_secondary
+	task_source.workflow = task_destination_workflow
+	task_source.save()
+	
 	return Response(status=status.HTTP_200_OK)

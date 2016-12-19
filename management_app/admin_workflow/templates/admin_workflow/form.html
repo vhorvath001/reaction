@@ -126,14 +126,15 @@
 
                     // populating the tasks drop-down
                     var url = '{% url "admin_workflow_tasks" pk="972563956385638462754838" %}';
+                    var workflowId = getWorkflowId();
                     $.ajax({
                         type: 'GET',
-                        url: url = url.replace('972563956385638462754838', getWorkflowId()),
+                        url: url = url.replace('972563956385638462754838', workflowId),
                         accepts: {
                             text: "application/json"
                         },
                         success: function (_tasks, text) {
-                            var options = '';
+                            var options = '<option value="START_'+workflowId+'">Start [START]</option>';
                             $.each(_tasks, function(nr, _task) {
                                 options += '<option value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
                             });
