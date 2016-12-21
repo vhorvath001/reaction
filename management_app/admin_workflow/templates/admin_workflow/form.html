@@ -144,16 +144,12 @@
                             $("#s_insert_after_task").append(options)
                         },
                         error: function (request, status, error) {
-                            // displaying the error
-                            alert("Warning! " + error);
+                            handleError(request, status, error);
                         }
                     });
                 },
                 error: function (request, status, error) {
-                    // hiding the loading DIV
-                    $("#loadingDiv").hide();
-                    // displaying the error
-                    alert("Warning! " + error);
+                    handleError(request, status, error);
                 }
 			});
         }
@@ -222,12 +218,21 @@
                     location.reload();
                 },
                 error: function (request, status, error) {
-                    // hiding the loading DIV
-                    $("#loadingDiv").hide();
-                    // displaying the error
-                    alert("Warning! " + error);
+                    handleError(request, status, error);
                 }
             });
+        }
+
+
+        function handleError(request, status, error) {
+            // hiding the loading DIV
+            $("#loadingDiv").hide();
+            // displaying the error
+            var errorText = error;
+            if (request.status == 422) {
+                error = error.concat('\n' + request.responseText);
+            }
+            alert("Warning! " + error);
         }
 
 	</script>

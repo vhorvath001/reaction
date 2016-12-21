@@ -51,6 +51,7 @@ class FlowBuilder:
 		last_nodes = []
 		arrow_type = FlowBuilder.get_arrow(parent_type)
 		# looping through the tasks and building the worklfow
+		last_nodes_to_be_removed = []
 		for task_for_one_floor in tasks_for_one_floor:
 			# specifying the current node
 			if task_for_one_floor.internal_task == 'EXTERNAL':
@@ -64,6 +65,7 @@ class FlowBuilder:
 				# if the previous task an IF-ELSE was then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node
 				for last_node in last_nodes:
 					diagram_text += last_node + "-->" + current_node + '\n'
+					last_nodes_to_be_removed.append(last_node)
 			else:
 				diagram_text += prev_node + arrow_type + current_node + '\n'
 			# at IF-ELSE we have to go to the branches
@@ -84,6 +86,10 @@ class FlowBuilder:
 		# the last node has to be added if the last task on this floor is EXTERNAL (if it is IF-ELSE then we have to go deeper so nodes on the lower level have to be added)
 		if prev_task_type == 'EXTERNAL':
 			last_nodes.append(prev_node)
+		try:
+			last_nodes = [x for x in last_nodes if x not in last_nodes_to_be_removed]
+		except ValueError:
+			pass
 		return {'diagramText': diagram_text,
 				'clickAndTooltipText': click_and_tooltip_text,
 				'lastNodes': last_nodes}

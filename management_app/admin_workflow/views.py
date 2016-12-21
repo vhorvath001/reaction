@@ -25,14 +25,14 @@ logger = logging.getLogger('root')
 
 class WorkflowList(ListView):
 	# Get an instance of a logger
-	logger.debug('WorkflowList is called - %s' % __name__)
+	logger.debug('WorkflowList is called - {}'.format(__name__))
 	paginate_by = 10
 	template_name = 'admin_workflow/list.html'
 
 	def get_queryset(self):
 		filter = self.build_filter()
 		order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
-		logger.debug('get_queryset - %s|  filter :%s,    order: %s' % (__name__, filter, order))
+		logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
 		return Workflow.objects.filter(**filter).order_by(*order)
 
 	# building the filter for the query in get_queryset
@@ -59,7 +59,7 @@ class WorkflowList(ListView):
 
 
 class WorkflowUpdateCreateView:
-	logger.debug('WorkflowUpdateCreateView is called - %s' % __name__)
+	logger.debug('WorkflowUpdateCreateView is called - {}'.format(__name__))
 	model = Workflow
 	fields = ['name']
 	template_name = 'admin_workflow/form.html'
@@ -88,7 +88,7 @@ class WorkflowCreate(WorkflowUpdateCreateView, CreateView):
 
 
 def delete_workflow(request, pk):
-	logger.debug('delete_workflow is called - %s' % __name__)
+	logger.debug('delete_workflow is called - pk=%s'.format(pk))
 	Workflow.objects.filter(id=pk).delete()
 	return HttpResponseRedirect(reverse_lazy('admin_workflow_list'))
 
@@ -96,15 +96,15 @@ def delete_workflow(request, pk):
 # -------------------------------------------------- for REST --------------------------------------------------
 
 class WorkflowTask(APIView):
-	logger.debug('WorkflowTask is called - %s' % __name__)
-	
 	def get(self, request, pk, format=None, ):
+		logger.debug('WorkflowTask / GET is called - pk={}, request={}'.format(pk,request.data))
 		task = get_object_or_404(Task, pk=pk)
 		serializer = TaskSerializer(task, many=False)
 		return Response(serializer.data)
 
 	# for updating
 	def put(self, request, pk, format=None):
+		logger.debug('WorkflowTask / PUT is called - pk={}, request={}'.format(pk, request.data))
 		serializer = TaskSerializer(get_object_or_404(Task, pk=pk), data=request.data, many=False)
 		if serializer.is_valid():
 			serializer.save()
@@ -114,6 +114,7 @@ class WorkflowTask(APIView):
 	
 	@transaction.atomic
 	def delete(self, request, pk, format=None):
+		logger.debug('WorkflowTask / DELETE is called - pk={}, request={}'.format(pk, request.data))
 		# get the record and delete it
 		workflow = get_object_or_404(Workflow, pk=pk)
 		workflow.delete()
@@ -122,6 +123,7 @@ class WorkflowTask(APIView):
 
 @api_view(['GET'])
 def get_tasks_of_workflow(request, pk):
+	logger.debug('get_tasks_of_workflow / GET is called - pk={}, request={}'.format(pk, request.data))
 	tasks_entities = Task.objects.filter(workflow=pk).order_by('ordr')
 	serializer = TaskSerializer(tasks_entities, many=True)
 	tasks = []
@@ -142,6 +144,7 @@ def _get_tasks_of_workflow(task):
 @api_view(['DELETE'])
 @transaction.atomic
 def delete_task_of_workflow(request, pk):
+	logger.debug('delete_task_of_workflow / DELETE is called - pk={}, request={}'.format(pk, request.data))
 	# get the record and delete it
 	task = get_object_or_404(Task, pk=pk)
 	#remove_record(task)
@@ -170,37 +173,42 @@ def delete_task_of_workflow(request, pk):
 @api_view(['PUT'])
 @transaction.atomic
 def move_task(request, pk):
-	# get the tasks
+	logger.debug('move_task / PUT is called - pk={}, request={}'.format(pk, request.data))
+	# 1. get the tasks
 	task_source = get_object_or_404(Task, pk=pk)
-	task_destination_ordr = 0
-	task_destination_primary = None
-	task_destination_secondary = None
-	task_destination_workflow = None
 	if not request.data['TASK'].startswith('START'):
 		task_destination = get_object_or_404(Task, pk=request.data['TASK'])
-		task_destination_ordr = task_destination.ordr
-		task_destination_primary = task_destination.primary_task
-		task_destination_secondary = task_destination.secondary_task
-		task_destination_workflow = task_destination.workflow
 	else:
-		task_destination_workflow = request.data['TASK'][:6]
-	# if the source task has to be moved forward then the orders of all the tasks that are in front of it original position have to be decreased
-	# if backward then increase
-	direction = -1 if task_source.ordr < task_destination_ordr else 1
-	# decrease the ordr of all the tasks that are between the task_source and task_destination
+		task_destination = Task(workflow = get_object_or_404(Workflow, pk=request.data['TASK'][6:]), ordr = -1, internal_task='EXTERNAL')
+	#
+	if request.data['WHERE'] in ['TO_TRUE','TO_FALSE'] and task_destination.internal_task != 'IF_ELSE':
+		return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!')
+	# 2. taking out the task from where it is at the moment (ie. the orders of all the tasks that are after it have to be decreased)
 	field_name = 'workflow' if task_source.workflow != None else 'primary_task' if task_source.primary_task != None else 'secondary_task'
 	field_value = task_source.workflow if task_source.workflow != None else task_source.primary_task if task_source.primary_task != None else task_source.secondary_task
 	filter_text = {
 		'{0}__{1}'.format(field_name, 'exact'): field_value,
-		'{0}__{1}'.format('ordr', 'gte' if task_source.ordr < task_destination_ordr or request.data['TASK'] == 'START' else 'gt'): task_source.ordr if task_source.ordr < task_destination_ordr else task_destination_ordr,
-		'{0}__{1}'.format('ordr', 'lte'): task_destination_ordr if task_source.ordr < task_destination_ordr else task_source.ordr,
+		'{0}__{1}'.format('ordr', 'gt'): task_source.ordr,
 	}
-	Task.objects.filter(**filter_text).update(ordr=F('ordr') + direction)
-	# increase the ordr of the task that has to be moved
-	task_source.ordr = task_destination_ordr if task_source.ordr < task_destination_ordr or request.data['TASK'] == 'START' else task_destination_ordr + 1
-	task_source.primary_task = task_destination_primary
-	task_source.secondary_task = task_destination_secondary
-	task_source.workflow = task_destination_workflow
+	lll = Task.objects.filter(**filter_text)
+	Task.objects.filter(**filter_text).update(ordr=F('ordr') -1 )
+	# refreshing the destination task
+	if not request.data['TASK'].startswith('START'):
+		task_destination.refresh_from_db()
+	# 3. put the task in to the new location (ie. the orders of all the tasks that will be after it have to be increased)
+	field_name = 'primary_task' if request.data['WHERE'] == 'TO_TRUE' else 'secondary_task' if request.data['WHERE'] == 'TO_FALSE' else	'workflow' if task_destination.workflow != None else 'primary_task' if task_destination.primary_task != None else 'secondary_task'
+	field_value = task_destination.id if request.data['WHERE'] in ['TO_TRUE','TO_FALSE'] else task_destination.workflow if task_destination.workflow != None else task_destination.primary_task if task_destination.primary_task != None else task_destination.secondary_task
+	filter_text = {
+		'{0}__{1}'.format(field_name, 'exact'): field_value,
+		'{0}__{1}'.format('ordr', 'gt'): -1 if request.data['WHERE'] in ['TO_TRUE','TO_FALSE'] else task_destination.ordr,
+	}
+	lll=Task.objects.filter(**filter_text)
+	Task.objects.filter(**filter_text).update(ordr=F('ordr') + 1)
+	# 4. modifying the propertied of the task that has to be moved
+	task_source.ordr = 0 if request.data['WHERE'] in ['TO_TRUE','TO_FALSE'] else task_destination.ordr + 1
+	task_source.primary_task = task_destination if request.data['WHERE'] in ['TO_TRUE'] else task_destination.primary_task
+	task_source.secondary_task = task_destination if request.data['WHERE'] in ['TO_FALSE'] else task_destination.secondary_task
+	task_source.workflow = None if request.data['WHERE'] in ['TO_TRUE','TO_FALSE'] else task_destination.workflow
 	task_source.save()
 	
 	return Response(status=status.HTTP_200_OK)
