@@ -175,7 +175,12 @@ def delete_task_of_workflow(request, pk):
 def move_task(request, pk):
 	logger.debug('move_task / PUT is called - pk={}, request={}'.format(pk, request.data))
 	# 1. get the tasks
-	task_source = get_object_or_404(Task, pk=pk)
+	if request.data['OPERATION'] == 'MOVE':
+		task_source = get_object_or_404(Task, pk=pk)
+	elif request.data['OPERATION'] == 'INSERT':
+		task_source = Task(name='')
+	else:
+		return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='Unrecognizable operation: {}!'.format(request.data['OPERATION']))
 	if not request.data['TASK'].startswith('START'):
 		task_destination = get_object_or_404(Task, pk=request.data['TASK'])
 	else:

@@ -30,8 +30,8 @@
         var config = {
             startOnLoad:true,
             flowchart:{
-                    useMaxWidth:false,
-                    htmlLabels:true
+                useMaxWidth:false,
+                htmlLabels:true
             }
         };
 
@@ -51,6 +51,20 @@
                         isHoverActive = true;
                         $("#workflow_node_" + task.id + "> .label" ).css('color', '');
                         $("#workflow_task_details_dialog").dialog("close");
+                    }
+                }
+            });
+
+            // ---------------------- jQuery for configuring the new task data dialog ----------------------
+            $("#workflow_task_insert_dialog").dialog({
+                autoOpen: false,
+                height: 300,
+                width: 450,
+                modal: true,
+                buttons: {
+                    "Execute the insertion": saveNewTask,
+                    Cancel: function() {
+                        $("#workflow_task_insert_dialog").dialog("close");
                     }
                 }
             });
@@ -180,6 +194,19 @@
             doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', data);
         }
 
+        function saveNewTask() {
+            // building the task to be saved
+            task['name'] = $("#i_name").val();
+            if (task.internal_task == "IF_ELSE") {
+                task['if_operation'] = $("#s_if_operation").val();
+                task['if_value'] = $("#i_if_value").val();
+            } else if (task.internal_task == "EXTERNAL") {
+                task['host'] = $("#i_host").val();
+                task['command'] = $("#i_command").val();
+            }
+
+            //doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', data);
+        }
 
         // ---------------------- node operations ----------------------
         function deleteTask() {
@@ -195,6 +222,20 @@
 
 
         function insertTask() {
+            // opening the dialog
+            $( "#workflow_task_insert_dialog" ).dialog( "open" );
+            // based on the task type the info of the other task type has to be hidden and fill the textboxes
+            if ($("#s_insert_new_task_type").val() == "IF_ELSE") {
+                // hiding / showing the necessary fields
+                $("#tr_new_command").hide();
+                $("#tr_new_host").hide();
+                $("#tr_new_if").show();
+            } else if (task.internal_task == "EXTERNAL") {
+                // hiding / showing the necessary fields
+                $("#tr_new_if").hide();
+                $("#tr_new_command").show();
+                $("#tr_new_host").show();
+            }
         }
 
 
@@ -296,6 +337,38 @@
                         <select id="s_insert_after_task"/> : </label> <input id="b_insert" type="button" value="Do it!" onclick="insertTask();" /> <br>
 
                 </td>
+            </tr>
+        </table>
+    </div>
+
+
+    <!-- the div element for displaying the details dialog of workflow task -->
+    <div id="workflow_task_insert_dialog" title="New workflow task data" class="hide">
+        <table>
+            <tr>
+                <td>Name:</td>
+                <td> <input type="text" id="i_new_name"> </td>
+            </tr>
+            <tr id="tr_new_command">
+                <td>Command:</td>
+                <td> <input type="text" id="i_new_command"> </td>
+            </tr>
+            <tr id="tr_new_host">
+                <td>Host:</td>
+                <td> <input type="text" id="i_new_host"> </td>
+            </tr>
+            </tr>
+            <tr id="tr_new_if">
+                <td>IF condition:</td>
+                <td>
+                    <select id="s_new_if_operation">
+                        <option value="GREATER_THAN">&gt;</option>
+                        <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
+                        <option value="EQUAL_TO">=</option>
+                        <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
+                        <option value="LESS_THAN">&lt;</option>
+                    </select>
+                    <input type="text" id="i_new_if_value"> </td>
             </tr>
         </table>
     </div>
