@@ -38,6 +38,7 @@
 
         $(document).ready(function () {
 			mermaid.initialize(config);
+			mermaid.init();
 
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#workflow_task_details_dialog").dialog({
@@ -72,7 +73,8 @@
             // ---------------------- handling the click events on the workflow nodes ----------------------
             // change the mouse to pointer when moving to the label
             $('[id^=workflow_node_] > .label').css('cursor', 'pointer');
-            $('[id^=workflow_node_] > .label').hover(
+            $('[id=workflow_start] > .label').css('cursor', 'pointer');
+            $('[id^=workflow_] > .label').hover(
                 function() {
                     if (isHoverActive)
                         $( this ).css('color', 'red');
@@ -91,16 +93,41 @@
                         break;
                 }
             });
+            $('[id=workflow_start] > .label').mousedown(function(event) {
+                switch (event.which) {
+                    case 1:
+                        $( event.currentTarget ).css('color', 'red');
+                        isHoverActive = false;
+                        // when clicking on the 'Start' node then an EXTERNAL task can be inserted only. in order to do that the following things have to be initialized.
+                        $("#s_insert_new_task_type").val("EXTERNAL");
+                        task = {id:-1};
+                        $("#s_insert_after_task").append('<option value="START_'+getWorkflowId()+'">Start [START]</option>');
+                        $("#s_insert_after_task").val('START_'+getWorkflowId());
+                        $("#s_insert_if_else_type").val("");
+                        // opening the dialog
+                        insertTask();
+                        break;
+                }
+            });
+
+
+			// ---------------------- handling the change event on the 's_insert_new_task_type' dropdown ----------------------
+			$("#s_insert_new_task_type").change(function() {
+				if ($(this).val() == "IF_ELSE") {
+					$("#s_insert_if_else_type").removeClass("hide");
+				} else {
+					$("#s_insert_if_else_type").addClass("hide");
+				}
+			});
 
 		});
-        function dummy(nodeId) { }
-
+        function dummyFunc(nodeId) { }
 
         // ---------------------- opening the details dialog and call the REST to get the details ----------------------
         function open_details_dialog(taskId) {
             // displaying the loading DIV
             $("#loadingDiv").show();
-			// calling the REST service to populate the tree
+			// calling the REST service to fill the textfields for the task
 			var url = '{% url "admin_workflow_task" pk="972563956385638462754839" %}';
 			$.ajax({
 			    type: 'GET',
@@ -127,7 +154,7 @@
                         // showing the warning message that belongs to IF-ELSE
                         $(".del_ifelse_warning").removeClass("hide");
                     } else if (task.internal_task == "EXTERNAL") {
-                        // hiding / showing the nevessary fields
+                        // hiding / showing the necessary fields
                         $("#tr_if").hide();
                         $("#tr_command").show();
                         $("#tr_host").show();
@@ -150,12 +177,13 @@
                         success: function (_tasks, text) {
                             var options = '<option value="START_'+workflowId+'">Start [START]</option>';
                             $.each(_tasks, function(nr, _task) {
-                                options += '<option value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
+                                options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
                             });
                             $("#s_move_after_task").empty();
-                            $("#s_move_after_task").append(options)
+                            $("#s_move_after_task").append(options);
+                            $('#s_move_after_task option:first').attr('selected','selected');
                             $("#s_insert_after_task").empty();
-                            $("#s_insert_after_task").append(options)
+                            $("#s_insert_after_task").append(options);
                         },
                         error: function (request, status, error) {
                             handleError(request, status, error);
@@ -191,21 +219,27 @@
                 task['command'] = $("#i_command").val();
             }
 
-            doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', data);
+            doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', task);
         }
 
         function saveNewTask() {
             // building the task to be saved
-            task['name'] = $("#i_name").val();
-            if (task.internal_task == "IF_ELSE") {
-                task['if_operation'] = $("#s_if_operation").val();
-                task['if_value'] = $("#i_if_value").val();
-            } else if (task.internal_task == "EXTERNAL") {
-                task['host'] = $("#i_host").val();
-                task['command'] = $("#i_command").val();
-            }
+            var data = {
+                newTask : {
+                    name : $("#i_new_name").val(),
+                    internal_task : $("#s_insert_new_task_type").val(),
+                    if_operation : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#s_if_new_operation").val(),
+                    if_value : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#i_if_new_value").val(),
+                    host : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null  : $("#i_new_host").val(),
+                    command : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_command").val(),
+                }
+            };
+            data.if_else_type = $("#s_insert_if_else_type").val();
+            data.where = $("#s_insert_where").val();
+            data.task_destination = $("#s_insert_after_task").val();
+            data.operation = "INSERT";
 
-            //doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', data);
+            doAnOperationAndRefreshPage('POST', '{% url "admin_workflow_insert_task" %}', data);
         }
 
         // ---------------------- node operations ----------------------
@@ -215,8 +249,10 @@
 
 
         function moveTask() {
-            var data = {'WHERE': $("#s_move_where").val(),
-                        'TASK': $("#s_move_after_task").val()};
+            var data = new Object();
+            data.where = $("#s_move_where").val();
+            data.task_destination = $("#s_move_after_task").val();
+            data.operation = "MOVE";
             doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_move_task" pk="972563956385638462754839" %}', data);
         }
 
@@ -224,13 +260,14 @@
         function insertTask() {
             // opening the dialog
             $( "#workflow_task_insert_dialog" ).dialog( "open" );
-            // based on the task type the info of the other task type has to be hidden and fill the textboxes
+            // as per the chosen task type the data of the other task type has to be hidden
+            $( "#sp_new_task_display" ).html( $("#s_insert_new_task_type").val() );
             if ($("#s_insert_new_task_type").val() == "IF_ELSE") {
                 // hiding / showing the necessary fields
                 $("#tr_new_command").hide();
                 $("#tr_new_host").hide();
                 $("#tr_new_if").show();
-            } else if (task.internal_task == "EXTERNAL") {
+            } else if ($("#s_insert_new_task_type").val() == "EXTERNAL") {
                 // hiding / showing the necessary fields
                 $("#tr_new_if").hide();
                 $("#tr_new_command").show();
@@ -242,15 +279,16 @@
         function doAnOperationAndRefreshPage(operation, reverseUrl, data) {
             // displaying the loading DIV
             $("#loadingDiv").show();
-            // calling the REST service to delete the Task
+            // calling the REST service
             $.ajax({
 			    type: operation,
 				url: reverseUrl.replace('972563956385638462754839', task.id),
-				data: data,
+				data: JSON.stringify(data),
+				contentType: "application/json; charset=utf-8",
 				accepts: {
 					text: "application/json"
 				},
-                success: function (task, text) {
+                success: function (_task, text) {
                     // closing the details dialog
                     $("#workflow_task_details_dialog").dialog("close");
                     // hiding the loading DIV
@@ -327,14 +365,37 @@
             </tr>
             <tr>
                 <td colspan="2">
-                    <label>Delete the current task: </label> <label class="del_ifelse_warning hide">Warning! All the child elements will be removed!</label> <input id="b_delete" type="button" value="Do it!" onclick="deleteTask();" /> <br>
+                    <label>Delete the current task:&nbsp;</label> <label class="del_ifelse_warning hide">Warning! All the child elements will be removed!</label>
+					<input id="b_delete" type="button" value="Do it!" onclick="deleteTask();" /> <br><br>
 
-                    <label>Move the current task <select id="s_move_where"> <option value="AFTER">after</option> <option value="TO_TRUE">to TRUE branch of</option> <option value="TO_FALSE">to FALSE branch of</option> </select> the following task
-                        <select id="s_move_after_task"/> : </label> <input id="b_move" type="button" value="Do it!" onclick="moveTask();" /> <br>
+                    <label>Move the current task
+						<select id="s_move_where">
+							<option value="AFTER">after</option>
+							<option value="TO_TRUE">to TRUE branch of</option>
+							<option value="TO_FALSE">to FALSE branch of</option>
+						</select> the following task
+                        <select id="s_move_after_task"></select>&nbsp;:&nbsp;
+					</label>&nbsp;
+					<input id="b_move" type="button" value="Do it!" onclick="moveTask();" /> <br><br>
 
-                    <label>Insert a new <select id="s_insert_new_task_type"> <option value="EXTERNAL">External</option> <option value="IF_ELSE">If-Else</option> </select> task
-                        <select id="s_insert_where"> <option value="AFTER">after</option> <option value="TO_TRUE">to TRUE branch of</option> <option value="TO_FALSE">to FALSE branch of</option> </select> the following task
-                        <select id="s_insert_after_task"/> : </label> <input id="b_insert" type="button" value="Do it!" onclick="insertTask();" /> <br>
+                    <label>Insert a new
+						<select id="s_insert_new_task_type">
+							<option value="EXTERNAL">External</option>
+							<option value="IF_ELSE">If-Else</option>
+						</select> task &nbsp;
+						<select id="s_insert_if_else_type" class="hide">
+							<option value="WITH_TRUE_AND_FALSE" title="Creating a new IF-ELSE task with empty TRUE and FALSE branches">with empty TRUE and FALSE branches</option>
+							<option value="ADD_TO_TRUE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the TRUE branch of the new task">and add the subsequent existing tasks to the TRUE branch</option>
+							<option value="ADD_TO_FALSE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the FALSE branch of the new task">and add the subsequent existing tasks to the FALSE branch</option>
+						</select>
+                        <select id="s_insert_where">
+							<option value="AFTER">after</option>
+							<option value="TO_TRUE">to TRUE branch of</option>
+							<option value="TO_FALSE">to FALSE branch of</option>
+						</select> the following task
+                        <select id="s_insert_after_task"></select>&nbsp;:&nbsp;
+					</label>&nbsp;
+					<input id="b_insert" type="button" value="Do it!" onclick="insertTask();" /> <br>
 
                 </td>
             </tr>
@@ -342,8 +403,9 @@
     </div>
 
 
-    <!-- the div element for displaying the details dialog of workflow task -->
+    <!-- the div element for displaying the dialog to insert a new task -->
     <div id="workflow_task_insert_dialog" title="New workflow task data" class="hide">
+        <label>Inserting a new <span id="sp_new_task_display"></span> task</label>
         <table>
             <tr>
                 <td>Name:</td>

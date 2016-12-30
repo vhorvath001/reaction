@@ -14,4 +14,5 @@ urlpatterns = [
     url(r'^admin/workflow/task/(?P<pk>[0-9]+)$',                      views.WorkflowTask.as_view(),            name = 'admin_workflow_task'),
 	url(r'^admin/workflow/(?P<pk>[0-9]+)/tasks$',                     views.get_tasks_of_workflow,             name = 'admin_workflow_tasks'),
 	url(r'^admin/workflow/task/(?P<pk>[0-9]+)/move$',                 views.move_task,                         name = 'admin_workflow_move_task'),
+    url(r'^admin/workflow/task/insert$',                              views.insert_task,                       name = 'admin_workflow_insert_task'),
 ]

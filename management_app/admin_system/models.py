@@ -48,7 +48,7 @@ class ParentModel(models.Model):
 		field_values = []
 		for field in self._meta.fields:
 			field_values.append(str(field.name) + ":'" + str(getattr(self, str(field.name), '')) + "'" )
-		return ', '.join(field_values)
+		return self.__class__.__name__ + '{' + ', '.join(field_values) + '}'
 
 	class Meta:
 		abstract = True
