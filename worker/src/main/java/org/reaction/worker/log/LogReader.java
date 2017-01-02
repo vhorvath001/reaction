@@ -24,12 +24,8 @@ public class LogReader implements Runnable {
 	
 	private Storage storage = null;
 	private RestClient restClient = null;
+	
 	private Systm systm = null;
-	
-	
-	public LogReader(Systm systm) {
-		this.systm = systm;
-	}
 	
 	
 	@Override
@@ -64,12 +60,27 @@ public class LogReader implements Runnable {
 			    });
 			    
 			    readLines.clear();
-			    // waiting for a 2 sec: too low value -> the application cannot write the whole log to the file before the reading, too high value: big delay
-			    Thread.sleep(4000);
+			    // waiting for a 5 sec: if too low value -> the application cannot write the whole log to the file before the reading, too high value: big delay
+			    Thread.sleep(5000);
 			}
 		} catch(Throwable t) {
 			LOGGER.error("Error during the run of LogReader! \n{}\n{}", systm, t);
 		}
+	}
+
+	
+	public LogReader setSystm(Systm systm) {
+		this.systm = systm;
+		return this;
+	}
+	
+
+	public void setStorage(Storage storage) {
+		this.storage = storage;
+	}
+
+	public void setRestClient(RestClient restClient) {
+		this.restClient = restClient;
 	}
 	
 }

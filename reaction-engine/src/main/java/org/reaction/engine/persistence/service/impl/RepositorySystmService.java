@@ -42,6 +42,13 @@ public class RepositorySystmService implements SystmService {
 	}
 	
 	
+	@Override
+	@Transactional
+	public SystmEntity getSystmEntity(Long systmId) {
+		return systmEntityRepository.getOne(systmId);
+	}
+	
+	
 	private List<SystmEntity> dig(List<SystmEntity> systmEntities) {
 		List<SystmEntity> children = new ArrayList<>();
 		// the systmEntities list contain only not LOG_FILE Systems so find all their children and put them in the children list

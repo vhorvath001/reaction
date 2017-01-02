@@ -18,10 +18,10 @@ import org.springframework.web.client.RestTemplate;
 public class RestClient {
 
 	
-	@Value("${network.host}")
+	@Value("${network.localhost_name}")
 	private String host;
 	
-	@Value("${network.engine}")
+	@Value("${rest_call.engine_endpoint}")
 	private String engineEndpoint;
 
 	private RestTemplate restTemplate;
@@ -67,6 +67,11 @@ public class RestClient {
 		HttpEntity<Object> requestEntity = new HttpEntity<Object>(objectToBeSent == null ? "parameters" : objectToBeSent, httpHeaders);
 		// calling the engine
 		return restTemplate.exchange(engineEndpoint + "/" + url, httpMethod, requestEntity, clazz);
+	}
+
+
+	public void setRestTemplate(RestTemplate restTemplate) {
+		this.restTemplate = restTemplate;
 	}
 	
 }

@@ -6,9 +6,15 @@ import org.reaction.engine.persistence.model.ErrorSourceEntity;
 import org.reaction.engine.persistence.model.EventEntity;
 import org.reaction.engine.persistence.model.ScheduledEventEntity;
 import org.reaction.engine.persistence.model.WorkflowEntity;
+import org.reaction.engine.persistence.service.SystmService;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class EventToEntityConverter<A, B> implements SuperConverter<Event, EventEntity> {
 
+	
+	@Autowired
+	private SystmService systmService;
+	
 	
 	@Override
 	public EventEntity apply(Event d) {
@@ -24,7 +30,7 @@ public class EventToEntityConverter<A, B> implements SuperConverter<Event, Event
 		
 		EventEntity e = EventEntity.builder()
 								   .errorSourceEntity(errorSourceEntity)
-								   .systmId(d.getSystmId())
+								   .systmEntity( systmService.getSystmEntity(d.getSystmId()) )
 								   .id(d.getId())
 								   .identifier(d.getIdentifier())
 								   .logLevel(d.getLogLevel())

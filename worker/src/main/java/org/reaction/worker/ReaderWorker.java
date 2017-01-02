@@ -10,7 +10,9 @@ import org.reaction.worker.log.LogReader;
 import org.reaction.worker.storage.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
+import org.springframework.web.client.ResourceAccessException;
 
 
 public class ReaderWorker {
@@ -21,6 +23,10 @@ public class ReaderWorker {
 
 	private Storage storage = null;
 	private RestClient restClient = null;
+	private LogReader logReader = null;
+	
+	@Value("${application.reader.sleeping}")
+	private int sleeping;
 	
 	
 	public static void main(String[] args) throws InterruptedException {
@@ -39,8 +45,8 @@ public class ReaderWorker {
 			// 1. getting the systm list from the server for the specific host asynchronously -> refreshing the cache
 			// 		call the engine with authentication
 			LOGGER.debug("I'll call the engine to get the systems.");
-			List<Systm> systms = restClient.getSystms();
-			if (systms != null) {
+			List<Systm> systms = getSystm();
+			if (systms != null && systms.size() > 0) {
 				LOGGER.debug("systms: {}", systms.stream().map(Systm::toString).collect(Collectors.joining(", ")));
 				
 				// 2. start the Log Reader thread(s) -> only if it is new log file
@@ -68,36 +74,40 @@ public class ReaderWorker {
 					// add to the storage
 					storage.addToObservedSystems(s);
 					// start the thread to observe the log file
-					LogReader logReader = (LogReader) context.getBean("logReader", s);
-					new Thread(logReader).start();
+					new Thread(logReader.setSystm(s)).start();
 				});
 			} else {
-				LOGGER.info("No response back from the server.");
+				LOGGER.info("No systm list got back from the server.");
 			}
 			
-			// 3. waiting for 1 mins
-			// TODO make it configurable
-			LOGGER.debug("I'll wait for 3 mins");
-			Thread.sleep(3 * 60 * 1000);
+			// 3. waiting for some sec, configured in the prop file
+			LOGGER.debug("I'll wait for "+sleeping+" sec...");
+			Thread.sleep(sleeping * 1000);
 		}
 	}
 	
 
-	public Storage getStorage() {
-		return storage;
+	private List<Systm> getSystm() {
+		try {
+			return restClient.getSystms();
+		} catch(ResourceAccessException e) {
+			LOGGER.error("Warning! The server cannot be called!", e);
+			return null;
+		}
 	}
+
 
 	public void setStorage(Storage storage) {
 		this.storage = storage;
-	}
-
-	public RestClient getRestClient() {
-		return restClient;
 	}
 
 	public void setRestClient(RestClient restClient) {
 		this.restClient = restClient;
 	}
 
+
+	public void setLogReader(LogReader logReader) {
+		this.logReader = logReader;
+	}
 
 }

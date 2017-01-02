@@ -17,10 +17,10 @@
 	<bean id="reader" class="org.reaction.worker.ReaderWorker" scope="singleton">
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="restClient"/>
+		<property name="logReader" ref="logReader"/>
 	</bean>
 	
-	<bean id="logReader" class="org.reaction.worker.LogReader" scope="prototype">
-		<constructor-arg name="systm" value="" />
+	<bean id="logReader" class="org.reaction.worker.log.LogReader" scope="prototype">
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="restClient"/>
 	</bean>
@@ -35,13 +35,21 @@
 
 	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="singleton"/>
 	
-	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="singleton"/>
+	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="singleton">
+		<property name="restTemplate" ref="restTemplate"/>
+	</bean>
 	
 	<!-- ******************************************************************************* -->
-	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate"/>
+	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate" scope="singleton">
+		<constructor-arg ref="httpComponentsClientHttpRequestFactory"/>
+	</bean>
+    <bean id="httpComponentsClientHttpRequestFactory" class="org.springframework.http.client.HttpComponentsClientHttpRequestFactory">
+        <property name="readTimeout" value="${rest_call.url_read_timeout}" />
+        <property name="connectTimeout" value="${rest_call.url_connection_timeout}"/>
+    </bean>
 	
 	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
-		<property name="resources" value="../conf/worker.yml"/>
+		<property name="resources" value="file:./worker.yml"/>
 	</bean>
 	
 	<context:property-placeholder properties-ref="yamlProperties"/>

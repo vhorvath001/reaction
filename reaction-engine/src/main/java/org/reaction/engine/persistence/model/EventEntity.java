@@ -130,14 +130,6 @@ public class EventEntity {
 		this.errorSourceEntity = errorSourceEntity;
 	}
 
-	public Long getSystmId() {
-		return systmId;
-	}
-
-	public void setSystmId(Long systmId) {
-		this.systmId = systmId;
-	}
-
 	public Calendar getStartDate() {
 		return startDate;
 	}
@@ -200,6 +192,14 @@ public class EventEntity {
 
 	public void setScheduledEventEntity(ScheduledEventEntity scheduledEventEntity) {
 		this.scheduledEventEntity = scheduledEventEntity;
+	}
+
+	public SystmEntity getSystmEntity() {
+		return systmEntity;
+	}
+
+	public void setSystmEntity(SystmEntity systmEntity) {
+		this.systmEntity = systmEntity;
 	}
 	
 }

@@ -28,7 +28,7 @@ public class EventToDomainConverter<A, B> implements SuperConverter<EventEntity,
 		}
 		Event d = Event.builder()
 				 	   .errorSource( errorSourceToDomainConverter.convert(e.getErrorSourceEntity()) )
-				 	   .systmId(e.getSystmId())
+				 	   .systmId(e.getSystmEntity().getId())
 				 	   .id(e.getId())
 				 	   .identifier(e.getIdentifier())
 				 	   .logLevel(e.getLogLevel())

@@ -1,18 +1,12 @@
-apply plugin: 'eclipse'
-apply plugin: 'java'
-
-repositories {
-	maven {
-		url 'http://localhost:8081/nexus/content/groups/public'
-	}
-}
+apply plugin: 'gradle-one-jar'
 
 buildscript {
-	repositories {
-		maven {
-			url 'http://localhost:8081/nexus/content/groups/public'
-		}
-	}
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.github.rholder:gradle-one-jar:1.0.4'
+    }
 }
 
 dependencies {
@@ -21,9 +15,12 @@ dependencies {
 	compile 'org.springframework:spring-core:4.2.4.RELEASE'
 	compile 'org.springframework:spring-context:4.2.4.RELEASE'
 	compile 'org.springframework:spring-web:4.2.4.RELEASE'
-	compile 'ch.qos.logback:logback-classic:1.1.7'
+	runtime 'ch.qos.logback:logback-classic:1.1.7'
 	compile 'org.slf4j:slf4j-api:1.7.21'
+	runtime 'org.yaml:snakeyaml:1.8'
+	runtime 'org.apache.httpcomponents:httpclient:4.5.2'
 }
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+task fatJar(type: OneJar) {
+    mainClass = 'org.reaction.worker.ReaderWorker'
+}

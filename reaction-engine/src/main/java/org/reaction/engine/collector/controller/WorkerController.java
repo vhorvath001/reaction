@@ -90,7 +90,8 @@ public class WorkerController extends ParentController {
 	}
 	
 	
-	// the worker polls this endpoint to check if there is a command to be executed (the server doesn't send request to the worker i.e. no server has to be set up in the worker)
+	// the worker polls this endpoint to check if there is a command to be executed (the server doesn't send request to the worker 
+	//    i.e. no server has to be set up in the worker)
 	@RequestMapping(value = "/command/{host}", method = RequestMethod.GET)
 	public @ResponseBody List<Map<String,String>> checkCommand(@PathVariable String host) {
 		LOGGER.info("A request has just come from the host {} to check if there is any command to be executed.", host);

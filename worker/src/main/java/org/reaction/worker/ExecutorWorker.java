@@ -1,5 +1,6 @@
 package org.reaction.worker;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -9,7 +10,9 @@ import org.reaction.worker.execution.OSCommanExecutor;
 import org.reaction.worker.log.LogReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
+import org.springframework.web.client.ResourceAccessException;
 
 
 public class ExecutorWorker {
@@ -20,6 +23,9 @@ public class ExecutorWorker {
 	
 	private OSCommanExecutor osCommandExecutor = null;
 	private RestClient restClient = null;
+
+	@Value("${application.executor.sleeping}")
+	private int sleeping;
 
 	
 	public static void main(String[] args) throws InterruptedException {
@@ -36,7 +42,7 @@ public class ExecutorWorker {
 		LOGGER.info("The Executor worker thread has been started.");
 		while (true) {
 			// 1. getting the commands to be executed for this host
-			List<Map<String,String>> commands = restClient.getCommands();
+			List<Map<String,String>> commands = getCommands();
 			
 			// 2. executing the commands one by one
 			// TODO the commands belong to different workflows => they can be executed parallel
@@ -55,13 +61,23 @@ public class ExecutorWorker {
 				}
 			});
 
-			// 3. waiting for 1 mins
-			// TODO make it configurable
-			LOGGER.debug("I'll wait for 1 mins");
-			Thread.sleep(1 * 60 * 1000);
+			// 3. waiting for some sec, configured in the prop file
+			LOGGER.debug("I'll wait for "+sleeping+" sec...");
+			Thread.sleep(sleeping * 1000);
+			
 		}
 	}
 	
+
+	private List<Map<String, String>> getCommands() {
+		try {
+			return restClient.getCommands();
+		} catch(ResourceAccessException e) {
+			LOGGER.error("Warning! The server cannot be called!", e);
+			return new ArrayList<>();
+		}					
+	}
+
 
 	public OSCommanExecutor getOsCommandExecutor() {
 		return osCommandExecutor;
