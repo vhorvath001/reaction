@@ -7,6 +7,8 @@ import java.util.Map;
 
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.Systm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -18,6 +20,9 @@ import org.springframework.web.client.RestTemplate;
 public class RestClient {
 
 	
+	private static final Logger LOGGER = LoggerFactory.getLogger(RestClient.class);
+	
+			
 	@Value("${network.localhost_name}")
 	private String host;
 	
@@ -28,13 +33,13 @@ public class RestClient {
 	
 	
 	public List<Map<String, String>> getCommands() {
-		ResponseEntity<List> responseEntity = callEngine("/command/" + host, null, HttpMethod.GET, List.class);
+		ResponseEntity<List> responseEntity = callEngine("/worker/command" + host, null, HttpMethod.GET, List.class);
 		return responseEntity.getBody();
 	}
 
 	
 	public List<Systm> getSystms() {
-		ResponseEntity<List> responseEntity = callEngine("/systm/" + host, null, HttpMethod.GET, List.class);
+		ResponseEntity<List> responseEntity = callEngine("/worker/systm" + host, null, HttpMethod.GET, List.class);
 		return responseEntity.getBody();
 	}
 
@@ -45,7 +50,7 @@ public class RestClient {
 		commandResult.put("result", result);
 		commandResult.put("successful", successful);
 		
-		callEngine("/command/result", commandResult, HttpMethod.POST, String.class);
+		callEngine("/worker/command/result", commandResult, HttpMethod.POST, String.class);
 	}
 
 
@@ -55,11 +60,12 @@ public class RestClient {
 		eventMap.put("systmId", systmId);
 		eventMap.put("logLevel", logLevel.toString());
 		
-		callEngine("/command/result", eventMap, HttpMethod.POST, String.class);
+		callEngine("/worker/event", eventMap, HttpMethod.POST, String.class);
 	}
 
 	
 	private <T> ResponseEntity<T> callEngine(String url, Object objectToBeSent, HttpMethod httpMethod, Class<T> clazz) {
+		LOGGER.debug("Calling the REST '{}' service on '{}'. The class is '{}' and the data to be sent is '{}'.", httpMethod.name(), engineEndpoint+"/"+url, clazz, objectToBeSent);
 		// setting the accepted HTTP type
 		HttpHeaders httpHeaders = new HttpHeaders();
 		httpHeaders.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));

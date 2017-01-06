@@ -32,11 +32,13 @@ public class RepositorySystmService implements SystmService {
 		List<SystmEntity> systms = systmEntityRepository.findByHost(host);
 		// there is a hierarchy in Systm => the LOG_FILE SystemTypeEnum Systm DOs have to be sent back but it is possible that 2 or more LOG_FILE Systms inherit 
 		//      the host value from a GROUP or APPLICATION Systm
-		// Melius (APPLICATION)  ->  Melius / soa_server1 (GROUP)  ->  Melius / soa_server1 / out file (LOG_FILE)
-		//                                                         ->  Melius / soa_server1 / log file (LOG_FILE)
-		// the host is set on Melius / soa_server1 (GROUP)
+		// 'Melius (APPLICATION)'  ->  'Melius / soa_server1 (GROUP)'  ->  'Melius / soa_server1 / out file (LOG_FILE)'
+		//                                                             ->  'Melius / soa_server1 / log file (LOG_FILE)'
+		// the host is set on 'Melius / soa_server1 (GROUP)'
 		List<SystmEntity> logFiles = systms.stream().filter(s -> s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList());
-		logFiles.addAll(dig(systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList())));
+		logFiles.addAll(
+				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
+		);
 		// convert them to DOs
 		return converter.convertToList(logFiles);
 	}
@@ -51,14 +53,19 @@ public class RepositorySystmService implements SystmService {
 	
 	private List<SystmEntity> dig(List<SystmEntity> systmEntities) {
 		List<SystmEntity> children = new ArrayList<>();
-		// the systmEntities list contain only not LOG_FILE Systems so find all their children and put them in the children list
-		systmEntities.stream().forEach(s -> children.addAll(systmEntityRepository.findByParent(s)));
-		// if a child is a LOG_FILE then the dig(...) method doesn't have to be be called for it but only put them to the logFiles list to be retrieved
-		List<SystmEntity> logFiles = children.stream().filter(s -> s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList());
-		// call the dig(...) method for the not LOG_FILE Systms and and the result to the logFiles list
-		logFiles.addAll(dig(children.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList())));
-		
-		return logFiles;
+		if (systmEntities != null && systmEntities.size() > 0) {
+			// the systmEntities list contain only not LOG_FILE Systems so find all their children and put them in the children list
+			systmEntities.stream().forEach(s -> children.addAll(systmEntityRepository.findByParent(s)));
+			// if a child is a LOG_FILE then the dig(...) method doesn't have to be be called for it but only put them to the logFiles list to be retrieved
+			List<SystmEntity> logFiles = children.stream().filter(s -> s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList());
+			// call the dig(...) method for the not LOG_FILE Systms and and the result to the logFiles list
+			logFiles.addAll(
+					dig( children.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
+			);
+			return logFiles;
+		} else {
+			return new ArrayList<>();
+		}
 	}
 
 

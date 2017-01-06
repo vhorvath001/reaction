@@ -12,6 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 
@@ -72,10 +74,13 @@ public class ExecutorWorker {
 	private List<Map<String, String>> getCommands() {
 		try {
 			return restClient.getCommands();
-		} catch(ResourceAccessException e) {
+		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
 			LOGGER.error("Warning! The server cannot be called!", e);
 			return new ArrayList<>();
-		}					
+		} catch(Exception e) {
+			LOGGER.error("Unknown error!", e);
+			return new ArrayList<>();
+		}
 	}
 
 

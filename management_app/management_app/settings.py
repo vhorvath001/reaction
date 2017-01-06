@@ -80,10 +80,23 @@ WSGI_APPLICATION = 'management_app.wsgi.application'
 # https://docs.djangoproject.com/en/1.9/ref/settings/#databases
 
 DATABASES = {
+    # 'default': {
+    #     'ENGINE': 'django.db.backends.sqlite3',
+    #     'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+    # }
+
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        'ENGINE': 'mysql.connector.django',
+        'NAME': 'reactionStore',
+        'USER': 'reaction',
+        'PASSWORD': 'reaction',
+        'HOST': 'localhost',
+        'PORT': '3306',
+        'OPTIONS': {
+            'autocommit': False,
+         },
     }
+    
 # on Windows only the python mysql connector can be used but the latest version supports only django 1.8. I have 1.9.
 #	'default': {
 #		'ENGINE': 'mysql.connector.django',

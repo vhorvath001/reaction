@@ -22,6 +22,10 @@
 	<bean id="commandsToBeExecutedToEntityConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityConverter" scope="singleton"/>
 	<bean id="commandsToBeExecutedToDomainConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainConverter" scope="singleton"/>
 	<bean id="systmToDomainConverter" class="org.reaction.engine.persistence.converter.SystmToDomainConverter" scope="singleton"/>
+	<bean id="scheduledEventToDomainConverter" class="org.reaction.engine.persistence.converter.ScheduledEventToDomainConverter" scope="singleton"/>
+	<bean id="scheduledEventToEntityConverter" class="org.reaction.engine.persistence.converter.ScheduledEventToEntityConverter" scope="singleton"/>
+	<bean id="scheduledTaskToDomainConverter" class="org.reaction.engine.persistence.converter.ScheduledTaskToDomainConverter" scope="singleton"/>
+	<bean id="scheduledTaskToEntityConverter" class="org.reaction.engine.persistence.converter.ScheduledTaskToEntityConverter" scope="singleton"/>
 
 	<!-- ************** commands ************** -->
 	<bean id="externalTaskCommand" class="org.reaction.engine.tasks.ExternalTaskCommand" scope="prototype">
@@ -35,6 +39,7 @@
 	<bean id="defaultErrorHandler" class="org.reaction.engine.utils.DefaultErrorHandler" scope="singleton"/>
 	
 	<!-- ************** scheduling ************** -->
+	<!-- Spring pofile is used : set the -Dspring.profiles.active=... -->
 	<!-- scheduling for Weblogic / Websphere -->
 	<beans profile="commonjWorkmanager">
 		<bean id="timerManagerTaskScheduler" class="org.springframework.scheduling.commonj.TimerManagerTaskScheduler" scope="singleton">

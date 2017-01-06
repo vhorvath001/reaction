@@ -8,3 +8,7 @@
 *.bak
 .idea/codeStyleSettings.xml
 .springBeans
+venv/
+__pycache__/
+*~
+reaction_debug.log
