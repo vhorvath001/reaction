@@ -12,10 +12,13 @@
     <table class="data_table">
         <tr>
             <th>
-                <a href="?{% url_replace order='error_name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern %}">Name</a>
+                <a href="?{% url_replace order='error_name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated %}">Name</a>
             </th>
             <th>
-                <a href="?{% url_replace order='message_pattern' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern %}">Message pattern</a>
+                <a href="?{% url_replace order='message_pattern' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated %}">Message pattern</a>
+            </th>
+            <th>
+                <a href="?{% url_replace order='activated' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated %}">Activated</a>
             </th>
         </tr>
         <tr>
@@ -28,6 +31,9 @@
                 <input type="text" value="{{filter_message_pattern}}" name="filter_message_pattern" style="width: 100%;"/>
             </td>
             <td>
+                <input type="text" value="{{filter_activated}}" name="filter_activated" style="width: 100%;"/>
+            </td>
+            <td>
                 <input type="submit" name="submit" value="Filter!"/>
             </td>
             </form>
@@ -36,13 +42,14 @@
         <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
             <td>{{ errorSource.error_name }}</td>
             <td>{{ errorSource.message_pattern }}</td>
+            <td>{{ errorSource.activated }}</td>
             <td><a href="{% url 'admin_errorsource_update' pk=errorSource.id %}">Edit</a></td>
             <td><a href="{% url 'admin_errorsource_delete' pk=errorSource.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
         </tr>
     {% endfor %}
         <tr>
             {# .... **Now the pagination section** .... #}
-            <td colspan="5">
+            <td colspan="6">
             {% if is_paginated %}
                 <span class="pagination">
                     <span class="page-links">
@@ -62,7 +69,7 @@
         </tr>
         {# .... **the Create,... buttons** .... #}
         <tr>
-            <td colspan="5">
+            <td colspan="6">
                 <a href="{% url 'admin_errorsource_create'%}">Create</a>
             </td>
         </tr>

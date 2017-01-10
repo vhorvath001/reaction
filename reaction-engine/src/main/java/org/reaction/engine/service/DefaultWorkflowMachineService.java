@@ -76,15 +76,18 @@ public class DefaultWorkflowMachineService implements WorkflowMachineService {
 		}
 		// the workflow cannot be started now but schedule it to run in the next maintenance window
 		else {
+			LOGGER.info("The event has to be scheduled \n{}.", event);
 			// storing the event
 			Event savedEvent = eventService.save(event);
 			
 			// storing the ScheduledTask to the DB
 			Calendar next = event.getErrorSource().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
+			LOGGER.debug("it will run on {}", next);
 			ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
 																 .isStarted(false)
 																 .event(savedEvent).build();
 			ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
+			LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
 			
 			// scheduling it to run in the maintenance window
 			scheduler.schedule(storedScheduledTask);

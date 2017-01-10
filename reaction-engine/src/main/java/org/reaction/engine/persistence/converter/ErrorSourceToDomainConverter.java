@@ -28,6 +28,7 @@ public class ErrorSourceToDomainConverter<A, B> implements SuperConverter<ErrorS
 				                   .id(e.getId())
 				                   .workflow(workflowToDomainConverter.convert(e.getWorkflowEntity()))
 				                   .system(systmToDomainConverter.convert(e.getSystmEntity()))
+				                   .activated(e.isActivated())
 				                   .build();
 		return d;
 	}

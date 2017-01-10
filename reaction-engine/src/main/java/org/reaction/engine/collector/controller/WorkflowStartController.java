@@ -54,6 +54,7 @@ public class WorkflowStartController extends ParentController {
 						   .eventType(EventTypeEnum.START_MANUALLY)
 						   .workflow(workflow)
 						   .reason(reason).build();
+		LOGGER.debug("I built the following Event: \n{}", event);
 		
 		// start the workflow
 		workflowMachineService.startIt(event);

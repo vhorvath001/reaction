@@ -33,6 +33,9 @@ public class ErrorSourceEntity {
 	@Column(name = "MESSAGE_PATTERN")
 	private String messagePattern;
 	
+	@Column(name = "ACTIVATED")
+	private boolean activated;
+	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "WORKFLOW_ID")
 	private WorkflowEntity workflowEntity;
@@ -80,6 +83,14 @@ public class ErrorSourceEntity {
 
 	public void setMessagePattern(String messagePattern) {
 		this.messagePattern = messagePattern;
+	}
+
+	public boolean isActivated() {
+		return activated;
+	}
+
+	public void setActivated(boolean activated) {
+		this.activated = activated;
 	}
 	
 	

@@ -33,13 +33,13 @@ public class RestClient {
 	
 	
 	public List<Map<String, String>> getCommands() {
-		ResponseEntity<List> responseEntity = callEngine("/worker/command" + host, null, HttpMethod.GET, List.class);
+		ResponseEntity<List> responseEntity = callEngine("worker/command/" + host, null, HttpMethod.GET, List.class);
 		return responseEntity.getBody();
 	}
 
 	
 	public List<Systm> getSystms() {
-		ResponseEntity<List> responseEntity = callEngine("/worker/systm" + host, null, HttpMethod.GET, List.class);
+		ResponseEntity<List<Systm>> responseEntity = callEngine("worker/system/" + host, null, HttpMethod.GET, List.class);
 		return responseEntity.getBody();
 	}
 
@@ -50,7 +50,7 @@ public class RestClient {
 		commandResult.put("result", result);
 		commandResult.put("successful", successful);
 		
-		callEngine("/worker/command/result", commandResult, HttpMethod.POST, String.class);
+		callEngine("worker/command/result", commandResult, HttpMethod.POST, String.class);
 	}
 
 
@@ -60,7 +60,7 @@ public class RestClient {
 		eventMap.put("systmId", systmId);
 		eventMap.put("logLevel", logLevel.toString());
 		
-		callEngine("/worker/event", eventMap, HttpMethod.POST, String.class);
+		callEngine("worker/event", eventMap, HttpMethod.POST, String.class);
 	}
 
 	

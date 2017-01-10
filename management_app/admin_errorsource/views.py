@@ -22,7 +22,7 @@ class ErrorSourceList(ListView):
     def get_queryset(self):
         filter = self.build_filter()
         order = ['error_name' if 'order' not in self.request.GET else self.request.GET.get('order') , 'id']
-        logger.debug('get_queryset - %s|  filter :%s,    order: %s' % (__name__, filter, order))
+        logger.debug('get_queryset - %s|  filter :%s,    order: %s'.format(__name__, filter, order))
         return ErrorSource.objects.filter(**filter).order_by(*order)
 
     # building the filter for the query in get_queryset
@@ -51,7 +51,7 @@ class ErrorSourceList(ListView):
 class ErrorSourceUpdateCreateView:
     logger.debug('ErrorSourceUpdateCreateView is called - %s' % __name__)
     model = ErrorSource
-    fields = ['error_name', 'message_pattern', 'workflow', 'systm']
+    fields = ['error_name', 'message_pattern', 'activated', 'workflow', 'systm']
     template_name = 'admin_errorsource/form.html'
 
     def get_success_url(self):

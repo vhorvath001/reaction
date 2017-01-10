@@ -51,7 +51,7 @@ public class SystmEntity {
 	private String description;
 
 	// the values are SERVER (the lowest level), GROUP, SYSTEM (the highest level)
-	@Column(name = "TYP")
+	@Column(name = "TYPE")
 	@Enumerated(EnumType.STRING)
 	private SystemTypeEnum type;
 

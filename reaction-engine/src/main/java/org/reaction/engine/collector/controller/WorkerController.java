@@ -77,6 +77,7 @@ public class WorkerController extends ParentController {
 				           .systmId(systmId)
 				           .eventType(EventTypeEnum.INITIATED_BY_LOG)
 				           .message(message).build();
+		LOGGER.debug("I built the following Event: \n{}", event);
 		ErrorSource errorSource = errorSourceService.search(event);
 		// process the event -> start a workflow or ignore the event
 		if (errorSource != null) {
@@ -112,6 +113,7 @@ public class WorkerController extends ParentController {
 			eventLife.setEventStatus(EventStatusEnum.EXECUTION_STARTED);
 			eventLife.setHistory(eventLife.historyToString(historyMap));
 			eventLifeService.save(eventLife);
+			LOGGER.debug("The following eventLife is stored : {}", eventLife);
 		});
 		// building the list of maps to be sent back
 		List<Map<String,String>> result = listCommandsToBeExecuted.stream().map(c -> {
@@ -152,6 +154,7 @@ public class WorkerController extends ParentController {
 			eventLife.setEventStatus(EventStatusEnum.FINISHED);
 			eventLife.setHistory(eventLife.historyToString(historyMap));
 			eventLifeService.save(eventLife);
+			LOGGER.debug("The following eventLife is stored : {}", eventLife);
 			// call the next() method of the current Command if successful
 			if (eventLife.getExtCommandSuccesful()) {
 				LOGGER.debug("The command was executed successfully so calling the next command.");
@@ -175,11 +178,11 @@ public class WorkerController extends ParentController {
 	
 	
 	// it is called by the worker every 1-10 mins to refresh its cache 
-	@RequestMapping(value = "/systm/{host}", method = RequestMethod.GET)
+	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET)
 	public @ResponseBody List<Systm> refreshSystem(@PathVariable String host) {
 		LOGGER.info("A host {} wants to refresh its systm cache.", host);
 		List<Systm> systms = systmService.getSystmByHost(host);
-		LOGGER.debug("Systm records to be sent back: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining(", ")));
+		LOGGER.debug("Systm records to be sent back: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		return systms;
 	}
 }

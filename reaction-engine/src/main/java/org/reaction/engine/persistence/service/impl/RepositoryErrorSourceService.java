@@ -42,11 +42,15 @@ public class RepositoryErrorSourceService implements ErrorSourceService {
 		//    the error source might be attached to a higher level systm (why? see RepositorySystmService.getSystmByHost)
 		//    so query all the systms from LOG_FILE (what exists in event.systmId) to APPLICATION
 		List<Long> systmIds = getSystmsFromLowToTop(event);
+		LOGGER.trace("The systmIds after calling the method 'getSystmsFromLowToTop': {}\nThe event is {}", 
+				systmIds.stream().map(id -> id.toString()).collect(Collectors.joining(", ")), event);
 		List<ErrorSource> errorSources = errorSourceToDomainConverter.convertToList( errorSourceEntityRepository.findBySystmIds(systmIds) );
 		// finding the errorSource by regular expression
 		errorSources = errorSources.stream()
 								   .filter(errorSource -> Pattern.compile(errorSource.getMessagePattern()).matcher(event.getMessage()).find() )
 								   .collect(Collectors.toList());
+		LOGGER.trace("The errorSource found by regexp is: {}", 
+				errorSources.stream().map(ErrorSource::toString).collect(Collectors.joining(", ")), event);
 		if (errorSources.size() > 1) {
 			throw new RuntimeException("More than one error source record can handle the incoming event!");
 		} else if (errorSources.size() == 0) {

@@ -42,7 +42,7 @@ public class ReaderWorker {
 	
 	
 	public void doWhatYouHaveToDo() throws InterruptedException {
-		LOGGER.info("The Reader worker thread has been started.");
+		LOGGER.info("The Reader worker has been started.");
 		while (true) {
 			// 1. getting the systm list from the server for the specific host asynchronously -> refreshing the cache
 			// 		call the engine with authentication

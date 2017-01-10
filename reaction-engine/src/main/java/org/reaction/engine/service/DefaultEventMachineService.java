@@ -89,38 +89,38 @@ public class DefaultEventMachineService implements EventMachineService {
 		switch(status) {
 			// the process has just started
 			case THE_BEGINNING:
-							// **************** case 1 ****************
-							// the workflow needs only one event to start
-							if (isOneEventNeeded(event)) {
-								// the same workflow hasn't been started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions > current time)
-								if (hasSameWorkflowNotStarted(event, latestFinishedEvent)) {
-									//start it
-									//workflowMachineService.startIt(event, errorSource);
-									return Status.START_SINGLE;
-								}
-								else {
-									// ignore the exception
-									LOGGER.info("The event will be ignored as the same worklow has been started already!");
-									return Status.END_OF_PROCESSING;
-								}
-							}
-							// the workflow needs more events to be started
-							else {
-								return getStatus(Status.START_MULTIPLE, event, latestEvent, latestFinishedEvent);
-							}
+					// **************** case 1 ****************
+					// the workflow needs only one event to start
+					if (isOneEventNeeded(event)) {
+						// the same workflow hasn't been started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions > current time)
+						if (hasSameWorkflowNotStarted(event, latestFinishedEvent)) {
+							//start it
+							//workflowMachineService.startIt(event, errorSource);
+							return Status.START_SINGLE;
+						}
+						else {
+							// ignore the exception
+							LOGGER.info("The event will be ignored as the same worklow has been started already!");
+							return Status.END_OF_PROCESSING;
+						}
+					}
+					// the workflow needs more events to be started
+					else {
+						return getStatus(Status.START_MULTIPLE, event, latestEvent, latestFinishedEvent);
+					}
 							
 			// **************** case 2 ****************
 			// the workflow needs more events to be started
 			case START_MULTIPLE:
-							// this exception is the n-times one in the given period
-							if (isEventTheNtimes(event, latestEvent)) {
-								return Status.START_MULTIPLE;
-							} else {
-								return Status.END_OF_PROCESSING;
-							}
+					// this exception is the n-times one in the given period
+					if (isEventTheNtimes(event, latestEvent)) {
+						return Status.START_MULTIPLE;
+					} else {
+						return Status.END_OF_PROCESSING;
+					}
 
 			default: 
-							throw new ReactionWorkflowException("Unexpected status when processing the event: " + status.name());
+					throw new ReactionWorkflowException("Unexpected status when processing the event: " + status.name());
 		}
 		
 	}

@@ -15,5 +15,6 @@ public class ErrorSource {
 	private String messagePattern;
 	private Workflow workflow;
 	private Systm system;
+	private Boolean activated;
 	
 }
