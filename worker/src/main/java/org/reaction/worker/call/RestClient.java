@@ -10,6 +10,7 @@ import org.reaction.common.domain.Systm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -33,46 +34,73 @@ public class RestClient {
 	
 	
 	public List<Map<String, String>> getCommands() {
-		ResponseEntity<List> responseEntity = callEngine("worker/command/" + host, null, HttpMethod.GET, List.class);
+		// building the request
+		HttpEntity<?> requestEntity = buildRequestEntity(null);
+		
+		// calling the REST
+		String url = engineEndpoint + "/" + "worker/command/" + host;
+		LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
+		ResponseEntity<List<Map<String, String>>> responseEntity = restTemplate.exchange(url, HttpMethod.GET, requestEntity, new ParameterizedTypeReference<List<Map<String, String>>>() {});
+		LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
+		
 		return responseEntity.getBody();
 	}
 
 	
 	public List<Systm> getSystms() {
-		ResponseEntity<List<Systm>> responseEntity = callEngine("worker/system/" + host, null, HttpMethod.GET, List.class);
+		// building the request
+		HttpEntity<?> requestEntity = buildRequestEntity(null);
+		
+		// calling the REST
+		String url = engineEndpoint + "/" + "worker/system/" + host;
+		LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
+		ResponseEntity<List<Systm>> responseEntity = restTemplate.exchange(url, HttpMethod.GET, requestEntity, new ParameterizedTypeReference<List<Systm>>() {});
+		LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
+		
 		return responseEntity.getBody();
 	}
 
 
 	public void sendResult(String eventLifeId, boolean successful, String result) {
+		// building the request
 		Map<String, Object> commandResult = new HashMap<>();
 		commandResult.put("eventLifeId", eventLifeId);
 		commandResult.put("result", result);
 		commandResult.put("successful", successful);
+		HttpEntity<?> requestEntity = buildRequestEntity(commandResult);
 		
-		callEngine("worker/command/result", commandResult, HttpMethod.POST, String.class);
+		// calling the REST
+		String url = engineEndpoint + "/" + "worker/command/result";
+		LOGGER.debug("Calling the POST REST service on '{}'. The request is '{}'.", url, requestEntity);
+		restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
+		LOGGER.debug("REST is called.");
 	}
 
 
 	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId) {
+		// building the request
 		Map<String, Object> eventMap = new HashMap<>();
 		eventMap.put("message", message);
 		eventMap.put("systmId", systmId);
 		eventMap.put("logLevel", logLevel.toString());
+		HttpEntity<?> requestEntity = buildRequestEntity(eventMap);
 		
-		callEngine("worker/event", eventMap, HttpMethod.POST, String.class);
+		// calling the REST
+		String url = engineEndpoint + "/" + "worker/event";
+		LOGGER.debug("Calling the POST REST service on '{}'. The request is '{}'.", url, requestEntity);
+		restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
+		LOGGER.debug("REST is called.");
 	}
 
 	
-	private <T> ResponseEntity<T> callEngine(String url, Object objectToBeSent, HttpMethod httpMethod, Class<T> clazz) {
-		LOGGER.debug("Calling the REST '{}' service on '{}'. The class is '{}' and the data to be sent is '{}'.", httpMethod.name(), engineEndpoint+"/"+url, clazz, objectToBeSent);
+	private HttpEntity<?> buildRequestEntity(Object objectToBeSent) {
 		// setting the accepted HTTP type
 		HttpHeaders httpHeaders = new HttpHeaders();
 		httpHeaders.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 		// creating the HttpEntity to be sent
 		HttpEntity<Object> requestEntity = new HttpEntity<Object>(objectToBeSent == null ? "parameters" : objectToBeSent, httpHeaders);
 		// calling the engine
-		return restTemplate.exchange(engineEndpoint + "/" + url, httpMethod, requestEntity, clazz);
+		return requestEntity;
 	}
 
 

@@ -167,10 +167,13 @@
         <tr>
             <th>
                 <!--a href="?{{GET_params.urlencode}}&amp;order=name">Name</a-->
-                <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type %}">Name</a>
+                <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type filter_host=filter_host %}">Name</a>
             </th>
             <th>
-                <a href="?{% url_replace order='type' filter_name=filter_name filter_type=filter_type %}">Type</a>
+                <a href="?{% url_replace order='type' filter_name=filter_name filter_type=filter_type filter_host=filter_host %}">Type</a>
+            </th>
+            <th>
+                <a href="?{% url_replace order='host' filter_name=filter_name filter_type=filter_type filter_host=filter_host %}">Host</a>
             </th>
         </tr>
         <tr>
@@ -183,6 +186,9 @@
                 <input type="text" value="{{filter_type}}" name="filter_type" style="width: 100%;"/>
             </td>
             <td>
+                <input type="text" value="{{filter_host}}" name="filter_host" style="width: 100%;"/>
+            </td>
+            <td>
                 <input type="submit" name="submit" value="Filter!"/>
             </td>
             </form>
@@ -191,6 +197,7 @@
         <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
             <td>{{ system.name }}</td>
             <td>{{ system.type }}</td>
+            <td>{{ system.host }}</td>
             <td><a href="{% url 'admin_system_update' pk=system.id %}">Edit</a></td>
             <td><a href="{% url 'admin_system_delete' pk=system.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
             {% if system.type != 'LOG_FILE' %}<td><a href="{% url 'admin_system_list' parent_id=system.id %}">...</a> </td>{% endif %}
@@ -198,7 +205,7 @@
     {% endfor %}
         <tr>
             {# .... **Now the pagination section** .... #}
-            <td colspan="5">
+            <td colspan="6">
             {% if is_paginated %}
                 <span class="pagination">
                     <span class="page-links">
@@ -221,7 +228,7 @@
         </tr>
         {# .... **the Create,... buttons** .... #}
         <tr>
-            <td colspan="5">
+            <td colspan="6">
                 {% if parent_id == None %}
                     <a href="{% url 'admin_system_create'%}">Create</a>
                 {% else %}

@@ -16,11 +16,15 @@ import org.reaction.common.exception.ReactionRuntimeException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+
 public class MaintenanceWindow {
 
 	
 	private Map<String,List<String>> maintenanceWindow = null;
 	
+	
+	public MaintenanceWindow() {
+	}
 	
 	public MaintenanceWindow(String maintenanceWindowJson) {
 		if (maintenanceWindowJson != null && maintenanceWindowJson.length() > 0) {

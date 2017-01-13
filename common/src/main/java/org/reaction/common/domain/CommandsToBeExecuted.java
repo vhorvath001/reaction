@@ -2,6 +2,7 @@ package org.reaction.common.domain;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder

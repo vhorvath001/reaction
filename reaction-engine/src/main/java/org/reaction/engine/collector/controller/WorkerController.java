@@ -180,7 +180,7 @@ public class WorkerController extends ParentController {
 	// it is called by the worker every 1-10 mins to refresh its cache 
 	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET)
 	public @ResponseBody List<Systm> refreshSystem(@PathVariable String host) {
-		LOGGER.info("A host {} wants to refresh its systm cache.", host);
+		LOGGER.info("The host '{}' wants to refresh its system cache.", host);
 		List<Systm> systms = systmService.getSystmByHost(host);
 		LOGGER.debug("Systm records to be sent back: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		return systms;

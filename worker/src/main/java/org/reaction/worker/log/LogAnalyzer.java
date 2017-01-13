@@ -48,8 +48,10 @@ public class LogAnalyzer {
 		// <[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> <[~LOGLEVEL]> <[~COMPONENT]> <[~ERROR-CODE]> <[~MESSAGE]
 		// 1.1. find a good enough candidate -> replace the [~...] to .* and match the new pattern
 		String logHeaderRegExpr = logHeaderPattern.replaceAll(BRACKET_PATTERN, ".*");
+		LOGGER.debug("Processing the following line:\n\t{}The reg expression of the header is '{}'.", line, logHeaderRegExpr);
 		Pattern pattern = Pattern.compile( logHeaderRegExpr );
 		if (pattern.matcher(line).matches()) {
+			LOGGER.debug("I have found the header in the line!");
 			// 1.2 finding the markers in the pattern and extracting the values from the line 
 			pattern = Pattern.compile(BRACKET_PATTERN);
 			Matcher matcher = pattern.matcher(logHeaderPattern);
@@ -67,6 +69,7 @@ public class LogAnalyzer {
 			}
 			int numberOfMarkersInLogHeaderPattern = 0;
 			Map<String, String> extractedValues = new HashMap<>();
+			LOGGER.debug("go = {}", go);
 			while (go) {
 				// 1.2.1. find the info marker (e.g. [~LOGLEVEL]) in the logHeaderPattern and extract the characters that are before the marker in the pattern and the other characters that after it
 				//     e.g. for DATE: starting chars : '<', trailing chars: ' o'clock BST> <'
@@ -76,6 +79,7 @@ public class LogAnalyzer {
 				startingInd = matcher.end();
 				// getting the key from logHeaderPattern (e.g. DATE)
 				String key = logHeaderPattern.substring(trailingInd+2, startingInd-1);
+				LOGGER.debug("trailingInd = '{}', startingChars = '{}', startingInd = '{}', key = '{}'", trailingInd, startingChars, startingInd, key);
 				boolean likelyRealKey = false;
 				for (LogHeaderPatternTypeEnum e : Arrays.asList(LogHeaderPatternTypeEnum.values())) {
 					if (key.equals(e.name()) || key.startsWith(LogHeaderPatternTypeEnum.DATE.name()+":")) {
@@ -83,6 +87,7 @@ public class LogAnalyzer {
 						break;
 					}
 				}
+				LOGGER.debug("likelyRealKey = {}", likelyRealKey);
 				if (likelyRealKey) {
 					// finding the trailing chars
 					if (matcher.find()) {
@@ -94,6 +99,7 @@ public class LogAnalyzer {
 					trailingChars = logHeaderPattern.substring(startingInd, trailingInd);
 					// with the starting and trailing chars find the value in the line and extract it
 					cumulated.append(startingChars);
+					LOGGER.debug("trailingInd = '{}', go = '{}', trailingChars = '{}', cumulated = '{}'", trailingInd, go, trailingChars, cumulated);
 					String value = null;
 					if (line.indexOf(cumulated.toString()) == 0) {
 						int trailingIndinL = -1;
@@ -104,21 +110,25 @@ public class LogAnalyzer {
 						}
 						value = line.substring(cumulated.length(), trailingIndinL);
 						cumulated.append(value);
+						LOGGER.debug("value = '{}', cumulated = '{}'", value, cumulated);
 					}
 					// setting the value to a property of LogAnalyser
 					extractedValues.put(key, value);
 					numberOfMarkersInLogHeaderPattern++;
+					LOGGER.debug("numberOfMarkersInLogHeaderPattern = '{}', extractedValues = '{}'", numberOfMarkersInLogHeaderPattern, extractedValues);
 				}
 			}
 			
 			// setting the value to a property of LogAnalyser if the extractedValues contains all the keys that defined in logHeaderPattern
 			if (numberOfMarkersInLogHeaderPattern == extractedValues.keySet().size()) {
 				extractedValues.keySet().stream().forEach(k -> setValue(k, extractedValues.get(k)));
+				LOGGER.debug("return true. extractedValues = '{}'", extractedValues);
 				return true;
 			} else {
 				LOGGER.info("The line below is rejected as it doesn't contain the log header.\n  line: {}\n  log header:{}", line, logHeaderPattern);
 			}
 		}
+		LOGGER.debug("return false");
 		return false;
 	}
 

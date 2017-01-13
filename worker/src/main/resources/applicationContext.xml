@@ -21,7 +21,6 @@
 	</bean>
 	
 	<bean id="logReader" class="org.reaction.worker.log.LogReader" scope="prototype">
-		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="restClient"/>
 	</bean>
 

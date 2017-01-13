@@ -5,6 +5,7 @@ import java.util.List;
 import org.reaction.engine.persistence.model.SystmEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface SystmEntityRepository extends JpaRepository<SystmEntity, Long> {
 	
@@ -14,7 +15,7 @@ public interface SystmEntityRepository extends JpaRepository<SystmEntity, Long> 
 	               "FROM ErrorSourceEntity ese " +
 			       "WHERE ese.systmEntity.host = :host AND " +
 	               "ese.activated = true")
-	public List<SystmEntity> findActivatedByHost(String host);
+	public List<SystmEntity> findActivatedByHost(@Param("host") String host);
 	
 	public List<SystmEntity> findByParent(SystmEntity parent);
 	

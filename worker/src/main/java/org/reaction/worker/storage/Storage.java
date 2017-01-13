@@ -4,29 +4,38 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.reaction.common.domain.Systm;
+import org.reaction.worker.log.LogReader;
 
 public class Storage {
 
 	
-	private volatile Map<String, Systm> observedSystems = new ConcurrentHashMap<>();
-//	private Map<String, Runnable> runningThreads = new ConcurrentHashMap<>();
+	private volatile Map<Long, Systm> observedSystems = new ConcurrentHashMap<>();
+	private volatile Map<Long, LogReader> logReaders = new ConcurrentHashMap<>();
 	
 	
-	public Map<String, Systm> getObservedSystems() {
+	public Map<Long, Systm> getObservedSystems() {
 		return observedSystems;
 	}
-
 	
-	public synchronized void removedFromObservedSystems(String system) {
-		observedSystems.remove(system);
+	public Systm getObservedSystem(Systm systm) {
+		return observedSystems.get(systm.getId());
+	}
+
+	public synchronized void removeFromObservedSystems(Systm systm) {
+		observedSystems.remove(systm.getId());
 	}
 
 	public synchronized void addToObservedSystems(Systm systm) {
-		observedSystems.put(systm.getName(), systm);
+		observedSystems.put(systm.getId(), systm);
 	}
 	
-//	public Map<String, Runnable> getRunningThreads() {
-//		return runningThreads;
-//	}
 	
+	public synchronized void addToLogReaders(Systm systm, LogReader logReader) {
+		logReaders.put(systm.getId(), logReader);
+	}
+	
+	public synchronized void stopLogReader(Systm systm) {
+		logReaders.get(systm.getId()).stop();
+	}
+
 }

@@ -21,13 +21,13 @@
     </appender>
 
 
-	<logger name="org.reaction" level="DEBUG"/>
-	<logger name="org.apache.http" level="DEBUG"/>
+	<logger name="org.reaction" level="TRACE"/>
+	<logger name="org.apache.http" level="TRACE"/>
 
 	
-	<root level="TRACE">
+	<root level="INFO">
 		<appender-ref ref="STDOUT" />
-		<!--appender-ref ref="ROLLING_FILE" /-->
+		<appender-ref ref="ROLLING_FILE" />
 	</root>
 
 </configuration>

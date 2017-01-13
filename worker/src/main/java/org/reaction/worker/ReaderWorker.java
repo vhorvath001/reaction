@@ -1,6 +1,7 @@
 package org.reaction.worker;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.reaction.common.contants.Constants;
@@ -21,7 +22,7 @@ public class ReaderWorker {
 
 	
 	private static ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext(Constants.APPLICATION_CONTEXT_PATH);
-	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ReaderWorker.class);
 
 	private Storage storage = null;
 	private RestClient restClient = null;
@@ -46,44 +47,66 @@ public class ReaderWorker {
 		while (true) {
 			// 1. getting the systm list from the server for the specific host asynchronously -> refreshing the cache
 			// 		call the engine with authentication
-			LOGGER.debug("I'll call the engine to get the systems.");
+			LOGGER.info("I'll call the engine to get the systems.");
 			List<Systm> systms = getSystm();
 			if (systms != null && systms.size() > 0) {
-				LOGGER.debug("systms: {}", systms.stream().map(Systm::toString).collect(Collectors.joining(", ")));
-				
 				// 2. start the Log Reader thread(s) -> only if it is new log file
-				// 2.1. remove those systems where the system name and the log path match
-				List<Systm> systmsToBeObserved = systms.stream().filter(s -> storage.getObservedSystems().get(s.getName()) == null || 
-						                                                     !storage.getObservedSystems().get(s.getName()).getLogPath().equals(s.getLogPath()))
+				// 2.1. remove those systems that didn't change since the last refresh -> no need to stop their thread and start a new one
+				List<Systm> systmsToBeObserved = systms.stream().filter(s ->  storage.getObservedSystem(s) == null || 
+						                                                     !storage.getObservedSystem(s).getLogPath().equals(s.getLogPath()) ||
+						                                                     !storage.getObservedSystem(s).getHost().equals(s.getHost()) ||
+						                                                     !storage.getObservedSystem(s).getLogHeaderPattern().equals(s.getLogHeaderPattern()) ||
+						                                                     !storage.getObservedSystem(s).getLogLevel().equals(s.getLogLevel()) )
 																.collect(Collectors.toList());
-				LOGGER.debug("Remove those systems where the system name and the log path match. The remaining systems: \n{}", 
-						systmsToBeObserved.stream().map(Systm::toString).collect(Collectors.joining(", ")));
+				LOGGER.info("I removed those systems from the list that didn't change since the last refresh ie. no need to stop their thread and start a new one. The remaining systems are\n{}", 
+						systmsToBeObserved.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 				
-				// 2.2. if the system name matches but the log path doesn't then there is an existing thread running -> stop it (i.e. remove it from observedSystems; see in LogReader)
-				systms.stream().filter(s -> storage.getObservedSystems().get(s.getName()) != null && 
-	                                        !storage.getObservedSystems().get(s.getName()).getLogPath().equals(s.getLogPath()))
-				               .forEach(s -> storage.removedFromObservedSystems(s.getName()));
-				// 2.3. if the system name doesn't arrive for a running thread then it was deleted so stop the thread
-				systms.stream().filter(s -> storage.getObservedSystems().get(s.getName()) == null )
-	                           .forEach(s -> storage.removedFromObservedSystems(s.getName()));
-				LOGGER.debug("If the system name matches but the log path doesn't then there is an existing thread running -> stop it. If the system name doesn't arrive for a " +
-						"running thread then it was deleted so stop the thread. The Observed systms are {}", 
-						storage.getObservedSystems().values().stream().map(Systm::toString).collect(Collectors.joining(", ")));
+				if (systmsToBeObserved.size() > 0) {
+					// 2.2. if the system id matches but the other properties don't then there is an existing thread running -> stop it (i.e. remove it from observedSystems; see in LogReader)
+					List<Systm> systmsToBeRemoved = systms.stream().filter(s -> storage.getObservedSystem(s) != null && 
+										                                       (!storage.getObservedSystem(s).getLogPath().equals(s.getLogPath()) ||
+									                                            !storage.getObservedSystem(s).getHost().equals(s.getHost()) ||
+									                                            !storage.getObservedSystem(s).getLogHeaderPattern().equals(s.getLogHeaderPattern()) ||
+									                                            !storage.getObservedSystem(s).getLogLevel().equals(s.getLogLevel()) ) )
+							                                        .collect(Collectors.toList());
+					systmsToBeRemoved.stream().forEach(s -> storage.stopLogReader(s));
+					LOGGER.debug("If the system id matches but the other properties don't then there is an existing thread running -> stop it:\n{}", 
+							systmsToBeRemoved.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+					
+					// 2.3. if the system name doesn't arrive for a running thread then it was deleted so stop the thread
+					Set<Long> systmIds = systms.stream().map(Systm::getId).collect(Collectors.toSet());
+					systmsToBeRemoved = storage.getObservedSystems().values().stream().filter(os -> systmIds.contains(os.getId()))
+							                                                          .collect(Collectors.toList());
+					systmsToBeRemoved.stream().forEach(s -> storage.stopLogReader(s));
+					LOGGER.debug("if the system id doesn't arrive for a running thread then it was deleted so stop the thread:\n{}", 
+							systmsToBeRemoved.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+					
+					// 2.4. start a new thread for each log file (systm)
+					// TODO improving the thread management (thread pool?) to be able to stop the threads easily
+					//systmsToBeObserved.stream().forEach(s -> {
+					for(Systm s : systmsToBeObserved) {
+						// add to the storage
+						storage.addToObservedSystems(s);
+	LOGGER.trace("1 - " + logReader.toString());
+						storage.addToLogReaders(s, logReader.setSystm(s));
+	LOGGER.trace("2 - " + logReader.toString());
+						
+						// start the thread to observe the log file
+						new Thread(logReader).start();
+	LOGGER.trace("3 - " + logReader.toString() + "\n");		
+					//});
+					}
+					LOGGER.debug("The observed systms are \n{}", storage.getObservedSystems().values().stream().map(Systm::toString).collect(Collectors.joining("\n")));
+				} else {
+					LOGGER.debug("No system was changed since the last refresh, no need to do anything...");
+				}
 				
-				// 2.4. start a new thread for each log file (systm)
-				// TODO improving the thread management (thread pool?) to be able to stop the threads easily
-				systmsToBeObserved.stream().forEach(s -> {
-					// add to the storage
-					storage.addToObservedSystems(s);
-					// start the thread to observe the log file
-					new Thread(logReader.setSystm(s)).start();
-				});
 			} else {
 				LOGGER.info("No systm list got back from the server.");
 			}
 			
 			// 3. waiting for some sec, configured in the prop file
-			LOGGER.debug("I'll wait for "+sleeping+" sec...");
+			LOGGER.debug("I'll wait for " + sleeping + " sec...");
 			Thread.sleep(sleeping * 1000);
 		}
 	}
@@ -109,7 +132,6 @@ public class ReaderWorker {
 	public void setRestClient(RestClient restClient) {
 		this.restClient = restClient;
 	}
-
 
 	public void setLogReader(LogReader logReader) {
 		this.logReader = logReader;
