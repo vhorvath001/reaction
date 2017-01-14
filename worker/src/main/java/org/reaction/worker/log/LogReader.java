@@ -2,8 +2,11 @@ package org.reaction.worker.log;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.RandomAccessFile;
 import java.nio.channels.FileChannel;
@@ -27,13 +30,13 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 public class LogReader implements Runnable, FileChangedListener {
 
-	private static ClassPathXmlApplicationContext APPLICATION_CONTEXT = new ClassPathXmlApplicationContext(
-			Constants.APPLICATION_CONTEXT_PATH);
+	//private static ClassPathXmlApplicationContext APPLICATION_CONTEXT = new ClassPathXmlApplicationContext(Constants.APPLICATION_CONTEXT_PATH);
 	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
 
 	private RestClient restClient = null;
 	private Systm systm = null;
 	private boolean shouldRun = true;
+	private long previousPos = 0;
 
 	
 	@Override
@@ -44,7 +47,8 @@ public class LogReader implements Runnable, FileChangedListener {
 		try {
 			
 			// before start watching store the previous position
-			previous = new File(systm.getLogPath()).lenght();
+			previousPos = new File(systm.getLogPath()).length();
+			System.out.println("+++++++++"+previousPos);
 			
 			// checking if the file is changed
 			startMonitoring(systm.getLogPath(), this);
@@ -107,48 +111,53 @@ public class LogReader implements Runnable, FileChangedListener {
 
 	
 	@Override
-	public void onChange(String logPath) {
+	public void onChange(String logPath) throws IOException {
+System.out.println("onchange, previousPos:"+previousPos);
 		// if the file is changed then 
 		//       open the file
 		File logFile = new File(logPath);
-		InputStream is = new FileInputStream();
+		InputStream is = new FileInputStream(logFile);
 		BufferedReader reader = new BufferedReader(new InputStreamReader(is,"UTF-8"));
 		//       go to the previous position
-		reader.skip(previous);
+		reader.skip(previousPos);
 		
 		//       reading till the end of file
 		String line = null;
 		while ( (line = reader.readLine()) != null) {
-			System.out.println(line);
+			if (line.length() > 0) {
+				System.out.println(line);
+			}
 		}
 		
 		
 		//       give the read content to the LogAnalyzer
-		
-		
-		//       store the current position as previous one
-		previous = logFile.length();
-		
+		//?????????? 
+				
 		//       close the file
 		reader.close();
 		
+		//       store the current position as previous one
+		while (!logFile.exists()) {
+			System.out.println("not exist");
+		}
+		previousPos = logFile.length();
+		System.out.println("---------"+previousPos);
 	}
 
 
 	private void startMonitoring(String logFilePath, FileChangedListener listener) throws IOException, InterruptedException {
 		File logFile = new File(logFilePath);
 		final Path path = FileSystems.getDefault().getPath(logFile.getParent());;
-		System.out.println(path);
 		try (final WatchService watchService = FileSystems.getDefault().newWatchService()) {
 		    final WatchKey watchKey = path.register(watchService, StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_CREATE);
 		    while (true) {
 		        final WatchKey wk = watchService.take();
 		        for (WatchEvent<?> event : wk.pollEvents()) {
+System.out.println("event:"+event.count()+"  "+event.kind()+"  "+event.context());
 		            //we only register "ENTRY_MODIFY" so the context is always a Path.
 		            final Path changed = (Path) event.context();
-		            System.out.println(changed);
 		            if (changed.endsWith(logFile.getName())) {
-		                listener.onChange();
+		                listener.onChange(logFilePath);
 		            }
 		        }
 		        // reset the key
@@ -173,4 +182,9 @@ public class LogReader implements Runnable, FileChangedListener {
 		this.restClient = restClient;
 	}
 
+	public static void main(String[] args) {
+		LogReader logReader = new LogReader();
+		logReader.setSystm(Systm.builder().logPath("c:\\downloads\\for_reaction.txt").build());
+		new Thread(logReader).start();
+	}
 }
