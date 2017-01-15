@@ -83,18 +83,13 @@ public class ReaderWorker {
 					
 					// 2.4. start a new thread for each log file (systm)
 					// TODO improving the thread management (thread pool?) to be able to stop the threads easily
-					//systmsToBeObserved.stream().forEach(s -> {
 					for(Systm s : systmsToBeObserved) {
 						// add to the storage
 						storage.addToObservedSystems(s);
-	LOGGER.trace("1 - " + logReader.toString());
 						storage.addToLogReaders(s, logReader.setSystm(s));
-	LOGGER.trace("2 - " + logReader.toString());
 						
 						// start the thread to observe the log file
 						new Thread(logReader).start();
-	LOGGER.trace("3 - " + logReader.toString() + "\n");		
-					//});
 					}
 					LOGGER.debug("The observed systms are \n{}", storage.getObservedSystems().values().stream().map(Systm::toString).collect(Collectors.joining("\n")));
 				} else {

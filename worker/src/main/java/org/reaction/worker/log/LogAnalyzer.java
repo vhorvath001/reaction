@@ -33,11 +33,6 @@ public class LogAnalyzer {
 	
 	private Systm systm = null;
 	
-
-	public LogAnalyzer(Systm systm) {
-		this.systm = systm;
-	}
-	
 	
 	public boolean process(String line) {
 		final String logHeaderPattern = systm.getLogHeaderPattern();
@@ -47,9 +42,13 @@ public class LogAnalyzer {
 		// >
 		// <[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> <[~LOGLEVEL]> <[~COMPONENT]> <[~ERROR-CODE]> <[~MESSAGE]
 		// 1.1. find a good enough candidate -> replace the [~...] to .* and match the new pattern
-		String logHeaderRegExpr = logHeaderPattern.replaceAll(BRACKET_PATTERN, ".*");
-		LOGGER.debug("Processing the following line:\n\t{}The reg expression of the header is '{}'.", line, logHeaderRegExpr);
-		Pattern pattern = Pattern.compile( logHeaderRegExpr );
+		//   I have to escape the reg expr special characters -> as I replace to .* (replaceAll(BRACKET_PATTERN, ".*")) so before the replace I will escape the . and * characters because in the escape method I wont escape the ' and *
+		String logHeaderRegExpr = escapeSpecChars(logHeaderPattern
+				.replaceAll("[\\.\\*]", "\\\\$0")
+				.replaceAll(BRACKET_PATTERN, ".*")
+				);
+		LOGGER.debug("Processing the following line:\n\t{}\nThe reg expression of the header is '{}'.", line, logHeaderRegExpr);
+		Pattern pattern = Pattern.compile( logHeaderRegExpr + ".*" );
 		if (pattern.matcher(line).matches()) {
 			LOGGER.debug("I have found the header in the line!");
 			// 1.2 finding the markers in the pattern and extracting the values from the line 
@@ -169,6 +168,12 @@ public class LogAnalyzer {
 	}
 
 
+	private String escapeSpecChars(String pattern) {
+		String escaped = pattern.replaceAll("[\\<\\(\\[\\{\\^\\-\\=\\$\\!\\|\\]\\}\\)‌​\\?\\+\\>]", "\\\\$0");
+		return escaped;
+	}
+	
+	
 	public String getLogLevel() {
 		return logLevel;
 	}
@@ -195,6 +200,11 @@ public class LogAnalyzer {
 	
 	public LocalDateTime getDateTime() {
 		return dateTime;
+	}
+
+
+	public void setSystm(Systm systm) {
+		this.systm = systm;
 	}
 
 

@@ -22,14 +22,15 @@
 	
 	<bean id="logReader" class="org.reaction.worker.log.LogReader" scope="prototype">
 		<property name="restClient" ref="restClient"/>
+		<property name="logAnalyzer" ref="logAnalyzer"/>
 	</bean>
 
-	<bean id="tailInputStream" class="org.reaction.worker.inputstream.TailInputStream" scope="prototype">
-		<constructor-arg name="file" value="" />
-	</bean>
+<!-- 	<bean id="tailInputStream" class="org.reaction.worker.inputstream.TailInputStream" scope="prototype"> -->
+<!-- 		<constructor-arg name="file" value="" /> -->
+<!-- 	</bean> -->
 
 	<bean id="logAnalyzer" class="org.reaction.worker.log.LogAnalyzer" scope="prototype">
-		<constructor-arg name="readLines" value="" />
+<!-- 		<constructor-arg name="readLines" value="" /> -->
 	</bean>
 
 	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="singleton"/>

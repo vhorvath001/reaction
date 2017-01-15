@@ -2,6 +2,7 @@ package org.reaction.worker.log;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileFilter;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -18,6 +19,7 @@ import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadFactory;
 
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.LogLevelEnum;
@@ -27,17 +29,22 @@ import org.reaction.worker.inputstream.TailInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
+import org.apache.commons.io.monitor.FileAlterationListener;
+import org.apache.commons.io.monitor.FileAlterationMonitor;
+import org.apache.commons.io.monitor.FileAlterationObserver;
 
-public class LogReader implements Runnable, FileChangedListener {
+public class LogReader implements Runnable, FileAlterationListener {
 
 	//private static ClassPathXmlApplicationContext APPLICATION_CONTEXT = new ClassPathXmlApplicationContext(Constants.APPLICATION_CONTEXT_PATH);
 	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
 
 	private RestClient restClient = null;
 	private Systm systm = null;
-	private boolean shouldRun = true;
 	private long previousPos = 0;
 
+	private FileAlterationMonitor monitor;
+	
+	private LogAnalyzer logAnalyzer;
 	
 	@Override
 	public void run() {
@@ -51,7 +58,7 @@ public class LogReader implements Runnable, FileChangedListener {
 			System.out.println("+++++++++"+previousPos);
 			
 			// checking if the file is changed
-			startMonitoring(systm.getLogPath(), this);
+			startMonitoring(systm.getLogPath());
 		
 		
 		
@@ -110,67 +117,38 @@ public class LogReader implements Runnable, FileChangedListener {
 	}
 
 	
-	@Override
-	public void onChange(String logPath) throws IOException {
-System.out.println("onchange, previousPos:"+previousPos);
-		// if the file is changed then 
-		//       open the file
-		File logFile = new File(logPath);
-		InputStream is = new FileInputStream(logFile);
-		BufferedReader reader = new BufferedReader(new InputStreamReader(is,"UTF-8"));
-		//       go to the previous position
-		reader.skip(previousPos);
-		
-		//       reading till the end of file
-		String line = null;
-		while ( (line = reader.readLine()) != null) {
-			if (line.length() > 0) {
-				System.out.println(line);
-			}
-		}
-		
-		
-		//       give the read content to the LogAnalyzer
-		//?????????? 
-				
-		//       close the file
-		reader.close();
-		
-		//       store the current position as previous one
-		while (!logFile.exists()) {
-			System.out.println("not exist");
-		}
-		previousPos = logFile.length();
-		System.out.println("---------"+previousPos);
-	}
+	private void startMonitoring(String logFilePath) throws Exception {
+        final File logFile = new File(logFilePath);
+		FileAlterationObserver fao = new FileAlterationObserver(new File(logFile.getParent()), new FileFilter() {
+	        public boolean accept(File file) {
+	            return file.equals(logFile);
+	        }
+	    });
 
+		monitor = new FileAlterationMonitor(100);
 
-	private void startMonitoring(String logFilePath, FileChangedListener listener) throws IOException, InterruptedException {
-		File logFile = new File(logFilePath);
-		final Path path = FileSystems.getDefault().getPath(logFile.getParent());;
-		try (final WatchService watchService = FileSystems.getDefault().newWatchService()) {
-		    final WatchKey watchKey = path.register(watchService, StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_CREATE);
-		    while (true) {
-		        final WatchKey wk = watchService.take();
-		        for (WatchEvent<?> event : wk.pollEvents()) {
-System.out.println("event:"+event.count()+"  "+event.kind()+"  "+event.context());
-		            //we only register "ENTRY_MODIFY" so the context is always a Path.
-		            final Path changed = (Path) event.context();
-		            if (changed.endsWith(logFile.getName())) {
-		                listener.onChange(logFilePath);
-		            }
-		        }
-		        // reset the key
-		        boolean valid = wk.reset();
-		        if (!valid) {
-		            System.out.println("Key has been unregisterede");
-		        }
-		    }
-		}
+		fao.addListener(this);
+		monitor.addObserver(fao);
+		
+		monitor.start();
+
+	    // Use daemon thread to avoid thread leakage
+	    monitor.setThreadFactory(new ThreadFactory() {
+	        public Thread newThread(Runnable runnable) {
+	            Thread t = new Thread(runnable);
+	            t.setDaemon(true);
+	            t.setName("reaction-"+logFile.getName()+"-file-monitor-thread");
+	            return t;
+	        }
+	    });
 	}
 
 	public void stop() {
-		this.shouldRun = false;
+		try {
+			monitor.stop();
+		} catch (Exception e) {
+			LOGGER.error("I cannot stop the file monitoring!", e);
+		}
 	}
 
 	public LogReader setSystm(Systm systm) {
@@ -186,5 +164,102 @@ System.out.println("event:"+event.count()+"  "+event.kind()+"  "+event.context()
 		LogReader logReader = new LogReader();
 		logReader.setSystm(Systm.builder().logPath("c:\\downloads\\for_reaction.txt").build());
 		new Thread(logReader).start();
+	}
+
+
+	@Override
+	public void onStart(FileAlterationObserver observer) {
+		//LOGGER.debug("The onStart is fired. {}", observer);
+	}
+
+	@Override
+	public void onDirectoryCreate(File directory) {
+		LOGGER.debug("The onDirectoryCreate is fired. {}", directory);
+	}
+
+	@Override
+	public void onDirectoryChange(File directory) {
+		LOGGER.debug("The onDirectoryChange is fired. {}", directory);
+	}
+
+	@Override
+	public void onDirectoryDelete(File directory) {
+		LOGGER.debug("The onDirectoryDelete is fired. {}", directory);		
+	}
+
+	@Override
+	public void onFileCreate(File file) {
+		LOGGER.debug("The onFileCreate is fired. {}", file);
+	}
+
+	@Override
+	public void onFileChange(File file) {
+		LOGGER.debug("The onFileChange is fired. {}", file);
+		
+		// if the file is changed then 
+		try {
+			//       open the file
+			InputStream is = new FileInputStream(file);
+			BufferedReader reader = new BufferedReader(new InputStreamReader(is,"UTF-8"));
+			//       go to the previous position
+			reader.skip(previousPos);
+			
+			//       reading till the end of file
+			String line = null;
+			List<String> lines = new ArrayList<>();
+			while ( (line = reader.readLine()) != null) {
+				if (line.length() > 0) {
+					lines.add(line);
+				}
+			}
+			
+			//       give the read content to the LogAnalyzer
+			processLines(lines);
+					
+			//       close the file
+			reader.close();
+		
+			//       store the current position as previous one
+			previousPos = file.length();
+		} catch(IOException ioe) {
+			LOGGER.error("Problem occured while handling the file " + file.getName(), ioe);
+		}
+	}
+
+	@Override
+	public void onFileDelete(File file) {
+		LOGGER.debug("The onFileDelete is fired. {}", file);
+	}
+
+	@Override
+	public void onStop(FileAlterationObserver observer) {
+		//LOGGER.debug("The onStop is fired. {}", observer);
+	}
+	
+	
+	private void processLines(List<String> lines) {
+		if (lines.size() == 0) {
+			return;
+		}
+		// searching for the header in readLines, getting the log level
+		// and sending the log message if level >= systm.logLevel
+		//LogAnalyzer logAnalyzer = (LogAnalyzer) APPLICATION_CONTEXT.getBean("logAnalyzer", systm);
+		logAnalyzer.setSystm(systm);
+		lines.stream().forEach(l -> {
+			if (logAnalyzer.process(l)) {
+				// examine the log level and send if it has to be sent
+				LogLevelEnum logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
+				LOGGER.debug("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
+				if (logLevel.isHigerOrEqual(systm.getLogLevel())) {
+					// send it to the engine
+					restClient.reportEvent(l, logLevel, systm.getId());
+				}
+			}
+		});
+	}
+
+
+	public void setLogAnalyzer(LogAnalyzer logAnalyzer) {
+		this.logAnalyzer = logAnalyzer;
 	}
 }
