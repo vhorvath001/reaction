@@ -1,0 +1,81 @@
+package org.reaction.worker;
+
+import org.mockito.Mockito;
+
+import static org.junit.Assert.*;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.reaction.worker.call.RestClient;
+import org.reaction.worker.execution.OSCommanExecutor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationContext;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(locations="classpath:applicationContext-test.xml")
+public class ExecutorWorkerTest {
+
+	
+	@Autowired
+	private ApplicationContext applicationContext;
+
+	private ExecutorWorker instance;
+	
+	@Autowired
+	@Qualifier("mockedOSCommanExecutor")
+	private OSCommanExecutor mockedOSCommanExecutor;
+	
+	@Autowired
+	@Qualifier("mockedRestClient")
+	private RestClient mockedRestClient;
+
+	
+	@Before
+	public void setUp() {
+		instance = (ExecutorWorker)applicationContext.getBean("executor");
+	}
+	
+	
+	@Test
+	public void testRefresh() throws InterruptedException, IOException {
+		// creating the expectations in mocks
+		//    for mockedRestClient
+		List<Map<String, String>> commands = new ArrayList<>();
+		Map<String, String> command = new HashMap<>();
+		command.put("eventLifeId", "11");
+		command.put("command", "ls -l");
+		commands.add(command);		
+		Mockito.when(mockedRestClient.getCommands()).thenReturn(commands);
+		//    for mockedOSCommanExecutor
+		Mockito.doNothing().when(mockedOSCommanExecutor).execute("ls -l");
+		Mockito.when(mockedOSCommanExecutor.isSuccessful()).thenReturn(true);
+		Mockito.when(mockedOSCommanExecutor.getOutput()).thenReturn("output");
+
+		// calling the method to be tested
+		instance.refresh();
+		
+		// checking it
+		Mockito.verify(mockedRestClient, Mockito.times(1)).getCommands();
+		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult("11", true, "output");
+		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute("ls -l");
+	}
+	
+	
+	@After
+	public void clearMocks() {
+		Mockito.reset(mockedRestClient);
+		Mockito.reset(mockedOSCommanExecutor);
+	}
+	
+}

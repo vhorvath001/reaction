@@ -10,7 +10,9 @@ import org.reaction.worker.execution.OSCommanExecutor;
 import org.reaction.worker.log.LogReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -20,54 +22,56 @@ import org.springframework.web.client.ResourceAccessException;
 public class ExecutorWorker {
 
 	
-	private static ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext(Constants.APPLICATION_CONTEXT_PATH);
 	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
+	
+	@Autowired
+	private static ApplicationContext applicationContext;
 	
 	private OSCommanExecutor osCommandExecutor = null;
 	private RestClient restClient = null;
+	private volatile boolean shouldRun = true;
 
 	@Value("${application.executor.sleeping}")
 	private int sleeping;
 
 	
 	public static void main(String[] args) throws InterruptedException {
-		ExecutorWorker executor = (ExecutorWorker) context.getBean("executor");
-		try {
-			executor.doWhatYouHaveToDo();
-		} finally {
-			context.close();
+		((ExecutorWorker)applicationContext.getBean("executor")).loop();
+	}
+
+	
+	void loop() throws InterruptedException {
+		LOGGER.info("The Executor worker thread has been started.");
+		while (shouldRun) {
+			// refreshing the system cache
+			refresh();
+			// waiting for some sec, configured in the prop file
+			LOGGER.debug("I'll wait for "+sleeping+" sec...");
+			Thread.sleep(sleeping * 1000);
 		}
 	}
 
+	void refresh() throws InterruptedException {
+		// getting the commands to be executed for this host
+		List<Map<String,String>> commands = getCommands();
+		
+		// executing the commands one by one
+		// TODO the commands belong to different workflows => they can be executed parallel
+		commands.stream().forEach(c -> {
+			// 2.1 calling the OS command
+			String eventLifeId = c.get("eventLifeId");
+			String command = c.get("command");
+			try {
+				osCommandExecutor.execute(command);
+				// sending back the result
+				restClient.sendResult(eventLifeId, osCommandExecutor.isSuccessful(), osCommandExecutor.getOutput());
+			}
+			catch (Throwable t) {
+				// sending back the error message
+				restClient.sendResult(eventLifeId, false, t.getMessage());
+			}
+		});
 
-	private void doWhatYouHaveToDo() throws InterruptedException {
-		LOGGER.info("The Executor worker thread has been started.");
-		while (true) {
-			// 1. getting the commands to be executed for this host
-			List<Map<String,String>> commands = getCommands();
-			
-			// 2. executing the commands one by one
-			// TODO the commands belong to different workflows => they can be executed parallel
-			commands.stream().forEach(c -> {
-				// 2.1 calling the OS command
-				String eventLifeId = c.get("eventLifeId");
-				String command = c.get("command");
-				try {
-					osCommandExecutor.execute(command);
-					// sending back the result
-					restClient.sendResult(eventLifeId, osCommandExecutor.isSuccessful(), osCommandExecutor.getOutput());
-				}
-				catch (Throwable t) {
-					// sending back the error message
-					restClient.sendResult(eventLifeId, false, t.getMessage());
-				}
-			});
-
-			// 3. waiting for some sec, configured in the prop file
-			LOGGER.debug("I'll wait for "+sleeping+" sec...");
-			Thread.sleep(sleeping * 1000);
-			
-		}
 	}
 	
 
@@ -83,6 +87,10 @@ public class ExecutorWorker {
 		}
 	}
 
+	
+	public void stop() {
+		this.shouldRun = false;
+	}
 
 	public OSCommanExecutor getOsCommandExecutor() {
 		return osCommandExecutor;

@@ -1,0 +1,13 @@
+network:
+    localhost_name: Zsana
+rest_call:
+    engine_endpoint: http://localhost:8070/reaction-engine-0.1
+    url_read_timeout: 10000
+    url_connection_timeout: 5000
+application:
+    reader:
+        sleeping: 1
+    executor:
+        sleeping: 1
+        execute_os_command: /bin/sh
+                            # for window: cmd /c
