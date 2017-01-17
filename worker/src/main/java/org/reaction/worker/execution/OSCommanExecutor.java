@@ -3,8 +3,9 @@ package org.reaction.worker.execution;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import org.reaction.worker.call.RestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,14 +18,20 @@ public class OSCommanExecutor {
 	
 	private boolean successful = false;
 	private StringBuffer output = new StringBuffer();
+	private String extractedOutput = null;
 	private StringBuffer error = new StringBuffer();
+	
+	private Runtime runtime;
 	
 	@Value("${application.executor.execute_os_command}")
 	private String executeOSCommand;
 	
-	
-	public void execute(String command) throws IOException, InterruptedException {
-		// 1. initialisation for command execution
+	/*
+	 * The outputPattern must contain a named capturing group with the name of VALUE_TO_BE_EXTRACTED, eg. 
+	 * 			.* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*
+	 */
+	public void execute(String command, String outputPattern) throws IOException, InterruptedException {
+		// 1. Initialization for command execution
 		Process proc = callCommand(command);
 		successful = proc.waitFor()==0 && proc.exitValue()==0;
 		
@@ -32,16 +39,30 @@ public class OSCommanExecutor {
 		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 		BufferedReader stdError = new BufferedReader(new InputStreamReader(proc.getErrorStream()));
 		// read the output from the command
-		String s = null;
-		
-I don't like that the output is returned as string -> I might need List<String>  ????
-		
-		while ((s = stdInput.readLine()) != null) {
-			output.append(s);
+		Pattern pattern = null;
+		if (successful && outputPattern != null) { 
+			pattern = Pattern.compile(outputPattern);
+		}
+		String line = null;
+		while ((line = stdInput.readLine()) != null) {
+			if (successful) {
+				// if the output pattern is null (no reg expr) then restrieve only the first line
+				if (outputPattern == null) {
+					extractedOutput = line;
+					break;
+				} else {
+					Matcher matcher = pattern.matcher(line);
+					if (matcher.find()) {
+						extractedOutput = matcher.group("VALUETOBEEXTRACTED");
+					}
+				}
+			} else {
+				output.append(line);
+			}
 		}
 		// read any errors from the attempted command
-		while ((s = stdError.readLine()) != null) {
-		    error.append(s);
+		while ((line = stdError.readLine()) != null) {
+		    error.append(line);
 		}
 	}
 
@@ -53,10 +74,10 @@ I don't like that the output is returned as string -> I might need List<String> 
 		if (isUnix()) {
 			String[] env = {"PATH=/bin:/usr/bin/"};
 			LOGGER.info("I will execute the following Unix command: {} {}\nEnvironment: {}", executeOSCommand, command, env);
-			proc = Runtime.getRuntime().exec(cmd, env);
+			proc = runtime.exec(cmd, env);
 		} else {
 			LOGGER.info("I will execute the following non-Unix command: {} {}", executeOSCommand, command);
-			proc = Runtime.getRuntime().exec(cmd);
+			proc = runtime.exec(cmd);
 		}
 		LOGGER.info("The OS command is executed.", proc);
 		
@@ -126,7 +147,14 @@ I don't like that the output is returned as string -> I might need List<String> 
 	}
 
 	public String getOutput() {
-		return isSuccessful() ? output.toString() : error.toString();
+		return isSuccessful() ? 
+				extractedOutput :
+				(error.length() != 0 ? error.toString() : output.toString());
+	}
+
+
+	public void setRuntime(Runtime runtime) {
+		this.runtime = runtime;
 	}
 
 	

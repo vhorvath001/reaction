@@ -61,8 +61,9 @@ public class ExecutorWorker {
 			// 2.1 calling the OS command
 			String eventLifeId = c.get("eventLifeId");
 			String command = c.get("command");
+			String outputPattern = c.get("outputPattern");
 			try {
-				osCommandExecutor.execute(command);
+				osCommandExecutor.execute(command, outputPattern);
 				// sending back the result
 				restClient.sendResult(eventLifeId, osCommandExecutor.isSuccessful(), osCommandExecutor.getOutput());
 			}

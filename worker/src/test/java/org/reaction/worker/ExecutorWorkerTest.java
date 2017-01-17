@@ -48,17 +48,22 @@ public class ExecutorWorkerTest {
 	
 	
 	@Test
-	public void testRefresh() throws InterruptedException, IOException {
+	public void testRefresh_successful() throws InterruptedException, IOException {
+		String eventLifeId = "11";
+		String commandText = "ls -l";
+		String outputPattern = ".* [a-zA-Z0-9]* (?<VALUE_TO_BE_EXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*";
+		
 		// creating the expectations in mocks
 		//    for mockedRestClient
 		List<Map<String, String>> commands = new ArrayList<>();
 		Map<String, String> command = new HashMap<>();
-		command.put("eventLifeId", "11");
-		command.put("command", "ls -l");
+		command.put("eventLifeId", eventLifeId);
+		command.put("command", commandText);
+		command.put("outputPattern", outputPattern);
 		commands.add(command);		
 		Mockito.when(mockedRestClient.getCommands()).thenReturn(commands);
 		//    for mockedOSCommanExecutor
-		Mockito.doNothing().when(mockedOSCommanExecutor).execute("ls -l");
+		Mockito.doNothing().when(mockedOSCommanExecutor).execute(commandText, eventLifeId);
 		Mockito.when(mockedOSCommanExecutor.isSuccessful()).thenReturn(true);
 		Mockito.when(mockedOSCommanExecutor.getOutput()).thenReturn("output");
 
@@ -67,8 +72,8 @@ public class ExecutorWorkerTest {
 		
 		// checking it
 		Mockito.verify(mockedRestClient, Mockito.times(1)).getCommands();
-		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult("11", true, "output");
-		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute("ls -l");
+		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult(eventLifeId, true, "output");
+		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute(commandText, outputPattern);
 	}
 	
 	

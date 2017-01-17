@@ -84,7 +84,7 @@ public class DefaultEventMachineService implements EventMachineService {
 	
 
 	private Status getStatus(final Status status, final Event event, final Event latestEvent, final Event latestFinishedEvent) throws ReactionWorkflowException {
-		LOGGER.trace("++++++++++++++++++ {}", status.getDescription());
+		LOGGER.trace("++++++++++++++++++ {} - {}", status.name(), status.getDescription());
 
 		switch(status) {
 			// the process has just started
@@ -92,8 +92,10 @@ public class DefaultEventMachineService implements EventMachineService {
 					// **************** case 1 ****************
 					// the workflow needs only one event to start
 					if (isOneEventNeeded(event)) {
+						LOGGER.trace("The workflow needs only one event to start");
 						// the same workflow hasn't been started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions > current time)
 						if (hasSameWorkflowNotStarted(event, latestFinishedEvent)) {
+							LOGGER.trace("The same workflow hasn't been started recently.");
 							//start it
 							//workflowMachineService.startIt(event, errorSource);
 							return Status.START_SINGLE;
@@ -106,6 +108,7 @@ public class DefaultEventMachineService implements EventMachineService {
 					}
 					// the workflow needs more events to be started
 					else {
+						LOGGER.trace("The workflow needs more events to start");
 						return getStatus(Status.START_MULTIPLE, event, latestEvent, latestFinishedEvent);
 					}
 							

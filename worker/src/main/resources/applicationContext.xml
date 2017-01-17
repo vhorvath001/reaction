@@ -12,8 +12,13 @@
 		<property name="restClient" ref="restClient"/>
 	</bean>
 	
-	<bean id="osCommandExecutor" class="org.reaction.worker.execution.OSCommanExecutor" scope="prototype"/>
+	<bean id="osCommandExecutor" class="org.reaction.worker.execution.OSCommanExecutor" scope="prototype">
+		<property name="runtime" ref="runtime"/>
+	</bean>
 
+	<bean id="runtime" class="java.lang.Runtime" factory-method="getRuntime">
+	</bean>
+	
 	<bean id="reader" class="org.reaction.worker.ReaderWorker" scope="singleton">
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="restClient"/>

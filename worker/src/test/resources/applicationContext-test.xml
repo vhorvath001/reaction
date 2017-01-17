@@ -5,6 +5,7 @@
 	xsi:schemaLocation="http://www.springframework.org/schema/beans		http://www.springframework.org/schema/beans/spring-beans.xsd
 	                    http://www.springframework.org/schema/context	http://www.springframework.org/schema/context/spring-context.xsd">
 
+	<!-- for ExecutorWorkerTest -->
 	<bean id="executor" class="org.reaction.worker.ExecutorWorker" scope="prototype">
 		<property name="osCommandExecutor" ref="mockedOSCommanExecutor"/>
 		<property name="restClient" ref="mockedRestClient"/>
@@ -18,6 +19,21 @@
         <constructor-arg value="org.reaction.worker.call.RestClient"/>
     </bean>
 
+	
+	<!-- for OSCommanExecutorTest -->
+	<bean id="osCommandExecutor" class="org.reaction.worker.execution.OSCommanExecutor" scope="prototype">
+		<property name="runtime" ref="mockedRuntime"/>
+	</bean>
+
+    <bean id="mockedRuntime" class="org.mockito.Mockito" factory-method="mock">
+        <constructor-arg value="java.lang.Runtime"/>
+    </bean>
+
+    <bean id="mockedProcess" class="org.mockito.Mockito" factory-method="mock">
+        <constructor-arg value="java.lang.Process"/>
+    </bean>
+	
+	
 
 	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
 		<property name="resources" value="classpath:worker.yml"/>
