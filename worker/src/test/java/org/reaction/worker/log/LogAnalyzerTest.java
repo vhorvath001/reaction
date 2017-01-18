@@ -1,19 +1,16 @@
 package org.reaction.worker.log;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
-import java.text.SimpleDateFormat;
 import java.time.format.DateTimeFormatter;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.reaction.common.domain.Systm;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-//@RunWith(SpringJUnit4ClassRunner.class)
-//@ContextConfiguration(locations="classpath:applicationContext-test.xml")
+
 public class LogAnalyzerTest {
 
 	private LogAnalyzer instance;

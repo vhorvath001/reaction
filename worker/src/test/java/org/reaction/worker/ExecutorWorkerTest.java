@@ -1,9 +1,5 @@
 package org.reaction.worker;
 
-import org.mockito.Mockito;
-
-import static org.junit.Assert.*;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,6 +10,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mockito;
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.execution.OSCommanExecutor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,7 +45,7 @@ public class ExecutorWorkerTest {
 	
 	
 	@Test
-	public void testRefresh_successful() throws InterruptedException, IOException {
+	public void testExecute_successful() throws InterruptedException, IOException {
 		String eventLifeId = "11";
 		String commandText = "ls -l";
 		String outputPattern = ".* [a-zA-Z0-9]* (?<VALUE_TO_BE_EXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*";
@@ -68,7 +65,7 @@ public class ExecutorWorkerTest {
 		Mockito.when(mockedOSCommanExecutor.getOutput()).thenReturn("output");
 
 		// calling the method to be tested
-		instance.refresh();
+		instance.execute();
 		
 		// checking it
 		Mockito.verify(mockedRestClient, Mockito.times(1)).getCommands();

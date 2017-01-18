@@ -43,15 +43,15 @@ public class ExecutorWorker {
 	void loop() throws InterruptedException {
 		LOGGER.info("The Executor worker thread has been started.");
 		while (shouldRun) {
-			// refreshing the system cache
-			refresh();
+			// executing the commands arriving from the server
+			execute();
 			// waiting for some sec, configured in the prop file
 			LOGGER.debug("I'll wait for "+sleeping+" sec...");
 			Thread.sleep(sleeping * 1000);
 		}
 	}
 
-	void refresh() throws InterruptedException {
+	void execute() throws InterruptedException {
 		// getting the commands to be executed for this host
 		List<Map<String,String>> commands = getCommands();
 		

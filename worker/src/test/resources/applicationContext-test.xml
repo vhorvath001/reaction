@@ -5,7 +5,7 @@
 	xsi:schemaLocation="http://www.springframework.org/schema/beans		http://www.springframework.org/schema/beans/spring-beans.xsd
 	                    http://www.springframework.org/schema/context	http://www.springframework.org/schema/context/spring-context.xsd">
 
-	<!-- for ExecutorWorkerTest -->
+	<!-- ++++++++++++++++++++++ for ExecutorWorkerTest ++++++++++++++++++++++ -->
 	<bean id="executor" class="org.reaction.worker.ExecutorWorker" scope="prototype">
 		<property name="osCommandExecutor" ref="mockedOSCommanExecutor"/>
 		<property name="restClient" ref="mockedRestClient"/>
@@ -20,7 +20,7 @@
     </bean>
 
 	
-	<!-- for OSCommanExecutorTest -->
+	<!-- ++++++++++++++++++++++ for OSCommanExecutorTest ++++++++++++++++++++++ -->
 	<bean id="osCommandExecutor" class="org.reaction.worker.execution.OSCommanExecutor" scope="prototype">
 		<property name="runtime" ref="mockedRuntime"/>
 	</bean>
@@ -34,7 +34,26 @@
     </bean>
 	
 	
+	<!-- ++++++++++++++++++++++ for ReaderWorkerTest ++++++++++++++++++++++ -->
+	<bean id="reader" class="org.reaction.worker.ReaderWorker" scope="singleton">
+		<property name="storage" ref="storage"/>
+		<property name="restClient" ref="mockedRestClient"/>
+		<property name="logReader" ref="mockedLogReader"/>
+		<property name="threadManager" ref="mockedThreadManager"/>
+	</bean>
+	
+	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="prototype"/>
+	
+    <bean id="mockedLogReader" class="org.mockito.Mockito" factory-method="mock">
+        <constructor-arg value="org.reaction.worker.log.LogReader"/>
+    </bean>
 
+    <bean id="mockedThreadManager" class="org.mockito.Mockito" factory-method="mock">
+        <constructor-arg value="org.reaction.worker.thread.ThreadManager"/>
+    </bean>
+	
+	
+	<!-- ++++++++++++++++++++++ reading the properties from worker.yml ++++++++++++++++++++++ -->
 	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
 		<property name="resources" value="classpath:worker.yml"/>
 	</bean>

@@ -1,23 +1,17 @@
 package org.reaction.worker.execution;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TestRule;
 import org.junit.runner.RunWith;
 import org.mockito.Mockito;
-import org.reaction.worker.ExecutorWorker;
-import org.reaction.worker.call.RestClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
@@ -132,5 +126,8 @@ public class OSCommanExecutorTest {
 	@After
 	public void cleanUp() {
 		System.setProperty("os.name", os);
+		Mockito.reset(mockedRuntime);
+		Mockito.reset(mockedProcess);
 	}
+
 }

@@ -23,6 +23,7 @@
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="restClient"/>
 		<property name="logReader" ref="logReader"/>
+		<property name="threadManager" ref="threadManager"/>
 	</bean>
 	
 	<bean id="logReader" class="org.reaction.worker.log.LogReader" scope="prototype">
@@ -30,12 +31,7 @@
 		<property name="logAnalyzer" ref="logAnalyzer"/>
 	</bean>
 
-<!-- 	<bean id="tailInputStream" class="org.reaction.worker.inputstream.TailInputStream" scope="prototype"> -->
-<!-- 		<constructor-arg name="file" value="" /> -->
-<!-- 	</bean> -->
-
 	<bean id="logAnalyzer" class="org.reaction.worker.log.LogAnalyzer" scope="prototype">
-<!-- 		<constructor-arg name="readLines" value="" /> -->
 	</bean>
 
 	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="singleton"/>
@@ -43,6 +39,8 @@
 	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="singleton">
 		<property name="restTemplate" ref="restTemplate"/>
 	</bean>
+
+	<bean id="threadManager" class="org.reaction.worker.thread.ThreadManager" scope="singleton"/>
 	
 	<!-- ******************************************************************************* -->
 	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate" scope="singleton">
