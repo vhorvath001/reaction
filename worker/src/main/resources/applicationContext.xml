@@ -22,7 +22,6 @@
 	<bean id="reader" class="org.reaction.worker.ReaderWorker" scope="singleton">
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="restClient"/>
-		<property name="logReader" ref="logReader"/>
 		<property name="threadManager" ref="threadManager"/>
 	</bean>
 	

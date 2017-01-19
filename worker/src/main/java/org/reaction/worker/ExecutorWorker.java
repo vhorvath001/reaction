@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.reaction.common.contants.Constants;
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.execution.OSCommanExecutor;
 import org.reaction.worker.log.LogReader;
@@ -13,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
@@ -25,7 +23,7 @@ public class ExecutorWorker {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
 	
 	@Autowired
-	private static ApplicationContext applicationContext;
+	private ApplicationContext applicationContext;
 	
 	private OSCommanExecutor osCommandExecutor = null;
 	private RestClient restClient = null;
@@ -35,7 +33,7 @@ public class ExecutorWorker {
 	private int sleeping;
 
 	
-	public static void main(String[] args) throws InterruptedException {
+	public void start() throws InterruptedException {
 		((ExecutorWorker)applicationContext.getBean("executor")).loop();
 	}
 

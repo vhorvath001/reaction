@@ -38,13 +38,12 @@
 	<bean id="reader" class="org.reaction.worker.ReaderWorker" scope="singleton">
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="mockedRestClient"/>
-		<property name="logReader" ref="mockedLogReader"/>
 		<property name="threadManager" ref="mockedThreadManager"/>
 	</bean>
 	
-	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="prototype"/>
+	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="singleton"/>
 	
-    <bean id="mockedLogReader" class="org.mockito.Mockito" factory-method="mock">
+    <bean id="logReader" class="org.mockito.Mockito" factory-method="mock">
         <constructor-arg value="org.reaction.worker.log.LogReader"/>
     </bean>
 

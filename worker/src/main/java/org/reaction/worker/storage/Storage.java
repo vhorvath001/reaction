@@ -13,10 +13,6 @@ public class Storage {
 	private volatile Map<Long, LogReader> logReaders = new ConcurrentHashMap<>();
 	
 	
-	public Map<Long, Systm> getObservedSystems() {
-		return observedSystems;
-	}
-	
 	public Systm getObservedSystem(Systm systm) {
 		return observedSystems.get(systm.getId());
 	}
@@ -36,6 +32,24 @@ public class Storage {
 	
 	public synchronized void stopLogReader(Systm systm) {
 		logReaders.get(systm.getId()).stop();
+		logReaders.remove(systm.getId());
+	}
+
+	
+	public Map<Long, Systm> getObservedSystems() {
+		return observedSystems;
+	}
+
+	public void setObservedSystems(Map<Long, Systm> observedSystems) {
+		this.observedSystems = observedSystems;
+	}
+
+	public Map<Long, LogReader> getLogReaders() {
+		return logReaders;
+	}
+
+	public void setLogReaders(Map<Long, LogReader> logReaders) {
+		this.logReaders = logReaders;
 	}
 
 }
