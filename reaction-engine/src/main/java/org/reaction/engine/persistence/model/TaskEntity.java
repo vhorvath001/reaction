@@ -59,6 +59,9 @@ public class TaskEntity {
 	@Column(name = "IF_VALUE")
 	private String ifValue;
 
+	@Column(name = "OUTPUT_PATTERN")
+	private String outputPattern;
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "WORKFLOW_ID")
 	private WorkflowEntity workflowEntity;
@@ -168,6 +171,14 @@ public class TaskEntity {
 
 	public void setSecondaryTaskEntity(TaskEntity secondaryTaskEntity) {
 		this.secondaryTaskEntity = secondaryTaskEntity;
+	}
+
+	public String getOutputPattern() {
+		return outputPattern;
+	}
+
+	public void setOutputPattern(String outputPattern) {
+		this.outputPattern = outputPattern;
 	}
 
 

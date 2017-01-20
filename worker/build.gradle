@@ -18,6 +18,7 @@ dependencies {
 
 	compile 'org.slf4j:slf4j-api:1.7.21'
 	compile 'commons-io:commons-io:2.5'
+	compile 'commons-daemon:commons-daemon:1.0.15'
 
 	runtime 'ch.qos.logback:logback-classic:1.1.7'
 	runtime 'org.yaml:snakeyaml:1.8'

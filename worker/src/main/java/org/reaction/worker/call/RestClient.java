@@ -40,7 +40,10 @@ public class RestClient {
 		// calling the REST
 		String url = engineEndpoint + "/" + "worker/command/" + host;
 		LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-		ResponseEntity<List<Map<String, String>>> responseEntity = restTemplate.exchange(url, HttpMethod.GET, requestEntity, new ParameterizedTypeReference<List<Map<String, String>>>() {});
+		ResponseEntity<List<Map<String, String>>> responseEntity = restTemplate.exchange(url, 
+																					     HttpMethod.POST, 
+																					     requestEntity, 
+																					     new ParameterizedTypeReference<List<Map<String, String>>>() {} );
 		LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
 		
 		return responseEntity.getBody();
@@ -54,7 +57,10 @@ public class RestClient {
 		// calling the REST
 		String url = engineEndpoint + "/" + "worker/system/" + host;
 		LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-		ResponseEntity<List<Systm>> responseEntity = restTemplate.exchange(url, HttpMethod.GET, requestEntity, new ParameterizedTypeReference<List<Systm>>() {});
+		ResponseEntity<List<Systm>> responseEntity = restTemplate.exchange(url, 
+																		   HttpMethod.GET, 
+																		   requestEntity, 
+																		   new ParameterizedTypeReference<List<Systm>>() {});
 		LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
 		
 		return responseEntity.getBody();
@@ -72,7 +78,10 @@ public class RestClient {
 		// calling the REST
 		String url = engineEndpoint + "/" + "worker/command/result";
 		LOGGER.debug("Calling the POST REST service on '{}'. The request is '{}'.", url, requestEntity);
-		restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
+		restTemplate.exchange(url, 
+				              HttpMethod.POST, 
+				              requestEntity, 
+				              String.class);
 		LOGGER.debug("REST is called.");
 	}
 
@@ -88,7 +97,10 @@ public class RestClient {
 		// calling the REST
 		String url = engineEndpoint + "/" + "worker/event";
 		LOGGER.debug("Calling the POST REST service on '{}'. The request is '{}'.", url, requestEntity);
-		restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
+		restTemplate.exchange(url, 
+				              HttpMethod.POST, 
+				              requestEntity, 
+				              String.class);
 		LOGGER.debug("REST is called.");
 	}
 

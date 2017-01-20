@@ -38,14 +38,13 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 			case EXTERNAL:
 				ExternalTask externalTask = ExternalTask.builder()
                 										.command(t.getCommand())
-                										.host(t.getHost()).build();
+                										.host(t.getHost()
+                										.outputPattern(t.getOutputPattern())).build();
 				externalTask.setId(t.getId());
 				externalTask.setOrder(t.getOrder());
 				externalTask.setWorkflow(workflow);
 				externalTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());
                 externalTask.setSecondaryTaskId(t.getSecondaryTaskEntity() == null ? null : t.getSecondaryTaskEntity().getId());
-				externalTask.setCommand(t.getCommand());
-				externalTask.setHost(t.getHost());
 				command = (ExternalTaskCommand) context.getBean("externalTaskCommand", externalTask);
 				break;
 			case IF_ELSE:
@@ -61,8 +60,6 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 internalIfElseTask.setWorkflow(workflow);
                 internalIfElseTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());
                 internalIfElseTask.setSecondaryTaskId(t.getSecondaryTaskEntity() == null ? null : t.getSecondaryTaskEntity().getId());
-                internalIfElseTask.setIfValue(t.getIfValue());
-                internalIfElseTask.setIfOperation(t.getIfOperation());
 				command = (IfElseTaskCommand) context.getBean("ifElseTaskCommand", internalIfElseTask);
 				break;
 		}

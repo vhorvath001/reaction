@@ -55,7 +55,7 @@ public class WorkerController extends ParentController {
 	@Autowired
 	private EventMachineService eventMachineService;
 	@Autowired
-	private ErrorHandler errorHandler;	
+	private ErrorHandler errorHandler;
 	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = "application/json")
@@ -93,13 +93,14 @@ public class WorkerController extends ParentController {
 	
 	// the worker polls this endpoint to check if there is a command to be executed (the server doesn't send request to the worker 
 	//    i.e. no server has to be set up in the worker)
-	@RequestMapping(value = "/command/{host}", method = RequestMethod.GET)
+	@RequestMapping(value = "/command/{host}", method = RequestMethod.POST)
 	public @ResponseBody List<Map<String,String>> checkCommand(@PathVariable String host) {
 		LOGGER.info("A request has just come from the host {} to check if there is any command to be executed.", host);
 		// querying and updating (executed=true) the CommandsToBeExecuted for the specific host
 		List<CommandsToBeExecuted> listCommandsToBeExecuted = commandsToBeExecutedService.processCommandsToBeExecuted(host);
 		LOGGER.debug("Commands to be executed are \n{}", listCommandsToBeExecuted.stream().map(CommandsToBeExecuted::toString).collect(Collectors.joining(", ")));
 		// updating the status of EventLife to STARTED
+		// TODO if there is an exception then the worker won't get records that were set to EXECUTION_STARTED but they are already in the EXECUTION_STARTED state => all the records have to be altered in one transaction!
 		listCommandsToBeExecuted.stream().forEach(c -> {
 			EventLife eventLife = c.getEventLife();
 			//   first adding the current state to the history
@@ -122,6 +123,7 @@ public class WorkerController extends ParentController {
 			m.put("eventLifeId", Long.toString(c.getEventLife().getId()));
 			ExternalTaskCommand etc = (ExternalTaskCommand) c.getEventLife().getTask();
 			m.put("command", ((ExternalTask)etc.getSuperTask()).getCommand() );
+			m.put("outputPattern", ((ExternalTask)etc.getSuperTask()).getOutputPattern() );
 			return m;
 		}).collect(Collectors.toList());
 		LOGGER.debug("The commands to send back are: \n{}", result.stream().map(Map::toString).collect(Collectors.joining(", ")));

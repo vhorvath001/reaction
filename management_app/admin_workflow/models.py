@@ -36,6 +36,7 @@ class Task(ParentModel):
 	sleeping_time = models.IntegerField(blank = True, null = True)
 	if_operation = models.CharField(choices=ParentModel.OPERATIONS, max_length = 40, blank = True, null = True)
 	if_value = models.CharField(max_length=100, blank = True, null = True)
+	output_pattern = models.CharField(max_length=300, blank = True, null = True)
 	workflow = models.ForeignKey(Workflow, on_delete=models.CASCADE, blank = True, null = True)
 	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task', blank = True, null = True)
 	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task', blank = True, null = True)

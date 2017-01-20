@@ -115,13 +115,12 @@ public class LogReader implements Runnable, FileAlterationListener {
 	@Override
 	public void onFileCreate(File file) {
 		LOGGER.debug("The onFileCreate is fired. {}", file);
-		previousPos = ????;
+		previousPos = 0;
 	}
 
 	@Override
 	public void onFileDelete(File file) {
 		LOGGER.debug("The onFileDelete is fired. {}", file);
-		previousPos = ????;
 	}
 
 	@Override
