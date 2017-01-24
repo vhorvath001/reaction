@@ -31,10 +31,10 @@ LOG_ERR="/home/vikhor/work/reaction/src/git/reaction/worker/etc/logs/$NAME.err"
 
 jsvc_exec()
 {
-    $EXEC -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -pidfile $PID $1 $CLASS "reader"
+    $EXEC -debug -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -wait 10 -pidfile $PID $1 $CLASS "reader"
 }
 
-# check the first argument (start/stop/restart)
+# check the first argument (start/stop/restart/status)
 case "$1" in
     start)
         echo "Starting the $DESC..."
@@ -42,6 +42,8 @@ case "$1" in
         jsvc_exec "" "$2"
         if [ $? -eq 0 ]; then
             echo "The $DESC has started."
+        else
+            echo "The $DESC has NOT started successfully!"
         fi
     ;;
     stop)
@@ -51,6 +53,8 @@ case "$1" in
             jsvc_exec "-stop" "$2"
             if [ $? -eq 0 ]; then
                 echo "The $DESC has stopped."
+            else
+                echo "The $DESC has NOT stopped successfully!"
             fi
         else
             echo "Daemon not running, no action taken"
@@ -67,15 +71,26 @@ case "$1" in
                 jsvc_exec
                 if [ $? -eq 0 ]; then
                     echo "The $DESC has restarted."
+                else
+                    echo "The $DESC has NOT restarted successfully!"
                 fi
+            else
+                echo "The $DESC has NOT stopped successfully!"
             fi
         else
             echo "Daemon not running, no action taken"
             exit 1
         fi
-            ;;
+    ;;
+    status)
+        if [ -f "$PID" ]; then
+            echo "The $DESC is running"
+        else
+            echo "The $DESC is NOT running"
+        fi
+    ;;
     *)
-    echo "Usage: /etc/init.d/$NAME {start|stop|restart}" >&2
+    echo "Usage: /etc/init.d/$NAME {start|stop|restart|status}" >&2
     exit 3
     ;;
 esac
