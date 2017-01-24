@@ -1,12 +1,12 @@
-apply plugin: 'gradle-one-jar'
+//apply plugin: 'gradle-one-jar'
 
 buildscript {
     repositories {
         mavenCentral()
     }
-    dependencies {
+    /*dependencies {
         classpath 'com.github.rholder:gradle-one-jar:1.0.4'
-    }
+    }*/
 }
 
 dependencies {
@@ -29,6 +29,11 @@ dependencies {
 	testCompile 'org.mockito:mockito-all:1.10.19'
 }
 
-task fatJar(type: OneJar) {
-    mainClass = 'org.reaction.worker.ReaderWorker'
+jar {
+    archiveName 'reaction-worker.jar'
+}
+
+task copyRuntimeLibs(type: Copy) {
+	into "build/dependencies"
+	from configurations.testRuntime
 }

@@ -51,7 +51,7 @@
     </bean>
 	
 	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
-		<property name="resources" value="file:./worker.yml"/>
+		<property name="resources" value="file:./conf/worker.yml"/>
 	</bean>
 	
 	<context:property-placeholder properties-ref="yamlProperties"/>
