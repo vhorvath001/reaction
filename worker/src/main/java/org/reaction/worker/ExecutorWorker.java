@@ -1,5 +1,7 @@
 package org.reaction.worker;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +22,7 @@ import org.springframework.web.client.ResourceAccessException;
 public class ExecutorWorker {
 
 	
-	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ExecutorWorker.class);
 	
 	@Autowired
 	private ApplicationContext applicationContext;
@@ -40,12 +42,16 @@ public class ExecutorWorker {
 	
 	void loop() throws InterruptedException {
 		LOGGER.info("The Executor worker thread has been started.");
+		LocalDateTime prevLoop = LocalDateTime.of(1984, 12, 16, 7, 45, 55);
 		while (shouldRun) {
-			// executing the commands arriving from the server
-			execute();
-			// waiting for some sec, configured in the prop file
-			LOGGER.debug("I'll wait for "+sleeping+" sec...");
-			Thread.sleep(sleeping * 1000);
+			if (prevLoop.until( LocalDateTime.now(), ChronoUnit.SECONDS) > sleeping) {
+				// executing the commands arriving from the server
+				execute();
+				// waiting for some sec, configured in the prop file
+				LOGGER.debug("I'll wait for "+sleeping+" sec...");
+				prevLoop = LocalDateTime.now();
+			}
+			Thread.sleep(500);
 		}
 	}
 

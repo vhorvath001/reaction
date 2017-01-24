@@ -1,0 +1,81 @@
+#! /bin/sh
+#  /etc/init.d/reaction-worker-executor-daemon
+
+NAME="reaction-worker-executor-daemon"
+DESC="Reaction Executor Daemon service"
+
+# The path to Jsvc
+EXEC="/usr/bin/jsvc"
+
+# The path to the folder containing the java runtime
+JAVA_HOME="/usr/lib/jvm/java-oracle"
+
+# Our classpath including our jar file and the Apache Commons Daemon library
+LIB_PATH="./lib"
+CLASS_PATH="$(echo "$LIB_PATH"/*.jar | tr ' ' ':')"
+
+# The fully qualified name of the class to execute
+CLASS="org.reaction.worker.DaemonLauncer"
+
+#The user to run the daemon as
+USER="root"
+
+# The file that will contain our process identification number (pid) for other scripts/programs that need to access it.
+PID="/var/run/$NAME.pid"
+
+# System.out writes to this file...
+LOG_OUT="/home/vikhor/work/reaction/src/git/reaction/worker/etc/logs/$NAME.out"
+
+# System.err writes to this file...
+LOG_ERR="/home/vikhor/work/reaction/src/git/reaction/worker/etc/logs/$NAME.err"
+
+jsvc_exec()
+{
+    $EXEC -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -pidfile $PID $1 $CLASS "executor"
+}
+
+# check the first argument (start/stop/restart)
+case "$1" in
+    start)
+        echo "Starting the $DESC..."
+        # Start the service
+        jsvc_exec "" "$2"
+        if [ $? -eq 0 ]; then
+            echo "The $DESC has started."
+        fi
+    ;;
+    stop)
+        if [ -f "$PID" ]; then
+            echo "Stopping the $DESC..."
+            # Stop the service
+            jsvc_exec "-stop" "$2"
+            if [ $? -eq 0 ]; then
+                echo "The $DESC has stopped."
+            fi
+        else
+            echo "Daemon not running, no action taken"
+            exit 1
+        fi
+    ;;
+    restart)
+        if [ -f "$PID" ]; then
+            echo "Restarting the $DESC..."
+            # Stop the service
+            jsvc_exec "-stop"
+            if [ $? -eq 0 ]; then
+                # Start the service
+                jsvc_exec
+                if [ $? -eq 0 ]; then
+                    echo "The $DESC has restarted."
+                fi
+            fi
+        else
+            echo "Daemon not running, no action taken"
+            exit 1
+        fi
+            ;;
+    *)
+    echo "Usage: /etc/init.d/$NAME {start|stop|restart}" >&2
+    exit 3
+    ;;
+esac

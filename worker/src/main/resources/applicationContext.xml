@@ -6,7 +6,7 @@
 	                    http://www.springframework.org/schema/context	http://www.springframework.org/schema/context/spring-context.xsd">
 
 	<context:annotation-config/>
-
+	
 	<bean id="executor" class="org.reaction.worker.ExecutorWorker" scope="singleton">
 		<property name="osCommandExecutor" ref="osCommandExecutor"/>
 		<property name="restClient" ref="restClient"/>

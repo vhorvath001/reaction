@@ -1,5 +1,7 @@
 package org.reaction.worker;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -44,22 +46,26 @@ public class ReaderWorker {
 	
 	void loop() throws InterruptedException {
 		LOGGER.info("The Reader worker has been started.");
+		LocalDateTime prevLoop = LocalDateTime.of(1984, 12, 16, 7, 45, 55);
 		while (shouldRun) {
-			// refreshing the system cache
-			refresh();
-			// waiting for some sec, configured in the prop file
-			LOGGER.debug("I'll wait for " + sleeping + " sec...");
-			Thread.sleep(sleeping * 1000);
+			if (prevLoop.until( LocalDateTime.now(), ChronoUnit.SECONDS) > sleeping) {
+				// refreshing the system cache
+				refresh();
+				// waiting for some sec, configured in the prop file
+				LOGGER.debug("I'll wait for " + sleeping + " sec...");
+				prevLoop = LocalDateTime.now();
+			}
+			Thread.sleep(500);
 		}
 	}
 	
 	
-	void refresh() throws InterruptedException {
+	void refresh() {
 		// getting the systm list from the server for the specific host asynchronously -> refreshing the cache
 		// TODO call the engine with authentication
 		LOGGER.info("I'll call the engine to get the systems.");
 		List<Systm> systms = getSystm();
-		LOGGER.info("The systems arrived from the server are\n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+		LOGGER.info("The systems arrived from the server are\n{}", (systms == null ? "null" : systms.stream().map(Systm::toString).collect(Collectors.joining("\n"))));
 		if (systms != null && systms.size() > 0) {
 			// 2. start the Log Reader thread(s) -> only if it is new log file
 			// 2.1. remove those systems that didn't change since the last refresh -> no need to stop their thread and start a new one
