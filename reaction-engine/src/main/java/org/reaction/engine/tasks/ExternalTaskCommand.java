@@ -19,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import lombok.ToString;
 
 
-
 @ToString(exclude = {"commandsToBeExecutedService"})
 public class ExternalTaskCommand extends SuperNextCommand {
 

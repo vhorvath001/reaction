@@ -1,0 +1,230 @@
+package org.reaction.engine.tasks;
+
+import static org.mockito.Matchers.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
+import static org.junit.Assert.*;
+
+import java.nio.channels.AsynchronousServerSocketChannel;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
+import org.reaction.common.contants.EventStatusEnum;
+import org.reaction.common.contants.OperationEnum;
+import org.reaction.common.domain.Event;
+import org.reaction.common.domain.EventLife;
+import org.reaction.common.domain.SuperCommand;
+import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.domain.task.InternalIfElseTask;
+import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
+import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.TaskService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.junit4.SpringRunner;
+
+@RunWith(SpringRunner.class)
+public class IfElseTaskCommandTest {
+
+	
+	@Autowired
+	private IfElseTaskCommand instance;
+	
+	@MockBean
+	private CommandsToBeExecutedService mockedCommandsToBeExecutedService;
+	@MockBean
+	private EventLifeService mockedEventLifeService;
+	@MockBean
+	private TaskService mockedTaskService;
+	@MockBean
+	private EventService mockedEventService;
+//	@MockBean
+//	private ExternalTaskCommand mockedFirstCommandInIf;
+	@MockBean
+	private ExternalTaskCommand mockedNextCommand;
+
+	
+	// successful test
+	//   - it will go to the true branch of the if
+	//   - it compares long values (operation: greater than)
+	@Test
+	public void test_execute_successful_longValue_toTrueInIf() throws ReactionWorkflowException {
+		Event event = Event.builder().build();
+		EventLife eventLife = EventLife.builder().order(2)
+				                                 .event(event)
+				                                 .date(Calendar.getInstance())
+				                                 .eventStatus(EventStatusEnum.STARTED)
+				                                 .id(0l).build();
+		ExternalTask firstCommand = ExternalTask.builder().build();
+		firstCommand.setId(1123l);
+		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
+		instance.getInternalIfElseTask().setIfOperation(OperationEnum.GREATER_THAN);
+		instance.getInternalIfElseTask().setIfValue("100");
+		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
+		instance.getInternalIfElseTask().setFirstCommandInElse(null);
+		instance.setEventLife(eventLife);
+		
+		// creating the expectations in mocks
+		//    for mockedEventLifeService
+		EventLife prevEventLife = EventLife.builder().id(0l)
+                                                     .result("123").build();
+		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
+		EventLife savedEventLife = EventLife.builder().build();
+		//       updating the current eventLife
+		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
+		//       starting the next command so a new eventLife has to be saved
+		EventLife savedNewEventLife = EventLife.builder().build();
+		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedNewEventLife);
+		//	    for mockedNextCommand
+		ExternalTask nextExternalTask = ExternalTask.builder().build();
+		nextExternalTask.setOrder(23);
+		when(mockedNextCommand.getSuperTask()).thenReturn(nextExternalTask);
+		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
+		//    for mockedTaskService
+		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
+		
+		
+		// call the method to be tested
+		instance._execute(eventLife);
+		
+		// check & verify
+		verify(mockedEventLifeService, times(1)).getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
+		
+		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
+		verify(mockedEventLifeService, times(2)).save(captorEventLife.capture());
+		List<EventLife> capturedEventLifes = captorEventLife.getAllValues();
+		//               first save
+		assertEquals(EventStatusEnum.FINISHED, capturedEventLifes.get(0).getEventStatus());
+		assertTrue(capturedEventLifes.get(0).getHistory().contains("\"eventStatus\":\"STARTED\""));
+		//               second save
+		assertNull(capturedEventLifes.get(1).getEvent().getId());
+		assertEquals(mockedNextCommand, capturedEventLifes.get(1).getTask());
+		assertEquals(EventStatusEnum.STARTED, capturedEventLifes.get(1).getEventStatus());
+		assertEquals(23, capturedEventLifes.get(1).getOrder().intValue());
+
+		verify(mockedTaskService, times(1)).getCommandById(1123l);
+
+		verify(mockedNextCommand, times(1)).execute(savedNewEventLife);
+	}
+	
+	
+	// successful test
+	//   - it will go to the false branch of the if
+	//   - it compares long values (operation: greater than)
+	@Test
+	public void test_execute_successful_longValue_toFalseInIf() throws ReactionWorkflowException {
+		Event event = Event.builder().build();
+		EventLife eventLife = EventLife.builder().order(10)
+				                                 .event(event)
+				                                 .date(Calendar.getInstance())
+				                                 .eventStatus(EventStatusEnum.STARTED)
+				                                 .id(5l).build();
+		ExternalTask firstCommand = ExternalTask.builder().build();
+		firstCommand.setId(1123l);
+		ExternalTaskCommand firstCommandInElse = new ExternalTaskCommand(firstCommand);
+		instance.getInternalIfElseTask().setIfOperation(OperationEnum.LESS_THAN_OR_EQUAL_TO);
+		instance.getInternalIfElseTask().setIfValue("99.4");
+		instance.getInternalIfElseTask().setFirstCommandInIf(null);
+		instance.getInternalIfElseTask().setFirstCommandInElse(firstCommandInElse);
+		instance.setEventLife(eventLife);
+		
+		// creating the expectations in mocks
+		//    for mockedEventLifeService
+		EventLife prevEventLife = EventLife.builder().id(0l)
+                                                     .result("123.3").build();
+		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
+		EventLife savedEventLife = EventLife.builder().build();
+		//       updating the current eventLife
+		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
+		//       starting the next command so a new eventLife has to be saved
+		EventLife savedNewEventLife = EventLife.builder().build();
+		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedNewEventLife);
+		//	    for mockedNextCommand
+		ExternalTask nextExternalTask = ExternalTask.builder().build();
+		nextExternalTask.setOrder(23);
+		when(mockedNextCommand.getSuperTask()).thenReturn(nextExternalTask);
+		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
+		//    for mockedTaskService
+		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
+		
+		
+		// call the method to be tested
+		instance._execute(eventLife);
+		
+		// check & verify
+		verify(mockedEventLifeService, times(1)).getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
+		
+		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
+		verify(mockedEventLifeService, times(2)).save(captorEventLife.capture());
+		List<EventLife> capturedEventLifes = captorEventLife.getAllValues();
+		//               first save
+		assertEquals(EventStatusEnum.FINISHED, capturedEventLifes.get(0).getEventStatus());
+		assertTrue(capturedEventLifes.get(0).getHistory().contains("\"eventStatus\":\"STARTED\""));
+		//               second save
+		assertNull(capturedEventLifes.get(1).getEvent().getId());
+		assertEquals(mockedNextCommand, capturedEventLifes.get(1).getTask());
+		assertEquals(EventStatusEnum.STARTED, capturedEventLifes.get(1).getEventStatus());
+		assertEquals(23, capturedEventLifes.get(1).getOrder().intValue());
+
+		verify(mockedTaskService, times(1)).getCommandById(1123l);
+
+		verify(mockedNextCommand, times(1)).execute(savedNewEventLife);
+	}
+
+	
+	// unsuccessful test
+	//   - the value is a number but the 'if' value is a string
+	@Test
+	public void test_execute_unsuccessful_notLongValue() throws ReactionWorkflowException {
+		Event event = Event.builder().build();
+		EventLife eventLife = EventLife.builder().order(2)
+				                                 .event(event)
+				                                 .date(Calendar.getInstance())
+				                                 .eventStatus(EventStatusEnum.STARTED)
+				                                 .id(0l).build();
+		ExternalTask firstCommand = ExternalTask.builder().build();
+		firstCommand.setId(1123l);
+		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
+		instance.getInternalIfElseTask().setIfOperation(OperationEnum.GREATER_THAN);
+		instance.getInternalIfElseTask().setIfValue("RicFlair");
+		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
+		instance.getInternalIfElseTask().setFirstCommandInElse(null);
+		instance.setEventLife(eventLife);
+		
+		// creating the expectations in mocks
+		//    for mockedEventLifeService
+		EventLife prevEventLife = EventLife.builder().id(0l)
+                                                     .result("123").build();
+		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
+		
+		// call the method to be tested
+		try {
+			instance._execute(eventLife);
+			fail("A ReactionRuntimeException should have been thrown!");
+		} catch(ReactionRuntimeException e) {
+			assertEquals("The output value (type: java.lang.Double) and the 'if' value (value: RicFlair) don't have the same type!", e.getMessage());
+		}
+	}
+
+	
+	@Configuration
+    @Import(IfElseTaskCommand.class)
+    static class Config {
+    	@Bean
+    	public InternalIfElseTask internalIfElseTask() {
+    		return new InternalIfElseTask();
+    	}
+    }
+
+}

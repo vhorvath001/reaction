@@ -68,10 +68,10 @@ public class DefaultEventMachineService implements EventMachineService {
 			
 			// start the workflow
 			switch(status) {
-				case START_SINGLE: workflowMachineService.startIt(event);
-								   break;
-				case START_MULTIPLE: workflowMachineService.startIt(latestEvent);
-				   					 break;
+				case START_SINGLE: 		workflowMachineService.startIt(event);
+								   		break;
+				case START_MULTIPLE: 	workflowMachineService.startIt(latestEvent);
+				   					 	break;
 				case END_OF_PROCESSING: // doing nothing
 										break;
 				default: throw new ReactionWorkflowException("Unexpected status when starting the workflow: " + status.name());
@@ -102,7 +102,7 @@ public class DefaultEventMachineService implements EventMachineService {
 						}
 						else {
 							// ignore the exception
-							LOGGER.info("The event will be ignored as the same worklow has been started already!");
+							LOGGER.warn("The event will be ignored as the same worklow has been started already!");
 							return Status.END_OF_PROCESSING;
 						}
 					}
@@ -132,9 +132,8 @@ public class DefaultEventMachineService implements EventMachineService {
 	private boolean isEventTheNtimes(Event event, Event latestEvent) {
 		// there isn't latest event yet
 		if (latestEvent == null) {
-			LOGGER.trace("There isn't latest event yet -> creating a new Event + EventLife record");
+			LOGGER.debug("There isn't latest event yet -> creating a new Event + EventLife record");
 			// creating a new Event + EventLife record
-			//saveEventLife( saveEvent(event), 0);
 			saveEventLife( saveEvent(event));
 			return false;
 		} else {
@@ -142,27 +141,25 @@ public class DefaultEventMachineService implements EventMachineService {
 			//    check if it is in the given period: now - firstEventArrived < multipleEventsTimeframe*1000
 			LOGGER.trace("{} <? {}", Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis(), (latestEvent.getErrorSource().getWorkflow().getMultipleEventsTimeframe() * 1000));
 			if ( Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis() < (latestEvent.getErrorSource().getWorkflow().getMultipleEventsTimeframe() * 1000) ) {
-				LOGGER.trace("The event is in the given period.");
+				LOGGER.debug("The event is in the given period.");
 				//    check if it is the n-times one
 				int cnt = eventLifeService.getCountByEventWhereStatusIsWaitingForOthers(latestEvent);
 				int multipleEventsCnt = latestEvent.getErrorSource().getWorkflow().getMultipleEventsCnt();
-				LOGGER.trace("The count of the eventLife records (without the current one) is {} and the count needed to start the workflow is {}.", cnt, multipleEventsCnt);
+				LOGGER.debug("The count of the eventLife records (without the current one) is {} and the count needed to start the workflow is {}.", cnt, multipleEventsCnt);
 				if (cnt == multipleEventsCnt - 1) {
 					// inserting an EventLife record with WAITING_FOR_OTHERS status
-					//saveEventLife(latestEvent, cnt);
 					saveEventLife(latestEvent);
 					return true;
 				} else if (cnt > multipleEventsCnt - 1) {
-					LOGGER.trace("The latest stored Event has all the necessary EventLife records to start the workflow (likely it has started already) so new Event and EventLife (with WAITING_FOR_OTHERS status) records have to be stored.");
+					LOGGER.debug("The latest stored Event has all the necessary EventLife records to start the workflow (likely it has started already) so new Event and EventLife (with WAITING_FOR_OTHERS status) records have to be stored.");
 					// creating a new Event + EventLife record with WAITING_FOR_OTHERS status
 					Event savedEvent = saveEvent(event);
 					//saveEventLife(savedEvent , 0);
 					saveEventLife(savedEvent);
 					return false;
-				} else /*if (cnt < multipleEventsCnt - 1)*/ {
-					LOGGER.trace("We don't have necessary EventLife records to start the workflow, inserting a new EventLife (with WAITING_FOR_OTHERS status) record.");
+				} else {
+					LOGGER.debug("We don't have necessary EventLife records to start the workflow, inserting a new EventLife (with WAITING_FOR_OTHERS status) record.");
 					// inserting an EventLife record with WAITING_FOR_OTHERS status
-					//saveEventLife(latestEvent, cnt);
 					saveEventLife(latestEvent);
 					return false;
 				}
@@ -171,7 +168,6 @@ public class DefaultEventMachineService implements EventMachineService {
 				// the event has arrived too late so it cannot be used for the latest event (i.e. cannot be inserted it as a WAITING_FOR_OTHERS EventLife)
 				// however it doesn't mean that we have to leave it to be lost => creating a new Event record and EventLife entity with WAITING_FOR_OTHERS status
 				Event savedEvent = saveEvent(event);
-				//saveEventLife( savedEvent, 0);
 				saveEventLife( savedEvent);
 				return false;
 			}

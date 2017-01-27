@@ -23,11 +23,11 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_if_else(id, operation, value, order):
-        return '  click id{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'.format(id, order, operation, value)
+        return '  click workflow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'.format(id, order, operation, value)
 
     @staticmethod
     def clickandtooltip_external(id, command, host, order):
-        return '  click id{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> </table>"'.format(id, order, host, command)
+        return '  click workflow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> </table>"'.format(id, order, host, command)
 
 
 class FlowBuilder:
@@ -66,7 +66,7 @@ class FlowBuilder:
             if prev_task_type == 'IF_ELSE':
                 # if the previous task an IF-ELSE was then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node
                 for last_node in last_nodes:
-                    diagram_text += last_node + "-->" + current_node + '\n'
+                    diagram_text += last_node + current_node + '\n'
                     last_nodes_to_be_removed.append(last_node)
                 # the nodes have to be removed from the last_nodes list that were already used (see above)
                 try:
@@ -81,18 +81,24 @@ class FlowBuilder:
                 diagram_part = FlowBuilder.build_one_floor(task_for_one_floor.id, ParentType.primary_task)
                 diagram_text += diagram_part['diagramText']
                 click_and_tooltip_text += diagram_part['clickAndTooltipText']
-                last_nodes.extend(diagram_part['lastNodes'])
+                if not diagram_part['diagramText']:
+                    last_nodes.append(current_node + FlowBuilder.get_arrow(ParentType.primary_task));
+                else:
+                    last_nodes.extend(diagram_part['lastNodes'])
                 # dive into the else branch
                 diagram_part = FlowBuilder.build_one_floor(task_for_one_floor.id, ParentType.secondary_task)
                 diagram_text += diagram_part['diagramText']
                 click_and_tooltip_text += diagram_part['clickAndTooltipText']
-                last_nodes.extend(diagram_part['lastNodes'])
+                if not diagram_part['diagramText']:
+                    last_nodes.append(current_node + " " + FlowBuilder.get_arrow(ParentType.secondary_task))
+                else:
+                    last_nodes.extend(diagram_part['lastNodes'])
             prev_node = current_node
             prev_task_type = task_for_one_floor.internal_task
             arrow_type = FlowBuilder.get_arrow(ParentType.workflow)
-    # the last node has to be added if the last task on this floor is EXTERNAL (if it is IF-ELSE then we have to go deeper so nodes on the lower level have to be added)
+        # the last node has to be added if the last task on this floor is EXTERNAL (if it is IF-ELSE then we have to go deeper so nodes on the lower level have to be added)
         if prev_task_type == 'EXTERNAL':
-            last_nodes.append(prev_node)
+            last_nodes.append(prev_node + " " + FlowBuilder.get_arrow(ParentType.workflow))
         return {'diagramText': diagram_text,
                 'clickAndTooltipText': click_and_tooltip_text,
                 'lastNodes': last_nodes}

@@ -82,7 +82,7 @@ public class DefaultWorkflowMachineService implements WorkflowMachineService {
 			
 			// storing the ScheduledTask to the DB
 			Calendar next = event.getErrorSource().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
-			LOGGER.debug("it will run on {}", next);
+			LOGGER.debug("The event is going to run on {}\n{}", next, savedEvent);
 			ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
 																 .isStarted(false)
 																 .event(savedEvent).build();

@@ -16,7 +16,7 @@ public interface TaskEntityRepository extends JpaRepository<TaskEntity, Long> {
 	
 	public TaskEntity findTopByWorkflowEntityOrderByOrderAsc(WorkflowEntity workflowEntity);
 	
-	@Query("SELECT te " +
+	@Query( "SELECT te " +
 			"FROM TaskEntity te " +
 			"WHERE te.order > :order AND " +
 			"((:primaryTaskId IS NOT NULL AND te.primaryTaskEntity IS NOT NULL AND :primaryTaskId = te.primaryTaskEntity.id) OR " +

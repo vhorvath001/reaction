@@ -1,0 +1,74 @@
+package org.reaction.engine.tasks;
+
+import static org.mockito.Mockito.*;
+import static org.junit.Assert.*;
+import java.util.Calendar;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.reaction.common.contants.EventStatusEnum;
+import org.reaction.common.domain.CommandsToBeExecuted;
+import org.reaction.common.domain.EventLife;
+import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
+import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.TaskService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.junit4.SpringRunner;
+
+@RunWith(SpringRunner.class)
+public class ExternalTaskCommandTest {
+
+	
+	@Autowired
+	private ExternalTaskCommand instance;
+	@MockBean
+	private CommandsToBeExecutedService mockedCommandsToBeExecutedService;
+	@MockBean
+	private EventLifeService mockedEventLifeService;
+	@MockBean
+	private TaskService mockedTaskService;
+	@MockBean
+	private EventService mockedEventService;
+	
+
+	@Test
+	public void test_execute_successful() {
+		EventLife eventLife = EventLife.builder().date(Calendar.getInstance())
+				                                 .eventStatus(EventStatusEnum.STARTED).build();
+
+		// creating the expectations in mocks
+		//    for mockedCommandsToBeExecutedService
+		CommandsToBeExecuted commandsToBeExecuted = CommandsToBeExecuted.builder().executed(false)
+                                                                                  .eventLife(eventLife).build();
+		doNothing().when(mockedCommandsToBeExecutedService).save(commandsToBeExecuted);
+		//    for mockedEventLifeService
+		EventLife saveEventLife = EventLife.builder().build();
+		when(mockedEventLifeService.save(eventLife)).thenReturn(saveEventLife);
+		
+		// call the method to be tested
+		instance._execute(eventLife);
+		
+		// check & verify
+		verify(mockedCommandsToBeExecutedService, times(1)).save(commandsToBeExecuted);
+		verify(mockedEventLifeService, times(1)).save(eventLife);
+		assertEquals(EventStatusEnum.WAITING_FOR_EXECUTION, eventLife.getEventStatus());
+		assertTrue(eventLife.getHistory().contains("\"eventStatus\":\"STARTED\""));
+	}
+	
+	
+    @Configuration
+    @Import(ExternalTaskCommand.class)
+    static class Config {
+    	@Bean
+    	public ExternalTask externalTask() {
+    		return new ExternalTask();
+    	}
+    }
+	
+}

@@ -30,6 +30,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	private static final Logger LOGGER = LoggerFactory.getLogger(IfElseTaskCommand.class);
 
 	private InternalIfElseTask internalIfElseTask;
+	
 	@Autowired
 	private EventLifeService eventLifeService;
 	
@@ -83,7 +84,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		}
 		// converting the values to their type
 		Object convertedValue = convert(value);
-		Object convertedIfValue = convert(internalIfElseTask.getIfValue());
+		Object convertedIfValue = convert(internalIfElseTask.getIfValue(), convertedValue.getClass());
 		// getting the comparison int
 		int comparison = compareTo(convertedValue, convertedIfValue);
 		// return the boolean value
@@ -94,8 +95,8 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	private int compareTo(Object convertedValue, Object convertedIfValue) {
 		if (convertedValue instanceof Double && convertedIfValue instanceof Double) {
 			return ((Double)convertedValue).compareTo((Double)convertedIfValue);
-		} else if (convertedValue instanceof Date && convertedIfValue instanceof Date) {
-			return ((Date)convertedValue).compareTo((Date)convertedIfValue);
+		} else if (convertedValue instanceof String && convertedIfValue instanceof String) {
+			return ((String)convertedValue).compareTo((String)convertedIfValue);
 		} else {
 			LOGGER.error("convertedValue = {}, convertedValue.type = {}", convertedValue, convertedValue.getClass());
 			LOGGER.error("convertedIfValue = {}, convertedIfValue.type = {}", convertedIfValue, convertedIfValue.getClass());
@@ -104,28 +105,25 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	}
 	
 	
-	private Object convert(String value) {
-		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-		DateFormat dateTimeFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-		try {
-			return dateTimeFormat.parse(value);
-		} catch(ParseException pe) {
+	private <T> Object convert(String value, Class<T>... clazz) {
+		if (clazz.length > 0) {
 			try {
-				Calendar calendar = Calendar.getInstance();
-				calendar.setTime(dateFormat.parse(value));
-				calendar.set(Calendar.HOUR_OF_DAY, 0);
-				calendar.set(Calendar.MINUTE, 0);
-				calendar.set(Calendar.SECOND, 0);
-				calendar.set(Calendar.MILLISECOND, 0);
-				return calendar.getTime();
-			} catch(ParseException pe2) {
-				try {
+				if (clazz[0] == Double.class) {
 					return Double.valueOf(value);
-				} catch(NumberFormatException nfe) {
-					throw new ReactionRuntimeException("The value '" + value + "' is neither a dateTime (yyy-MM-dd HH:mm:ss) nor a date (yyyy-MM-dd) nor a double value!");
+				} else if (clazz[0] == String.class) {
+					return value;
+				} else {
+					throw new ReactionRuntimeException("Unknown clazz: " + clazz[0].getName() + "!");
 				}
+			} catch(NumberFormatException nfe) {
+				throw new ReactionRuntimeException("The output value (type: " + clazz[0].getName() + ") and the 'if' value (value: " + value + ") don't have the same type!");
 			}
-			
+		}
+		try {
+			return Double.valueOf(value);
+		} catch(NumberFormatException nfe) {
+			//throw new ReactionRuntimeException("The value '" + value + "' is neither a dateTime (yyy-MM-dd HH:mm:ss) nor a date (yyyy-MM-dd) nor a double value!");
+			return value;
 		}
 	}
 	

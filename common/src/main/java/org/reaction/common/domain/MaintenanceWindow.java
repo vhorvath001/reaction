@@ -1,9 +1,11 @@
 package org.reaction.common.domain;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.time.temporal.TemporalUnit;
 import java.util.Calendar;
@@ -23,12 +25,13 @@ public class MaintenanceWindow {
 
 	
 	private Map<String,List<String>> maintenanceWindow = null;
+	private Clock clock;
 	
 	
 	public MaintenanceWindow() {
 	}
 	
-	public MaintenanceWindow(String maintenanceWindowJson) {
+	public MaintenanceWindow(String maintenanceWindowJson, Clock clock) {
 		if (maintenanceWindowJson != null && maintenanceWindowJson.length() > 0) {
 			ObjectMapper mapper = new ObjectMapper();
 			try {
@@ -37,31 +40,31 @@ public class MaintenanceWindow {
 				throw new ReactionRuntimeException("The value in the maintenanceWindow column is not a valid JSON!", e);
 			}
 		}
+		this.clock = clock;
 	}
 	
 	
 	/*
-		{ "Sun": "14:00-04:00",
-		  "Mon": "23:00-04:00",
-		  "Tue": "23:00-04:00",
-		  "Wed": "23:00-04:00",
-		  "Thu": "23:00-04:00",
-		  "Fri": "23:00-04:00",
-		  "Sat": "20:00-04:00" }
+		{ "Sun": ["14:00-04:00"],
+		  "Mon": ["23:00-04:00"],
+		  "Tue": ["23:00-04:00"],
+		  "Wed": ["23:00-04:00"],
+		  "Thu": ["23:00-04:00"],
+		  "Fri": ["23:00-04:00"],
+		  "Sat": ["20:00-04:00"] }
 		
-		{ "Sun": "14:00-04:00",
-		  "Tue": "01:00-04:00",
-		  "Wed": "01:00-04:00",
-		  "Thu": "01:00-04:00",
-		  "Fri": "01:00-04:00",
+		{ "Sun": ["14:00-04:00"],
+		  "Tue": ["01:00-04:00"],
+		  "Wed": ["01:00-04:00"],
+		  "Thu": ["01:00-04:00"],
+		  "Fri": ["01:00-04:00"],
 		  "Sat": ["01:00-04:00", "20:00-04:00"] }
 	 */
 	public boolean isInMaintenanceWindow() {
 		if (maintenanceWindow == null || maintenanceWindow.isEmpty()) {
-			return false;
+			return true;
 		}
-		
-		LocalDateTime now = LocalDateTime.now();
+		LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), clock.getZone());
 		List<String> periods = maintenanceWindow.get(now.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US));
 		
 		// if periods == null then it might mean that:
@@ -184,7 +187,7 @@ public class MaintenanceWindow {
 				return false;
 			}
 		} catch(Exception e) {
-			throw new ReactionRuntimeException("The value '" + period + "' is not a valid time period (01:00-04:00)!", e);
+			throw new ReactionRuntimeException("The value '" + period + "' is not a valid time period (e.g. 01:00-04:00)!", e);
 		}
 	}
 

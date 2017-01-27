@@ -38,7 +38,7 @@ public class DefaultErrorHandler implements ErrorHandler {
 		t.printStackTrace(new PrintWriter(sw));
 		EventLife eventLife = EventLife.builder()
 									   .date(now)
-									   .event(event)
+									   .event(savedEvent)
 									   .errorMessage(sw.toString())
 									   .eventStatus(EventStatusEnum.INTERNAL_ERROR).build();
 		EventLife savedEventLife = eventLifeService.save( eventLife );

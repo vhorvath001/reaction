@@ -1,6 +1,8 @@
 package org.reaction.engine.persistence.converter;
 
 
+import java.time.Clock;
+
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.common.domain.Systm;
 import org.reaction.engine.persistence.model.SystmEntity;
@@ -24,7 +26,7 @@ public class SystmToDomainConverter<A, B> implements SuperConverter<SystmEntity,
                               .parent(convert(e.getParent()))
                               .logLevel(e.getLogLevel())
                               .logHeaderPattern(e.getLogHeaderPattern())
-                              .maintenanceWindow(new MaintenanceWindow(e.getMaintenanceWindow()))
+                              .maintenanceWindow(new MaintenanceWindow(e.getMaintenanceWindow(), Clock.systemUTC()))
                               .type(e.getType()).build();
 		return system;
 	}
