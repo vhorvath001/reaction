@@ -1,5 +1,7 @@
 package org.reaction.engine.scheduling;
 
+import java.util.Calendar;
+
 import org.reaction.common.domain.ScheduledTask;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +17,7 @@ public class CommonJWorkmanagerScheduler implements Scheduler {
 	
 	public void schedule(ScheduledTask scheduledTask) {
 		LOGGER.info("The following task will be scheduled: {}", scheduledTask);
-        Runnable task = new ScheduledRunnable(scheduledTask);
+        Runnable task = new ScheduledRunnable(scheduledTask, Calendar.getInstance().getTime());
 		timerManagerTaskScheduler.schedule(task, scheduledTask.getScheduledStartDate().getTime());
     }
 	

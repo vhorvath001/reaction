@@ -1,5 +1,6 @@
 package org.reaction.engine.scheduling;
 
+import java.util.Calendar;
 import java.util.Date;
 
 import javax.annotation.Resource;
@@ -23,7 +24,7 @@ public class JBossScheduler implements Scheduler {
 	
 	public void schedule(ScheduledTask scheduledTask) {
 		LOGGER.info("The following task will be scheduled: {}", scheduledTask);
-		Runnable task = new ScheduledRunnable(scheduledTask);
+		Runnable task = new ScheduledRunnable(scheduledTask, Calendar.getInstance().getTime());
         Trigger trigger = new SingleDateTrigger(scheduledTask.getScheduledStartDate().getTime());
 		executorService.schedule(task, trigger );
 	}

@@ -1,6 +1,7 @@
 package org.reaction.engine.scheduling;
 
 import java.util.Calendar;
+import java.util.Date;
 import java.util.UUID;
 
 import javax.transaction.Transactional;
@@ -23,7 +24,8 @@ public class ScheduledRunnable implements Runnable {
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(ScheduledRunnable.class);
 
-	private ScheduledTask scheduledTask = null;
+	ScheduledTask scheduledTask = null;
+	Date date = null;
 	@Autowired
 	private WorkflowMachineService workflowMachineService;
 	@Autowired
@@ -32,12 +34,11 @@ public class ScheduledRunnable implements Runnable {
 	private ErrorHandler errorHandler;
 	@Autowired
 	private EventService eventService;
-	@Autowired
-	private ScheduledEventService scheduledEventService;
 	
 	
-	public ScheduledRunnable(ScheduledTask scheduledTask) {
+	public ScheduledRunnable(ScheduledTask scheduledTask, Date date) {
 		this.scheduledTask = scheduledTask;
+		this.date = date;
 	}
 	
 	
@@ -69,7 +70,7 @@ public class ScheduledRunnable implements Runnable {
 			// storing the workflow into the DB
 			CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledTask.getEvent().getScheduledEvent().getCronExpression());
 			Calendar next = Calendar.getInstance();
-			next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));
+			next.setTime(cronSequenceGenerator.next(date));
 			ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
 																 .isStarted(false)
 																 .event(savedEvent).build();
@@ -77,7 +78,7 @@ public class ScheduledRunnable implements Runnable {
 			LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
 			
 			// start the workflow
-			workflowMachineService.startIt(scheduledTask.getEvent());
+			workflowMachineService.startIt(storedScheduledTask.getEvent());
 		} catch (Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);
 			errorHandler.handleError(scheduledTask.getEvent(), t);
