@@ -5,11 +5,13 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
+import java.time.temporal.TemporalUnit;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.reaction.common.exception.ReactionRuntimeException;
 
@@ -62,15 +64,32 @@ public class MaintenanceWindow {
 		LocalDateTime now = LocalDateTime.now();
 		List<String> periods = maintenanceWindow.get(now.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US));
 		
-		// it might mean that:
+		// if periods == null then it might mean that:
 		//   - on this day there isn't a maintenance period
 		//   - the previous day covers this day too (see above the Sunday in the 2nd example)
+		boolean checkOverflow = false;
 		if (periods == null) {
 			// check if the previous day covers this day too
-			LocalDateTime yesterday = LocalDateTime.now().minusDays(1);
+			checkOverflow = true;
+			LocalDateTime yesterday = now.minusDays(1);
 			periods = maintenanceWindow.get(yesterday.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US));
 		}
-		return periods == null ? false : checkPeriods(now, periods);
+		
+		// if now is Tuesday 01:00 and there maintenance window is 'Tuesday:19:00-23:00' and 'Monday:22:00-03:00'
+		//   then first will get the 'Tuesday:19:00-23:00' but it will retrieve false which is wrong => the previous day has to be checked too
+		//   (and at this sample it will be true)
+		boolean b = checkPeriods(now, periods, checkOverflow);
+		if (periods == null) {
+			return false;
+		} else if (!checkOverflow && !b) {
+			// get the previous day as it might have an overflow period (like 22:00-06:00)
+			checkOverflow = true;
+			LocalDateTime yesterday = now.minusDays(1);
+			periods = maintenanceWindow.get(yesterday.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US));
+			return periods == null ? false : checkPeriods(now, periods, checkOverflow);
+		} else {
+			return b;
+		}
 	}
 
 
@@ -88,7 +107,7 @@ public class MaintenanceWindow {
 			
 			if (periods != null) {
 				// find the date in the 'periods' that is older than the current date
-				for(String period : periods) {
+				for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList())) {
 					String[] twoPeriods = period.split("-");
 					String[] hourMin = twoPeriods[0].split(":");
 					LocalDateTime ldt = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMin[0]), Integer.parseInt(hourMin[1]), 0, 0));
@@ -108,28 +127,46 @@ public class MaintenanceWindow {
 	}
 
 	
-	private boolean checkPeriods(LocalDateTime now, List<String> periods) {
+	private boolean checkPeriods(LocalDateTime now, List<String> periods, boolean checkOverflow) {
 		// check if the prev day (yesterday) really contains a period that overflows to the next day (today) , i.e. end of period < start of period
-		for(String period : periods) {
-			// if the startAndEnd is not null that it means that the period overflows
-			if (isOverFlowed(period)) {
-				LocalDateTime[] startAndEnd = getStartAndEnd(period, now);
-				return now.isAfter(startAndEnd[0]) && now.isBefore(startAndEnd[1]);
-			}
+		for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList()) ) {
+			LocalDateTime[] startAndEndDateTime = getStartAndEnd(period, now, checkOverflow);
+			return now.isAfter(startAndEndDateTime[0]) && now.isBefore(startAndEndDateTime[1]);
 		}
 		// there isn't maintenance window for this day
 		return false;
 	}
 
+	
+	private Integer toInt(String period) {
+		try {
+			return Integer.valueOf(period.replace(":", "").replace("-", ""));
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The value '" + period + "' is not a valid time period (01:00-04:00)!", e);
+		}
+	}
+	
 
-	private LocalDateTime[] getStartAndEnd(String period, LocalDateTime now) {
+	private LocalDateTime[] getStartAndEnd(String period, LocalDateTime now, boolean checkOverflow) {
 		try {
 			LocalDateTime[] localDateTimes = new LocalDateTime[2];
 			String[] twoPeriods = period.split("-");
 			String[] hourMin = twoPeriods[0].split(":");
-			localDateTimes[0] = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMin[0]), Integer.parseInt(hourMin[1]), 0, 0));
+			int plusMinusDay = checkOverflow ? -1 : 0;
+			localDateTimes[0] = LocalDateTime.of(now.toLocalDate().plusDays(plusMinusDay), 
+					                             LocalTime.of(Integer.parseInt(hourMin[0]), 
+					                                          Integer.parseInt(hourMin[1]), 
+					                                          0, 
+					                                          0)
+					                             );
 			hourMin = twoPeriods[1].split(":");
-			localDateTimes[1] = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMin[0]), Integer.parseInt(hourMin[1]), 0, 0));
+			localDateTimes[1] = LocalDateTime.of(now.toLocalDate().plusDays(
+														(isOverFlowed(period) ? 1 : 0) + plusMinusDay), 
+					                             LocalTime.of(Integer.parseInt(hourMin[0]), 
+					                                          Integer.parseInt(hourMin[1]), 
+					                                          0, 
+					                                          0)
+					                             );
 			return localDateTimes;
 		} catch(Exception e) {
 			throw new ReactionRuntimeException("The value '" + period + "' is not a valid time period (01:00-04:00)!", e);
