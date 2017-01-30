@@ -101,27 +101,28 @@ public class MaintenanceWindow {
 			return null;
 		}
 
-		LocalDateTime now = LocalDateTime.now();
+		LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), clock.getZone());
 		DayOfWeek dayOfWeek = now.getDayOfWeek();
 		List<String> periods = null;
 		boolean found = false;
+		int plusDay = 0;
 		do {
-			periods = maintenanceWindow.get(dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.US));
+			periods = maintenanceWindow.get(dayOfWeek.plus(plusDay).getDisplayName(TextStyle.SHORT, Locale.US));
 			
 			if (periods != null) {
 				// find the date in the 'periods' that is older than the current date
 				for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList())) {
 					String[] twoPeriods = period.split("-");
 					String[] hourMin = twoPeriods[0].split(":");
-					LocalDateTime ldt = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMin[0]), Integer.parseInt(hourMin[1]), 0, 0));
+					LocalDateTime ldt = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMin[0]), Integer.parseInt(hourMin[1]), 0, 0)).plusDays(plusDay);
 					if (ldt.isAfter(now)) {
-						return new GregorianCalendar(ldt.getYear(), ldt.getMonthValue(), ldt.getDayOfMonth(), ldt.getHour(), ldt.getMinute(), 0);
+						return new GregorianCalendar(ldt.getYear(), ldt.getMonthValue()-1, ldt.getDayOfMonth(), ldt.getHour(), ldt.getMinute(), 0);
 					}
 				}
 			}
 			
-			dayOfWeek = dayOfWeek.plus(1);
-			if (!found && now.getDayOfWeek().equals(dayOfWeek)) {
+			plusDay++;
+			if (!found && now.getDayOfWeek().equals( dayOfWeek.plus(plusDay) )) {
 				throw new ReactionRuntimeException("Cannot find the next maintenance window!");
 			}
 		} while(!found);
@@ -134,7 +135,9 @@ public class MaintenanceWindow {
 		// check if the prev day (yesterday) really contains a period that overflows to the next day (today) , i.e. end of period < start of period
 		for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList()) ) {
 			LocalDateTime[] startAndEndDateTime = getStartAndEnd(period, now, checkOverflow);
-			return now.isAfter(startAndEndDateTime[0]) && now.isBefore(startAndEndDateTime[1]);
+			if (now.isAfter(startAndEndDateTime[0]) && now.isBefore(startAndEndDateTime[1])) {
+				return true;
+			}
 		}
 		// there isn't maintenance window for this day
 		return false;

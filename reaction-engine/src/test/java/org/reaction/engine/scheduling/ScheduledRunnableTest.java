@@ -1,8 +1,10 @@
 package org.reaction.engine.scheduling;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.*;
+import static org.junit.Assert.*;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -16,18 +18,23 @@ import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.common.domain.ScheduledTask;
 import org.reaction.common.domain.Workflow;
+import org.reaction.common.exception.ReactionWorkflowException;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledTaskService;
 import org.reaction.engine.service.WorkflowMachineService;
+import org.reaction.engine.utils.ErrorHandler;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
 public class ScheduledRunnableTest {
 
 	
+	@Autowired
 	private ScheduledRunnable instance;
 	@MockBean
 	private ScheduledTaskService mockedScheduledTaskService;
@@ -35,10 +42,14 @@ public class ScheduledRunnableTest {
 	private EventService mockedEventService;
 	@MockBean
 	private WorkflowMachineService mockedWorkflowMachineService;
+	@MockBean
+	private ErrorHandler mockedErrorHandler;
+	
 	
 	@Test
-	public void testRun_successful() {
-		ScheduledEvent scheduledEvent = ScheduledEvent.builder().cronExpression("????ss").build();
+	public void testRun_successful() throws ReactionWorkflowException {
+		// cron expression : every Monday at 22:00
+		ScheduledEvent scheduledEvent = ScheduledEvent.builder().cronExpression("0 0 22 ? * MON").build();
 		Workflow workflow = Workflow.builder().build();
 		Event event = Event.builder().scheduledEvent(scheduledEvent)
                                      .workflow(workflow).build();
@@ -47,9 +58,9 @@ public class ScheduledRunnableTest {
 		when(mockedScheduledTaskService.isTaskExecuted(instance.scheduledTask)).thenReturn(false);
 		when(mockedScheduledTaskService.save(instance.scheduledTask)).thenReturn(null);
 		ScheduledTask storedScheduledTask = ScheduledTask.builder().build();
-		when(mockedScheduledTaskService.save(any(ScheduledTask.class)).thenReturn(storedScheduledTask);
+		when(mockedScheduledTaskService.save(any(ScheduledTask.class))).thenReturn(storedScheduledTask);
 		
-		Event savedEvent;
+		Event savedEvent = Event.builder().build();
 		when(mockedEventService.save(any(Event.class))).thenReturn(savedEvent);
 		
 		doNothing().when(mockedWorkflowMachineService).startIt(storedScheduledTask.getEvent());
@@ -62,20 +73,35 @@ public class ScheduledRunnableTest {
 		
 		ArgumentCaptor<ScheduledTask> captorScheduledTask = ArgumentCaptor.forClass(ScheduledTask.class);
 		verify(mockedScheduledTaskService,times(2)).save(captorScheduledTask.capture());
-		List<ScheduledTask> scheduledTasks = captorScheduledTask.getAllValues()
+		List<ScheduledTask> scheduledTasks = captorScheduledTask.getAllValues();
 		//    first save
 		assertEquals(true, scheduledTasks.get(0).getIsStarted());
 		//    second save
-		assertEquals(, scheduledTasks.get(1).getScheduledStartDate());
-		assertEquals(true, scheduledTasks.get(1).getIsStarted());
+		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+		assertEquals("2017-02-06T22:00:00.000+0100", dateFormat.format(scheduledTasks.get(1).getScheduledStartDate().getTime())) ;
+		assertEquals(false, scheduledTasks.get(1).getIsStarted());
 		assertEquals(savedEvent, scheduledTasks.get(1).getEvent());
 		
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
-		verify(mockedEventService,times(1)).save(captorEvent);
+		verify(mockedEventService,times(1)).save(captorEvent.capture());
 		assertFalse(captorEvent.getValue().getIdentifier().isEmpty());
 		assertEquals(EventTypeEnum.SCHEDULED, captorEvent.getValue().getEventType());
 		assertEquals(workflow, captorEvent.getValue().getWorkflow());
 		assertEquals(instance.scheduledTask.getEvent().getScheduledEvent(), captorEvent.getValue().getScheduledEvent());
+		
+		verify(mockedWorkflowMachineService, times(1)).startIt(any(Event.class));
+	}
+
+	
+	@Test
+	public void testRun_successful_alreadyExcuted() throws ReactionWorkflowException {
+		when(mockedScheduledTaskService.isTaskExecuted(instance.scheduledTask)).thenReturn(false);
+		
+		// call the method to be tested
+		instance.run();
+		
+		// check & verify
+		verify(mockedScheduledTaskService,times(1)).isTaskExecuted(instance.scheduledTask);
 	}
 	
 	
@@ -88,7 +114,7 @@ public class ScheduledRunnableTest {
 		}
 		@Bean
 		public Date date() {
-			return new GregorianCalendar(2014, Calendar.FEBRUARY, 11, 0, 0, 0).getTime();
+			return new GregorianCalendar(2017, Calendar.JANUARY, 30, 22, 10, 0).getTime();
 		}
 	}
 }

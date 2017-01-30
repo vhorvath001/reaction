@@ -71,6 +71,7 @@ public class DefaultWorkflowMachineService implements WorkflowMachineService {
 				eventLife.setId(savedEventLife.getId());
 				command.execute( eventLife );
 			} else {
+				// TODO do I have to set the successful to true? Or set something else?
 				LOGGER.warn("The workflow doesn't contain any task to be executed! id = {}", event.getErrorSource().getWorkflow().getId());
 			}
 		}

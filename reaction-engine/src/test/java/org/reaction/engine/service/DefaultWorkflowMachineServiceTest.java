@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Calendar;
 
 import static org.junit.Assert.*;
 
@@ -21,6 +22,7 @@ import org.reaction.common.domain.ErrorSource;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.MaintenanceWindow;
+import org.reaction.common.domain.ScheduledTask;
 import org.reaction.common.domain.Systm;
 import org.reaction.common.domain.Workflow;
 import org.reaction.common.domain.task.ExternalTask;
@@ -63,19 +65,19 @@ public class DefaultWorkflowMachineServiceTest {
 
 	
 	// successful start
-	//  - no maintenance window
+	//  - in the maintenance window
 	//  - there are tasks to be executed
 	@Test
-	public void testStartIt_successful_noMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionWorkflowException {
+	public void testStartIt_successful_inMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionWorkflowException {
 		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
 						"{ \"Sun\": [\"14:00-04:00\"]," +
-						  "\"Mon\": [\"23:00-04:00\"]," + 
-						  "\"Tue\": [\"23:00-04:00\"]," +
-						  "\"Wed\": [\"23:00-04:00\"]," +
-						  "\"Thu\": [\"23:00-04:00\"]," +
-						  "\"Fri\": [\"23:00-04:00\"]," +
-						  "\"Sat\": [\"20:00-04:00\"] }",
-						  mockedClock);
+						"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
+						"  \"Tue\": [\"23:00-04:00\"]," +
+						"  \"Wed\": [\"23:00-04:00\"]," +
+						"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
+						"  \"Fri\": [\"23:00-04:00\"]," +
+						"  \"Sat\": [\"20:00-04:00\"] }",		
+						mockedClock);
 		Systm system = Systm.builder().maintenanceWindow(maintenanceWindow).build();
 		Workflow workflow = Workflow.builder().id(13l).build();
 		ErrorSource errorSource = ErrorSource.builder().system(system)
@@ -89,12 +91,7 @@ public class DefaultWorkflowMachineServiceTest {
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T23:15:30.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.systemDefault());
-		
-		
-		write test first for MAintenanceWindow!!!!!!
-		
-		
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 		//    for mockedTaskService		
 		when(mockedTaskService.getTopByWorkflowEntityOrderByOrderAsc(any(Workflow.class))).thenReturn(mockedCommand);
 		//    for mockedEventLifeService
@@ -111,6 +108,10 @@ public class DefaultWorkflowMachineServiceTest {
 		verify(mockedTaskService,times(1)).getTopByWorkflowEntityOrderByOrderAsc(captorWorkflow.capture());
 		assertEquals(workflow.getId(), captorWorkflow.getValue().getId());
 		
+		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
+		verify(mockedEventService,times(1)).save(captorEvent.capture());
+		assertEquals(false, captorEvent.getValue().getSuccessful());
+
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
 		assertEquals(savedEvent, captorEventLife.getValue().getEvent());
@@ -122,7 +123,106 @@ public class DefaultWorkflowMachineServiceTest {
 	}
 	
 	
-    @Configuration
+	// successful start
+	//  - in the maintenance window
+	//  - there are NOT tasks to be executed
+	@Test
+	public void testStartIt_successful_inMaintenanceWindow_thereAreNotTasksToBeExecuted() throws ReactionWorkflowException {
+		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
+						"{ \"Sun\": [\"14:00-04:00\"]," +
+						"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
+						"  \"Tue\": [\"23:00-04:00\"]," +
+						"  \"Wed\": [\"23:00-04:00\"]," +
+						"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
+						"  \"Fri\": [\"23:00-04:00\"]," +
+						"  \"Sat\": [\"20:00-04:00\"] }",		
+						mockedClock);
+		Systm system = Systm.builder().maintenanceWindow(maintenanceWindow).build();
+		Workflow workflow = Workflow.builder().id(13l).build();
+		ErrorSource errorSource = ErrorSource.builder().system(system)
+				                                       .workflow(workflow ).build();
+		Event event = Event.builder().errorSource(errorSource )
+				                     .eventType(EventTypeEnum.INITIATED_BY_LOG).build();
+		// creating the expectations in mocks
+		//    for mockedEventService
+		Event savedEvent = Event.builder().identifier("1")
+                                          .id(0l).build();
+		when(mockedEventService.save(event)).thenReturn(savedEvent);
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T23:15:30.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		//    for mockedTaskService		
+		when(mockedTaskService.getTopByWorkflowEntityOrderByOrderAsc(any(Workflow.class))).thenReturn(null);
+		
+		// call the method to be tested
+		instance.startIt(event);
+		
+		// check & verify
+		ArgumentCaptor<Workflow> captorWorkflow = ArgumentCaptor.forClass(Workflow.class);
+		verify(mockedTaskService,times(1)).getTopByWorkflowEntityOrderByOrderAsc(captorWorkflow.capture());
+		assertEquals(workflow.getId(), captorWorkflow.getValue().getId());
+		
+		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
+		verify(mockedEventService,times(1)).save(captorEvent.capture());
+		assertEquals(false, captorEvent.getValue().getSuccessful());
+	}
+
+	
+	// successful start
+	//  - NOT in the maintenance window
+	@Test
+	public void testStartIt_successful_notInMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionWorkflowException {
+		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
+						"{ \"Sun\": [\"14:00-04:00\"]," +
+						"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
+						"  \"Tue\": [\"23:00-04:00\"]," +
+						"  \"Wed\": [\"23:00-04:00\"]," +
+						"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
+						"  \"Fri\": [\"23:00-04:00\"]," +
+						"  \"Sat\": [\"20:00-04:00\"] }",		
+						mockedClock);
+		Systm system = Systm.builder().maintenanceWindow(maintenanceWindow).build();
+		Workflow workflow = Workflow.builder().id(13l).build();
+		ErrorSource errorSource = ErrorSource.builder().system(system)
+				                                       .workflow(workflow ).build();
+		Event event = Event.builder().errorSource(errorSource )
+				                     .eventType(EventTypeEnum.INITIATED_BY_LOG).build();
+		// creating the expectations in mocks
+		//    for mockedEventService
+		Event savedEvent = Event.builder().identifier("1")
+                                          .id(0l).build();
+		when(mockedEventService.save(event)).thenReturn(savedEvent);
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T16:15:30.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		//    for mockedScheduledTaskService
+		ScheduledTask storedScheduledTask = ScheduledTask.builder().build();
+		when(mockedScheduledTaskService.save(any(ScheduledTask.class))).thenReturn(storedScheduledTask);
+		//    for mockedScheduler
+		doNothing().when(mockedScheduler).schedule(storedScheduledTask);
+		
+		// call the method to be tested
+		instance.startIt(event);
+		
+		// check & verify
+		verify(mockedEventService,times(1)).save(any(Event.class));
+
+		ArgumentCaptor<ScheduledTask> captorScheduledTask = ArgumentCaptor.forClass(ScheduledTask.class);
+		verify(mockedScheduledTaskService, times(1)).save(captorScheduledTask.capture());
+		assertEquals(2017, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.YEAR));
+		assertEquals(0, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.MONTH));
+		assertEquals(27, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.DAY_OF_MONTH));
+		assertEquals(23, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.HOUR_OF_DAY));
+		assertEquals(0, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.MINUTE));
+		assertEquals(0, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.SECOND));
+		assertFalse(captorScheduledTask.getValue().getIsStarted());
+		assertEquals(savedEvent, captorScheduledTask.getValue().getEvent());
+		
+		verify(mockedScheduler, times(1)).schedule(storedScheduledTask);
+	}
+
+	
+	@Configuration
     @Import(DefaultWorkflowMachineService.class)
     static class Config {
     }

@@ -67,7 +67,7 @@ public class ExecutorWorkerTest {
 		// calling the method to be tested
 		instance.execute();
 		
-		// checking it
+		// checking & verifying
 		Mockito.verify(mockedRestClient, Mockito.times(1)).getCommands();
 		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult(eventLifeId, true, "output");
 		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute(commandText, outputPattern);

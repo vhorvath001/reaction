@@ -2,16 +2,35 @@ package org.reaction.common.domain;
 
 import static org.junit.Assert.assertEquals;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Calendar;
 
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+import static org.junit.Assert.*;
 
+import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
+
+//@RunWith(SpringJUnit4ClassRunner.class)
 public class MaintenanceWindowTest {
 
 	private MaintenanceWindow instance;
+	private Clock mockedClock;
+	
+	
+	@Before
+	public void setUp() {
+		mockedClock = mock(Clock.class);
+	}
+	
 	
 	@Test
 	public void testConstructor_successful() {
@@ -23,7 +42,7 @@ public class MaintenanceWindowTest {
 				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json, mockedClock);
 	}
 
 	@Test
@@ -37,7 +56,7 @@ public class MaintenanceWindowTest {
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";
 		try {
-			instance = new MaintenanceWindow(json);
+			instance = new MaintenanceWindow(json, mockedClock);
 			fail("ReactionRuntimeException should have been thrown!");
 		} catch(ReactionRuntimeException e) {
 			assertEquals("The value in the maintenanceWindow column is not a valid JSON!", e.getMessage());
@@ -55,8 +74,13 @@ public class MaintenanceWindowTest {
 				"  \"Wed\": [\"23:00-04:00\"]," +
 				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
 				"  \"Fri\": [\"23:00-04:00\"]," +
-				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+				"  \"Sat\": [\"20:00-04:00\"] }";
+		instance = new MaintenanceWindow(json, mockedClock);
+		
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-25T23:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow();
@@ -77,8 +101,13 @@ public class MaintenanceWindowTest {
 				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json, mockedClock);
 
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T01:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow();
 		
@@ -94,8 +123,13 @@ public class MaintenanceWindowTest {
 				"{ \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
 				"  \"Tue\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json, mockedClock);
 
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-30T23:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow();
 		
@@ -111,8 +145,13 @@ public class MaintenanceWindowTest {
 				"{ \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
 				"  \"Tue\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json, mockedClock);
 
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow();
 		
@@ -128,8 +167,13 @@ public class MaintenanceWindowTest {
 				"{ \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
 				"  \"Tue\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json, mockedClock);
 
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T03:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow();
 		
@@ -149,8 +193,13 @@ public class MaintenanceWindowTest {
 				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json, mockedClock);
 
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-25T23:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow();
 		
@@ -170,7 +219,12 @@ public class MaintenanceWindowTest {
 				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T15:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 
 		// call the method to be tested
 		try {
@@ -193,18 +247,23 @@ public class MaintenanceWindowTest {
 				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json, mockedClock);
 
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T22:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
 		// call the method to be tested
 		Calendar next = instance.nextInMaintenanceWindow();
 		
 		// check
-		// Monday 23:00
+		// Monday 01:30
 		assertEquals(2017, next.get(Calendar.YEAR));
 		assertEquals(0, next.get(Calendar.MONTH));
-		assertEquals(29, next.get(Calendar.DAY_OF_MONTH));
-		assertEquals(23, next.get(Calendar.HOUR));
-		assertEquals(0, next.get(Calendar.MINUTE));
+		assertEquals(30, next.get(Calendar.DAY_OF_MONTH));
+		assertEquals(1, next.get(Calendar.HOUR));
+		assertEquals(30, next.get(Calendar.MINUTE));
 		assertEquals(0, next.get(Calendar.SECOND));
 		assertEquals(0, next.get(Calendar.MILLISECOND));
 	}
@@ -221,8 +280,13 @@ public class MaintenanceWindowTest {
 				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
-		instance = new MaintenanceWindow(json);
+		instance = new MaintenanceWindow(json,mockedClock);
 
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-30T01:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
 		// call the method to be tested
 		Calendar next = instance.nextInMaintenanceWindow();
 		
