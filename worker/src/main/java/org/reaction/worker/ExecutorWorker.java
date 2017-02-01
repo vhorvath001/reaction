@@ -8,7 +8,6 @@ import java.util.Map;
 
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.execution.OSCommanExecutor;
-import org.reaction.worker.log.LogReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

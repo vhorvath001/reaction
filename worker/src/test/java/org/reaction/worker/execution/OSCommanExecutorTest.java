@@ -23,7 +23,6 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 public class OSCommanExecutorTest {
 
 	
-	  
 	@Autowired
 	private ApplicationContext applicationContext;
 
@@ -68,8 +67,16 @@ public class OSCommanExecutorTest {
 		// calling the method to be tested
 		instance.execute(commandText, outputPattern);
 
+		// checking & verifying
+		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd, env);
+		Mockito.verify(mockedProcess, Mockito.times(1)).waitFor();
+		Mockito.verify(mockedProcess, Mockito.times(1)).exitValue();
+		Mockito.verify(mockedProcess, Mockito.times(1)).getInputStream();
+		Mockito.verify(mockedProcess, Mockito.times(1)).getErrorStream();
+
 		assertEquals("ITISWHAT I NEED", instance.getOutput());
 		assertTrue(instance.isSuccessful());
+		Mockito.verifyNoMoreInteractions(mockedRuntime, mockedProcess);
 	}
 	
 	
@@ -92,9 +99,17 @@ public class OSCommanExecutorTest {
 		
 		// calling the method to be tested
 		instance.execute(commandText, outputPattern);
+		
+		// checking & verifying
+		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd, env);
+		Mockito.verify(mockedProcess, Mockito.times(1)).waitFor();
+		Mockito.verify(mockedProcess, Mockito.times(1)).exitValue();
+		Mockito.verify(mockedProcess, Mockito.times(1)).getInputStream();
+		Mockito.verify(mockedProcess, Mockito.times(1)).getErrorStream();
 
 		assertEquals("almafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++", instance.getOutput());
 		assertTrue(instance.isSuccessful());
+		Mockito.verifyNoMoreInteractions(mockedRuntime, mockedProcess);
 	}
 
 	
@@ -118,8 +133,15 @@ public class OSCommanExecutorTest {
 		// calling the method to be tested
 		instance.execute(commandText, outputPattern);
 
+		// checking & verifying
+		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd, env);
+		Mockito.verify(mockedProcess, Mockito.times(1)).waitFor();
+		Mockito.verify(mockedProcess, Mockito.times(1)).getInputStream();
+		Mockito.verify(mockedProcess, Mockito.times(1)).getErrorStream();
+		
 		assertEquals(error, instance.getOutput());
 		assertFalse(instance.isSuccessful());
+		Mockito.verifyNoMoreInteractions(mockedRuntime, mockedProcess);
 	}
 
 	

@@ -1,10 +1,10 @@
 package org.reaction.worker;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 
 import org.junit.After;
@@ -91,6 +91,7 @@ public class ReaderWorkerTest {
 		Mockito.verify(mockedThreadManager, Mockito.times(2)).startNewThread( Mockito.any(Thread.class) );
 		assertEquals(systms.get(0).getLogPath(), storage.getObservedSystems().get(0l).getLogPath());
 		assertEquals(systms.get(1).getLogPath(), storage.getObservedSystems().get(1l).getLogPath());
+		Mockito.verifyNoMoreInteractions(mockedLogReader, mockedRestClient, mockedThreadManager);
 	}
 	
 	
@@ -175,6 +176,7 @@ public class ReaderWorkerTest {
 		// checking & verifying
 		Mockito.verify(mockedRestClient, Mockito.times(2)).getSystms();
 		Mockito.verify(mockedLogReader, Mockito.times(5)).setSystm( Mockito.any(Systm.class) );
+		Mockito.verify(mockedLogReader, Mockito.times(2)).stop();
 		Mockito.verify(mockedThreadManager, Mockito.times(5)).startNewThread( Mockito.any(Thread.class) );
 		assertEquals(3, storage.getObservedSystems().size());
 		// the new system is inserted
@@ -185,6 +187,7 @@ public class ReaderWorkerTest {
 		assertEquals("/local/weblogic/domain/server1/log/soa2.log", storage.getObservedSystems().get(2l).getLogPath());
 		// the old one is removed
 		assertNull(storage.getObservedSystems().get(0l));
+		Mockito.verifyNoMoreInteractions(mockedLogReader, mockedRestClient, mockedThreadManager);
 	}
 	
 	

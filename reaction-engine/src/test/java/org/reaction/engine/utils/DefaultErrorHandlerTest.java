@@ -3,6 +3,7 @@ package org.reaction.engine.utils;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.PrintWriter;
@@ -64,6 +65,8 @@ public class DefaultErrorHandlerTest {
 		StringWriter sw = new StringWriter();
 		t.printStackTrace(new PrintWriter(sw));
 		assertEquals(sw.toString(), captorEventLife.getValue().getErrorMessage());
+		
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService);
 	}
 	
 	

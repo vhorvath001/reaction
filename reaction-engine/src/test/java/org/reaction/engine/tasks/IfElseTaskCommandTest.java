@@ -2,7 +2,6 @@ package org.reaction.engine.tasks;
 
 import static org.mockito.Matchers.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.when;
 import static org.junit.Assert.*;
 
 import java.nio.channels.AsynchronousServerSocketChannel;
@@ -49,8 +48,6 @@ public class IfElseTaskCommandTest {
 	private TaskService mockedTaskService;
 	@MockBean
 	private EventService mockedEventService;
-//	@MockBean
-//	private ExternalTaskCommand mockedFirstCommandInIf;
 	@MockBean
 	private ExternalTaskCommand mockedNextCommand;
 
@@ -116,6 +113,8 @@ public class IfElseTaskCommandTest {
 		verify(mockedTaskService, times(1)).getCommandById(1123l);
 
 		verify(mockedNextCommand, times(1)).execute(savedNewEventLife);
+		
+		verifyNoMoreInteractions(mockedCommandsToBeExecutedService, mockedEventLifeService, mockedTaskService, mockedEventService);
 	}
 	
 	
@@ -180,6 +179,8 @@ public class IfElseTaskCommandTest {
 		verify(mockedTaskService, times(1)).getCommandById(1123l);
 
 		verify(mockedNextCommand, times(1)).execute(savedNewEventLife);
+		
+		verifyNoMoreInteractions(mockedCommandsToBeExecutedService, mockedEventLifeService, mockedTaskService, mockedEventService);
 	}
 
 	
@@ -215,6 +216,10 @@ public class IfElseTaskCommandTest {
 		} catch(ReactionRuntimeException e) {
 			assertEquals("The output value (type: java.lang.Double) and the 'if' value (value: RicFlair) don't have the same type!", e.getMessage());
 		}
+		
+		// check & verify
+		verify(mockedEventLifeService, times(1)).getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
+		verifyNoMoreInteractions(mockedCommandsToBeExecutedService, mockedEventLifeService, mockedTaskService, mockedEventService);
 	}
 
 	

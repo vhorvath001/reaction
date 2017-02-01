@@ -85,44 +85,44 @@ public class OSCommanExecutor {
 	}
 
 
-	public static void main(String[] args) throws Exception {
-//		Process proc = Runtime.getRuntime().exec("cmd /c dir -p");
+//	public static void main(String[] args) throws Exception {
+////		Process proc = Runtime.getRuntime().exec("cmd /c dir -p");
+////		System.out.println(proc.waitFor());
+////		System.out.println(proc.exitValue());
+////		System.out.println(proc.getOutputStream());
+////		
+////		String line;
+////		BufferedReader input = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+////		while ((line = input.readLine()) != null) {
+////			System.out.println(line);
+////		}
+////		input.close();
+//		
+//		
+//		String command = "ls -l /local";
+//		Runtime rt = Runtime.getRuntime();
+//		Process proc = rt.exec(command);
+//
 //		System.out.println(proc.waitFor());
 //		System.out.println(proc.exitValue());
-//		System.out.println(proc.getOutputStream());
 //		
-//		String line;
-//		BufferedReader input = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-//		while ((line = input.readLine()) != null) {
-//			System.out.println(line);
+//		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+//		BufferedReader stdError = new BufferedReader(new InputStreamReader(proc.getErrorStream()));
+//
+//		// read the output from the command
+//		System.out.println("Here is the standard output of the command:\n");
+//		String s = null;
+//		while ((s = stdInput.readLine()) != null) {
+//		    System.out.println(s);
 //		}
-//		input.close();
-		
-		
-		String command = "ls -l /local";
-		Runtime rt = Runtime.getRuntime();
-		Process proc = rt.exec(command);
-
-		System.out.println(proc.waitFor());
-		System.out.println(proc.exitValue());
-		
-		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-		BufferedReader stdError = new BufferedReader(new InputStreamReader(proc.getErrorStream()));
-
-		// read the output from the command
-		System.out.println("Here is the standard output of the command:\n");
-		String s = null;
-		while ((s = stdInput.readLine()) != null) {
-		    System.out.println(s);
-		}
-
-		// read any errors from the attempted command
-		System.out.println("Here is the standard error of the command (if any):\n");
-		while ((s = stdError.readLine()) != null) {
-		    System.out.println(s);
-		}
-		
-	}
+//
+//		// read any errors from the attempted command
+//		System.out.println("Here is the standard error of the command (if any):\n");
+//		while ((s = stdError.readLine()) != null) {
+//		    System.out.println(s);
+//		}
+//		
+//	}
 
 
     private static boolean isWindows() {

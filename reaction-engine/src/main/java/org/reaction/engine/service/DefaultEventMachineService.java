@@ -93,11 +93,10 @@ public class DefaultEventMachineService implements EventMachineService {
 					// the workflow needs only one event to start
 					if (isOneEventNeeded(event)) {
 						LOGGER.trace("The workflow needs only one event to start");
-						// the same workflow hasn't been started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions > current time)
-						if (hasSameWorkflowNotStarted(event, latestFinishedEvent)) {
-							LOGGER.trace("The same workflow hasn't been started recently.");
+						// the same workflow isn't started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions < current time)
+						if (isSameWorkflowNotStarted(event, latestFinishedEvent)) {
+							LOGGER.trace("The same workflow isn't started recently.");
 							//start it
-							//workflowMachineService.startIt(event, errorSource);
 							return Status.START_SINGLE;
 						}
 						else {
@@ -200,16 +199,17 @@ public class DefaultEventMachineService implements EventMachineService {
 
 	
 	// the same workflow hasn't been started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions > current time)
-	private boolean hasSameWorkflowNotStarted(Event event, Event latestEvent) {
-		if (latestEvent == null) {
+	private boolean isSameWorkflowNotStarted(Event event, Event latestFinishedEvent) {
+		if (latestFinishedEvent == null) {
 			LOGGER.trace("There isn't latest event yet.");
 			return true;
-		} else if (latestEvent.getEndDate() == null) {
+		} else if (latestFinishedEvent.getEndDate() == null) {
 			LOGGER.trace("The endDate of the same succesful workflow is null.");
 			return true;
 		} else {
-			boolean b = latestEvent.getEndDate().getTimeInMillis() + (event.getErrorSource().getWorkflow().getTimeBetweenExecutions() * 1000) > Calendar.getInstance().getTimeInMillis();
-			LOGGER.trace("The endDate of the same succesful workflow is {} and the value of the hasSameWorkflowNotStarted is {}.", Constants.getDateFormat().format(latestEvent.getEndDate().getTime()), b);
+			int timeBetweenExecutions = event.getErrorSource().getWorkflow().getTimeBetweenExecutions() == null ? 0 : event.getErrorSource().getWorkflow().getTimeBetweenExecutions(); 
+			boolean b = latestFinishedEvent.getEndDate().getTimeInMillis() + (timeBetweenExecutions * 1000) < Calendar.getInstance().getTimeInMillis();
+			LOGGER.trace("The endDate of the same succesful workflow is {}, the time needed between executions is {} sec and the value of the isSameWorkflowNotStarted is {}.", Constants.getDateFormat().format(latestFinishedEvent.getEndDate().getTime()), timeBetweenExecutions, b);
 			return b;
 		}
 	}

@@ -43,6 +43,7 @@ public class MaintenanceWindowTest {
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }";		
 		instance = new MaintenanceWindow(json, mockedClock);
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 	@Test
@@ -61,6 +62,7 @@ public class MaintenanceWindowTest {
 		} catch(ReactionRuntimeException e) {
 			assertEquals("The value in the maintenanceWindow column is not a valid JSON!", e.getMessage());
 		}
+		verifyNoMoreInteractions(mockedClock);
 	}
 	
 	
@@ -87,6 +89,9 @@ public class MaintenanceWindowTest {
 		
 		// check
 		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();		
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 
@@ -113,6 +118,9 @@ public class MaintenanceWindowTest {
 		
 		// check
 		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 	
@@ -135,6 +143,9 @@ public class MaintenanceWindowTest {
 		
 		// check
 		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 
@@ -157,6 +168,9 @@ public class MaintenanceWindowTest {
 		
 		// check
 		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 
@@ -179,6 +193,9 @@ public class MaintenanceWindowTest {
 		
 		// check
 		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 	
@@ -205,6 +222,9 @@ public class MaintenanceWindowTest {
 		
 		// check
 		assertFalse(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 
@@ -233,6 +253,9 @@ public class MaintenanceWindowTest {
 		} catch(ReactionRuntimeException e) {
 			assertEquals("The value '" + "14:00=04:00" + "' is not a valid time period (01:00-04:00)!", e.getMessage());
 		}
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 	
@@ -266,6 +289,9 @@ public class MaintenanceWindowTest {
 		assertEquals(30, next.get(Calendar.MINUTE));
 		assertEquals(0, next.get(Calendar.SECOND));
 		assertEquals(0, next.get(Calendar.MILLISECOND));
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 
@@ -299,6 +325,9 @@ public class MaintenanceWindowTest {
 		assertEquals(30, next.get(Calendar.MINUTE));
 		assertEquals(0, next.get(Calendar.SECOND));
 		assertEquals(0, next.get(Calendar.MILLISECOND));
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
 	}
 
 }

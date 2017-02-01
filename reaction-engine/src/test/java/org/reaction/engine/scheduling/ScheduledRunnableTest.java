@@ -90,18 +90,22 @@ public class ScheduledRunnableTest {
 		assertEquals(instance.scheduledTask.getEvent().getScheduledEvent(), captorEvent.getValue().getScheduledEvent());
 		
 		verify(mockedWorkflowMachineService, times(1)).startIt(any(Event.class));
+		
+		verifyNoMoreInteractions(mockedEventService, mockedWorkflowMachineService, mockedErrorHandler, mockedScheduledTaskService);
 	}
 
 	
 	@Test
 	public void testRun_successful_alreadyExcuted() throws ReactionWorkflowException {
-		when(mockedScheduledTaskService.isTaskExecuted(instance.scheduledTask)).thenReturn(false);
-		
+		when(mockedScheduledTaskService.isTaskExecuted(instance.scheduledTask)).thenReturn(true);
+
 		// call the method to be tested
 		instance.run();
 		
 		// check & verify
 		verify(mockedScheduledTaskService,times(1)).isTaskExecuted(instance.scheduledTask);
+		
+		verifyNoMoreInteractions(mockedEventService, mockedWorkflowMachineService, mockedErrorHandler, mockedScheduledTaskService);
 	}
 	
 	

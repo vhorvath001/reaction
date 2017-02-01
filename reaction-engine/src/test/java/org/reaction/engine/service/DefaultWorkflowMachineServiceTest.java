@@ -15,6 +15,7 @@ import static org.junit.Assert.*;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Answers;
 import org.mockito.ArgumentCaptor;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.EventTypeEnum;
@@ -120,6 +121,8 @@ public class DefaultWorkflowMachineServiceTest {
 		assertEquals(0, captorEventLife.getValue().getOrder().intValue());
 		
 		verify(mockedCommand, times(1)).execute(captorEventLife.getValue());
+		
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledTaskService, mockedScheduler);
 	}
 	
 	
@@ -165,6 +168,8 @@ public class DefaultWorkflowMachineServiceTest {
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
 		assertEquals(false, captorEvent.getValue().getSuccessful());
+		
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledTaskService, mockedScheduler, mockedCommand);
 	}
 
 	
@@ -219,6 +224,8 @@ public class DefaultWorkflowMachineServiceTest {
 		assertEquals(savedEvent, captorScheduledTask.getValue().getEvent());
 		
 		verify(mockedScheduler, times(1)).schedule(storedScheduledTask);
+		
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledTaskService, mockedScheduler, mockedCommand);
 	}
 
 	

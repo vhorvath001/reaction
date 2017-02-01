@@ -59,6 +59,8 @@ public class ExternalTaskCommandTest {
 		verify(mockedEventLifeService, times(1)).save(eventLife);
 		assertEquals(EventStatusEnum.WAITING_FOR_EXECUTION, eventLife.getEventStatus());
 		assertTrue(eventLife.getHistory().contains("\"eventStatus\":\"STARTED\""));
+		
+		verifyNoMoreInteractions(mockedCommandsToBeExecutedService, mockedEventLifeService, mockedTaskService, mockedEventService);
 	}
 	
 	
