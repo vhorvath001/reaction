@@ -20,7 +20,8 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
                    "FROM EventEntity ee LEFT JOIN ee.errorSourceEntity ese " +
 			       "WHERE ese.workflowEntity = :workflowEntity AND " +
                    "ee.successful = true AND " +
-			       "ee.endDate is not null)")
+			       "ee.endDate is not null) " +
+                   "ORDER BY ee.id")
 	public List<EventEntity> findLatestFinishedEventEntityByWorkflow(@Param("workflowEntity") WorkflowEntity workflowEntity);
 	
 	
@@ -30,7 +31,8 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
                    "(SELECT MAX(ee.firstEventArrived) " +
                    "FROM EventEntity ee LEFT JOIN ee.errorSourceEntity ese " +
                    "WHERE ese.workflowEntity = :workflowEntity AND " +
-                   "ee.firstEventArrived is not null)")
+                   "ee.firstEventArrived is not null) " +
+                   "ORDER BY ee.id")
 	public List<EventEntity> findLatestEventEntityByWorkflow(@Param("workflowEntity") WorkflowEntity workflowEntity);
 
 }

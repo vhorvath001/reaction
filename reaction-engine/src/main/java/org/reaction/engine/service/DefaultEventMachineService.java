@@ -57,7 +57,7 @@ public class DefaultEventMachineService implements EventMachineService {
 		LOGGER.debug("Starting the processEvent method. \n{}", event);
 		
 		try {
-			// get the latest finished event (for START_SINGLE) and latest event (for START_MULTIPLE)
+			// get the latest finished event and latest event
 			Event latestFinishedEvent = eventService.getLatestFinishedEventByWorkflow(event.getErrorSource().getWorkflow());
 			LOGGER.trace("latestFinishedEvent = {}", latestFinishedEvent);
 			Event latestEvent = eventService.getLatestEventByWorkflow(event.getErrorSource().getWorkflow());
@@ -84,7 +84,7 @@ public class DefaultEventMachineService implements EventMachineService {
 	
 
 	private Status getStatus(final Status status, final Event event, final Event latestEvent, final Event latestFinishedEvent) throws ReactionWorkflowException {
-		LOGGER.trace("++++++++++++++++++ {} - {}", status.name(), status.getDescription());
+		LOGGER.debug("++++++++++++++++++ {} - {}", status.name(), status.getDescription());
 
 		switch(status) {
 			// the process has just started
@@ -110,13 +110,23 @@ public class DefaultEventMachineService implements EventMachineService {
 						LOGGER.trace("The workflow needs more events to start");
 						return getStatus(Status.START_MULTIPLE, event, latestEvent, latestFinishedEvent);
 					}
-							
+
 			// **************** case 2 ****************
 			// the workflow needs more events to be started
 			case START_MULTIPLE:
 					// this exception is the n-times one in the given period
 					if (isEventTheNtimes(event, latestEvent)) {
-						return Status.START_MULTIPLE;
+						// the same workflow isn't started recently (the same workflow finished recently + WorkflowEntity.timeBetweenExecutions < current time)
+						if (isSameWorkflowNotStarted(event, latestFinishedEvent)) {
+							LOGGER.trace("The same workflow isn't started recently.");
+							//start it
+							return Status.START_MULTIPLE;
+						}
+						else {
+							// ignore the exception
+							LOGGER.warn("The event will be ignored as the same worklow has been started already!");
+							return Status.END_OF_PROCESSING;
+						}
 					} else {
 						return Status.END_OF_PROCESSING;
 					}
@@ -146,6 +156,7 @@ public class DefaultEventMachineService implements EventMachineService {
 				int multipleEventsCnt = latestEvent.getErrorSource().getWorkflow().getMultipleEventsCnt();
 				LOGGER.debug("The count of the eventLife records (without the current one) is {} and the count needed to start the workflow is {}.", cnt, multipleEventsCnt);
 				if (cnt == multipleEventsCnt - 1) {
+					LOGGER.debug("The current one is the n-th event so the workflow has to start.");
 					// inserting an EventLife record with WAITING_FOR_OTHERS status
 					saveEventLife(latestEvent);
 					return true;
@@ -153,7 +164,6 @@ public class DefaultEventMachineService implements EventMachineService {
 					LOGGER.debug("The latest stored Event has all the necessary EventLife records to start the workflow (likely it has started already) so new Event and EventLife (with WAITING_FOR_OTHERS status) records have to be stored.");
 					// creating a new Event + EventLife record with WAITING_FOR_OTHERS status
 					Event savedEvent = saveEvent(event);
-					//saveEventLife(savedEvent , 0);
 					saveEventLife(savedEvent);
 					return false;
 				} else {
