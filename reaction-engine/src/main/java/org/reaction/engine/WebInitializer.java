@@ -1,16 +1,21 @@
 package org.reaction.engine;
 
+import java.util.concurrent.TimeUnit;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.context.embedded.EmbeddedServletContainerFactory;
+import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
 import org.springframework.boot.web.support.SpringBootServletInitializer;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportResource;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.WebApplicationInitializer;
 
 
-//@EnableWebMvc
 @Configuration
 @ComponentScan(basePackages = {"org.reaction.engine.collector.controller", 
 		                       "org.reaction.engine.persistence.service",
@@ -29,4 +34,10 @@ public class WebInitializer extends SpringBootServletInitializer implements WebA
 		SpringApplication.run(WebInitializer.class, args);
 	}
 
+	
+	@Bean
+    public EmbeddedServletContainerFactory servletContainer() {
+        TomcatEmbeddedServletContainerFactory factory = new TomcatEmbeddedServletContainerFactory();
+        return factory;
+    }
 }
