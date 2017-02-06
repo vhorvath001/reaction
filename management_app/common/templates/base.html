@@ -1,36 +1,65 @@
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
 	{% load static %}
 	<link rel="stylesheet" href="{% static 'management_app.css' %}">
+
+    <!-- Bootstrap -->
+    <link href="{% static 'bootstrap-3.3.7-dist/css/bootstrap.min.css' %}" rel="stylesheet">
 
 	<title>{% block title %}{% endblock %}</title>
 </head>
 
 <body>
+    <script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+    <script src="{% static 'bootstrap-3.3.7-dist/js/bootstrap.min.js' %}"></script>
 
+	<!-- --------------------------- HEADER --------------------------- -->
+ 	<nav class="navbar navbar-inverse navbar-fixed-top">
+		<div class="container-fluid">
+			<div class="navbar-header">
+				<a class="navbar-brand" href="#">Reaction Engine Administration</a>
+    		</div>
+    		<ul class="nav navbar-nav">
+      			<li><a href="#">Monitoring</a></li>
+      			<li class="dropdown">
+        			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Administration
+        				<span class="caret"></span>
+					</a>
+        			<ul class="dropdown-menu">
+          				<li><a href="{% url 'admin_system_list' %}">System administration</a></li>
+          				<li><a href="{% url 'admin_errorsource_list' %}">Error source administration</a></li>
+          				<li><a href="{% url 'admin_workflow_list' %}">Workflow administration</a></li>
+        			</ul>
+      			</li>
+      			<li><a href="#">Scheduled events</a></li>
+    		</ul>
+  		</div>
+	</nav>
 
-	<div class="header">
-		reaction Management Application
-		<nav>
-			<a href="{% url 'admin_system_list' %}">System admin</a>
-			<a href="{% url 'admin_errorsource_list' %}">Error source admin</a>
-			<a href="{% url 'admin_workflow_list' %}">Workflow admin</a>
-			<a href="">Scheduled esvent admin</a>
-		</nav>
-	</div>
-	<hr class="separator_header_content"/>
-
-	<div class="content">
+	<!-- --------------------------- CONTENT --------------------------- -->
+	<div class="container-fluid" style="padding-top:80px;">
 		<div style="position:relative;">
 			<div id="loadingDiv" style="display:none; text-align: center;vertical-align: middle;line-height: 90px;">
 				<h4>Please wait...</h4>
 			</div>
 			{% block content %}{% endblock %}
 		</div>
-
-		<div class="footer">footer</div>
 	</div>
+
+	<!-- --------------------------- FOOTER --------------------------- -->
+	<footer class="footer">
+		<div class="container-fluid">
+			<div class="row">
+ 				<div class="col-md-6">User:</div>
+  				<div class="col-md-offset-4 col-md-2">Last refresh: {% now "jS F Y H:i:s" %}</div>
+			</div>
+		</div>
+	</footer>
 
 </body>
 

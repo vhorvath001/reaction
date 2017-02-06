@@ -1,39 +1,41 @@
-body,html {
-    margin: 0;
-    //font-family: "Comic Sans MS", cursive, sans-serif;
-    font-family: sans-serif;
+/* Sticky footer styles
+-------------------------------------------------- */
+html {
+    position: relative;
+    min-height: 100%;
 }
-
-.header {
-    height: 100px;
-    background-color: #AAAAAA;
+body {
+    /* Margin bottom by footer height */
+    margin-bottom: 60px;
 }
-
-.separator_header_content {
-    position: absolute;
-    top: 100px;
-    left: 0px;
-    border-width: 3px;
-    border-top: 3px solid #ccc;
-    width: 100%;
-    -webkit-margin-before: 0em;
-    -webkit-margin-after: 0em;
-    margin: 0;
-}
-
-.content {
-    position:absolute;
-    top: 105px;
-    left:0px;
-    right:0px;
-    bottom:0px;
-    overflow-y:auto;
-}
-
 .footer {
-    height: 80px;
-    background-color: #DDDDDD;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    /* Set the fixed height of the footer here */
+    height: 60px;
+    background-color: #f5f5f5;
 }
+
+
+/* Custom page CSS
+-------------------------------------------------- */
+/* Not required for template or sticky footer method. */
+
+body > .container {
+    padding: 60px 15px 0;
+}
+.container .text-muted {
+    margin: 20px 0;
+}
+
+.footer > .container {
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+
+
 
 .data_table {
     border-collapse: collapse;
@@ -66,8 +68,8 @@ body,html {
     margin: 2;
 }
 
-.path_at_systm {
-    margin: 20px auto;
+.path_at_system {
+    margin: 20px auto 0px;
     width: 400px;
 }
 
