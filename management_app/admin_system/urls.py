@@ -1,5 +1,4 @@
 from django.conf.urls import url
-from django.contrib.messages.api import success
 
 from . import views
 

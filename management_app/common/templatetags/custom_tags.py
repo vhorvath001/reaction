@@ -34,3 +34,13 @@ def url_replace(context, **kwargs):
 @register.filter()
 def nbsp(value):
     return mark_safe("&nbsp;".join(value.split(' ')))
+
+
+@register.simple_tag(takes_context=True)
+def table_header_sort_icon(context, header):
+    if context.request.GET.get('order') == header:
+        return '<span class="glyphicon glyphicon-triangle-bottom"></span>'
+    elif context.request.GET.get('order') == '-'+header:
+        return '<span class="glyphicon glyphicon-triangle-top"></span>'
+    else:
+        return ''

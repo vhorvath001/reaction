@@ -6,6 +6,7 @@ from .models import Systm
 from .serializers import SystemSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from .forms import SystemForm
 import logging
 
 
@@ -75,7 +76,7 @@ class SystemList(ListView):
 class SystemUpdateCreateView:
     logger.debug('SystemUpdateCreateView is called - %s' % __name__)
     model = Systm
-    fields = ['name', 'host', 'log_path', 'log_header_pattern', 'description', 'type', 'log_level', 'maintenance_window', 'parent']
+    form_class = SystemForm
     template_name = 'admin_system/form.html'
 
     def get_success_url(self):

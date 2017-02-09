@@ -4,10 +4,16 @@ html {
     position: relative;
     min-height: 100%;
 }
+
 body {
     /* Margin bottom by footer height */
     margin-bottom: 60px;
 }
+
+a {
+	cursor:pointer;
+}
+
 .footer {
     position: absolute;
     bottom: 0;
@@ -35,48 +41,46 @@ body > .container {
 }
 
 
-
-
+/* Data table CSS
+-------------------------------------------------- */
 .data_table {
     border-collapse: collapse;
     margin: 30px auto;
+    width: 100%;
 }
 
 .data_table td {
     border-spacing: 0px;
     padding: 5px;
+    border-bottom: 1px solid #ddd;
+}
+
+.data_table th {
+    text-align: center;
+    padding: 3px;
+}
+
+.data_table th a {
+    color: white;
+}
+
+.data_table_header {
+    background-color: #808080;
+    padding: 2px;
+    border: 1px solid #ddd;
 }
 
 .data_table_even_line {
-    background-color: #f2f2f2;
+    background-color: #f5f5f5
 }
 
 .data_table_event_odd {
     background-color: white;
 }
 
-.model_form th {
-    -webkit-margin-before: 2px;
-    -webkit-margin-after: 0px;
-    margin: 2;
-    text-align: left;
-}
 
-.model_form td {
-    -webkit-margin-before: 2px;
-    -webkit-margin-after: 0px;
-    margin: 2;
-}
-
-.path_at_system {
-    margin: 20px auto 0px;
-    width: 400px;
-}
-
-
-a {
-	cursor:pointer;
-}
+/* System tree CSS
+-------------------------------------------------- */
 .tree ul {
     list-style: none outside none;
 }
@@ -145,6 +149,16 @@ a {
     width: 1200px !important;
     max-width: 1200px !important;
     overflow:auto !important;
+}
+
+
+/* Others
+-------------------------------------------------- */
+.path_at_system {
+    margin: 20px auto 0px;
+    width: 100%;
+    text-align: center;
+    background-color: #f5f5f5;
 }
 
 #loadingDiv {

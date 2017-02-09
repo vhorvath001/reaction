@@ -168,16 +168,76 @@
          });
 	</script>
 
-	<h1>Please DON'T USER regular expression in the log header pattern as they won't be processed as regular expressions!</h1>
-	<form method="post" class="model_form">
-		{% csrf_token %}
-		<table>
-			{{ form.as_table }}
-		</table>
-		<input type="submit" value="Save"/>
-		<a href="{% url 'admin_system_list' %}" >Cancel</a>
-	</form>
-	<button id="button_open_log_header_pattern">Log header pattern</button>
+
+    <div class="container">
+        <h1>Please DON'T USER regular expression in the log header pattern as they won't be processed as regular expressions!</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Name {% if form.name.field.required %}(*){% endif %}:</label>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Description:</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.host.id_for_label }}">Host:</label>
+                {{ form.host }}
+                {{ form.host.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.log_path.id_for_label }}">Log path:</label>
+                {{ form.log_path }}
+                {{ form.log_path.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label>
+                <div class="row">
+                    <div class="col-md-10">
+                        {{ form.log_header_pattern }}
+                        {{ form.log_header_pattern.errors }}
+                    </div>
+                    <div class="col-md-2">
+                        <button id="button_open_log_header_pattern" type="button">Log header pattern</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="{{ form.type.id_for_label }}">Type {% if form.type.field.required %}(*){% endif %}:</label>
+                        {{ form.type }}
+                        {{ form.type.errors }}
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="{{ form.log_level.id_for_label }}">Log level:</label>
+                        {{ form.log_level }}
+                        {{ form.log_level.errors }}
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.maintenance_window.id_for_label }}">Maintenance window:</label>
+                {{ form.maintenance_window }}
+                {{ form.maintenance_window.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.parent.id_for_label }}">Parent system:</label>
+                {{ form.parent }}
+                {{ form.parent.errors }}
+            </div>
+
+            <input type="submit" value="Save"/>
+            <a href="{% url 'admin_system_list' %}" >Cancel</a>
+        </form>
+    </div>
 
 
     <!-- the div element for displaying the dialog to specify the log header patter -->
