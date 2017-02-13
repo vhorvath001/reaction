@@ -6,6 +6,7 @@ from admin_system.models import Systm
 from admin_workflow.models import Workflow
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from .forms import ErrorSourceForm
 import logging
 
 
@@ -51,7 +52,7 @@ class ErrorSourceList(ListView):
 class ErrorSourceUpdateCreateView:
     logger.debug('ErrorSourceUpdateCreateView is called - %s' % __name__)
     model = ErrorSource
-    fields = ['error_name', 'message_pattern', 'activated', 'workflow', 'systm']
+    form_class = ErrorSourceForm
     template_name = 'admin_errorsource/form.html'
 
     def get_success_url(self):
@@ -62,6 +63,7 @@ class ErrorSourceUpdateCreateView:
         context = super(ErrorSourceUpdateCreateView, self).get_context_data(**kwargs)
         context['form'].fields['workflow'].queryset = Workflow.objects.all().order_by('name')
         context['form'].fields['systm'].queryset = Systm.objects.all().order_by('parent', 'name')
+        context['form_operation'] = 'update' if self.__class__.__name__ == 'ErrorSourceUpdate' else 'create'
         return context
 
 

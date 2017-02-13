@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Editing a System{% endblock %}
+{% block title %}{% if form_operation == "update" %}Edit an existing system{% else %}Create a new system{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+    <script src="{% static 'js/system_form.js' %}"></script>
 
 
     <!-- only for hidden the div of the dialog -->
@@ -24,159 +25,15 @@
     </style>
 
 
-    <script>
-        $( function() {
-            // ---------------------- jQuery for configuring the log header pattern dialog ----------------------
-            $("#log_header_pattern_dialog").dialog({
-                autoOpen: false,
-                height: 700,
-                width: 900,
-                modal: true,
-                buttons: {
-                    "Ok": function() {
-                        if ( $("#i_log_header").val()) {
-                            $("#id_log_header_pattern").val( $("#i_log_header").val() );
-                            $("#log_header_pattern_dialog").dialog("close");
-                        } else {
-                            alert("The log header pattern input field cannot be empty!");
-                        }
-                    },
-                    Cancel: function() {
-                        $("#log_header_pattern_dialog").dialog("close");
-                    }
-                }
-            });
-
-            // ---------------------- jQuery for building the log header accordion ----------------------
-            var accordion_log_header_pattern = $("#accordion_log_header_pattern").accordion({
-                heightStyle: "fill",
-                active: 0,
-                event: false
-            });
-            $( "#accordion-resizer" ).resizable({
-                minHeight: 480,
-                minWidth: 830,
-                resize: function() {
-                    $( "#accordion_log_header_pattern" ).accordion( "refresh" );
-                }
-            });
-
-            // ---------------------- jQuery for handling the Next and Reset buttons events ----------------------
-            $("#b_to_sec_accord").on("click", function(e) {
-                var ta = document.getElementById("ta_log");
-                var p = getPositions(ta);
-                if (p.end > p.start && ta.value.substr(p.start, p.end - p.start).indexOf("\n") != -1) {
-                    alert("The selected text mustn't contain line break!");
-                } else {
-                    $("#i_log_header").val( ta.value.substr(p.start, p.end - p.start) );
-                    accordion_log_header_pattern.accordion('option', 'active', 1);
-                }
-            });
-
-            $("#b_to_first_accord").on("click", function(e) {
-                accordion_log_header_pattern.accordion('option', 'active', 0);
-            });
-
-            // ---------------------- jQuery for handling the textarea events ----------------------
-            $("#ta_log").click(function(e) {
-                var ta = document.getElementById("ta_log");
-                var endPos = getPositions(ta).end;
-                var startPos = getStartPosition(ta, endPos);
-                selectTextInTa(ta, startPos, endPos);
-            });
-
-            // get the start and the end positions of the selected text in input field / textarea
-            function getPositions(target) {
-                var p = {start: 0, end:0};
-                p.end = 0;
-                // IE support
-                if (document.selection) {
-                    target.focus();
-                    var bookmark = document.selection.createRange().getBookmark();
-                    var sel = target.createTextRange();
-                    var bfr = sel.duplicate();
-                    sel.moveToBookmark(bookmark);
-                    bfr.setEndPoint("EndToStart", sel);
-                    p.start = bfr.text.length;
-                    p.end = s.start + sel.text.length;
-                }
-                // Firefox (and other) support
-                else if (typeof target.selectionStart == "number" && typeof target.selectionEnd == "number") {
-                    p.start = target.selectionStart;
-                    p.end = target.selectionEnd;
-                }
-                return p;
-            }
-
-            function getStartPosition(ta, endPos) {
-                var wholeTillEnd = ta.value.substr(0, endPos);
-                var lastIndex = wholeTillEnd.lastIndexOf('\n');
-                return lastIndex == -1 ? 0 : lastIndex+1;
-            }
-
-            function selectTextInTa(ta, startPos, endPos) {
-                ta.focus();
-                if (typeof ta.selectionStart != "undefined") {
-                    ta.selectionStart = startPos;
-                    ta.selectionEnd = endPos;
-                } else if (document.selection && document.selection.createRange) {
-                    // IE branch
-                    ta.select();
-                    var range = document.selection.createRange();
-                    range.collapse(true);
-                    range.moveEnd("character", endPos);
-                    range.moveStart("character", startPos);
-                    range.select();
-                }
-            }
-
-            // ---------------------- jQuery for opening the log header dialog ----------------------
-            $("#button_open_log_header_pattern").click(function(e) {
-                // opening the dialog
-                $("#log_header_pattern_dialog").dialog("open");
-            });
-
-            // ---------------------- jQuery for handling the buttons on the 2nd accordion ----------------------
-            $("#b_p_date, #b_p_loglevel, #b_p_component, #b_p_errorcode, #b_p_class, #b_p_unknown").click(function(e) {
-                // modifying the log header pattern input field on the 2nd tab by replacing the value with the pattern (eg. [~LOGLEVEL])
-                var targetId = e.target.id;
-                var i = document.getElementById("i_log_header");
-                var p = getPositions( i );
-                if (p.end > p.start) {
-                    var log_header = $("#i_log_header").val();
-                    $("#i_log_header").val( getLogHeaderPatternType(log_header, p.start, p.end, targetId) );
-                }
-                // disable the button after clicking execpt the UNKNOWN
-                if (targetId != 'b_p_unknown') {
-                    $("#"+targetId).attr("disabled", true);
-                }
-            });
-
-            function getLogHeaderPatternType(log_header_text, start, end, targetId) {
-                if (targetId != 'b_p_date') {
-                    return log_header_text.substr(0, start) + '[~' + targetId.substr(4).toUpperCase() + ']' + log_header_text.substr(end);
-                } else {
-                    if ( !$("#i_date_pattern").val() ) {
-                        alert("The date format textbox cannot be empty!");
-                        return log_header_text;
-                    } else {
-                        // DATE:dd-MMM-yyyy HH:mm:ss
-                        return log_header_text.substr(0, start) + '[~DATE:' + $("#i_date_pattern").val() + ']' + log_header_text.substr(end);
-                    }
-                }
-            }
-         });
-	</script>
-
-
     <div class="container">
-        <h1>Please DON'T USER regular expression in the log header pattern as they won't be processed as regular expressions!</h1>
+        <h2>{% if form_operation == "update" %}Edit an existing system{% else %}Create a new system{% endif %}</h2>
+
         <form method="post">
             {% csrf_token %}
             {{ form.non_field_errors }}
 
             <div class="form-group">
-                <label for="{{ form.name.id_for_label }}">Name {% if form.name.field.required %}(*){% endif %}:</label>
+                <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
                 {{ form.name }}
                 {{ form.name.errors }}
             </div>
@@ -185,10 +42,21 @@
                 {{ form.description }}
                 {{ form.description.errors }}
             </div>
-            <div class="form-group">
-                <label for="{{ form.host.id_for_label }}">Host:</label>
-                {{ form.host }}
-                {{ form.host.errors }}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.host.id_for_label }}">Host:</label>
+                        {{ form.host }}
+                        {{ form.host.errors }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.parent.id_for_label }}">Parent system:</label>
+                        {{ form.parent }}
+                        {{ form.parent.errors }}
+                    </div>
+                </div>
             </div>
             <div class="form-group">
                 <label for="{{ form.log_path.id_for_label }}">Log path:</label>
@@ -196,26 +64,26 @@
                 {{ form.log_path.errors }}
             </div>
             <div class="form-group">
-                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label>
+                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!"></span>
                 <div class="row">
                     <div class="col-md-10">
                         {{ form.log_header_pattern }}
                         {{ form.log_header_pattern.errors }}
                     </div>
                     <div class="col-md-2">
-                        <button id="button_open_log_header_pattern" type="button">Log header pattern</button>
+                        <button id="button_open_log_header_pattern" type="button" class="btn btn-info">Building the pattern</button>
                     </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <div class="form-group">
-                        <label for="{{ form.type.id_for_label }}">Type {% if form.type.field.required %}(*){% endif %}:</label>
+                        <label for="{{ form.type.id_for_label }}">Type :</label> <span class="glyphicon glyphicon-asterisk"></span>
                         {{ form.type }}
                         {{ form.type.errors }}
                     </div>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <div class="form-group">
                         <label for="{{ form.log_level.id_for_label }}">Log level:</label>
                         {{ form.log_level }}
@@ -228,15 +96,12 @@
                 {{ form.maintenance_window }}
                 {{ form.maintenance_window.errors }}
             </div>
-            <div class="form-group">
-                <label for="{{ form.parent.id_for_label }}">Parent system:</label>
-                {{ form.parent }}
-                {{ form.parent.errors }}
-            </div>
 
-            <input type="submit" value="Save"/>
-            <a href="{% url 'admin_system_list' %}" >Cancel</a>
+            <input type="submit" value="Save" class="btn btn-primary"/>
+            <a href="{% url 'admin_system_list' %}" class="btn btn-primary">Cancel</a>
         </form>
+        <!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
+
     </div>
 
 
@@ -246,27 +111,187 @@
         <div id="accordion_log_header_pattern">
             <h3>Select the log header!</h3>
             <div>
-                <textarea id="ta_log"></textarea>
-                <button id="b_to_sec_accord">Next</button>
+                <div class="row">
+                    <div class="col-md-12" style="padding: 15px;">
+                        <b>Please copy&paste the log to the text area, select the log header and click on the 'Next' button!</b>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <textarea id="ta_log" class="log_header_pattern_textarea"></textarea>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-offset-10 col-md-2">
+                        <button id="b_to_sec_accord" type="button" class="btn btn-info">Next</button>
+                    </div>
+                </div>
             </div>
             <h3>Specify the parts of the log header!</h3>
             <div>
-                <input id="i_log_header" style="width: 300px;"/>
-                <table>
+                <input id="i_log_header" style="width: 100%;"/>
+                <table class="log_header_pattern_this_is">
                     <tr>
-                        <td>This is a</td><td> <button id="b_p_date">DATE</button></td>
-                        <td>Date pattern:<input id="i_date_pattern"/></td>
+                        <td>This is a</td><td> <button id="b_p_date" type="button" class="btn btn-success">DATE</button></td>
+                        <td>Date pattern:<span id="icon_question_dateformat" class="glyphicon glyphicon-question-sign" title=""></span> <input id="i_date_pattern" style="width: 370px;"/></td>
                     </tr>
-                    <tr> <td>This is a</td><td> <button id="b_p_loglevel">LOGLEVEL *</button></td> </tr>
-                    <tr> <td>This is a</td><td> <button id="b_p_component">COMPONENT</button></td> </tr>
-                    <tr> <td>This is an</td><td> <button id="b_p_errorcode">ERRORCODE</button></td> </tr>
-                    <tr> <td>This is a</td><td> <button id="b_p_class">CLASS</button></td> </tr>
-                    <tr> <td>This is an</td><td> <button id="b_p_unknown">UNKNOWN</button></td> </tr>
+                    <tr> <td>This is a</td><td> <button id="b_p_loglevel" type="button" class="btn btn-success">LOGLEVEL *</button></td> </tr>
+                    <tr> <td>This is a</td><td> <button id="b_p_component" type="button" class="btn btn-success">COMPONENT</button></td> </tr>
+                    <tr> <td>This is an</td><td> <button id="b_p_errorcode" type="button" class="btn btn-success">ERRORCODE</button></td> </tr>
+                    <tr> <td>This is a</td><td> <button id="b_p_class" type="button" class="btn btn-success">CLASS</button></td> </tr>
+                    <tr> <td>This is an</td><td> <button id="b_p_unknown" type="button" class="btn btn-success">UNKNOWN</button></td> </tr>
                 </table>
-                <button id="b_to_first_accord">Go back</button>
+                <button id="b_to_first_accord" type="button" class="btn btn-info" style="margin-top: 20px;">Reset & Go back</button>
             </div>
         </div>
         </div>
     </div>
+
+
+<!-- the table is for displaying when defining the log header pattern -->
+<div id="t_dateFormat"  style="width: 800px;display:none">
+ <table summary="Chart shows pattern letters, date/time component, presentation, and examples." cellpadding="0" cellspacing="3" border="0">
+     <tbody><tr bgcolor="#ccccff">
+         <th align="left">Letter
+         </th><th align="left">Date or Time Component
+         </th><th align="left">Presentation
+         </th><th align="left">Examples
+     </th></tr><tr>
+         <td><code>G</code>
+         </td><td>Era designator
+         </td><td><a href="#text">Text</a>
+         </td><td><code>AD</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>y</code>
+         </td><td>Year
+         </td><td><a href="#year">Year</a>
+         </td><td><code>1996</code>; <code>96</code>
+     </td></tr><tr>
+         <td><code>M</code>
+         </td><td>Month in year
+         </td><td><a href="#month">Month</a>
+         </td><td><code>July</code>; <code>Jul</code>; <code>07</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>w</code>
+         </td><td>Week in year
+         </td><td><a href="#number">Number</a>
+         </td><td><code>27</code>
+     </td></tr><tr>
+         <td><code>W</code>
+         </td><td>Week in month
+         </td><td><a href="#number">Number</a>
+         </td><td><code>2</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>D</code>
+         </td><td>Day in year
+         </td><td><a href="#number">Number</a>
+         </td><td><code>189</code>
+     </td></tr><tr>
+         <td><code>d</code>
+         </td><td>Day in month
+         </td><td><a href="#number">Number</a>
+         </td><td><code>10</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>F</code>
+         </td><td>Day of week in month
+         </td><td><a href="#number">Number</a>
+         </td><td><code>2</code>
+     </td></tr><tr>
+         <td><code>E</code>
+         </td><td>Day in week
+         </td><td><a href="#text">Text</a>
+         </td><td><code>Tuesday</code>; <code>Tue</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>a</code>
+         </td><td>Am/pm marker
+         </td><td><a href="#text">Text</a>
+         </td><td><code>PM</code>
+     </td></tr><tr>
+         <td><code>H</code>
+         </td><td>Hour in day (0-23)
+         </td><td><a href="#number">Number</a>
+         </td><td><code>0</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>k</code>
+         </td><td>Hour in day (1-24)
+         </td><td><a href="#number">Number</a>
+         </td><td><code>24</code>
+     </td></tr><tr>
+         <td><code>K</code>
+         </td><td>Hour in am/pm (0-11)
+         </td><td><a href="#number">Number</a>
+         </td><td><code>0</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>h</code>
+         </td><td>Hour in am/pm (1-12)
+         </td><td><a href="#number">Number</a>
+         </td><td><code>12</code>
+     </td></tr><tr>
+         <td><code>m</code>
+         </td><td>Minute in hour
+         </td><td><a href="#number">Number</a>
+         </td><td><code>30</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>s</code>
+         </td><td>Second in minute
+         </td><td><a href="#number">Number</a>
+         </td><td><code>55</code>
+     </td></tr><tr>
+         <td><code>S</code>
+         </td><td>Millisecond
+         </td><td><a href="#number">Number</a>
+         </td><td><code>978</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>z</code>
+         </td><td>Time zone
+         </td><td><a href="#timezone">General time zone</a>
+         </td><td><code>Pacific Standard Time</code>; <code>PST</code>; <code>GMT-08:00</code>
+     </td></tr><tr>
+         <td><code>Z</code>
+         </td><td>Time zone
+         </td><td><a href="#rfc822timezone">RFC 822 time zone</a>
+         </td><td><code>-0800</code>
+ </td></tr></tbody></table>
+<h3>Examples</h3>
+
+ <table summary="Examples of date and time patterns interpreted in the U.S. locale" cellpadding="0" cellspacing="3" border="0">
+     <tbody><tr bgcolor="#ccccff">
+         <th align="left">Date and Time Pattern
+         </th><th align="left">Result
+     </th></tr><tr>
+         <td><code>"yyyy.MM.dd G 'at' HH:mm:ss z"</code>
+         </td><td><code>2001.07.04 AD at 12:08:56 PDT</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>"EEE, MMM d, ''yy"</code>
+         </td><td><code>Wed, Jul 4, '01</code>
+     </td></tr><tr>
+         <td><code>"h:mm a"</code>
+         </td><td><code>12:08 PM</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>"hh 'o''clock' a, zzzz"</code>
+         </td><td><code>12 o'clock PM, Pacific Daylight Time</code>
+     </td></tr><tr>
+         <td><code>"K:mm a, z"</code>
+         </td><td><code>0:08 PM, PDT</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>"yyyyy.MMMMM.dd GGG hh:mm aaa"</code>
+         </td><td><code>02001.July.04 AD 12:08 PM</code>
+     </td></tr><tr>
+         <td><code>"EEE, d MMM yyyy HH:mm:ss Z"</code>
+         </td><td><code>Wed, 4 Jul 2001 12:08:56 -0700</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>"yyMMddHHmmssZ"</code>
+         </td><td><code>010704120856-0700</code>
+     </td></tr><tr>
+         <td><code>"yyyy-MM-dd'T'HH:mm:ss.SSSZ"</code>
+         </td><td><code>2001-07-04T12:08:56.235-0700</code>
+     </td></tr><tr bgcolor="#eeeeff">
+         <td><code>"yyyy-MM-dd'T'HH:mm:ss.SSSXXX"</code>
+         </td><td><code>2001-07-04T12:08:56.235-07:00</code>
+     </td></tr><tr>
+         <td><code>"YYYY-'W'ww-u"</code>
+         </td><td><code>2001-W27-3</code>
+ </td></tr></tbody></table>
+ </div>
 
 {% endblock %}

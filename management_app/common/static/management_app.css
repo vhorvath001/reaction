@@ -176,3 +176,14 @@ body > .container {
     color: red;
     font-weight: bold;
 }
+
+.log_header_pattern_textarea {
+    width: 100%;
+    margin-bottom: 10px;
+    height: 350px;
+}
+
+.log_header_pattern_this_is tr td {
+    padding-top: 15px;
+    padding-left: 5px;
+}

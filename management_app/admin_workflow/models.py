@@ -14,6 +14,9 @@ class Workflow(ParentModel):
 	multiple_events_timefr = models.IntegerField(blank = True, null = True)
 	class Meta:
 		db_table = 'WORKFLOW'
+	def __str__(self):
+		return "{0}".format(self.name)
+
 
 
 # ################################## ScheduledEvent ##################################

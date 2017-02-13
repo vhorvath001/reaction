@@ -1,18 +1,64 @@
 {% extends "base.html" %}
 
-{% block title %}Editing an Error source{% endblock %}
+{% block title %}{% if form_operation == "update" %}Edit an existing error source{% else %}Create a new error source{% endif %}{% endblock %}
 
 {% block content %}
 
     {% load staticfiles %}
 
-	<form method="post" class="model_form">
-		{% csrf_token %}
-		<table>
-			{{ form.as_table }}
-		</table>
-		<input type="submit" value="Save"/>
-		<a href="{% url 'admin_errorsource_list' %}" >Cancel</a>
-	</form>
+    <link rel="stylesheet" href="{% static 'switch.css' %}" />
+
+
+    <div class="container">
+        <h2>{% if form_operation == "update" %}Edit an existing error source{% else %}Create a new error source{% endif %}</h2>
+
+		<form method="post">
+			{% csrf_token %}
+			{{ form.non_field_errors }}
+
+            <div class="form-group">
+					<label for="{{ form.error_name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                {{ form.error_name }}
+                {{ form.error_name.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.message_pattern.id_for_label }}">Message pattern :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                {{ form.message_pattern }}
+                {{ form.message_pattern.errors }}
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="{{ form.workflow.id_for_label }}">Workflow :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                        {{ form.workflow }}
+                        {{ form.workflow.errors }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="{{ form.systm.id_for_label }}">System :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                        {{ form.systm }}
+                        {{ form.systm.errors }}
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.activated.id_for_label }}">Activated :</label>
+                No
+                <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
+                    {{ form.activated }}
+                    <div class="slider"></div>
+                </label>
+                Yes
+
+                {{ form.activated.errors }}
+            </div>
+
+            <input type="submit" value="Save" class="btn btn-primary"/>
+            <a href="{% url 'admin_errorsource_list' %}" class="btn btn-primary">Cancel</a>
+
+		</form>
+
+	</div>
 
 {% endblock %}

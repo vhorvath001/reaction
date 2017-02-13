@@ -9,56 +9,63 @@
 
 
     <!-------------------------------------- MAIN CONTENT -------------------------------------------->
-    <table class="data_table">
-        <tr>
-            <th>
-                <a href="?{% url_replace order='name' filter_name=filter_name %}">Name</a>
-            </th>
-        </tr>
-        <tr>
-            <form method="get" action="{% url 'admin_workflow_list' %}">
+    <div class="container">
+        <h2>Workflow administration</h2>
+        <p></p>
 
-            <td>
-                <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
-            </td>
-            <td>
-                <input type="submit" name="submit" value="Filter!"/>
-            </td>
-            </form>
-        </tr>
-    {% for workflow in object_list %}
-        <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
-            <td>{{ workflow.name }}</td>
-            <td><a href="{% url 'admin_workflow_update' pk=workflow.id %}">Edit</a></td>
-            <td><a href="{% url 'admin_workflow_delete' pk=workflow.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
-        </tr>
-    {% endfor %}
-        <tr>
-            {# .... **Now the pagination section** .... #}
-            <td colspan="5">
-            {% if is_paginated %}
-                <span class="pagination">
-                    <span class="page-links">
-                        {% if page_obj.has_previous %}
-                            <a href="?{% url_replace page=page_obj.previous_page_number %}">previous</a>
-                        {% endif %}
-                        <span class="page-current">
-                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        <table class="data_table">
+            <tr>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='name' filter_name=filter_name %}">Name</a>
+                </th>
+                <th colspan="2"/>
+            </tr>
+            <tr>
+                <form method="get" action="{% url 'admin_workflow_list' %}">
+
+                <td>
+                    <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
+                </td>
+                <td colspan="2" style="width: 110px;">
+                    <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
+                </td>
+                </form>
+            </tr>
+        {% for workflow in object_list %}
+            <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
+                <td>{{ workflow.name }}</td>
+                <td style="width: 60px;"><a href="{% url 'admin_workflow_update' pk=workflow.id %}">Edit</a></td>
+                <td style="width: 60px;"><a href="{% url 'admin_workflow_delete' pk=workflow.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
+            </tr>
+        {% endfor %}
+            <tr>
+                {# .... **Now the pagination section** .... #}
+                <td colspan="5">
+                {% if is_paginated %}
+                    <span class="pagination">
+                        <span class="page-links">
+                            {% if page_obj.has_previous %}
+                                <a href="?{% url_replace page=page_obj.previous_page_number %}" class="btn btn-info">&#60;&#60; Previous</a>
+                            {% endif %}
+                            <span class="page-current">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                            </span>
+                            {% if page_obj.has_next %}
+                                <a href="?{% url_replace page=page_obj.next_page_number %}" class="btn btn-info">Next &#62;&#62;</a>
+                            {% endif %}
                         </span>
-                        {% if page_obj.has_next %}
-                            <a href="?{% url_replace page=page_obj.next_page_number %}">next</a>
-                        {% endif %}
                     </span>
-                </span>
-            {% endif %}
-            </td>
-        </tr>
-        {# .... **the Create,... buttons** .... #}
-        <tr>
-            <td colspan="5">
-                <a href="{% url 'admin_workflow_create'%}">Create</a>
-            </td>
-        </tr>
-    </table>
+                {% endif %}
+                </td>
+            </tr>
+            {# .... **the Create,... buttons** .... #}
+            <tr>
+                <td colspan="5">
+                    <a href="{% url 'admin_workflow_create'%}" class="btn btn-primary">Create</a>
+                </td>
+            </tr>
+        </table>
+
+    </div>
 
 {% endblock %}

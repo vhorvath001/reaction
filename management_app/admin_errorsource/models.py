@@ -9,7 +9,7 @@ import admin_workflow.models
 
 # ################################## ErrorSource ##################################
 class ErrorSource(ParentModel):
-    error_name = models.CharField(max_length=200)
+    error_name = models.CharField(max_length=200, blank=False, unique=True)
     message_pattern = models.CharField(max_length=200)
     activated = models.BooleanField(default=False)
     workflow = models.ForeignKey("admin_workflow.Workflow", on_delete=models.DO_NOTHING)

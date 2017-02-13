@@ -70,7 +70,7 @@
                     },
                     success: function (systems, text) {
                         // building the HTML for the system tree
-                        html = "<button id='all'>Expand All</button>";
+                        html = "<button id='b_expand_all' class='btn btn-info' style='margin-bottom: 20px;'>Expand All</button>";
                         html += buildTreeContent(systems);
                         $("#tree_dialog").html( html );
                         buildTree();
@@ -93,10 +93,12 @@
             var treeHtml = "<ul>";
             systems.forEach(function(system) {
                 var liClass = system.children.length > 0 ? "" : "active";
-                treeHtml += "<li class='" + liClass  + "'><a title='" + getTooltip(system) + "' class='tree_node_" + system.type.toLowerCase()+ "'>" + system.name + " [" + system.type + "]</a>";
+                treeHtml += "<li class='" + liClass  + "' style='padding-top: 5px;'><a title='" + getTooltip(system) + "' class='tree_node_" + system.type.toLowerCase()+ "' style='padding-top: 5px;'>" + system.name + " [" + system.type + "]</a>";
                 var url = '{% url 'admin_system_list' parent_id="972563956385638462754839" %}';
                 url = url.replace('972563956385638462754839', system.id);
-                treeHtml += "&nbsp;<input type='button' onclick='location.href=&apos;" + url + "&apos;;' value='...' />";
+                if (system.type != 'LOG_FILE') {
+                    treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + url + "&apos;;' class='btn btn-default btn-sm' style='padding-top: 5px;' title='Jump to the system'><span class='glyphicon glyphicon-log-in'></span></button>";
+                }
                 treeHtml += buildTreeContent(system.children);
             });
             treeHtml += "</ul>";
@@ -110,7 +112,7 @@
             tooltip += system.log_header_pattern != null ? "<tr><td><b>Log header pattern:</b></td><td>" + escapeHtml(system.log_header_pattern) + "</td></tr>" : "";
             tooltip += system.description != null ? "<tr><td><b>Description:</b></td><td>" + escapeHtml(system.description) + "</td></tr>" : "";
             tooltip += system.log_level != null ? "<tr><td><b>Log level:</b></td><td>" + escapeHtml(system.log_level) + "</td></tr>" : "";
-            tooltip += system.maintenance_window != null ? "<tr><td><b>Maintenance window:</b></td><td>" + escapeHtml(system.maintenance_window) + "</td></tr>" : "";
+            tooltip += system.maintenance_window != null && system.maintenance_window.length > 0 ? "<tr><td><b>Maintenance window:</b></td><td>" + escapeHtml(system.maintenance_window) + "</td></tr>" : "";
             tooltip += "</table>";
             return tooltip;
         }
@@ -142,7 +144,7 @@
                 $( this ).parent().children( 'ul' ).slideToggle( 'fast' );
             });
 
-            $( '#all' ).click( function() {
+            $( '#b_expand_all' ).click( function() {
                 $( '.tree li' ).each( function() {
                     $( this ).addClass( 'active' );
                     $( this ).children( 'ul' ).slideDown( 'fast' );
@@ -160,11 +162,11 @@
         <p>The system level can be changed with the 'Path' below. Clicking on the 'Tree' button the whole system tree can be seen.</p>
 
         <div class="path_at_system">
-        Path: <a href="{% url 'admin_system_list' %}">*</a> <b>/</b>
-        {% for station in path %}
-            <a href="{% url 'admin_system_list' parent_id=station.id %}">{{ station.name }}</a>
-             <b>/</b>
-        {% endfor %}
+            Path: <a href="{% url 'admin_system_list' %}">*</a> <b>/</b>
+            {% for station in path %}
+                <a href="{% url 'admin_system_list' parent_id=station.id %}">{{ station.name }}</a>
+                 <b>/</b>
+            {% endfor %}
         </div>
 
         <table class="data_table">
@@ -181,8 +183,7 @@
                     <a href="?{% url_replace order='host' filter_name=filter_name filter_type=filter_type filter_host=filter_host %}">Host</a>
                     {% autoescape off %}{% table_header_sort_icon 'host' %}{% endautoescape %}
                 </th>
-                <th colspan="4"/>
-
+                <th colspan="2"/>
             </tr>
             <tr>
                 <form method="get" action="{% url 'admin_system_list' parent_id=parent_id %}">
@@ -196,20 +197,20 @@
                 <td>
                     <input type="text" value="{{filter_host}}" name="filter_host" style="width: 100%;"/>
                 </td>
-                <td colspan="3">
-                    <input type="submit" name="submit" value="Filter!"/>
+                <td colspan="2">
+                    <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
                 </td>
                 </form>
             </tr>
         {% for system in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
-                <td>{{ system.name }}</td>
+                <td>{{ system.name|truncatechars:55 }}</td>
                 <td>{{ system.type }}</td>
-                <td>{{ system.host }}</td>
+                <td>{{ system.host|truncatechars:35 }}</td>
                 <td><a href="{% url 'admin_system_update' pk=system.id %}">Edit</a></td>
                 <td colspan="">
                     <a href="{% url 'admin_system_delete' pk=system.id %}" onclick="return confirm('Are you sure?')">Delete</a>
-                    {% if system.type != 'LOG_FILE' %}&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'admin_system_list' parent_id=system.id %}">...</a>{% endif %}
+                    {% if system.type != 'LOG_FILE' %}&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'admin_system_list' parent_id=system.id %}" title="Go one level deeper">...</a>{% endif %}
                 </td>
             </tr>
         {% endfor %}
@@ -220,13 +221,13 @@
                     <span class="pagination">
                         <span class="page-links">
                             {% if page_obj.has_previous %}
-                                <a href="?{% url_replace page=page_obj.previous_page_number %}">previous</a>
+                                <a href="?{% url_replace page=page_obj.previous_page_number %}" class="btn btn-info">&#60;&#60; Previous</a>
                             {% endif %}
                             <span class="page-current">
                                 Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
                             </span>
                             {% if page_obj.has_next %}
-                                <a href="?{% url_replace page=page_obj.next_page_number %}">next</a>
+                                <a href="?{% url_replace page=page_obj.next_page_number %}" class="btn btn-info">Next &#62;&#62;</a>
                             {% endif %}
                         </span>
                     </span>
@@ -236,11 +237,11 @@
         </table>
         {# .... **the Create,... buttons** .... #}
         {% if parent_id == None %}
-            <a href="{% url 'admin_system_create'%}">Create</a>
+            <a href="{% url 'admin_system_create'%}" class="btn btn-primary">Create</a>
         {% else %}
-            <a href="{% url 'admin_system_create' parent_id=parent_id %}">Create</a>
+            <a href="{% url 'admin_system_create' parent_id=parent_id %}" class="btn btn-primary">Create</a>
         {% endif %}
-        <button id="button_open_tree">Tree</button>
+        <button id="button_open_tree" class="btn btn-primary">Tree</button>
     </div>
 
 

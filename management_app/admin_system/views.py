@@ -89,6 +89,7 @@ class SystemUpdateCreateView:
         # setting the parent combo box
         context = super(SystemUpdateCreateView, self).get_context_data(**kwargs)
         context['form'].fields['parent'].queryset = Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP'))
+        context['form_operation'] = 'update' if self.__class__.__name__ == 'SystemUpdate' else 'create'
         return context
 
 
