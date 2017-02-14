@@ -45,8 +45,8 @@
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#workflow_task_details_dialog").dialog({
                 autoOpen: false,
-                height: 500,
-                width: 1000,
+                height: 650,
+                width: 1020,
                 modal: true,
                 buttons: {
                     "Save": saveTask,
@@ -61,8 +61,8 @@
             // ---------------------- jQuery for configuring the new task data dialog ----------------------
             $("#workflow_task_insert_dialog").dialog({
                 autoOpen: false,
-                height: 300,
-                width: 450,
+                height: 400,
+                width: 520,
                 modal: true,
                 buttons: {
                     "Execute the insertion": saveNewTask,
@@ -144,6 +144,7 @@
                     $("#loadingDiv").hide();
                     // opening the dialog
                     $( "#workflow_task_details_dialog" ).dialog( "open" );
+                    $( "#workflow_task_details_dialog" ).removeClass("hide");
                     // based on the task type the info of the other task type has to be hidden and fill the textboxes
                     $("#i_name").val(task.name);
                     if (task.internal_task == "IF_ELSE") {
@@ -266,6 +267,7 @@
         function insertTask() {
             // opening the dialog
             $( "#workflow_task_insert_dialog" ).dialog( "open" );
+            $( "#workflow_task_insert_dialog" ).removeClass("hide");
             // as per the chosen task type the data of the other task type has to be hidden
             $( "#sp_new_task_display" ).html( $("#s_insert_new_task_type").val() );
             if ($("#s_insert_new_task_type").val() == "IF_ELSE") {
@@ -316,7 +318,7 @@
             $("#loadingDiv").hide();
             // displaying the error
             var errorText = error;
-            if (request.status == 422) {
+            if (request.status >= 400 && request.status < 500) {
                 error = error.concat('\n' + request.responseText);
             }
             alert("Warning! " + error);
@@ -324,129 +326,173 @@
 
 	</script>
 
+    <div class="container">
+        <h2>{% if form_operation == "update" %}Edit an existing workflow{% else %}Create a new workflow{% endif %}</h2>
 
-	<form method="post" class="model_form">
-		{% csrf_token %}
-		<table>
-			{{ form.as_table }}
-		</table>
+        <form method="post">
+            {% csrf_token %}
+			{{ form.non_field_errors }}
 
-		<div class="mermaid" id="flowDiv">
-            {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
-		</div>
+            <div class="form-group">
+					<label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
 
-		<input type="submit" value="Save"/>
-		<a href="{% url 'admin_errorsource_list' %}" >Cancel</a>
-	</form>
+            <input type="submit" value="Save" class="btn btn-primary"/>
+            <a href="{% url 'admin_workflow_list' %}" class="btn btn-primary">Cancel</a>
+        </form>
+
+    </div>
+
+    <div class="container">
+        <h2>Building the workflow</h2>
+        <div class="mermaid" id="flowDiv">
+            {% if form_operation == 'update' %}
+                {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
+            {% else %}
+                <b>The workflow can be built only in that case if the workflow is created already! Please save it first and edit it.</b>
+            {% endif %}
+        </div>
+    </div>
 
 
     <!-- the div element for displaying the details dialog of workflow task -->
     <div id="workflow_task_details_dialog" title="Workflow task details" class="hide">
-        <table>
-            <tr>
-                <td>Name:</td>
-                <td> <input type="text" id="i_name"> </td>
-            </tr>
-            <tr id="tr_command">
-                <td>Command:</td>
-                <td> <input type="text" id="i_command"> </td>
-            </tr>
-            <tr id="tr_host">
-                <td>Host:</td>
-                <td> <input type="text" id="i_host"> </td>
-            </tr>
-            <tr id="tr_output_pattern">
-                <td>Output pattern:</td>
-                <td> <input type="text" id="i_output_pattern"> </td>
-            </tr>
-            <tr id="tr_if">
-                <td>IF condition:</td>
-                <td>
-                    <select id="s_if_operation">
+        <div class="form-horizontal">
+            <div class="form-group" id="tr_name">
+                <label class="control-label col-md-2">Name:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_name" class="form-control" maxlength="40">
+                </div>
+            </div>
+            <div class="form-group" id="tr_command">
+                <label class="control-label col-md-2">Command:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_command" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_host">
+                <label class="control-label col-md-2">Host:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_host" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_output_pattern">
+                <label class="control-label col-md-2">Output pattern:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_output_pattern" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_if">
+                <label class="control-label col-md-2">IF condition:</label>
+                <div class="col-md-10">
+                    <select id="s_if_operation" class="form-control-static" style="width: 45px;">
                         <option value="GREATER_THAN">&gt;</option>
                         <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
                         <option value="EQUAL_TO">=</option>
                         <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
                         <option value="LESS_THAN">&lt;</option>
                     </select>
-                    <input type="text" id="i_if_value"> </td>
-            </tr>
-            <tr>
-                <td colspan="2"> <hr> </td>
-            </tr>
-            <tr>
-                <td colspan="2">
-                    <label>Delete the current task:&nbsp;</label> <label class="del_ifelse_warning hide">Warning! All the child elements will be removed!</label>
-					<input id="b_delete" type="button" value="Do it!" onclick="deleteTask();" /> <br><br>
+                    <input type="text" id="i_if_value" class="form-control" style="width: 90%; display:inline;"> </td>
+                </div>
+            </div>
+            <div class="form-group">
+                <hr>
+            </div>
 
-                    <label>Move the current task
-						<select id="s_move_where">
-							<option value="AFTER">after</option>
-							<option value="TO_TRUE">to TRUE branch of</option>
-							<option value="TO_FALSE">to FALSE branch of</option>
-						</select> the following task
-                        <select id="s_move_after_task"></select>&nbsp;:&nbsp;
-					</label>&nbsp;
-					<input id="b_move" type="button" value="Do it!" onclick="moveTask();" /> <br><br>
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-remove-sign" style="padding-right: 10px;"></span>
+                <label>Delete the current task:&nbsp;</label> <label class="del_ifelse_warning hide">Warning! All the child elements will be removed!</label>
+                <input id="b_delete" type="button" value="Do it!" onclick="deleteTask();" class="btn btn-primary" />
+            </div>
+            <div>
+                <hr>
+            </div>
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-import" style="padding-right: 10px;"></span>
+                <label>Move the current task
+                    <select id="s_move_where" class="form-control-static">
+                        <option value="AFTER">after</option>
+                        <option value="TO_TRUE">to TRUE branch of</option>
+                        <option value="TO_FALSE">to FALSE branch of</option>
+                    </select> the following task
+                    <select id="s_move_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
+                </label>&nbsp;
+                <input id="b_move" type="button" value="Do it!" onclick="moveTask();" class="btn btn-primary" />
+            </div>
+            <div>
+                <hr>
+            </div>
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-export" style="padding-right: 10px;"></span>
+                <label style="display:inline;">Insert a new
+                    <select id="s_insert_new_task_type" class="form-control-static">
+                        <option value="EXTERNAL">External</option>
+                        <option value="IF_ELSE">If-Else</option>
+                    </select> task &nbsp;
+                    <select id="s_insert_if_else_type" class="hide form-control-static">
+                        <option value="WITH_TRUE_AND_FALSE" title="Creating a new IF-ELSE task with empty TRUE and FALSE branches">with empty TRUE and FALSE branches</option>
+                        <option value="ADD_TO_TRUE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the TRUE branch of the new task">and add the subsequent existing tasks to the TRUE branch</option>
+                        <option value="ADD_TO_FALSE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the FALSE branch of the new task">and add the subsequent existing tasks to the FALSE branch</option>
+                    </select>
+                    <select id="s_insert_where" class="form-control-static">
+                        <option value="AFTER">after</option>
+                        <option value="TO_TRUE">to TRUE branch of</option>
+                        <option value="TO_FALSE">to FALSE branch of</option>
+                    </select> the following task
+                    <select id="s_insert_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
+                </label>&nbsp;
+                <input id="b_insert" type="button" value="Do it!" onclick="insertTask();" class="btn btn-primary" style="display:inline;"/> <br>
+            </div>
 
-                    <label>Insert a new
-						<select id="s_insert_new_task_type">
-							<option value="EXTERNAL">External</option>
-							<option value="IF_ELSE">If-Else</option>
-						</select> task &nbsp;
-						<select id="s_insert_if_else_type" class="hide">
-							<option value="WITH_TRUE_AND_FALSE" title="Creating a new IF-ELSE task with empty TRUE and FALSE branches">with empty TRUE and FALSE branches</option>
-							<option value="ADD_TO_TRUE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the TRUE branch of the new task">and add the subsequent existing tasks to the TRUE branch</option>
-							<option value="ADD_TO_FALSE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the FALSE branch of the new task">and add the subsequent existing tasks to the FALSE branch</option>
-						</select>
-                        <select id="s_insert_where">
-							<option value="AFTER">after</option>
-							<option value="TO_TRUE">to TRUE branch of</option>
-							<option value="TO_FALSE">to FALSE branch of</option>
-						</select> the following task
-                        <select id="s_insert_after_task"></select>&nbsp;:&nbsp;
-					</label>&nbsp;
-					<input id="b_insert" type="button" value="Do it!" onclick="insertTask();" /> <br>
+        </div>
 
-                </td>
-            </tr>
-        </table>
     </div>
 
 
     <!-- the div element for displaying the dialog to insert a new task -->
     <div id="workflow_task_insert_dialog" title="New workflow task data" class="hide">
         <label>Inserting a new <span id="sp_new_task_display"></span> task</label>
-        <table>
-            <tr>
-                <td>Name:</td>
-                <td> <input type="text" id="i_new_name"> </td>
-            </tr>
-            <tr id="tr_new_command">
-                <td>Command:</td>
-                <td> <input type="text" id="i_new_command"> </td>
-            </tr>
-            <tr id="tr_new_host">
-                <td>Host:</td>
-                <td> <input type="text" id="i_new_host"> </td>
-            </tr>
-            <tr id="tr_new_output_pattern">
-                <td>Output pattern:</td>
-                <td> <input type="text" id="i_new_output_pattern"> </td>
-            </tr>
-            <tr id="tr_new_if">
-                <td>IF condition:</td>
-                <td>
-                    <select id="s_new_if_operation">
+        <div class="form-horizontal">
+            <div class="form-group">
+                <label class="control-label col-md-2">Name:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_new_name" class="form-control" maxlength="40">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_command">
+                <label class="control-label col-md-2">Command:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_new_command" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_host">
+                <label class="control-label col-md-2">Host:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_new_host" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_output_pattern">
+                <label class="control-label col-md-2">Output pattern:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_new_output_pattern" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_if">
+                <label class="control-label col-md-2">IF condition:</label>
+                <div class="col-md-10">
+                    <select id="s_new_if_operation" class="form-control-static" style="width: 45px;">
                         <option value="GREATER_THAN">&gt;</option>
                         <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
                         <option value="EQUAL_TO">=</option>
                         <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
                         <option value="LESS_THAN">&lt;</option>
                     </select>
-                    <input type="text" id="i_new_if_value"> </td>
-            </tr>
-        </table>
+                    <input type="text" id="i_new_if_value" class="form-control" style="width: 90%; display:inline;">
+                </div>
+            </div>
+        </div>
     </div>
 
 {% endblock %}

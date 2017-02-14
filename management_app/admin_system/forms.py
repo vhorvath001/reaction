@@ -4,7 +4,6 @@ from .models import Systm
 
 
 class SystemForm(forms.ModelForm):
-	name = forms.SlugField(max_length=200)
 	maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
 	
 	class Meta:

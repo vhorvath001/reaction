@@ -17,6 +17,7 @@
             <tr>
                 <th class="data_table_header">
                     <a href="?{% url_replace order='name' filter_name=filter_name %}">Name</a>
+                    {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
             </tr>

@@ -19,6 +19,7 @@ from rest_framework.decorators import api_view
 from django.db.models import Q
 from django.db import transaction
 import uuid
+from .forms import WorfklowForm
 
 # Create your views here.
 logger = logging.getLogger('root')
@@ -62,7 +63,7 @@ class WorkflowList(ListView):
 class WorkflowUpdateCreateView:
     logger.debug('WorkflowUpdateCreateView is called - {}'.format(__name__))
     model = Workflow
-    fields = ['name']
+    form_class = WorfklowForm
     template_name = 'admin_workflow/form.html'
 
     def get_success_url(self):
@@ -72,6 +73,7 @@ class WorkflowUpdateCreateView:
         # setting the parent combo box
         context = super(WorkflowUpdateCreateView, self).get_context_data(**kwargs)
         context['mermaid_flow'] = self.build_mermaid_flow()
+        context['form_operation'] = 'update' if self.__class__.__name__ == 'WorkflowUpdate' else 'create'
         return context
 
     def build_mermaid_flow(self):

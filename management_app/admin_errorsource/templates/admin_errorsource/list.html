@@ -17,18 +17,23 @@
             <tr>
                 <th class="data_table_header">
                     <a href="?{% url_replace order='error_name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">Name</a>
+                    {% autoescape off %}{% table_header_sort_icon 'error_name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
                     <a href="?{% url_replace order='message_pattern' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">Message pattern</a>
+                    {% autoescape off %}{% table_header_sort_icon 'message_pattern' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
                     <a href="?{% url_replace order='activated' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">Activated</a>
+                    {% autoescape off %}{% table_header_sort_icon 'activated' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
                     <a href="?{% url_replace order='workflow' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">Workflow</a>
+                    {% autoescape off %}{% table_header_sort_icon 'workflow' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
                     <a href="?{% url_replace order='systm' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">System</a>
+                    {% autoescape off %}{% table_header_sort_icon 'systm' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
             </tr>
