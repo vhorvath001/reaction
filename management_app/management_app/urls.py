@@ -20,6 +20,7 @@ urlpatterns = [
     url(r'^reaction/',      include('admin_system.urls')),
     url(r'^reaction/',      include('admin_errorsource.urls')),
     url(r'^reaction/',      include('admin_workflow.urls')),
+    url(r'^reaction/',      include('monitoring.urls')),
 
     url(r'^admin/',         admin.site.urls),
 

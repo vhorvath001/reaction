@@ -25,18 +25,20 @@
 				<a class="navbar-brand" href="#">Reaction Engine Administration</a>
     		</div>
     		<ul class="nav navbar-nav">
-      			<li><a href="#">Monitoring</a></li>
+      			<li><a href="{% url 'monitoring_list' %}">Monitoring</a></li>
       			<li class="dropdown">
         			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Administration
         				<span class="caret"></span>
 					</a>
         			<ul class="dropdown-menu">
           				<li><a href="{% url 'admin_system_list' %}">System administration</a></li>
-          				<li><a href="{% url 'admin_errorsource_list' %}">Error source administration</a></li>
           				<li><a href="{% url 'admin_workflow_list' %}">Workflow administration</a></li>
+          				<li><a href="{% url 'admin_errorsource_list' %}">Error source administration</a></li>
         			</ul>
       			</li>
       			<li><a href="#">Scheduled events</a></li>
+				<li><a href="#">Tasks</a></li>
+      			<li><a href="#">Reports</a></li>
     		</ul>
   		</div>
 	</nav>

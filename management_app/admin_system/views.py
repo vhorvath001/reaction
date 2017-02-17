@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .forms import SystemForm
 import logging
+from common.view_utils import FilteredListView
 
 
 # Create your views here.

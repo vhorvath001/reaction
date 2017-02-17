@@ -17,3 +17,6 @@ class ErrorSource(ParentModel):
 
     class Meta:
         db_table = 'ERROR_SOURCE'
+
+    def __str__(self):
+        return "Name: {}\nMessage pattern: {}\nActivated: {}".format(self.error_name, self.message_pattern, self.activated)

@@ -19,6 +19,7 @@ import org.reaction.common.domain.Systm;
 import org.reaction.worker.call.RestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 
 public class LogReader implements Runnable, FileAlterationListener {
 
@@ -29,8 +30,11 @@ public class LogReader implements Runnable, FileAlterationListener {
 	private long previousPos = 0;
 
 	private FileAlterationMonitor monitor;
-	
 	private LogAnalyzer logAnalyzer;
+	
+	@Value("${application.reader.multiline_error_supported}")
+	private boolean multilineErrorSupported;
+	
 	
 	@Override
 	public void run() {
@@ -69,7 +73,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 	        public Thread newThread(Runnable runnable) {
 	            Thread t = new Thread(runnable);
 	            t.setDaemon(true);
-	            t.setName("reaction-"+logFile.getName()+"-file-monitor-thread");
+	            t.setName("reaction-" + logFile.getName().replaceAll("\\s+","") + "-file-monitor-thread");
 	            return t;
 	        }
 	    });
@@ -165,21 +169,23 @@ public class LogReader implements Runnable, FileAlterationListener {
 		if (lines.size() == 0) {
 			return;
 		}
-		// searching for the header in readLines, getting the log level
-		// and sending the log message if level >= systm.logLevel
-		//LogAnalyzer logAnalyzer = (LogAnalyzer) APPLICATION_CONTEXT.getBean("logAnalyzer", systm);
+		// searching for the header in readLines, getting the log level and sending the log message if level >= systm.logLevel
+		LogLevelEnum logLevel = null;
 		logAnalyzer.setSystm(systm);
-		lines.stream().forEach(l -> {
-			if (logAnalyzer.process(l)) {
-				// examine the log level and send if it has to be sent
-				LogLevelEnum logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
+		for(String line : lines) {
+			boolean isHeaderExist = logAnalyzer.process(line);
+			if (isHeaderExist) {
+				logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
+			}
+			
+			if ((!multilineErrorSupported && isHeaderExist) || (multilineErrorSupported && logLevel != null)) {
 				LOGGER.debug("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
 				if (logLevel.isHigerOrEqual(systm.getLogLevel())) {
 					// send it to the engine
-					restClient.reportEvent(l, logLevel, systm.getId());
+					restClient.reportEvent(line, logLevel, systm.getId());
 				}
 			}
-		});
+		}
 	}
 
 

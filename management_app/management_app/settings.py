@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'admin_workflow',
     'admin_errorsource',
     'admin_system',
+    'monitoring',
     'common',
 ]
 

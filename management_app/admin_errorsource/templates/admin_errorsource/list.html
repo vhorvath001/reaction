@@ -28,12 +28,12 @@
                     {% autoescape off %}{% table_header_sort_icon 'activated' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='workflow' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">Workflow</a>
-                    {% autoescape off %}{% table_header_sort_icon 'workflow' %}{% endautoescape %}
+                    <a href="?{% url_replace order='workflow__name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow__name=filter_workflow__name filter_systm__name=filter_systm__name %}">Workflow</a>
+                    {% autoescape off %}{% table_header_sort_icon 'workflow__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='systm' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">System</a>
-                    {% autoescape off %}{% table_header_sort_icon 'systm' %}{% endautoescape %}
+                    <a href="?{% url_replace order='systm__name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow__name=filter_workflow__name filter_systm__name=filter_systm__name %}">System</a>
+                    {% autoescape off %}{% table_header_sort_icon 'systm__name' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
             </tr>
@@ -50,10 +50,10 @@
                     <input type="text" value="{{filter_activated}}" name="filter_activated" style="width: 100%;"/>
                 </td>
                 <td>
-                    <input type="text" value="{{filter_workflow}}" name="filter_workflow" style="width: 100%;"/>
+                    <input type="text" value="{{filter_workflow__name}}" name="filter_workflow__name" style="width: 100%;"/>
                 </td>
                 <td>
-                    <input type="text" value="{{filter_systm}}" name="filter_systm" style="width: 100%;"/>
+                    <input type="text" value="{{filter_systm__name}}" name="filter_systm__name" style="width: 100%;"/>
                 </td>
                 <td colspan="1">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
@@ -65,8 +65,8 @@
                 <td>{{ errorSource.error_name|truncatechars:105 }}</td>
                 <td>{{ errorSource.message_pattern|truncatechars:45 }}</td>
                 <td>{{ errorSource.activated }}</td>
-                <td>{{ errorSource.workflow|truncatechars:45 }}</td>
-                <td>{{ errorSource.systm|truncatechars:45 }}</td>
+                <td>{{ errorSource.workflow.name|truncatechars:45 }}</td>
+                <td>{{ errorSource.systm.name|truncatechars:45 }}</td>
                 <td><a href="{% url 'admin_errorsource_update' pk=errorSource.id %}">Edit</a></td>
                 <td><a href="{% url 'admin_errorsource_delete' pk=errorSource.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
             </tr>

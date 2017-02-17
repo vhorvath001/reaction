@@ -1,4 +1,4 @@
-from django.views.generic import ListView, UpdateView, CreateView
+from django.views.generic import UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from admin_errorsource.models import ErrorSource
@@ -20,13 +20,13 @@ from django.db.models import Q
 from django.db import transaction
 import uuid
 from .forms import WorfklowForm
+from common.view_utils import FilteredListView
 
-# Create your views here.
+
 logger = logging.getLogger('root')
 
 
-class WorkflowList(ListView):
-    # Get an instance of a logger
+class WorkflowList(FilteredListView):
     logger.debug('WorkflowList is called - {}'.format(__name__))
     paginate_by = 10
     template_name = 'admin_workflow/list.html'
@@ -36,28 +36,6 @@ class WorkflowList(ListView):
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
         return Workflow.objects.filter(**filter).order_by(*order)
-
-    # building the filter for the query in get_queryset
-    def build_filter(self):
-        filter = {}
-        # adding the filters coming from the GUI
-        for param in self.request.GET:
-            if param.startswith('filter_'):
-                value = self.request.GET.get(param)
-                if value:
-                    key = param[7:]
-                    filter[key + '__contains'] = value
-        return filter
-
-    def get_context_data(self, **kwargs):
-        context = super(WorkflowList, self).get_context_data(**kwargs)
-        # adding the filters and order back to the context (in order to be visible for the next request -> they shouldn't disappear if I typed them and click on the Filter! button)
-        for param in self.request.GET:
-            if (param.startswith('filter_')):
-                context[param] = self.request.GET.get(param, '')
-        if 'order' in self.request.GET:
-            context['order'] = self.request.GET.get('order')
-        return context
 
 
 class WorkflowUpdateCreateView:
@@ -91,7 +69,7 @@ class WorkflowCreate(WorkflowUpdateCreateView, CreateView):
 
 
 def delete_workflow(request, pk):
-    logger.debug('delete_workflow is called - pk=%s'.format(pk))
+    logger.debug('delete_workflow is called - pk={}'.format(pk))
     Workflow.objects.filter(id=pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_workflow_list'))
 
