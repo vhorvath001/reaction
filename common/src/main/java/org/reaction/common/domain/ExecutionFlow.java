@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @Builder
-public class Workflow {
+public class ExecutionFlow {
 
 	
 	private Long id;

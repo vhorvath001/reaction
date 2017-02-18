@@ -1,6 +1,6 @@
 package org.reaction.common.domain.task;
 
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.task.ExternalTask.ExternalTaskBuilder;
 
 import lombok.Builder;
@@ -12,7 +12,7 @@ public abstract class SuperTask {
 	
 	private Long id;
 	private Integer order;
-	private Workflow workflow;
+	private ExecutionFlow executionFlow;
 	private Long primaryTaskId;
 	private Long secondaryTaskId;
 	

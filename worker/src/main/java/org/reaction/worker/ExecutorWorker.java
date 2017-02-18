@@ -59,7 +59,7 @@ public class ExecutorWorker {
 		List<Map<String,String>> commands = getCommands();
 		
 		// executing the commands one by one
-		// TODO the commands belong to different workflows => they can be executed parallel
+		// TODO the commands belong to different executionFlows => they can be executed parallel
 		commands.stream().forEach(c -> {
 			// 2.1 calling the OS command
 			String eventLifeId = c.get("eventLifeId");

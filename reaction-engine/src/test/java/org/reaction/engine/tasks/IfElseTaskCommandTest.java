@@ -17,11 +17,11 @@ import org.reaction.common.contants.OperationEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.SuperCommand;
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.exception.ReactionRuntimeException;
-import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
@@ -56,7 +56,7 @@ public class IfElseTaskCommandTest {
 	//   - it will go to the true branch of the if
 	//   - it compares long values (operation: greater than)
 	@Test
-	public void test_execute_successful_longValue_toTrueInIf() throws ReactionWorkflowException {
+	public void test_execute_successful_longValue_toTrueInIf() throws ReactionExecutionFlowException {
 		Event event = Event.builder().build();
 		EventLife eventLife = EventLife.builder().order(2)
 				                                 .event(event)
@@ -122,7 +122,7 @@ public class IfElseTaskCommandTest {
 	//   - it will go to the false branch of the if
 	//   - it compares long values (operation: greater than)
 	@Test
-	public void test_execute_successful_longValue_toFalseInIf() throws ReactionWorkflowException {
+	public void test_execute_successful_longValue_toFalseInIf() throws ReactionExecutionFlowException {
 		Event event = Event.builder().build();
 		EventLife eventLife = EventLife.builder().order(10)
 				                                 .event(event)
@@ -187,7 +187,7 @@ public class IfElseTaskCommandTest {
 	// unsuccessful test
 	//   - the value is a number but the 'if' value is a string
 	@Test
-	public void test_execute_unsuccessful_notLongValue() throws ReactionWorkflowException {
+	public void test_execute_unsuccessful_notLongValue() throws ReactionExecutionFlowException {
 		Event event = Event.builder().build();
 		EventLife eventLife = EventLife.builder().order(2)
 				                                 .event(event)

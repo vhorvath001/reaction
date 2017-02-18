@@ -6,15 +6,15 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledEvent;
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.persistence.converter.EventToDomainConverter;
 import org.reaction.engine.persistence.converter.EventToEntityConverter;
 import org.reaction.engine.persistence.converter.ScheduledEventToDomainConverter;
 import org.reaction.engine.persistence.converter.ScheduledEventToEntityConverter;
-import org.reaction.engine.persistence.converter.WorkflowToEntityConverter;
+import org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter;
 import org.reaction.engine.persistence.model.EventEntity;
 import org.reaction.engine.persistence.model.ScheduledEventEntity;
-import org.reaction.engine.persistence.model.WorkflowEntity;
+import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.repository.EventEntityRepository;
 import org.reaction.engine.persistence.repository.ScheduledEventEntityRepository;
 import org.reaction.engine.persistence.service.EventService;

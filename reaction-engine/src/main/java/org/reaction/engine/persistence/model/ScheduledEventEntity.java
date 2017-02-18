@@ -33,7 +33,7 @@ public class ScheduledEventEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
 	
-	// set a reason why the workflow is scheduled
+	// set a reason why the executionFlow is scheduled
 	// no meaning for INITIATED_BY_LOG events
 	@Column(name = "REASON")
 	private String reason;
@@ -42,8 +42,8 @@ public class ScheduledEventEntity {
 	private String cronExpression;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "WORKFLOW_ID")
-	private WorkflowEntity workflowEntity;
+	@JoinColumn(name = "EXECUTION_FLOW_ID")
+	private ExecutionFlowEntity executionFlowEntity;
 
 	
 	public Long getId() {
@@ -70,13 +70,12 @@ public class ScheduledEventEntity {
 		this.cronExpression = cronExpression;
 	}
 
-	public WorkflowEntity getWorkflowEntity() {
-		return workflowEntity;
+	public ExecutionFlowEntity getExecutionFlowEntity() {
+		return executionFlowEntity;
 	}
 
-	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
-		this.workflowEntity = workflowEntity;
+	public void setExecutionFlowEntity(ExecutionFlowEntity executionFlowEntity) {
+		this.executionFlowEntity = executionFlowEntity;
 	}
 
-	
 }

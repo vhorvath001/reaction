@@ -58,7 +58,7 @@ public class EventEntity {
 	@Temporal(TemporalType.TIMESTAMP)
 	private Calendar endDate;
 	
-	// it makes sense only at events where more exceptions are needed to start the workflow (MULTIPLE... are set)
+	// it makes sense only at events where more exceptions are needed to start the executionFlow (MULTIPLE... are set)
 	// it contains the date of the first event arrived -> it is here only for performance reasons
 	@Column(name = "FIRST_EVENT_ARRIVED")
 	@Temporal(TemporalType.TIMESTAMP)
@@ -67,19 +67,19 @@ public class EventEntity {
 	@Column(name = "SUCCESSFUL")
 	private Boolean successful;
 	
-	// set a reason why the workflow is started manually
+	// set a reason why the executionFlow is started manually
 	// no meaning for INITIATED_BY_LOG events
 	@Column(name = "REASON")
 	private String reason;
 
 	// it will have value only at START_MANUALLY events
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "WORKFLOW_ID")
-	private WorkflowEntity workflowEntity;
+	@JoinColumn(name = "EXECUTION_FLOW_ID")
+	private ExecutionFlowEntity executionFlowEntity;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "ERROR_SOURCE_ID")
-	private ErrorSourceEntity errorSourceEntity;
+	private ErrorDetectorEntity errorDetectorEntity;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "SYSTM_ID")
@@ -122,14 +122,6 @@ public class EventEntity {
 		this.message = message;
 	}
 
-	public ErrorSourceEntity getErrorSourceEntity() {
-		return errorSourceEntity;
-	}
-
-	public void setErrorSourceEntity(ErrorSourceEntity errorSourceEntity) {
-		this.errorSourceEntity = errorSourceEntity;
-	}
-
 	public Calendar getStartDate() {
 		return startDate;
 	}
@@ -170,14 +162,6 @@ public class EventEntity {
 		this.eventType = eventType;
 	}
 
-	public WorkflowEntity getWorkflowEntity() {
-		return workflowEntity;
-	}
-
-	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
-		this.workflowEntity = workflowEntity;
-	}
-
 	public String getReason() {
 		return reason;
 	}
@@ -200,6 +184,22 @@ public class EventEntity {
 
 	public void setSystmEntity(SystmEntity systmEntity) {
 		this.systmEntity = systmEntity;
+	}
+
+	public ErrorDetectorEntity getErrorDetectorEntity() {
+		return errorDetectorEntity;
+	}
+
+	public void setErrorDetectorEntity(ErrorDetectorEntity errorDetectorEntity) {
+		this.errorDetectorEntity = errorDetectorEntity;
+	}
+
+	public ExecutionFlowEntity getExecutionFlowEntity() {
+		return executionFlowEntity;
+	}
+
+	public void setExecutionFlowEntity(ExecutionFlowEntity executionFlowEntity) {
+		this.executionFlowEntity = executionFlowEntity;
 	}
 	
 }

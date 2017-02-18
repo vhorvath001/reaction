@@ -9,13 +9,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class ErrorSource {
+public class ErrorDetector {
 
 	
 	private Long id;
-	private String errorName;
+	private String name;
 	private String messagePattern;
-	private Workflow workflow;
+	private ExecutionFlow executionFlow;
 	private Systm system;
 	private Boolean activated;
 	

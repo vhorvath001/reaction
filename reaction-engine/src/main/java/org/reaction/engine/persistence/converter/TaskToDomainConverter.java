@@ -3,7 +3,7 @@ package org.reaction.engine.persistence.converter;
 import java.util.List;
 
 import org.reaction.common.domain.SuperCommand;
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.engine.persistence.model.TaskEntity;
@@ -29,10 +29,10 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 			return null;
 		}
 		SuperNextCommand command = null;
-		Workflow workflow = null;
-		if (t.getWorkflowEntity() != null) {
-			workflow = Workflow.builder()
-                               .id(t.getWorkflowEntity().getId()).build();
+		ExecutionFlow executionFlow = null;
+		if (t.getExecutionFlowEntity() != null) {
+			executionFlow = ExecutionFlow.builder()
+                               .id(t.getExecutionFlowEntity().getId()).build();
 		}
 		switch(t.getInternalTask()) {
 			case EXTERNAL:
@@ -42,7 +42,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 										.outputPattern(t.getOutputPattern()).build();
 				externalTask.setId(t.getId());
 				externalTask.setOrder(t.getOrder());
-				externalTask.setWorkflow(workflow);
+				externalTask.setExecutionFlow(executionFlow);
 				externalTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());
                 externalTask.setSecondaryTaskId(t.getSecondaryTaskEntity() == null ? null : t.getSecondaryTaskEntity().getId());
 				command = (ExternalTaskCommand) context.getBean("externalTaskCommand", externalTask);
@@ -57,7 +57,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 					               						  .firstCommandInElse(elseBranchCommands == null || elseBranchCommands.size() == 0 ? null : elseBranchCommands.get(0)).build();
                 internalIfElseTask.setId(t.getId());
                 internalIfElseTask.setOrder(t.getOrder());
-                internalIfElseTask.setWorkflow(workflow);
+                internalIfElseTask.setExecutionFlow(executionFlow);
                 internalIfElseTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());
                 internalIfElseTask.setSecondaryTaskId(t.getSecondaryTaskEntity() == null ? null : t.getSecondaryTaskEntity().getId());
 				command = (IfElseTaskCommand) context.getBean("ifElseTaskCommand", internalIfElseTask);

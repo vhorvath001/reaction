@@ -19,15 +19,15 @@ import org.mockito.Answers;
 import org.mockito.ArgumentCaptor;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.EventTypeEnum;
-import org.reaction.common.domain.ErrorSource;
+import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.common.domain.ScheduledTask;
 import org.reaction.common.domain.Systm;
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.task.ExternalTask;
-import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledTaskService;
@@ -43,11 +43,11 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 
 @RunWith(SpringRunner.class)
-public class DefaultWorkflowMachineServiceTest {
+public class DefaultExecutionFlowMachineServiceTest {
 
 	
 	@Autowired
-	private DefaultWorkflowMachineService instance;
+	private DefaultExecutionFlowMachineService instance;
 	
 	@MockBean
 	private EventService mockedEventService;
@@ -69,7 +69,7 @@ public class DefaultWorkflowMachineServiceTest {
 	//  - in the maintenance window
 	//  - there are tasks to be executed
 	@Test
-	public void testStartIt_successful_inMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionWorkflowException {
+	public void testStartIt_successful_inMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionExecutionFlowException {
 		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
 						"{ \"Sun\": [\"14:00-04:00\"]," +
 						"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
@@ -80,10 +80,10 @@ public class DefaultWorkflowMachineServiceTest {
 						"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
 		Systm system = Systm.builder().maintenanceWindow(maintenanceWindow).build();
-		Workflow workflow = Workflow.builder().id(13l).build();
-		ErrorSource errorSource = ErrorSource.builder().system(system)
-				                                       .workflow(workflow ).build();
-		Event event = Event.builder().errorSource(errorSource )
+		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l).build();
+		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+				                                       .executionFlow(executionFlow ).build();
+		Event event = Event.builder().errorDetector(errorDetector)
 				                     .eventType(EventTypeEnum.INITIATED_BY_LOG).build();
 		// creating the expectations in mocks
 		//    for mockedEventService
@@ -94,7 +94,7 @@ public class DefaultWorkflowMachineServiceTest {
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T23:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 		//    for mockedTaskService		
-		when(mockedTaskService.getTopByWorkflowEntityOrderByOrderAsc(any(Workflow.class))).thenReturn(mockedCommand);
+		when(mockedTaskService.getTopByExecutionFlowEntityOrderByOrderAsc(any(ExecutionFlow.class))).thenReturn(mockedCommand);
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
@@ -105,9 +105,9 @@ public class DefaultWorkflowMachineServiceTest {
 		instance.startIt(event);
 		
 		// check & verify
-		ArgumentCaptor<Workflow> captorWorkflow = ArgumentCaptor.forClass(Workflow.class);
-		verify(mockedTaskService,times(1)).getTopByWorkflowEntityOrderByOrderAsc(captorWorkflow.capture());
-		assertEquals(workflow.getId(), captorWorkflow.getValue().getId());
+		ArgumentCaptor<ExecutionFlow> captorExecutionFlow = ArgumentCaptor.forClass(ExecutionFlow.class);
+		verify(mockedTaskService,times(1)).getTopByExecutionFlowEntityOrderByOrderAsc(captorExecutionFlow.capture());
+		assertEquals(executionFlow.getId(), captorExecutionFlow.getValue().getId());
 		
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
@@ -130,7 +130,7 @@ public class DefaultWorkflowMachineServiceTest {
 	//  - in the maintenance window
 	//  - there are NOT tasks to be executed
 	@Test
-	public void testStartIt_successful_inMaintenanceWindow_thereAreNotTasksToBeExecuted() throws ReactionWorkflowException {
+	public void testStartIt_successful_inMaintenanceWindow_thereAreNotTasksToBeExecuted() throws ReactionExecutionFlowException {
 		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
 						"{ \"Sun\": [\"14:00-04:00\"]," +
 						"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
@@ -141,10 +141,10 @@ public class DefaultWorkflowMachineServiceTest {
 						"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
 		Systm system = Systm.builder().maintenanceWindow(maintenanceWindow).build();
-		Workflow workflow = Workflow.builder().id(13l).build();
-		ErrorSource errorSource = ErrorSource.builder().system(system)
-				                                       .workflow(workflow ).build();
-		Event event = Event.builder().errorSource(errorSource )
+		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l).build();
+		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+				                                       .executionFlow(executionFlow ).build();
+		Event event = Event.builder().errorDetector(errorDetector )
 				                     .eventType(EventTypeEnum.INITIATED_BY_LOG).build();
 		// creating the expectations in mocks
 		//    for mockedEventService
@@ -155,15 +155,15 @@ public class DefaultWorkflowMachineServiceTest {
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T23:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 		//    for mockedTaskService		
-		when(mockedTaskService.getTopByWorkflowEntityOrderByOrderAsc(any(Workflow.class))).thenReturn(null);
+		when(mockedTaskService.getTopByExecutionFlowEntityOrderByOrderAsc(any(ExecutionFlow.class))).thenReturn(null);
 		
 		// call the method to be tested
 		instance.startIt(event);
 		
 		// check & verify
-		ArgumentCaptor<Workflow> captorWorkflow = ArgumentCaptor.forClass(Workflow.class);
-		verify(mockedTaskService,times(1)).getTopByWorkflowEntityOrderByOrderAsc(captorWorkflow.capture());
-		assertEquals(workflow.getId(), captorWorkflow.getValue().getId());
+		ArgumentCaptor<ExecutionFlow> captorExecutionFlow = ArgumentCaptor.forClass(ExecutionFlow.class);
+		verify(mockedTaskService,times(1)).getTopByExecutionFlowEntityOrderByOrderAsc(captorExecutionFlow.capture());
+		assertEquals(executionFlow.getId(), captorExecutionFlow.getValue().getId());
 		
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
@@ -176,7 +176,7 @@ public class DefaultWorkflowMachineServiceTest {
 	// successful start
 	//  - NOT in the maintenance window
 	@Test
-	public void testStartIt_successful_notInMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionWorkflowException {
+	public void testStartIt_successful_notInMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionExecutionFlowException {
 		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
 						"{ \"Sun\": [\"14:00-04:00\"]," +
 						"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
@@ -187,10 +187,10 @@ public class DefaultWorkflowMachineServiceTest {
 						"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
 		Systm system = Systm.builder().maintenanceWindow(maintenanceWindow).build();
-		Workflow workflow = Workflow.builder().id(13l).build();
-		ErrorSource errorSource = ErrorSource.builder().system(system)
-				                                       .workflow(workflow ).build();
-		Event event = Event.builder().errorSource(errorSource )
+		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l).build();
+		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+				                                       .executionFlow(executionFlow ).build();
+		Event event = Event.builder().errorDetector(errorDetector )
 				                     .eventType(EventTypeEnum.INITIATED_BY_LOG).build();
 		// creating the expectations in mocks
 		//    for mockedEventService
@@ -230,7 +230,7 @@ public class DefaultWorkflowMachineServiceTest {
 
 	
 	@Configuration
-    @Import(DefaultWorkflowMachineService.class)
+    @Import(DefaultExecutionFlowMachineService.class)
     static class Config {
     }
 

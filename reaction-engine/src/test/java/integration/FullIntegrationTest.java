@@ -81,7 +81,7 @@ public class FullIntegrationTest {
 	
 /*
  ******* TASK *******
-id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERATION       IF_VALUE       WORKFLOW_ID       PRIMARY_TASK_ID     SECONDARY_TASK_ID
+id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERATION       IF_VALUE       EXECUTION_FLOW_ID  PRIMARY_TASK_ID     SECONDARY_TASK_ID
 0           0               df -kh            A                                                               0
 1           1                                                           >                   90%               0
 2           1.0             rm *              A                                                                                    1
@@ -102,7 +102,7 @@ id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERA
 2.external	
  */	
 	@Test
-	// workflow = 1; one event is needed but the workflow is pretty sophisticated
+	// executionFlow = 1; one event is needed but the executionFlow is pretty sophisticated
 	public void testFullProcess_successful_oneEventIsNeeded() throws InterruptedException, SQLException, JsonParseException, JsonMappingException, IOException {
 		// ********************** kicking through the whole process **********************
 		String host1 = "ormlprap60";
@@ -190,7 +190,7 @@ id          ORDER           COMMAND         HOST        SLEEPTIME       IF_OPERA
 
 
 	@Test
-	// workflow = 2; more events are needed but the workflow is simple
+	// executionFlow = 2; more events are needed but the executionFlow is simple
 	public void testFullProcess_successful_moreEventsAreNeeded() throws InterruptedException, SQLException, JsonParseException, JsonMappingException, IOException {
 		// ********************** kicking through the whole process **********************
 		String host1 = "ormlprap60";

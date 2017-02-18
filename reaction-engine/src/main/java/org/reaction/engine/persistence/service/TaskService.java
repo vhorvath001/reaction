@@ -3,11 +3,11 @@ package org.reaction.engine.persistence.service;
 import java.util.List;
 
 import org.reaction.common.domain.SuperCommand;
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 
 public interface TaskService {
 
-	public List<SuperCommand> getNextTask(Long primaryTaskId, Long secondaryTaskId, Long workflowId, Integer order);
+	public List<SuperCommand> getNextTask(Long primaryTaskId, Long secondaryTaskId, Long executionFlowId, Integer order);
 	
 	public SuperCommand getCommandById(Long taskId);
 	
@@ -15,6 +15,6 @@ public interface TaskService {
 	
 	public List<SuperCommand> getBySecondaryTaskOrderBy(Long taskId);
 	
-	public SuperCommand getTopByWorkflowEntityOrderByOrderAsc(Workflow workflow);
+	public SuperCommand getTopByExecutionFlowEntityOrderByOrderAsc(ExecutionFlow executionFlow);
 	
 }

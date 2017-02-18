@@ -12,7 +12,7 @@ import org.reaction.common.domain.ScheduledTask;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.ScheduledTaskService;
-import org.reaction.engine.service.WorkflowMachineService;
+import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,7 +27,7 @@ public class ScheduledRunnable implements Runnable {
 	ScheduledTask scheduledTask = null;
 	Date date = null;
 	@Autowired
-	private WorkflowMachineService workflowMachineService;
+	private ExecutionFlowMachineService executionFlowMachineService;
 	@Autowired
 	private ScheduledTaskService scheduledTaskService;
 	@Autowired
@@ -62,12 +62,12 @@ public class ScheduledRunnable implements Runnable {
 			Event event = Event.builder()
 							   .identifier(UUID.randomUUID().toString())
 							   .eventType(EventTypeEnum.SCHEDULED)
-							   .workflow(scheduledTask.getEvent().getWorkflow())
+							   .executionFlow(scheduledTask.getEvent().getExecutionFlow())
 							   .scheduledEvent(scheduledTask.getEvent().getScheduledEvent()).build();
 			Event savedEvent = eventService.save(event);
 			LOGGER.debug("The following Event is saved: \n{}", savedEvent);
 
-			// storing the workflow into the DB
+			// storing the executionFlow into the DB
 			CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledTask.getEvent().getScheduledEvent().getCronExpression());
 			Calendar next = Calendar.getInstance();
 			next.setTime(cronSequenceGenerator.next(date));
@@ -77,8 +77,8 @@ public class ScheduledRunnable implements Runnable {
 			ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
 			LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
 			
-			// start the workflow
-			workflowMachineService.startIt(storedScheduledTask.getEvent());
+			// start the executionFlow
+			executionFlowMachineService.startIt(storedScheduledTask.getEvent());
 		} catch (Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);
 			errorHandler.handleError(scheduledTask.getEvent(), t);

@@ -14,7 +14,7 @@ import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.domain.task.SuperTask;
 import org.reaction.common.exception.ReactionRuntimeException;
-import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,14 +41,14 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	
 	
 	@Override
-	protected void _execute(EventLife eventLife) throws ReactionWorkflowException {
+	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
 		LOGGER.debug("Executing an if-else command. eventLife: {}", eventLife);
 		// if the task is an if-else then the previous task has to provide a value that can be used to evaluate the condition in if-else => at this moment the value has to be ready to evaluate the condition in 'if'
 		// the 'value' has to be retrieved from EventLife
 		// TODO but it is stored in the previous eventLife record (at the external command)
 		EventLife prevEventLife = eventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
 		if (prevEventLife == null) {
-			throw new ReactionWorkflowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an external command doesn't precede it!");
+			throw new ReactionExecutionFlowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an external command doesn't precede it!");
 		}
 		String value = prevEventLife.getResult();
 		// comparing the value in EventLife and the ifValue in TaskEntity

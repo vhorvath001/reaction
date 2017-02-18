@@ -29,8 +29,8 @@ public class Event {
 	private Calendar firstEventArrived;
 	private Boolean successful;
 	private String reason;
-	private Workflow workflow;
-	private ErrorSource errorSource;
+	private ExecutionFlow executionFlow;
+	private ErrorDetector errorDetector;
 	private ScheduledEvent scheduledEvent;
 
 }

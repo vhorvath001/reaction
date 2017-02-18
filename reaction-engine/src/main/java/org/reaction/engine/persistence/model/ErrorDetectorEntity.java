@@ -16,19 +16,19 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 @Entity
-@Table(name = "ERROR_SOURCE")
+@Table(name = "ERROR_DETECTOR")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class ErrorSourceEntity {
+public class ErrorDetectorEntity {
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	private Long id;
 	
-	@Column(name = "ERROR_NAME")
-	private String errorName;
+	@Column(name = "NAME")
+	private String name;
 	
 	@Column(name = "MESSAGE_PATTERN")
 	private String messagePattern;
@@ -37,8 +37,8 @@ public class ErrorSourceEntity {
 	private boolean activated;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "WORKFLOW_ID")
-	private WorkflowEntity workflowEntity;
+	@JoinColumn(name = "EXECUTION_FLOW_ID")
+	private ExecutionFlowEntity executionFlowEntity;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "SYSTM_ID")
@@ -53,20 +53,12 @@ public class ErrorSourceEntity {
 		this.id = id;
 	}
 
-	public String getErrorName() {
-		return errorName;
+	public String getName() {
+		return name;
 	}
 
-	public void setErrorName(String errorName) {
-		this.errorName = errorName;
-	}
-
-	public WorkflowEntity getWorkflowEntity() {
-		return workflowEntity;
-	}
-
-	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
-		this.workflowEntity = workflowEntity;
+	public void setName(String name) {
+		this.name = name;
 	}
 
 	public SystmEntity getSystmEntity() {
@@ -91,6 +83,14 @@ public class ErrorSourceEntity {
 
 	public void setActivated(boolean activated) {
 		this.activated = activated;
+	}
+
+	public ExecutionFlowEntity getExecutionFlowEntity() {
+		return executionFlowEntity;
+	}
+
+	public void setExecutionFlowEntity(ExecutionFlowEntity executionFlowEntity) {
+		this.executionFlowEntity = executionFlowEntity;
 	}
 	
 	

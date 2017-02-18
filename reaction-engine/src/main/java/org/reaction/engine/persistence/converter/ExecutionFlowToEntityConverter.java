@@ -1,26 +1,26 @@
 package org.reaction.engine.persistence.converter;
 
 
-import org.reaction.common.domain.Workflow;
-import org.reaction.engine.persistence.model.WorkflowEntity;
+import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 
 
-public class WorkflowToEntityConverter<A, B> implements SuperConverter<Workflow, WorkflowEntity> {
+public class ExecutionFlowToEntityConverter<A, B> implements SuperConverter<ExecutionFlow, ExecutionFlowEntity> {
 
 
 	@Override
-	public WorkflowEntity apply(Workflow d) {
+	public ExecutionFlowEntity apply(ExecutionFlow d) {
 		if (d == null) {
 			return null;
 		}
 		// setting the basic properties
-		WorkflowEntity Workflowentity = WorkflowEntity.builder()
+		ExecutionFlowEntity executionFlowEntity = ExecutionFlowEntity.builder()
                                                       .id(d.getId())
                                                       .multipleEventsCnt(d.getMultipleEventsCnt())
                                                       .multipleEventsTimeframe(d.getMultipleEventsTimeframe())
                                                       .timeBetweenExecutions(d.getTimeBetweenExecutions())
                                                       .name(d.getName()).build();
-		return Workflowentity;
+		return executionFlowEntity;
 	}
 	
 }

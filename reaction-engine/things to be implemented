@@ -1,5 +1,5 @@
 
-- being able to schedule to run workflows or to run a workflow later in the maintenance window
+- being able to schedule to run executionFlows or to run a executionFlow later in the maintenance window
   Spring: http://docs.spring.io/spring/docs/current/spring-framework-reference/html/scheduling.html
 	a. Weblogic: commonj.timer (http://stackoverflow.com/questions/13640700/start-thread-on-server-startup-in-weblogic-using-spring,
 	                            https://docs.oracle.com/cd/E12839_01/web.1111/e13733/toc.htm#COMMJ109, 
@@ -49,7 +49,7 @@
 - what if the execution of external command lasts for 4 hours instead of 20 mins? -> timeout
 
 
-- being able to set the number of the occurrences of the same exception before starting the workflow (e.g. in Melius the NullpointerException has to occur more than one time before the restart)
+- being able to set the number of the occurrences of the same exception before starting the executionFlow (e.g. in Melius the NullpointerException has to occur more than one time before the restart)
 
 
 - security: authentication and encrypted messages

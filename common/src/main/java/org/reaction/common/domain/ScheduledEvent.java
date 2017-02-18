@@ -21,6 +21,6 @@ public class ScheduledEvent {
 	private Long id;
 	private String reason;
 	private String cronExpression;
-	private Workflow workflow;
+	private ExecutionFlow executionFlow;
 
 }

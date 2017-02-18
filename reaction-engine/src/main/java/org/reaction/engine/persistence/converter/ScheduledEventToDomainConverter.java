@@ -1,20 +1,20 @@
 package org.reaction.engine.persistence.converter;
 
-import org.reaction.common.domain.ErrorSource;
+import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledEvent;
-import org.reaction.common.domain.Workflow;
-import org.reaction.engine.persistence.model.ErrorSourceEntity;
+import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.engine.persistence.model.ErrorDetectorEntity;
 import org.reaction.engine.persistence.model.EventEntity;
 import org.reaction.engine.persistence.model.ScheduledEventEntity;
-import org.reaction.engine.persistence.model.WorkflowEntity;
+import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class ScheduledEventToDomainConverter<A, B> implements SuperConverter<ScheduledEventEntity, ScheduledEvent> {
 
 	
 	@Autowired
-	private WorkflowToDomainConverter<WorkflowEntity, Workflow> workflowToDomainConverter;
+	private ExecutionFlowToDomainConverter<ExecutionFlowEntity, ExecutionFlow> executionFlowToDomainConverter;
 
 
 	@Override
@@ -26,7 +26,7 @@ public class ScheduledEventToDomainConverter<A, B> implements SuperConverter<Sch
 				 	   					 .id(e.getId())
 				 	   					 .cronExpression(e.getCronExpression())
 				 	   					 .reason(e.getReason())
-				 	   					 .workflow(workflowToDomainConverter.convert(e.getWorkflowEntity())).build();
+				 	   					 .executionFlow(executionFlowToDomainConverter.convert(e.getExecutionFlowEntity())).build();
 		return d;
 	}
 

@@ -5,12 +5,12 @@ import java.util.List;
 import javax.transaction.Transactional;
 
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.persistence.converter.EventToDomainConverter;
 import org.reaction.engine.persistence.converter.EventToEntityConverter;
-import org.reaction.engine.persistence.converter.WorkflowToEntityConverter;
+import org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter;
 import org.reaction.engine.persistence.model.EventEntity;
-import org.reaction.engine.persistence.model.WorkflowEntity;
+import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.repository.EventEntityRepository;
 import org.reaction.engine.persistence.service.EventService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +27,7 @@ public class RepositoryEventService implements EventService {
 	@Autowired
 	private EventToDomainConverter<EventEntity, Event> eventToDomainConverter;
 	@Autowired
-	private WorkflowToEntityConverter<WorkflowEntity, Workflow> workflowToEntityConverter;
+	private ExecutionFlowToEntityConverter<ExecutionFlowEntity, ExecutionFlow> executionFlowToEntityConverter;
 	
 	
 	@Override
@@ -41,9 +41,9 @@ public class RepositoryEventService implements EventService {
 
 	@Override
 	@Transactional
-	public Event getLatestFinishedEventByWorkflow(Workflow workflow) {
-		WorkflowEntity workflowEntity = workflowToEntityConverter.convert(workflow);
-		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestFinishedEventEntityByWorkflow(workflowEntity);
+	public Event getLatestFinishedEventByExecutionFlow(ExecutionFlow executionFlow) {
+		ExecutionFlowEntity executionFlowEntity = executionFlowToEntityConverter.convert(executionFlow);
+		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestFinishedEventEntityByExecutionFlow(executionFlowEntity);
 		if (latestEventEntities.size() == 0) {
 			return null;
 		} else {
@@ -54,9 +54,9 @@ public class RepositoryEventService implements EventService {
 
 	@Override
 	@Transactional
-	public Event getLatestEventByWorkflow(Workflow workflow) {
-		WorkflowEntity workflowEntity = workflowToEntityConverter.convert(workflow);
-		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestEventEntityByWorkflow(workflowEntity);
+	public Event getLatestEventByExecutionFlow(ExecutionFlow executionFlow) {
+		ExecutionFlowEntity executionFlowEntity = executionFlowToEntityConverter.convert(executionFlow);
+		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestEventEntityByExecutionFlow(executionFlowEntity);
 		if (latestEventEntities.size() == 0) {
 			return null;
 		} else {

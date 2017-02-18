@@ -12,15 +12,15 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.CommandsToBeExecuted;
-import org.reaction.common.domain.ErrorSource;
+import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.Systm;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.exception.ReactionRuntimeException;
-import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
-import org.reaction.engine.persistence.service.ErrorSourceService;
+import org.reaction.engine.persistence.service.ErrorDetectorService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.service.EventMachineService;
@@ -45,7 +45,7 @@ public class WorkerController extends ParentController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkerController.class);
 			
 	@Autowired
-	private ErrorSourceService errorSourceService;
+	private ErrorDetectorService errorDetectorService;
 	@Autowired
 	private EventLifeService eventLifeService;
 	@Autowired
@@ -59,9 +59,9 @@ public class WorkerController extends ParentController {
 	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = "application/json")
-	public @ResponseBody String reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionWorkflowException {
+	public @ResponseBody String reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
 		LOGGER.info("An event has just arrived: \n{}", eventMap);
-		// searching for an ErrorSource record -> checking if the error is registered in the database and action (workflow) should be taken
+		// searching for an ErrorDetector record -> checking if the error is registered in the database and action (executionFlow) should be taken
 		String message = eventMap.get("message");
 		Long systmId = null;
 		try {
@@ -78,14 +78,14 @@ public class WorkerController extends ParentController {
 				           .eventType(EventTypeEnum.INITIATED_BY_LOG)
 				           .message(message).build();
 		LOGGER.debug("I built the following Event: \n{}", event);
-		ErrorSource errorSource = errorSourceService.search(event);
-		// process the event -> start a workflow or ignore the event
-		if (errorSource != null) {
-			LOGGER.debug("I have found the following ErrorSource for the event: \n{}", errorSource);
-			event.setErrorSource(errorSource);
+		ErrorDetector errorDetector = errorDetectorService.search(event);
+		// process the event -> start a executionFlow or ignore the event
+		if (errorDetector != null) {
+			LOGGER.debug("I have found the following ErrorDetector for the event: \n{}", errorDetector);
+			event.setErrorDetector(errorDetector);
 			eventMachineService.processEvent(event);
 		} else {
-			LOGGER.info("No ErrorSource record belongs to arrived event => it cannot be processed, it will be ignored.");
+			LOGGER.info("No ErrorDetector record belongs to arrived event => it cannot be processed, it will be ignored.");
 		}
 		return OK;
 	}
@@ -134,7 +134,7 @@ public class WorkerController extends ParentController {
 	// the external tasks are executed asynchronously -> the worker can send back the result of the external task via this endpoint
 	// TODO using PUT instead of POST!!!! this call has to be made to be idempotent!!!!
 	@RequestMapping(value = "/command/result", method = RequestMethod.POST, consumes = "application/json")
-	public @ResponseBody String setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionWorkflowException {
+	public @ResponseBody String setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionExecutionFlowException {
 		LOGGER.info("A command result has arrived! \n{}", commandResult);
 		EventLife eventLife = null;
 		try {
@@ -163,7 +163,7 @@ public class WorkerController extends ParentController {
 				eventLife.getTask().setEventLife(eventLife);
 				eventLife.getTask().next(null);
 			} else {
-				LOGGER.warn("The command WASN'T executed successfully so I terminated the workflow.");
+				LOGGER.warn("The command WASN'T executed successfully so I terminated the executionFlow.");
 				// TODO notify somebody??
 			}
 			return OK;

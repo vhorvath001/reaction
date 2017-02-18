@@ -8,7 +8,7 @@ import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.domain.task.SuperTask;
-import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.TaskService;
@@ -31,7 +31,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 	
 	// if the taskId is not null it means that the next is called from if-else task and the next task is determined there
 	// the taskId is null at any other case
-	public void next(final Long taskId) throws ReactionWorkflowException {
+	public void next(final Long taskId) throws ReactionExecutionFlowException {
 		SuperCommand command = null;
 		// searching for the next task to be executed
 		if (taskId == null) {
@@ -42,14 +42,14 @@ public abstract class SuperNextCommand extends SuperCommand {
 				// if there isn't next task on this level then keep going up one level until finds the next task
 				List<SuperCommand> commands = taskService.getNextTask(task.getPrimaryTaskId(), 
 						                                              task.getSecondaryTaskId(), 
-						                                              task.getWorkflow() == null ? null : task.getWorkflow().getId(), 
+						                                              task.getExecutionFlow() == null ? null : task.getExecutionFlow().getId(), 
 						                                              task.getOrder());
 				if (commands.size() > 0) {
 					stopCycles = true;
 					command = commands.get(0);
 				} else {
-					// if we are at the top level but didn't find the next then we are at the end of the workflow
-					if (task.getWorkflow() != null) {
+					// if we are at the top level but didn't find the next then we are at the end of the executionFlow
+					if (task.getExecutionFlow() != null) {
 						stopCycles = true;
 					}
 					// else going up one level
@@ -79,8 +79,8 @@ public abstract class SuperNextCommand extends SuperCommand {
 			event.setSuccessful(true);
 			event.setEndDate(Calendar.getInstance());
 			eventService.save(event);
-			// no more task => end of workflow
-			LOGGER.info("No more tasks in the workflow!");
+			// no more task => end of executionFlow
+			LOGGER.info("No more tasks in the executionFlow!");
 		}
 	}
 	

@@ -1,14 +1,14 @@
 package org.reaction.engine.persistence.service;
 
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 
 public interface EventService {
 
 	public Event save(Event event);
 	
-	public Event getLatestFinishedEventByWorkflow(Workflow workflow);
+	public Event getLatestFinishedEventByExecutionFlow(ExecutionFlow executionFlow);
 	
-	public Event getLatestEventByWorkflow(Workflow workflow);
+	public Event getLatestEventByExecutionFlow(ExecutionFlow executionFlow);
 	
 }

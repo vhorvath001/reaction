@@ -17,11 +17,11 @@ import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.common.domain.ScheduledTask;
-import org.reaction.common.domain.Workflow;
-import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledTaskService;
-import org.reaction.engine.service.WorkflowMachineService;
+import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.reaction.engine.utils.ErrorHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -41,18 +41,18 @@ public class ScheduledRunnableTest {
 	@MockBean
 	private EventService mockedEventService;
 	@MockBean
-	private WorkflowMachineService mockedWorkflowMachineService;
+	private ExecutionFlowMachineService mockedExecutionFlowMachineService;
 	@MockBean
 	private ErrorHandler mockedErrorHandler;
 	
 	
 	@Test
-	public void testRun_successful() throws ReactionWorkflowException {
+	public void testRun_successful() throws ReactionExecutionFlowException {
 		// cron expression : every Monday at 22:00
 		ScheduledEvent scheduledEvent = ScheduledEvent.builder().cronExpression("0 0 22 ? * MON").build();
-		Workflow workflow = Workflow.builder().build();
+		ExecutionFlow executionFlow = ExecutionFlow.builder().build();
 		Event event = Event.builder().scheduledEvent(scheduledEvent)
-                                     .workflow(workflow).build();
+                                     .executionFlow(executionFlow).build();
 		instance.scheduledTask.setEvent(event);
 		
 		when(mockedScheduledTaskService.isTaskExecuted(instance.scheduledTask)).thenReturn(false);
@@ -63,7 +63,7 @@ public class ScheduledRunnableTest {
 		Event savedEvent = Event.builder().build();
 		when(mockedEventService.save(any(Event.class))).thenReturn(savedEvent);
 		
-		doNothing().when(mockedWorkflowMachineService).startIt(storedScheduledTask.getEvent());
+		doNothing().when(mockedExecutionFlowMachineService).startIt(storedScheduledTask.getEvent());
 		
 		// call the method to be tested
 		instance.run();
@@ -86,17 +86,17 @@ public class ScheduledRunnableTest {
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
 		assertFalse(captorEvent.getValue().getIdentifier().isEmpty());
 		assertEquals(EventTypeEnum.SCHEDULED, captorEvent.getValue().getEventType());
-		assertEquals(workflow, captorEvent.getValue().getWorkflow());
+		assertEquals(executionFlow, captorEvent.getValue().getExecutionFlow());
 		assertEquals(instance.scheduledTask.getEvent().getScheduledEvent(), captorEvent.getValue().getScheduledEvent());
 		
-		verify(mockedWorkflowMachineService, times(1)).startIt(any(Event.class));
+		verify(mockedExecutionFlowMachineService, times(1)).startIt(any(Event.class));
 		
-		verifyNoMoreInteractions(mockedEventService, mockedWorkflowMachineService, mockedErrorHandler, mockedScheduledTaskService);
+		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedErrorHandler, mockedScheduledTaskService);
 	}
 
 	
 	@Test
-	public void testRun_successful_alreadyExcuted() throws ReactionWorkflowException {
+	public void testRun_successful_alreadyExcuted() throws ReactionExecutionFlowException {
 		when(mockedScheduledTaskService.isTaskExecuted(instance.scheduledTask)).thenReturn(true);
 
 		// call the method to be tested
@@ -105,7 +105,7 @@ public class ScheduledRunnableTest {
 		// check & verify
 		verify(mockedScheduledTaskService,times(1)).isTaskExecuted(instance.scheduledTask);
 		
-		verifyNoMoreInteractions(mockedEventService, mockedWorkflowMachineService, mockedErrorHandler, mockedScheduledTaskService);
+		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedErrorHandler, mockedScheduledTaskService);
 	}
 	
 	

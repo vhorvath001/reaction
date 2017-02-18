@@ -63,8 +63,8 @@ public class TaskEntity {
 	private String outputPattern;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "WORKFLOW_ID")
-	private WorkflowEntity workflowEntity;
+	@JoinColumn(name = "EXECUTION_FLOW_ID")
+	private ExecutionFlowEntity executionFlowEntity;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "PRIMARY_TASK_ID")
@@ -149,14 +149,6 @@ public class TaskEntity {
 		this.ifValue = ifValue;
 	}
 
-	public WorkflowEntity getWorkflowEntity() {
-		return workflowEntity;
-	}
-
-	public void setWorkflowEntity(WorkflowEntity workflowEntity) {
-		this.workflowEntity = workflowEntity;
-	}
-
 	public TaskEntity getPrimaryTaskEntity() {
 		return primaryTaskEntity;
 	}
@@ -179,6 +171,14 @@ public class TaskEntity {
 
 	public void setOutputPattern(String outputPattern) {
 		this.outputPattern = outputPattern;
+	}
+
+	public ExecutionFlowEntity getExecutionFlowEntity() {
+		return executionFlowEntity;
+	}
+
+	public void setExecutionFlowEntity(ExecutionFlowEntity executionFlowEntity) {
+		this.executionFlowEntity = executionFlowEntity;
 	}
 
 

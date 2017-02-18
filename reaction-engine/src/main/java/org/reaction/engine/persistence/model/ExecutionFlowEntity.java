@@ -13,12 +13,12 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 @Entity
-@Table(name = "WORKFLOW")
+@Table(name = "EXECUTION_FLOW")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class WorkflowEntity {
+public class ExecutionFlowEntity {
 
 	
 	@Id
@@ -28,17 +28,17 @@ public class WorkflowEntity {
 	@Column(name = "NAME")
 	private String name;
 	
-	// the time to wait until a new workflow can be started
-	// e.g. the same exception arrives 10 times in one minute -> should the workflow be started 10 times...? NO but ignore the exceptions until the workflow finished and the TIME_BETWEEN_EXEC passed
+	// the time to wait until a new executionFlow can be started
+	// e.g. the same exception arrives 10 times in one minute -> should the executionFlow be started 10 times...? NO but ignore the exceptions until the executionFlow finished and the TIME_BETWEEN_EXEC passed
 	// in seconds
 	@Column(name = "TIME_BETWEEN_EXEC")
 	private Integer timeBetweenExecutions;
 	
-	// multiple exceptions (events) are needed to start the workflow -> how many?
+	// multiple exceptions (events) are needed to start the executionFlow -> how many?
 	@Column(name = "MULTIPLE_EVENTS_CNT")
 	private Integer multipleEventsCnt;
 	
-	// multiple exceptions (events) are needed to start the workflow -> in what time frame? e.g. 3 exceptions in 20 mins
+	// multiple exceptions (events) are needed to start the executionFlow -> in what time frame? e.g. 3 exceptions in 20 mins
 	// in seconds
 	@Column(name = "MULTIPLE_EVENTS_TIMEFR")
 	private Integer multipleEventsTimeframe;

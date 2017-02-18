@@ -11,14 +11,14 @@
                         http://www.springframework.org/schema/tx			http://www.springframework.org/schema/tx/spring-tx.xsd">
 
 	<!-- ************** converters ************** -->
-	<bean id="errorSourceToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorSourceToDomainConverter" scope="singleton"/>
+	<bean id="errorDetectorToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter" scope="singleton"/>
 	<bean id="eventToEntityConverter" class="org.reaction.engine.persistence.converter.EventToEntityConverter" scope="singleton"/>
 	<bean id="eventToDomainConverter" class="org.reaction.engine.persistence.converter.EventToDomainConverter" scope="singleton"/>
 	<bean id="eventLifeToEntityConverter" class="org.reaction.engine.persistence.converter.EventLifeToEntityConverter" scope="singleton"/>
 	<bean id="eventLifeToDomainConverter" class="org.reaction.engine.persistence.converter.EventLifeToDomainConverter" scope="singleton"/>
 	<bean id="taskToDomainConverter" class="org.reaction.engine.persistence.converter.TaskToDomainConverter" scope="singleton"/>
-	<bean id="workflowToDomainConverter" class="org.reaction.engine.persistence.converter.WorkflowToDomainConverter" scope="singleton"/>
-	<bean id="workflowToEntityConverter" class="org.reaction.engine.persistence.converter.WorkflowToEntityConverter" scope="singleton"/>
+	<bean id="executionFlowToDomainConverter" class="org.reaction.engine.persistence.converter.ExecutionFlowToDomainConverter" scope="singleton"/>
+	<bean id="executionFlowToEntityConverter" class="org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter" scope="singleton"/>
 	<bean id="commandsToBeExecutedToEntityConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityConverter" scope="singleton"/>
 	<bean id="commandsToBeExecutedToDomainConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainConverter" scope="singleton"/>
 	<bean id="systmToDomainConverter" class="org.reaction.engine.persistence.converter.SystmToDomainConverter" scope="singleton"/>

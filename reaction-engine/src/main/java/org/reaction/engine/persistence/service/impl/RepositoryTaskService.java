@@ -6,11 +6,11 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.domain.Command;
 import org.reaction.common.domain.SuperCommand;
-import org.reaction.common.domain.Workflow;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.persistence.converter.TaskToDomainConverter;
-import org.reaction.engine.persistence.converter.WorkflowToEntityConverter;
+import org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter;
 import org.reaction.engine.persistence.model.TaskEntity;
-import org.reaction.engine.persistence.model.WorkflowEntity;
+import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.repository.TaskEntityRepository;
 import org.reaction.engine.persistence.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,13 +25,13 @@ public class RepositoryTaskService implements TaskService {
 	@Autowired
 	private TaskToDomainConverter<TaskEntity, Command> taskToDomainConverter;
 	@Autowired
-	private WorkflowToEntityConverter<Workflow, WorkflowEntity> workflowToEntityConverter;
+	private ExecutionFlowToEntityConverter<ExecutionFlow, ExecutionFlowEntity> executionFlowToEntityConverter;
 	
 	
 	@Override
 	@Transactional
-	public List<SuperCommand> getNextTask(Long primaryTaskId, Long secondaryTaskId, Long workflowId, Integer order) {
-		List<TaskEntity> taskEntities = taskEntityRepository.findNextTask(primaryTaskId, secondaryTaskId, workflowId, order);
+	public List<SuperCommand> getNextTask(Long primaryTaskId, Long secondaryTaskId, Long executionFlowId, Integer order) {
+		List<TaskEntity> taskEntities = taskEntityRepository.findNextTask(primaryTaskId, secondaryTaskId, executionFlowId, order);
 		List<SuperCommand> commands = taskToDomainConverter.convertToList(taskEntities);
 		
 		return commands;
@@ -70,8 +70,8 @@ public class RepositoryTaskService implements TaskService {
 
 	@Override
 	@Transactional
-	public SuperCommand getTopByWorkflowEntityOrderByOrderAsc(Workflow workflow) {
-		TaskEntity taskEntity = taskEntityRepository.findTopByWorkflowEntityOrderByOrderAsc( workflowToEntityConverter.convert(workflow) );
+	public SuperCommand getTopByExecutionFlowEntityOrderByOrderAsc(ExecutionFlow executionFlow) {
+		TaskEntity taskEntity = taskEntityRepository.findTopByExecutionFlowEntityOrderByOrderAsc( executionFlowToEntityConverter.convert(executionFlow) );
 		
 		return taskToDomainConverter.convert(taskEntity);
 	}

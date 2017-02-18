@@ -32,7 +32,7 @@ public class RepositoryEventLifeService implements EventLifeService {
 	@Override
 	@Transactional
 	public EventLife getEventLife(Long eventLifeId) {
-		// searching for the workflow in the DB
+		// searching for the executionFlow in the DB
 		EventLifeEntity eventLifeEntity = eventLifeEntityRepository.findOne(eventLifeId);
 		EventLife eventLife = eventLifeToDomainConverter.convert(eventLifeEntity);
 		

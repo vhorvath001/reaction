@@ -10,8 +10,8 @@ import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ScheduledTask;
 import org.reaction.common.domain.SuperCommand;
-import org.reaction.common.domain.Workflow;
-import org.reaction.common.exception.ReactionWorkflowException;
+import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledTaskService;
@@ -23,10 +23,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
-public class DefaultWorkflowMachineService implements WorkflowMachineService {
+public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineService {
 
 	
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultWorkflowMachineService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultExecutionFlowMachineService.class);
 	
 	@Autowired
 	private EventService eventService;
@@ -42,21 +42,21 @@ public class DefaultWorkflowMachineService implements WorkflowMachineService {
 	
 	@Override
 	@Transactional
-	public void startIt(Event event) throws ReactionWorkflowException {
+	public void startIt(Event event) throws ReactionExecutionFlowException {
 		// checking if maintenance window is set for the system and if we are in this window
-		if (event.getErrorSource().getSystem().getMaintenanceWindow().isInMaintenanceWindow() || event.getEventType().equals(EventTypeEnum.START_MANUALLY)) {
-			LOGGER.info("A workflow will be started for \n{}.", event);
+		if (event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow() || event.getEventType().equals(EventTypeEnum.START_MANUALLY)) {
+			LOGGER.info("A executionFlow will be started for \n{}.", event);
 			// storing an EventEntity
 			Calendar now = Calendar.getInstance();
 			event.setSuccessful(false);
 			event.setStartDate(now);
 			Event savedEvent = eventService.save(event);
 			LOGGER.debug("The Even is updated: \n{}", savedEvent);
-			// querying the first task in the workflow
-			Workflow workflow = Workflow.builder()
-	                                    .id(event.getErrorSource().getWorkflow().getId()).build();
-			SuperCommand command = taskService.getTopByWorkflowEntityOrderByOrderAsc( workflow );
-			LOGGER.debug("The following Command has been found with getTopByWorkflowEntityOrderByOrderAsc: \n{}", command);
+			// querying the first task in the executionFlow
+			ExecutionFlow executionFlow = ExecutionFlow.builder()
+	                                    .id(event.getErrorDetector().getExecutionFlow().getId()).build();
+			SuperCommand command = taskService.getTopByExecutionFlowEntityOrderByOrderAsc( executionFlow );
+			LOGGER.debug("The following Command has been found with getTopByExecutionFlowEntityOrderByOrderAsc: \n{}", command);
 			if (command != null) {
 				// and storing an eventLifeEntity
 				EventLife eventLife = EventLife.builder()
@@ -67,22 +67,22 @@ public class DefaultWorkflowMachineService implements WorkflowMachineService {
 											   .order(0).build();
 				EventLife savedEventLife = eventLifeService.save(eventLife);
 				LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
-				// starting the first task of the workflow
+				// starting the first task of the executionFlow
 				eventLife.setId(savedEventLife.getId());
 				command.execute( eventLife );
 			} else {
 				// TODO do I have to set the successful to true? Or set something else?
-				LOGGER.warn("The workflow doesn't contain any task to be executed! id = {}", event.getErrorSource().getWorkflow().getId());
+				LOGGER.warn("The executionFlow doesn't contain any task to be executed! id = {}", event.getErrorDetector().getExecutionFlow().getId());
 			}
 		}
-		// the workflow cannot be started now but schedule it to run in the next maintenance window
+		// the executionFlow cannot be started now but schedule it to run in the next maintenance window
 		else {
 			LOGGER.info("The event has to be scheduled \n{}.", event);
 			// storing the event
 			Event savedEvent = eventService.save(event);
 			
 			// storing the ScheduledTask to the DB
-			Calendar next = event.getErrorSource().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
+			Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
 			LOGGER.debug("The event is going to run on {}\n{}", next, savedEvent);
 			ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
 																 .isStarted(false)
