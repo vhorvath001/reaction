@@ -8,11 +8,11 @@
     {% load custom_tags %}
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+    <link rel="stylesheet" href="{% static 'switch.css' %}" />
+	<link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
-
 	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
-	<link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
 
     <!-- only for hidden the div of the dialog -->
     <style>
@@ -334,10 +334,44 @@
 			{{ form.non_field_errors }}
 
             <div class="form-group">
-					<label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
                 {{ form.name }}
                 {{ form.name.errors }}
             </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">The nr of events needed to start the execution :</label>
+                        {{ form.multiple_events_cnt }}
+                        {{ form.multiple_events_cnt.errors }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="{{ form.multiple_events_timefr.id_for_label }}">The timeframe while the events have to arrive :</label>
+                        {{ form.multiple_events_timefr }}
+                        {{ form.multiple_events_timefr.errors }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions :</label>
+                        {{ form.time_between_exec }}
+                        {{ form.time_between_exec.errors }}
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed :</label>
+                No
+                <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
+                    {{ form.confirmation_needed }}
+                    <div class="slider"></div>
+                </label>
+                Yes
+                {{ form.confirmation_needed.errors }}
+            </div>
+
 
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{% url 'admin_workflow_list' %}" class="btn btn-primary">Cancel</a>

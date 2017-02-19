@@ -8,7 +8,6 @@
 
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
 
-
     <div class="container">
         <h2>{% if form_operation == "update" %}Edit an existing error source{% else %}Create a new error source{% endif %}</h2>
 
@@ -50,7 +49,6 @@
                     <div class="slider"></div>
                 </label>
                 Yes
-
                 {{ form.activated.errors }}
             </div>
 

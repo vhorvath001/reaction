@@ -17,7 +17,7 @@ logger = logging.getLogger('root')
 class SystemList(ListView):
     # Get an instance of a logger
     logger.debug('SystemList is called - %s' % __name__)
-    paginate_by = 2
+    paginate_by = 10
     template_name = 'admin_system/list.html'
 
     def get_queryset(self):

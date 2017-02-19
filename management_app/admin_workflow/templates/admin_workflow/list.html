@@ -16,9 +16,14 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='name' filter_name=filter_name %}">Name</a>
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_confirmation_needed=filter_confirmation_needed %}">Name</a>
                     {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='confirmation_needed' filter_name=filter_name filter_confirmation_needed=filter_confirmation_needed %}">Name</a>
+                    {% autoescape off %}{% table_header_sort_icon 'confirmation_needed' %}{% endautoescape %}
+                </th>
+
                 <th colspan="2"/>
             </tr>
             <tr>
@@ -26,6 +31,9 @@
 
                 <td>
                     <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
+                </td>
+                <td>
+                    <input type="text" value="{{filter_confirmation_needed}}" name="filter_confirmation_needed" style="width: 100%;"/>
                 </td>
                 <td colspan="2" style="width: 110px;">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
@@ -35,6 +43,7 @@
         {% for workflow in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ workflow.name }}</td>
+                <td>{{ workflow.confirmation_needed }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_workflow_update' pk=workflow.id %}">Edit</a></td>
                 <td style="width: 60px;"><a href="{% url 'admin_workflow_delete' pk=workflow.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
             </tr>
