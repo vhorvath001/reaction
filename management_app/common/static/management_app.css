@@ -152,6 +152,13 @@ body > .container {
 }
 
 
+/* Mermaid
+-------------------------------------------------- */
+.mermaid-container {
+    background-color: #f7f7f7;
+}
+
+
 /* Others
 -------------------------------------------------- */
 .path_at_system {

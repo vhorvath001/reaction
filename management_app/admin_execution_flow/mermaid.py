@@ -1,4 +1,4 @@
-from .models import Workflow, Task
+from .models import ExecutionFlow, Task
 from django.db.models.functions import Coalesce
 from enum import Enum
 
@@ -10,24 +10,24 @@ class FlowNodes:
 
     @staticmethod
     def node_start():
-        return '  workflow_start((Start))'
+        return '  execution_flow_start((Start))'
 
     @staticmethod
     def node_if_else(id, name):
-        # workflow_node_4{Is it OK?}
-        return '  workflow_node_{0}{{{1}}}'.format(id, name)
+        # execution_flow_node_4{Is it OK?}
+        return '  execution_flow_node_{0}{{{1}}}'.format(id, name)
 
     @staticmethod
     def node_external(id, name):
-        return '  workflow_node_{0}({1})'.format(id, name)
+        return '  execution_flow_node_{0}({1})'.format(id, name)
 
     @staticmethod
     def clickandtooltip_if_else(id, operation, value, order):
-        return '  click workflow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'.format(id, order, operation, value)
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'.format(id, order, operation, value)
 
     @staticmethod
     def clickandtooltip_external(id, command, host, order):
-        return '  click workflow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> </table>"'.format(id, order, host, command)
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> </table>"'.format(id, order, host, command)
 
 
 class FlowBuilder:
@@ -35,18 +35,18 @@ class FlowBuilder:
     @staticmethod
     def build(id):
         # building the diagram text
-        diagram = FlowBuilder.build_one_floor(id, ParentType.workflow)
+        diagram = FlowBuilder.build_one_floor(id, ParentType.execution_flow)
         return FlowNodes.definition() + '\n' + \
                (diagram['diagramText'] if diagram['diagramText'] != '' else FlowNodes.node_start()) + \
                 diagram['clickAndTooltipText']
 
     @staticmethod
-    # parent_type can be 'workflow', 'primary_task', 'secondary_task'
+    # parent_type can be 'execution_flow', 'primary_task', 'secondary_task'
     def build_one_floor(parent_id, parent_type):
         # get the tasks for this branch only
         tasks_for_one_floor = FlowBuilder.get_tasks_on_one_floor(parent_id, parent_type)
         # initializing the previous node
-        prev_node = FlowNodes.node_start() if parent_type == ParentType.workflow else 'workflow_node_'+str(parent_id)
+        prev_node = FlowNodes.node_start() if parent_type == ParentType.execution_flow else 'execution_flow_node_'+str(parent_id)
         diagram_text = ''
         click_and_tooltip_text = ''
         prev_task_type = ''
@@ -95,19 +95,19 @@ class FlowBuilder:
                     last_nodes.extend(diagram_part['lastNodes'])
             prev_node = current_node
             prev_task_type = task_for_one_floor.internal_task
-            arrow_type = FlowBuilder.get_arrow(ParentType.workflow)
+            arrow_type = FlowBuilder.get_arrow(ParentType.execution_flow)
         # the last node has to be added if the last task on this floor is EXTERNAL (if it is IF-ELSE then we have to go deeper so nodes on the lower level have to be added)
         if prev_task_type == 'EXTERNAL':
-            last_nodes.append(prev_node + " " + FlowBuilder.get_arrow(ParentType.workflow))
+            last_nodes.append(prev_node + " " + FlowBuilder.get_arrow(ParentType.execution_flow))
         return {'diagramText': diagram_text,
                 'clickAndTooltipText': click_and_tooltip_text,
                 'lastNodes': last_nodes}
 
     @staticmethod
     def get_tasks_on_one_floor(parent_id, parent_type):
-        if parent_type == ParentType.workflow:
-            # querying the tasks that belong to the workflow
-            return Task.objects.filter(workflow=parent_id).order_by('ordr')
+        if parent_type == ParentType.execution_flow:
+            # querying the tasks that belong to the execution_flow
+            return Task.objects.filter(execution_flow=parent_id).order_by('ordr')
         elif parent_type == ParentType.primary_task:
             # querying the tasks that belong to the if branch of an IF-ELSE
             return Task.objects.filter(primary_task=parent_id).order_by('ordr')
@@ -117,7 +117,7 @@ class FlowBuilder:
 
     @staticmethod
     def get_arrow(parent_type):
-        if parent_type == ParentType.workflow:
+        if parent_type == ParentType.execution_flow:
             return "-->"
         elif parent_type == ParentType.primary_task:
             return "-- True -->"
@@ -126,6 +126,6 @@ class FlowBuilder:
 
 
 class ParentType(Enum):
-    workflow = 0
+    execution_flow = 0
     primary_task = 1
     secondary_task = 2

@@ -1,7 +1,7 @@
 from django.db import models
 from admin_system.models import ParentModel, Systm
-import admin_errorsource.models
-from admin_workflow.models import Workflow, ScheduledEvent, Task
+import admin_errordetector.models
+from admin_execution_flow.models import ExecutionFlow, ScheduledEvent, Task
 from admin_system.models import ParentModel
 
 
@@ -16,8 +16,8 @@ class Event(ParentModel):
 	first_event_arrived = models.DateTimeField(blank = True, null = True)
 	successful = models.BooleanField(default=False)
 	reason = models.CharField(max_length=4000)
-	workflow = models.ForeignKey(Workflow, on_delete=models.DO_NOTHING)
-	error_source = models.ForeignKey("admin_errorsource.ErrorSource", on_delete=models.DO_NOTHING)
+	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.DO_NOTHING)
+	error_detector = models.ForeignKey("admin_errordetector.ErrorDetector", on_delete=models.DO_NOTHING)
 	systm = models.ForeignKey(Systm, on_delete=models.DO_NOTHING)
 	scheduled_event = models.ForeignKey(ScheduledEvent, on_delete=models.DO_NOTHING, blank=True, null=True)
 

@@ -26,39 +26,39 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='start_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">Start date</a>
+                    <a href="?{% url_replace order='start_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Start date</a>
                     {% autoescape off %}{% table_header_sort_icon 'start_date' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='end_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">End date</a>
+                    <a href="?{% url_replace order='end_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">End date</a>
                     {% autoescape off %}{% table_header_sort_icon 'end_date' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='identifier' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">Identifier</a>
+                    <a href="?{% url_replace order='identifier' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Identifier</a>
                     {% autoescape off %}{% table_header_sort_icon 'identifier' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='log_level' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">Log level</a>
+                    <a href="?{% url_replace order='log_level' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Log level</a>
                     {% autoescape off %}{% table_header_sort_icon 'log_level' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='event_type' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">Event type</a>
+                    <a href="?{% url_replace order='event_type' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Event type</a>
                     {% autoescape off %}{% table_header_sort_icon 'event_type' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='successful' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">Successful</a>
+                    <a href="?{% url_replace order='successful' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Successful</a>
                     {% autoescape off %}{% table_header_sort_icon 'successful' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='workflow' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">Workflow</a>
-                    {% autoescape off %}{% table_header_sort_icon 'workflow__name' %}{% endautoescape %}
+                    <a href="?{% url_replace order='execution_flow__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Execution Flow</a>
+                    {% autoescape off %}{% table_header_sort_icon 'execution_flow__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='error_source' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">Error source</a>
-                    {% autoescape off %}{% table_header_sort_icon 'error_source__error_name' %}{% endautoescape %}
+                    <a href="?{% url_replace order='error_detector__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Error Detector</a>
+                    {% autoescape off %}{% table_header_sort_icon 'error_detector__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='systm' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_workflow__name=filter_workflow__name filter_error_source__error_name=filter_error_source__error_name filter_systm__name=filter_systm__name %}">System</a>
+                    <a href="?{% url_replace order='systm__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">System</a>
                     {% autoescape off %}{% table_header_sort_icon 'systm__name' %}{% endautoescape %}
                 </th>
                 <th/>
@@ -80,10 +80,10 @@
                         <input type="text" value="{{filter_successful}}" name="filter_successful" style="width: 100%;"/>
                     </td>
                     <td>
-                        <input type="text" value="{{filter_workflow__name}}" name="filter_workflow__name" style="width: 100%;"/>
+                        <input type="text" value="{{filter_execution_flow__name}}" name="filter_execution_flow__name" style="width: 100%;"/>
                     </td>
                     <td>
-                        <input type="text" value="{{filter_error_source__error_name}}" name="filter_error_source__error_name" style="width: 100%;"/>
+                        <input type="text" value="{{filter_error_detector__name}}" name="filter_error_detector__name" style="width: 100%;"/>
                     </td>
                     <td>
                         <input type="text" value="{{filter_systm__name}}" name="filter_systm__name" style="width: 100%;"/>
@@ -95,15 +95,15 @@
             </tr>
         {% for event in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
-                <td>{{ event.start_date|date:'Y-m-d H:i:s' }}</td>
+                <td>{{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td>{{ event.end_date|date:'Y-m-d H:i'|default_if_none:"" }}</td>
-                <td>{{ event.identifier|truncatechars:25 }}</td>
+                <td>{{ event.identifier }}</td>
                 <td>{{ event.log_level }}</td>
                 <td>{{ event.event_type }}</td>
                 <td>{{ event.successful }}</td>
-                <td title="{{ event.workflow }}">{{ event.workflow.name|truncatechars:50 }}</td>
-                <td title="{{ event.error_source }}">{{ event.error_source.error_name|truncatechars:50 }}</td>
-                <td title="{{ event.systm }}">{{ event.systm.name|truncatechars:50 }}</td>
+                <td title="{{ event.execution_flow }}">{{ event.execution_flow.name|truncatechars:40 }}</td>
+                <td title="{{ event.error_detector }}">{{ event.error_detector.name|truncatechars:40 }}</td>
+                <td title="{{ event.systm }}">{{ event.systm.name|truncatechars:40 }}</td>
                 <td/>
             </tr>
         {% endfor %}

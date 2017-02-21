@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{% if form_operation == "update" %}Edit an existing error source{% else %}Create a new error source{% endif %}{% endblock %}
+{% block title %}{% if form_operation == "update" %}Edit an existing error detector{% else %}Create a new error detector{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
 
     <div class="container">
-        <h2>{% if form_operation == "update" %}Edit an existing error source{% else %}Create a new error source{% endif %}</h2>
+        <h2>{% if form_operation == "update" %}Edit an existing error detector{% else %}Create a new error detector{% endif %}</h2>
 
 		<form method="post">
 			{% csrf_token %}
@@ -28,9 +28,9 @@
             <div class="row">
                 <div class="col-md-4">
                     <div class="form-group">
-                        <label for="{{ form.workflow.id_for_label }}">Workflow :</label> <span class="glyphicon glyphicon-asterisk"></span>
-                        {{ form.workflow }}
-                        {{ form.workflow.errors }}
+                        <label for="{{ form.execution_flow.id_for_label }}">Execution flow :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                        {{ form.execution_flow }}
+                        {{ form.execution_flow.errors }}
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -53,7 +53,7 @@
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{% url 'admin_errorsource_list' %}" class="btn btn-primary">Cancel</a>
+            <a href="{% url 'admin_errordetector_list' %}" class="btn btn-primary">Cancel</a>
 
 		</form>
 

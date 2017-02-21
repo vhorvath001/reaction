@@ -18,8 +18,8 @@ from django.contrib import admin
 
 urlpatterns = [
     url(r'^reaction/',      include('admin_system.urls')),
-    url(r'^reaction/',      include('admin_errorsource.urls')),
-    url(r'^reaction/',      include('admin_workflow.urls')),
+    url(r'^reaction/',      include('admin_errordetector.urls')),
+    url(r'^reaction/',      include('admin_execution_flow.urls')),
     url(r'^reaction/',      include('monitoring.urls')),
 
     url(r'^admin/',         admin.site.urls),

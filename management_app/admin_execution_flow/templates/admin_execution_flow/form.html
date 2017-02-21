@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Editing an Error source{% endblock %}
+{% block title %} {% if form_operation == "update" %}Edit an existing execution_flow{% else %}Create a new execution_flow{% endif %} {% endblock %}
 
 {% block content %}
 
@@ -43,7 +43,7 @@
 			$("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
 
             // ---------------------- jQuery for configuring the task details dialog ----------------------
-            $("#workflow_task_details_dialog").dialog({
+            $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
                 height: 650,
                 width: 1020,
@@ -52,31 +52,31 @@
                     "Save": saveTask,
                     Cancel: function() {
                         isHoverActive = true;
-                        $("#workflow_node_" + task.id + "> .label" ).css('color', '');
-                        $("#workflow_task_details_dialog").dialog("close");
+                        $("#execution_flow_node_" + task.id + "> .label" ).css('color', '');
+                        $("#execution_flow_task_details_dialog").dialog("close");
                     }
                 }
             });
 
             // ---------------------- jQuery for configuring the new task data dialog ----------------------
-            $("#workflow_task_insert_dialog").dialog({
+            $("#execution_flow_task_insert_dialog").dialog({
                 autoOpen: false,
-                height: 400,
-                width: 520,
+                height: 350,
+                width: 750,
                 modal: true,
                 buttons: {
                     "Execute the insertion": saveNewTask,
                     Cancel: function() {
-                        $("#workflow_task_insert_dialog").dialog("close");
+                        $("#execution_flow_task_insert_dialog").dialog("close");
                     }
                 }
             });
 
-            // ---------------------- handling the click events on the workflow nodes ----------------------
+            // ---------------------- handling the click events on the execution_flow nodes ----------------------
             // change the mouse to pointer when moving to the label
-            $('[id^=workflow_node_] > .label').css('cursor', 'pointer');
-            $('[id=workflow_start] > .label').css('cursor', 'pointer');
-            $('[id^=workflow_] > .label').hover(
+            $('[id^=execution_flow_node_] > .label').css('cursor', 'pointer');
+            $('[id=execution_flow_start] > .label').css('cursor', 'pointer');
+            $('[id^=execution_flow_] > .label').hover(
                 function() {
                     if (isHoverActive)
                         $( this ).css('color', 'red');
@@ -86,16 +86,16 @@
                 }
             );
             // handling the left and right click
-            $('[id^=workflow_node_] > .label').mousedown(function(event) {
+            $('[id^=execution_flow_node_] > .label').mousedown(function(event) {
                 switch (event.which) {
                     case 1:
                         $( event.currentTarget ).css('color', 'red');
                         isHoverActive = false;
-                        open_details_dialog(event.currentTarget.parentElement.id.substr(14));
+                        open_details_dialog(event.currentTarget.parentElement.id.substr(20));
                         break;
                 }
             });
-            $('[id=workflow_start] > .label').mousedown(function(event) {
+            $('[id=execution_flow_start] > .label').mousedown(function(event) {
                 switch (event.which) {
                     case 1:
                         $( event.currentTarget ).css('color', 'red');
@@ -103,8 +103,8 @@
                         // when clicking on the 'Start' node then an EXTERNAL task can be inserted only. In order to do that the following things have to be initialized.
                         $("#s_insert_new_task_type").val("EXTERNAL");
                         task = {id:-1};
-                        $("#s_insert_after_task").append('<option value="START_'+getWorkflowId()+'">Start [START]</option>');
-                        $("#s_insert_after_task").val('START_'+getWorkflowId());
+                        $("#s_insert_after_task").append('<option value="START_'+getExecutionFlowId()+'">Start [START]</option>');
+                        $("#s_insert_after_task").val('START_'+getExecutionFlowId());
                         $("#s_insert_if_else_type").val("");
                         // opening the dialog
                         insertTask();
@@ -131,7 +131,7 @@
             // displaying the loading DIV
             $("#loadingDiv").show();
 			// calling the REST service to fill the textfields for the task
-			var url = '{% url "admin_workflow_task" pk="972563956385638462754839" %}';
+			var url = '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}';
 			$.ajax({
 			    type: 'GET',
 				url: url = url.replace('972563956385638462754839', taskId),
@@ -143,8 +143,8 @@
                     // hiding the loading DIV
                     $("#loadingDiv").hide();
                     // opening the dialog
-                    $( "#workflow_task_details_dialog" ).dialog( "open" );
-                    $( "#workflow_task_details_dialog" ).removeClass("hide");
+                    $( "#execution_flow_task_details_dialog" ).dialog( "open" );
+                    $( "#execution_flow_task_details_dialog" ).removeClass("hide");
                     // based on the task type the info of the other task type has to be hidden and fill the textboxes
                     $("#i_name").val(task.name);
                     if (task.internal_task == "IF_ELSE") {
@@ -172,16 +172,16 @@
                     }
 
                     // populating the tasks drop-down
-                    var url = '{% url "admin_workflow_tasks" pk="972563956385638462754838" %}';
-                    var workflowId = getWorkflowId();
+                    var url = '{% url "admin_execution_flow_tasks" pk="972563956385638462754838" %}';
+                    var execution_flowId = getExecutionFlowId();
                     $.ajax({
                         type: 'GET',
-                        url: url = url.replace('972563956385638462754838', workflowId),
+                        url: url = url.replace('972563956385638462754838', execution_flowId),
                         accepts: {
                             text: "application/json"
                         },
                         success: function (_tasks, text) {
-                            var options = '<option value="START_'+workflowId+'">Start [START]</option>';
+                            var options = '<option value="START_'+execution_flowId+'">Start [START]</option>';
                             $.each(_tasks, function(nr, _task) {
                                 options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
                             });
@@ -202,13 +202,13 @@
 			});
         }
 
-        function getWorkflowId() {
+        function getExecutionFlowId() {
             var str = document.documentURI;
-            var matches = str.match('admin/workflow/([0-9]+)/update$');
+            var matches = str.match('admin/execution_flow/([0-9]+)/update$');
             if (matches) {
                 return matches[1];
             } else {
-                alert('There is a problem with the URL to be called! The pattern is "admin/workflow/([0-9]+)/update$"');
+                alert('There is a problem with the URL to be called! The pattern is "admin/execution_flow/([0-9]+)/update$"');
             }
         }
 
@@ -226,7 +226,7 @@
                 task['output_pattern'] = $("#i_output_pattern").val();
             }
 
-            doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', task);
+            doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}', task);
         }
 
         function saveNewTask() {
@@ -246,12 +246,12 @@
             data.task_destination = $("#s_insert_after_task").val();
             data.operation = "INSERT";
 
-            doAnOperationAndRefreshPage('POST', '{% url "admin_workflow_insert_task" %}', data);
+            doAnOperationAndRefreshPage('POST', '{% url "admin_execution_flow_insert_task" %}', data);
         }
 
         // ---------------------- node operations ----------------------
         function deleteTask() {
-            doAnOperationAndRefreshPage('DELETE', '{% url "admin_workflow_task" pk="972563956385638462754839" %}', {});
+            doAnOperationAndRefreshPage('DELETE', '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}', {});
         }
 
 
@@ -260,14 +260,14 @@
             data.where = $("#s_move_where").val();
             data.task_destination = $("#s_move_after_task").val();
             data.operation = "MOVE";
-            doAnOperationAndRefreshPage('PUT', '{% url "admin_workflow_move_task" pk="972563956385638462754839" %}', data);
+            doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_move_task" pk="972563956385638462754839" %}', data);
         }
 
 
         function insertTask() {
             // opening the dialog
-            $( "#workflow_task_insert_dialog" ).dialog( "open" );
-            $( "#workflow_task_insert_dialog" ).removeClass("hide");
+            $( "#execution_flow_task_insert_dialog" ).dialog( "open" );
+            $( "#execution_flow_task_insert_dialog" ).removeClass("hide");
             // as per the chosen task type the data of the other task type has to be hidden
             $( "#sp_new_task_display" ).html( $("#s_insert_new_task_type").val() );
             if ($("#s_insert_new_task_type").val() == "IF_ELSE") {
@@ -300,10 +300,10 @@
 				},
                 success: function (_task, text) {
                     // closing the details dialog
-                    $("#workflow_task_details_dialog").dialog("close");
+                    $("#execution_flow_task_details_dialog").dialog("close");
                     // hiding the loading DIV
                     $("#loadingDiv").hide();
-                    // refreshing the workflow
+                    // refreshing the execution_flow
                     location.reload();
                 },
                 error: function (request, status, error) {
@@ -327,7 +327,7 @@
 	</script>
 
     <div class="container">
-        <h2>{% if form_operation == "update" %}Edit an existing workflow{% else %}Create a new workflow{% endif %}</h2>
+        <h2>{% if form_operation == "update" %}Edit an existing execution_flow{% else %}Create a new execution_flow{% endif %}</h2>
 
         <form method="post">
             {% csrf_token %}
@@ -339,25 +339,34 @@
                 {{ form.name.errors }}
             </div>
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-5 .col-md-offset-1">
                     <div class="form-group">
-                        <label for="{{ form.multiple_events_cnt.id_for_label }}">The nr of events needed to start the execution :</label>
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">The nr of events needed to start the execution:</label>
                         {{ form.multiple_events_cnt }}
                         {{ form.multiple_events_cnt.errors }}
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-5">
                     <div class="form-group">
-                        <label for="{{ form.multiple_events_timefr.id_for_label }}">The timeframe while the events have to arrive :</label>
+                        <label for="{{ form.multiple_events_timefr.id_for_label }}">Timeframe while the events have to arrive (sec):</label>
                         {{ form.multiple_events_timefr }}
                         {{ form.multiple_events_timefr.errors }}
                     </div>
                 </div>
-                <div class="col-md-4">
+            </div>
+            <div class="row">
+                <div class="col-md-5 .col-md-offset-1">
                     <div class="form-group">
-                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions :</label>
+                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec):</label>
                         {{ form.time_between_exec }}
                         {{ form.time_between_exec.errors }}
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min):</label>
+                        {{ form.execution_time }}
+                        {{ form.execution_time.errors }}
                     </div>
                 </div>
             </div>
@@ -372,27 +381,26 @@
                 {{ form.confirmation_needed.errors }}
             </div>
 
-
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{% url 'admin_workflow_list' %}" class="btn btn-primary">Cancel</a>
+            <a href="{% url 'admin_execution_flow_list' %}" class="btn btn-primary">Cancel</a>
         </form>
 
     </div>
 
     <div class="container">
-        <h2>Building the workflow</h2>
-        <div class="mermaid" id="flowDiv">
+        <h2>Building the execution_flow</h2>
+        <div class="mermaid mermaid-container" id="flowDiv">
             {% if form_operation == 'update' %}
                 {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
             {% else %}
-                <b>The workflow can be built only in that case if the workflow is created already! Please save it first and edit it.</b>
+                <b>The execution_flow can be built only in that case if the execution_flow is created already! Please save it first and edit it.</b>
             {% endif %}
         </div>
     </div>
 
 
-    <!-- the div element for displaying the details dialog of workflow task -->
-    <div id="workflow_task_details_dialog" title="Workflow task details" class="hide">
+    <!-- the div element for displaying the details dialog of execution_flow task -->
+    <div id="execution_flow_task_details_dialog" title="ExecutionFlow task details" class="hide">
         <div class="form-horizontal">
             <div class="form-group" id="tr_name">
                 <label class="control-label col-md-2">Name:</label>
@@ -486,36 +494,36 @@
 
 
     <!-- the div element for displaying the dialog to insert a new task -->
-    <div id="workflow_task_insert_dialog" title="New workflow task data" class="hide">
+    <div id="execution_flow_task_insert_dialog" title="New execution flow task data" class="hide">
         <label>Inserting a new <span id="sp_new_task_display"></span> task</label>
         <div class="form-horizontal">
             <div class="form-group">
-                <label class="control-label col-md-2">Name:</label>
-                <div class="col-md-10">
+                <label class="control-label col-md-3">Name:</label>
+                <div class="col-md-9">
                     <input type="text" id="i_new_name" class="form-control" maxlength="40">
                 </div>
             </div>
             <div class="form-group" id="tr_new_command">
-                <label class="control-label col-md-2">Command:</label>
-                <div class="col-md-10">
+                <label class="control-label col-md-3">Command:</label>
+                <div class="col-md-9">
                     <input type="text" id="i_new_command" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_host">
-                <label class="control-label col-md-2">Host:</label>
-                <div class="col-md-10">
+                <label class="control-label col-md-3">Host:</label>
+                <div class="col-md-9">
                     <input type="text" id="i_new_host" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_output_pattern">
-                <label class="control-label col-md-2">Output pattern:</label>
-                <div class="col-md-10">
+                <label class="control-label col-md-3">Output pattern:</label>
+                <div class="col-md-9">
                     <input type="text" id="i_new_output_pattern" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_if">
-                <label class="control-label col-md-2">IF condition:</label>
-                <div class="col-md-10">
+                <label class="control-label col-md-3">IF condition:</label>
+                <div class="col-md-9">
                     <select id="s_new_if_operation" class="form-control-static" style="width: 45px;">
                         <option value="GREATER_THAN">&gt;</option>
                         <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>

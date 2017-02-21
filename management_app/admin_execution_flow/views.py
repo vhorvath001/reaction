@@ -1,15 +1,15 @@
 from django.views.generic import UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
-from admin_errorsource.models import ErrorSource
+from admin_errordetector.models import ErrorDetector
 from admin_system.models import Systm
-from .models import Workflow
+from .models import ExecutionFlow
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.parsers import JSONParser
 import logging
 from .mermaid import FlowNodes, FlowBuilder
-from .models import Workflow, Task
+from .models import ExecutionFlow, Task
 from django.db.models.functions import Coalesce
 from .serializers import TaskSerializer
 from rest_framework import status
@@ -26,66 +26,66 @@ from common.view_utils import FilteredListView
 logger = logging.getLogger('root')
 
 
-class WorkflowList(FilteredListView):
-    logger.debug('WorkflowList is called - {}'.format(__name__))
+class ExecutionFlowList(FilteredListView):
+    logger.debug('ExecutionFlowList is called - {}'.format(__name__))
     paginate_by = 10
-    template_name = 'admin_workflow/list.html'
+    template_name = 'admin_execution_flow/list.html'
 
     def get_queryset(self):
         filter = self.build_filter()
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
-        return Workflow.objects.filter(**filter).order_by(*order)
+        return ExecutionFlow.objects.filter(**filter).order_by(*order)
 
 
-class WorkflowUpdateCreateView:
-    logger.debug('WorkflowUpdateCreateView is called - {}'.format(__name__))
-    model = Workflow
+class ExecutionFlowUpdateCreateView:
+    logger.debug('ExecutionFlowUpdateCreateView is called - {}'.format(__name__))
+    model = ExecutionFlow
     form_class = WorfklowForm
-    template_name = 'admin_workflow/form.html'
+    template_name = 'admin_execution_flow/form.html'
 
     def get_success_url(self):
-        return reverse_lazy('admin_workflow_list')
+        return reverse_lazy('admin_execution_flow_list')
 
     def get_context_data(self, **kwargs):
         # setting the parent combo box
-        context = super(WorkflowUpdateCreateView, self).get_context_data(**kwargs)
+        context = super(ExecutionFlowUpdateCreateView, self).get_context_data(**kwargs)
         context['mermaid_flow'] = self.build_mermaid_flow()
-        context['form_operation'] = 'update' if self.__class__.__name__ == 'WorkflowUpdate' else 'create'
+        context['form_operation'] = 'update' if self.__class__.__name__ == 'ExecutionFlowUpdate' else 'create'
         return context
 
     def build_mermaid_flow(self):
         return FlowNodes.definition() + "\n" + FlowNodes.node_start()
 
 
-class WorkflowUpdate(WorkflowUpdateCreateView, UpdateView):
+class ExecutionFlowUpdate(ExecutionFlowUpdateCreateView, UpdateView):
     def build_mermaid_flow(self):
         # build the text of the mermaid diagram
         return FlowBuilder.build(self.kwargs['pk'])
 
 
-class WorkflowCreate(WorkflowUpdateCreateView, CreateView):
+class ExecutionFlowCreate(ExecutionFlowUpdateCreateView, CreateView):
     pass
 
 
-def delete_workflow(request, pk):
-    logger.debug('delete_workflow is called - pk={}'.format(pk))
-    Workflow.objects.filter(id=pk).delete()
-    return HttpResponseRedirect(reverse_lazy('admin_workflow_list'))
+def delete_execution_flow(request, pk):
+    logger.debug('delete_execution_flow is called - pk={}'.format(pk))
+    ExecutionFlow.objects.filter(id=pk).delete()
+    return HttpResponseRedirect(reverse_lazy('admin_execution_flow_list'))
 
 
 # -------------------------------------------------- for REST --------------------------------------------------
 
-class WorkflowTask(APIView):
+class ExecutionFlowTask(APIView):
     def get(self, request, pk, format=None, ):
-        logger.debug('WorkflowTask / GET is called - pk={}, request={}'.format(pk, request.data))
+        logger.debug('ExecutionFlowTask / GET is called - pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
         serializer = TaskSerializer(task, many=False)
         return Response(serializer.data)
 
     # for updating
     def put(self, request, pk, format=None):
-        logger.debug('WorkflowTask / PUT is called - pk={}, request={}'.format(pk, request.data))
+        logger.debug('ExecutionFlowTask / PUT is called - pk={}, request={}'.format(pk, request.data))
         serializer = TaskSerializer(get_object_or_404(Task, pk=pk), data=request.data, many=False)
         if serializer.is_valid():
             serializer.save()
@@ -95,13 +95,13 @@ class WorkflowTask(APIView):
 
     @transaction.atomic
     def delete(self, request, pk, format=None):
-        logger.debug('WorkflowTask / DELETE is called - pk={}, request={}'.format(pk, request.data))
+        logger.debug('ExecutionFlowTask / DELETE is called - pk={}, request={}'.format(pk, request.data))
         # get the record and delete it
         task = get_object_or_404(Task, pk=pk)
         task.delete()
         # decrease the order of the subsequent tasks
-        field_name = 'workflow' if task.workflow is not None else 'primary_task' if task.primary_task is not None else 'secondary_task'
-        field_value = task.workflow if task.workflow is not None else task.primary_task if task.primary_task is not None else task.secondary_task
+        field_name = 'execution_flow' if task.execution_flow is not None else 'primary_task' if task.primary_task is not None else 'secondary_task'
+        field_value = task.execution_flow if task.execution_flow is not None else task.primary_task if task.primary_task is not None else task.secondary_task
         filter_text = {
             '{0}__{1}'.format(field_name, 'exact'): field_value,
             '{0}__{1}'.format('ordr', 'gt'): task.ordr,
@@ -112,38 +112,38 @@ class WorkflowTask(APIView):
 
 
 @api_view(['GET'])
-def get_tasks_of_workflow(request, pk):
-    logger.debug('get_tasks_of_workflow / GET is called - pk={}, request={}'.format(pk, request.data))
-    tasks_entities = Task.objects.filter(workflow=pk).order_by('ordr')
+def get_tasks_of_execution_flow(request, pk):
+    logger.debug('get_tasks_of_execution_flow / GET is called - pk={}, request={}'.format(pk, request.data))
+    tasks_entities = Task.objects.filter(execution_flow=pk).order_by('ordr')
     serializer = TaskSerializer(tasks_entities, many=True)
     tasks = []
     for task in serializer.data:
-        tasks.extend(_get_tasks_of_workflow(task))
+        tasks.extend(_get_tasks_of_execution_flow(task))
     return Response(tasks, status=status.HTTP_200_OK)
 
 
-def _get_tasks_of_workflow(task):
+def _get_tasks_of_execution_flow(task):
     tasks = [task]
     if task['internal_task'] == 'IF_ELSE':
         # looping through the IF and ELSE branches
         tasks_entities = Task.objects.filter(Q(primary_task=task['id']) | Q(secondary_task=task['id'])).order_by('ordr')
         serializer = TaskSerializer(tasks_entities, many=True)
         for task in serializer.data:
-            tasks.extend(_get_tasks_of_workflow(task))
+            tasks.extend(_get_tasks_of_execution_flow(task))
     return tasks
 
 
 @api_view(['DELETE'])
 @transaction.atomic
-def delete_task_of_workflow(request, pk):
-    logger.debug('delete_task_of_workflow / DELETE is called - pk={}, request={}'.format(pk, request.data))
+def delete_task_of_execution_flow(request, pk):
+    logger.debug('delete_task_of_execution_flow / DELETE is called - pk={}, request={}'.format(pk, request.data))
     # get the record and delete it
     task = get_object_or_404(Task, pk=pk)
     # remove_record(task)
     task.delete()
     # update the other tasks on the same level after this one (decreasing the ordr)
-    field_name = 'workflow' if task.workflow is not None else 'primary_task' if task.primary_task is not None else 'secondary_task'
-    field_value = task.workflow if task.workflow is not None else task.primary_task if task.primary_task is not None else task.secondary_task
+    field_name = 'execution_flow' if task.execution_flow is not None else 'primary_task' if task.primary_task is not None else 'secondary_task'
+    field_value = task.execution_flow if task.execution_flow is not None else task.primary_task if task.primary_task is not None else task.secondary_task
     filter_text = {
         '{0}__{1}'.format(field_name, 'exact'): field_value,
         '{0}__{1}'.format('ordr', 'gt'): task.ordr,
@@ -193,15 +193,15 @@ def insert_or_move_task(request, pk):
     if not request.data['task_destination'].startswith('START'):
         task_destination = get_object_or_404(Task, pk=request.data['task_destination'])
     else:
-        task_destination = Task(workflow=get_object_or_404(Workflow, pk=request.data['task_destination'][6:]), ordr=-1, internal_task='EXTERNAL')
+        task_destination = Task(execution_flow=get_object_or_404(ExecutionFlow, pk=request.data['task_destination'][6:]), ordr=-1, internal_task='EXTERNAL')
     #
     if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] and task_destination.internal_task != 'IF_ELSE':
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!')
     # 2. taking out the task from where it is at the moment (ie. the orders of all the tasks that are after it have to be decreased)
     #    only if : - the operation is MOVE
     if request.data['operation'] == 'MOVE':
-        field_name = 'workflow' if task_source.workflow is not None else 'primary_task' if task_source.primary_task is not None else 'secondary_task'
-        field_value = task_source.workflow if task_source.workflow is not None else task_source.primary_task if task_source.primary_task is not None else task_source.secondary_task
+        field_name = 'execution_flow' if task_source.execution_flow is not None else 'primary_task' if task_source.primary_task is not None else 'secondary_task'
+        field_value = task_source.execution_flow if task_source.execution_flow is not None else task_source.primary_task if task_source.primary_task is not None else task_source.secondary_task
         filter_text = {
             '{0}__{1}'.format(field_name, 'exact'): field_value,
             '{0}__{1}'.format('ordr', 'gt'): task_source.ordr,
@@ -215,9 +215,9 @@ def insert_or_move_task(request, pk):
     if not (request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE'
             and request.data['operation'] == 'INSERT' and request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']):
         field_name = 'primary_task' if request.data['where'] == 'TO_TRUE' else 'secondary_task' if request.data['where'] == 'TO_FALSE' else \
-                            'workflow' if task_destination.workflow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
+                            'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
         field_value = task_destination.id if request.data['where'] in ['TO_TRUE','TO_FALSE'] else \
-                            task_destination.workflow if task_destination.workflow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
+                            task_destination.execution_flow if task_destination.execution_flow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
         filter_text = {
             '{0}__{1}'.format(field_name, 'exact'): field_value,
             '{0}__{1}'.format('ordr', 'gt'): -1 if request.data['where'] in ['TO_TRUE','TO_FALSE'] else task_destination.ordr,
@@ -236,15 +236,15 @@ def insert_or_move_task(request, pk):
         task_source.secondary_task = task_destination
     # task_source.primary_task = task_destination if request.data['where'] in ['TO_TRUE'] else task_destination.primary_task
     # task_source.secondary_task = task_destination if request.data['where'] in ['TO_FALSE'] else task_destination.secondary_task
-    task_source.workflow = None if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.workflow
+    task_source.execution_flow = None if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.execution_flow
     task_source.save()
     # 5. if the operation is INSERT and the internal_task is IF_ELSE ...
     if request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE' and request.data['operation'] == 'INSERT':
         # if the subsequent tasks have to be added to the TRUE or FALSE branch of the new IF-ELSE task then
         #    set the primary / secondary task values of these tasks to the new IF_ELSE task
         if request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']:
-            field_name = 'workflow' if task_destination.workflow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
-            field_value = task_destination.workflow if task_destination.workflow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
+            field_name = 'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
+            field_value = task_destination.execution_flow if task_destination.execution_flow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
             kwargs = {
                 '{0}__{1}'.format(field_name, 'exact'): field_value,
                 '{0}__{1}'.format('ordr', 'gt'): task_destination.ordr,
@@ -253,7 +253,7 @@ def insert_or_move_task(request, pk):
             subsequent_task_set = Task.objects.filter(*args, **kwargs)
             new_ordr = 0
             for subsequent_task in subsequent_task_set:
-                subsequent_task.workflow = None
+                subsequent_task.execution_flow = None
                 subsequent_task.primary_task = task_source if request.data['if_else_type'] == 'ADD_TO_TRUE' else None
                 subsequent_task.secondary_task = task_source if request.data['if_else_type'] == 'ADD_TO_FALSE' else None
                 subsequent_task.ordr = new_ordr

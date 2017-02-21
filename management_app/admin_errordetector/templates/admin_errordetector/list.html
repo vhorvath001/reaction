@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Error source administration{% endblock %}
+{% block title %}Error Detector administration{% endblock %}
 
 {% block content %}
 
@@ -10,35 +10,35 @@
 
     <!-------------------------------------- MAIN CONTENT -------------------------------------------->
     <div class="container-fluid">
-        <h2>Error Source administration</h2>
+        <h2>Error Detector administration</h2>
         <p></p>
 
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='error_name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">Name</a>
+                    <a href="?{% url_replace order='error_name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Name</a>
                     {% autoescape off %}{% table_header_sort_icon 'error_name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='message_pattern' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">Message pattern</a>
+                    <a href="?{% url_replace order='message_pattern' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Message pattern</a>
                     {% autoescape off %}{% table_header_sort_icon 'message_pattern' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='activated' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow=filter_workflow filter_systm=filter_systm %}">Activated</a>
+                    <a href="?{% url_replace order='activated' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Activated</a>
                     {% autoescape off %}{% table_header_sort_icon 'activated' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='workflow__name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow__name=filter_workflow__name filter_systm__name=filter_systm__name %}">Workflow</a>
-                    {% autoescape off %}{% table_header_sort_icon 'workflow__name' %}{% endautoescape %}
+                    <a href="?{% url_replace order='execution_flow__name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow__name=filter_execution_flow__name filter_systm__name=filter_systm__name %}">Execution flow</a>
+                    {% autoescape off %}{% table_header_sort_icon 'execution_flow__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='systm__name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_workflow__name=filter_workflow__name filter_systm__name=filter_systm__name %}">System</a>
+                    <a href="?{% url_replace order='systm__name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow__name=filter_execution_flow__name filter_systm__name=filter_systm__name %}">System</a>
                     {% autoescape off %}{% table_header_sort_icon 'systm__name' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
             </tr>
             <tr>
-                <form method="get" action="{% url 'admin_errorsource_list' %}">
+                <form method="get" action="{% url 'admin_errordetector_list' %}">
 
                 <td>
                     <input type="text" value="{{filter_error_name}}" name="filter_error_name" style="width: 100%;"/>
@@ -50,7 +50,7 @@
                     <input type="text" value="{{filter_activated}}" name="filter_activated" style="width: 100%;"/>
                 </td>
                 <td>
-                    <input type="text" value="{{filter_workflow__name}}" name="filter_workflow__name" style="width: 100%;"/>
+                    <input type="text" value="{{filter_execution_flow__name}}" name="filter_execution_flow__name" style="width: 100%;"/>
                 </td>
                 <td>
                     <input type="text" value="{{filter_systm__name}}" name="filter_systm__name" style="width: 100%;"/>
@@ -60,15 +60,15 @@
                 </td>
                 </form>
             </tr>
-        {% for errorSource in object_list %}
+        {% for errorDetector in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
-                <td>{{ errorSource.error_name|truncatechars:105 }}</td>
-                <td>{{ errorSource.message_pattern|truncatechars:45 }}</td>
-                <td>{{ errorSource.activated }}</td>
-                <td>{{ errorSource.workflow.name|truncatechars:45 }}</td>
-                <td>{{ errorSource.systm.name|truncatechars:45 }}</td>
-                <td><a href="{% url 'admin_errorsource_update' pk=errorSource.id %}">Edit</a></td>
-                <td><a href="{% url 'admin_errorsource_delete' pk=errorSource.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
+                <td>{{ errorDetector.error_name|truncatechars:105 }}</td>
+                <td>{{ errorDetector.message_pattern|truncatechars:45 }}</td>
+                <td>{{ errorDetector.activated }}</td>
+                <td>{{ errorDetector.execution_flow.name|truncatechars:45 }}</td>
+                <td>{{ errorDetector.systm.name|truncatechars:45 }}</td>
+                <td><a href="{% url 'admin_errordetector_update' pk=errorDetector.id %}">Edit</a></td>
+                <td><a href="{% url 'admin_errordetector_delete' pk=errorDetector.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
             </tr>
         {% endfor %}
             <tr>
@@ -94,7 +94,7 @@
             {# .... **the Create,... buttons** .... #}
             <tr>
                 <td colspan="8">
-                    <a href="{% url 'admin_errorsource_create'%}" class="btn btn-primary">Create</a>
+                    <a href="{% url 'admin_errordetector_create'%}" class="btn btn-primary">Create</a>
                 </td>
             </tr>
         </table>

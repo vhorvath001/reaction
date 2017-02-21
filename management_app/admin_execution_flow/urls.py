@@ -1,0 +1,18 @@
+from django.conf.urls import url
+from django.contrib.messages.api import success
+
+from . import views
+
+urlpatterns = [
+	# for managing the execution_flow entities
+    url(r'^admin/execution_flow?$',                                         views.ExecutionFlowList.as_view(),             name = 'admin_execution_flow_list'),
+    url(r'^admin/execution_flow/(?P<pk>[0-9]+)/update$',                    views.ExecutionFlowUpdate.as_view(),           name = 'admin_execution_flow_update'),
+    url(r'^admin/execution_flow/create$',                                   views.ExecutionFlowCreate.as_view(),           name = 'admin_execution_flow_create'),
+    url(r'^admin/execution_flow/(?P<pk>[0-9]+)/delete$',                    views.delete_execution_flow,                   name = 'admin_execution_flow_delete'),
+
+	# for REST service
+    url(r'^admin/execution_flow/task/(?P<pk>[0-9]+)$',                      views.ExecutionFlowTask.as_view(),             name = 'admin_execution_flow_task'),
+	url(r'^admin/execution_flow/(?P<pk>[0-9]+)/tasks$',                     views.get_tasks_of_execution_flow,             name = 'admin_execution_flow_tasks'),
+	url(r'^admin/execution_flow/task/(?P<pk>[0-9]+)/move$',                 views.move_task,                               name = 'admin_execution_flow_move_task'),
+    url(r'^admin/execution_flow/task/insert$',                              views.insert_task,                             name = 'admin_execution_flow_insert_task'),
+]
