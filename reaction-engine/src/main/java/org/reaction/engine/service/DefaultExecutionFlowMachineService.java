@@ -40,60 +40,83 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	private Scheduler scheduler;
 
 	
+	// Before starting the execution flow the following checks have to be performed:
+	//    1. if confirmation needed then ...
+	//    2. if maintenance window is set and it is outside this window then it has to be scheduled
 	@Override
 	@Transactional
 	public void startIt(Event event) throws ReactionExecutionFlowException {
-		// checking if maintenance window is set for the system and if we are in this window
-		if (event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow() || event.getEventType().equals(EventTypeEnum.START_MANUALLY)) {
-			LOGGER.info("A executionFlow will be started for \n{}.", event);
-			// storing an EventEntity
-			Calendar now = Calendar.getInstance();
-			event.setSuccessful(false);
-			event.setStartDate(now);
-			Event savedEvent = eventService.save(event);
-			LOGGER.debug("The Even is updated: \n{}", savedEvent);
-			// querying the first task in the executionFlow
-			ExecutionFlow executionFlow = ExecutionFlow.builder()
-	                                    .id(event.getErrorDetector().getExecutionFlow().getId()).build();
-			SuperCommand command = taskService.getTopByExecutionFlowEntityOrderByOrderAsc( executionFlow );
-			LOGGER.debug("The following Command has been found with getTopByExecutionFlowEntityOrderByOrderAsc: \n{}", command);
-			if (command != null) {
-				// and storing an eventLifeEntity
-				EventLife eventLife = EventLife.builder()
-											   .date(now)
-											   .event(savedEvent)
-											   .task(command)
-											   .eventStatus(EventStatusEnum.STARTED)
-											   .order(0).build();
-				EventLife savedEventLife = eventLifeService.save(eventLife);
-				LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
-				// starting the first task of the executionFlow
-				eventLife.setId(savedEventLife.getId());
-				command.execute( eventLife );
-			} else {
-				// TODO do I have to set the successful to true? Or set something else?
-				LOGGER.warn("The executionFlow doesn't contain any task to be executed! id = {}", event.getErrorDetector().getExecutionFlow().getId());
+		// if confirmation is needed to start the execution flow then it mustn't be started but
+		if (!isConfirmationNeeded(event)) {
+			// checking if maintenance window is set for the system and if we are in this window
+			if (event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow() || event.getEventType().equals(EventTypeEnum.START_MANUALLY)) {
+				LOGGER.info("A executionFlow will be started for \n{}.", event);
+				// storing an EventEntity
+				Calendar now = Calendar.getInstance();
+				event.setSuccessful(false);
+				event.setStartDate(now);
+				Event savedEvent = eventService.save(event);
+				LOGGER.debug("The Even is updated: \n{}", savedEvent);
+				// querying the first task in the executionFlow
+				ExecutionFlow executionFlow = ExecutionFlow.builder()
+		                                    .id(event.getErrorDetector().getExecutionFlow().getId()).build();
+				SuperCommand command = taskService.getTopByExecutionFlowEntityOrderByOrderAsc( executionFlow );
+				LOGGER.debug("The following Command has been found with getTopByExecutionFlowEntityOrderByOrderAsc: \n{}", command);
+				if (command != null) {
+					// and storing an eventLifeEntity
+					EventLife eventLife = EventLife.builder()
+												   .date(now)
+												   .event(savedEvent)
+												   .task(command)
+												   .eventStatus(EventStatusEnum.STARTED)
+												   .order(0).build();
+					EventLife savedEventLife = eventLifeService.save(eventLife);
+					LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
+					// starting the first task of the executionFlow
+					eventLife.setId(savedEventLife.getId());
+					command.execute( eventLife );
+				} else {
+					// TODO do I have to set the successful to true? Or set something else?
+					LOGGER.warn("The executionFlow doesn't contain any task to be executed! id = {}", event.getErrorDetector().getExecutionFlow().getId());
+				}
+			}
+			// the executionFlow cannot be started now but schedule it to run in the next maintenance window
+			else {
+				LOGGER.info("The event has to be scheduled \n{}.", event);
+				// storing the event
+				Event savedEvent = eventService.save(event);
+				
+				// storing the ScheduledTask to the DB
+				Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
+				LOGGER.debug("The event is going to run on {}\n{}", next, savedEvent);
+				ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
+																	 .isStarted(false)
+																	 .event(savedEvent).build();
+				ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
+				LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
+				
+				// scheduling it to run in the maintenance window
+				scheduler.schedule(storedScheduledTask);
 			}
 		}
-		// the executionFlow cannot be started now but schedule it to run in the next maintenance window
+		// manual confirmation needed on the web application
 		else {
-			LOGGER.info("The event has to be scheduled \n{}.", event);
-			// storing the event
-			Event savedEvent = eventService.save(event);
+			// save a eventLife
 			
-			// storing the ScheduledTask to the DB
-			Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
-			LOGGER.debug("The event is going to run on {}\n{}", next, savedEvent);
-			ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
-																 .isStarted(false)
-																 .event(savedEvent).build();
-			ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
-			LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
-			
-			// scheduling it to run in the maintenance window
-			scheduler.schedule(storedScheduledTask);
+			// ???????? alter the event ???????
+			????????????
 		}
-		
+	}
+
+
+	private boolean isConfirmationNeeded(Event event) {
+		if (!event.getExecutionFlow().isConfirmationNeeded()) {
+			return false;
+		} else {
+			// check if there is a confirmationNeeded eventLife record for the Event
+			int cnt = eventLifeService.getCountByEventAndEventStatus(event, EventStatusEnum.CONFIRMATION_NEEDED);
+			return cnt == 0;
+		}
 	}
 
 

@@ -1,5 +1,6 @@
 package org.reaction.engine.persistence.service;
 
+import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 
@@ -11,6 +12,6 @@ public interface EventLifeService {
 
 	public EventLife getEventLifeByOrderAndEvent(Integer order, Event event);
 
-	public int getCountByEventWhereStatusIsWaitingForOthers(Event latestEvent);
+	public int getCountByEventAndEventStatus(Event latestEvent, EventStatusEnum eventStatus);
 	
 }

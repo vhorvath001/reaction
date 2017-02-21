@@ -2,6 +2,8 @@ package org.reaction.common.contants;
 
 public enum EventStatusEnum {
 
+	CONFIRMATION_NEEDED,
+	SCHEDULED,
 	WAITING_FOR_OTHERS,
 	STARTED,
 	WAITING_FOR_EXECUTION,

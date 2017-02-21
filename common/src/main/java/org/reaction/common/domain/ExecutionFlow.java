@@ -14,5 +14,7 @@ public class ExecutionFlow {
 	private Integer timeBetweenExecutions;
 	private Integer multipleEventsCnt;
 	private Integer multipleEventsTimeframe;
+	private Boolean confirmationNeeded;
+	private Integer executionTime;
 	
 }

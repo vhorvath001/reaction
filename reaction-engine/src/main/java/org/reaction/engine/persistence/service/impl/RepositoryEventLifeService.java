@@ -61,9 +61,9 @@ public class RepositoryEventLifeService implements EventLifeService {
 
 	@Override
 	@Transactional
-	public int getCountByEventWhereStatusIsWaitingForOthers(Event latestEvent) {
+	public int getCountByEventAndEventStatus(Event latestEvent, EventStatusEnum eventStatus) {
 		EventEntity latestEventEntity = eventToEntityConverter.convert(latestEvent);
-		return eventLifeEntityRepository.countByEventEntityAndEventStatus(latestEventEntity, EventStatusEnum.WAITING_FOR_OTHERS);
+		return eventLifeEntityRepository.countByEventEntityAndEventStatus(latestEventEntity, eventStatus);
 	}
 
 

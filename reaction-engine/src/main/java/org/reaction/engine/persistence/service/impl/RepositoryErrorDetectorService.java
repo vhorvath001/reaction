@@ -38,8 +38,8 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	@Override
 	@Transactional
 	public ErrorDetector search(Event event) throws ReactionExecutionFlowException {
-		// loading the error source records from the database
-		//    the error source might be attached to a higher level systm (why? see RepositorySystmService.getSystmByHost)
+		// loading the error detector records from the database
+		//    the error detector might be attached to a higher level systm (why? see RepositorySystmService.getSystmByHost)
 		//    so query all the systms from LOG_FILE (what exists in event.systmId) to APPLICATION
 		List<Long> systmIds = getSystmsFromLowToTop(event);
 		LOGGER.trace("The systmIds after calling the method 'getSystmsFromLowToTop': {}\nThe event is {}", 
@@ -49,10 +49,10 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 		errorDetectors = errorDetectors.stream()
 								   .filter(errorDetector -> Pattern.compile(errorDetector.getMessagePattern()).matcher(event.getMessage()).find() )
 								   .collect(Collectors.toList());
-		LOGGER.trace("The errorDetector found by regexp is: {}", 
-				errorDetectors.stream().map(ErrorDetector::toString).collect(Collectors.joining(", ")), event);
+		LOGGER.trace("The error detector found by regexp is:\n{}", 
+				errorDetectors.stream().map(ErrorDetector::toString).collect(Collectors.joining("\n")), event);
 		if (errorDetectors.size() > 1) {
-			throw new RuntimeException("More than one error source record can handle the incoming event!");
+			throw new RuntimeException("More than one error detector record can handle the incoming event so not sure which one should be used!");
 		} else if (errorDetectors.size() == 0) {
 			LOGGER.info("No ErrorDetector record has been found for the incoming event!\n{}", event);
 			return null;

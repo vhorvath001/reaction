@@ -152,7 +152,7 @@ public class DefaultEventMachineService implements EventMachineService {
 			if ( Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis() < (latestEvent.getErrorDetector().getExecutionFlow().getMultipleEventsTimeframe() * 1000) ) {
 				LOGGER.debug("The event is in the given period.");
 				//    check if it is the n-times one
-				int cnt = eventLifeService.getCountByEventWhereStatusIsWaitingForOthers(latestEvent);
+				int cnt = eventLifeService.getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 				int multipleEventsCnt = latestEvent.getErrorDetector().getExecutionFlow().getMultipleEventsCnt();
 				LOGGER.debug("The count of the eventLife records (without the current one) is {} and the count needed to start the executionFlow is {}.", cnt, multipleEventsCnt);
 				if (cnt == multipleEventsCnt - 1) {
