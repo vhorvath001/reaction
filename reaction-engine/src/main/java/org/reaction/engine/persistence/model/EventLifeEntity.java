@@ -20,6 +20,7 @@ import org.reaction.common.contants.EventStatusEnum;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
@@ -28,7 +29,7 @@ import lombok.ToString;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@Data
 public class EventLifeEntity {
 
 	@Id
@@ -53,8 +54,8 @@ public class EventLifeEntity {
 	@Enumerated(EnumType.STRING)
 	private EventStatusEnum eventStatus;
 	
-	@Column(name = "HISTORY")
-	private String history;
+//	@Column(name = "HISTORY")
+//	private String history;
 	
 	@Column(name = "ERROR_MESSAGE")
 	private String errorMessage;
@@ -66,87 +67,5 @@ public class EventLifeEntity {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "TASK_ID")
 	private TaskEntity taskEntity;
-
-	
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public Calendar getDate() {
-		return date;
-	}
-
-	public void setDate(Calendar date) {
-		this.date = date;
-	}
-
-	public Integer getOrder() {
-		return order;
-	}
-
-	public void setOrder(Integer order) {
-		this.order = order;
-	}
-
-	public String getResult() {
-		return result;
-	}
-
-	public void setResult(String result) {
-		this.result = result;
-	}
-
-	public EventStatusEnum getEventStatus() {
-		return eventStatus;
-	}
-
-	public void setEventStatus(EventStatusEnum eventStatus) {
-		this.eventStatus = eventStatus;
-	}
-
-	public EventEntity getEventEntity() {
-		return eventEntity;
-	}
-
-	public void setEventEntity(EventEntity eventEntity) {
-		this.eventEntity = eventEntity;
-	}
-
-	public TaskEntity getTaskEntity() {
-		return taskEntity;
-	}
-
-	public void setTaskEntity(TaskEntity taskEntity) {
-		this.taskEntity = taskEntity;
-	}
-
-	public Boolean getExtCommandSuccesful() {
-		return extCommandSuccesful;
-	}
-
-	public void setExtCommandSuccesful(Boolean extCommandSuccesful) {
-		this.extCommandSuccesful = extCommandSuccesful;
-	}
-
-	public String getHistory() {
-		return history;
-	}
-
-	public void setHistory(String history) {
-		this.history = history;
-	}
-
-	public String getErrorMessage() {
-		return errorMessage;
-	}
-
-	public void setErrorMessage(String errorMessage) {
-		this.errorMessage = errorMessage;
-	}
-
 
 }

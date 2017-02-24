@@ -16,18 +16,20 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
-import org.reaction.common.contants.EventTypeEnum;
+import org.reaction.common.contants.EventInitiatorEnum;
+import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.LogLevelEnum;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 @Entity
 @Table(name = "EVENT")
 @Builder
-@ToString
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventEntity {
@@ -43,9 +45,13 @@ public class EventEntity {
 	@Enumerated(EnumType.STRING)
 	private LogLevelEnum logLevel;
 	
-	@Column(name = "EVENT_TYPE")
+	@Column(name = "INITIATED_BY")
 	@Enumerated(EnumType.STRING)
-	private EventTypeEnum eventType;
+	private EventInitiatorEnum initiatedBy;
+
+	@Column(name = "STATUS")
+	@Enumerated(EnumType.STRING)
+	private EventStatusEnum status;
 
 	@Column(name = "MESSAGE")
 	private String message;
@@ -86,120 +92,7 @@ public class EventEntity {
 	private SystmEntity systmEntity;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "SCHEDULED_EVENT_ID")
-	private ScheduledEventEntity scheduledEventEntity;
-	
-	
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getIdentifier() {
-		return identifier;
-	}
-
-	public void setIdentifier(String identifier) {
-		this.identifier = identifier;
-	}
-
-	public LogLevelEnum getLogLevel() {
-		return logLevel;
-	}
-
-	public void setLogLevel(LogLevelEnum logLevel) {
-		this.logLevel = logLevel;
-	}
-
-	public String getMessage() {
-		return message;
-	}
-
-	public void setMessage(String message) {
-		this.message = message;
-	}
-
-	public Calendar getStartDate() {
-		return startDate;
-	}
-
-	public void setStartDate(Calendar startDate) {
-		this.startDate = startDate;
-	}
-
-	public Calendar getEndDate() {
-		return endDate;
-	}
-
-	public void setEndDate(Calendar endDate) {
-		this.endDate = endDate;
-	}
-
-	public Boolean getSuccessful() {
-		return successful;
-	}
-
-	public void setSuccessful(Boolean successful) {
-		this.successful = successful;
-	}
-
-	public Calendar getFirstEventArrived() {
-		return firstEventArrived;
-	}
-
-	public void setFirstEventArrived(Calendar firstEventArrived) {
-		this.firstEventArrived = firstEventArrived;
-	}
-
-	public EventTypeEnum getEventType() {
-		return eventType;
-	}
-
-	public void setEventType(EventTypeEnum eventType) {
-		this.eventType = eventType;
-	}
-
-	public String getReason() {
-		return reason;
-	}
-
-	public void setReason(String reason) {
-		this.reason = reason;
-	}
-
-	public ScheduledEventEntity getScheduledEventEntity() {
-		return scheduledEventEntity;
-	}
-
-	public void setScheduledEventEntity(ScheduledEventEntity scheduledEventEntity) {
-		this.scheduledEventEntity = scheduledEventEntity;
-	}
-
-	public SystmEntity getSystmEntity() {
-		return systmEntity;
-	}
-
-	public void setSystmEntity(SystmEntity systmEntity) {
-		this.systmEntity = systmEntity;
-	}
-
-	public ErrorDetectorEntity getErrorDetectorEntity() {
-		return errorDetectorEntity;
-	}
-
-	public void setErrorDetectorEntity(ErrorDetectorEntity errorDetectorEntity) {
-		this.errorDetectorEntity = errorDetectorEntity;
-	}
-
-	public ExecutionFlowEntity getExecutionFlowEntity() {
-		return executionFlowEntity;
-	}
-
-	public void setExecutionFlowEntity(ExecutionFlowEntity executionFlowEntity) {
-		this.executionFlowEntity = executionFlowEntity;
-	}
-	
+	@JoinColumn(name = "SCHEDULED_EXECUTION_FLOW_ID")
+	private ScheduledExecutionFlowEntity scheduledExecutionFlowEntity;
+		
 }

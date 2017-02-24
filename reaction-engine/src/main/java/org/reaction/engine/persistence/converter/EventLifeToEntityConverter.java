@@ -27,7 +27,7 @@ public class EventLifeToEntityConverter<A, B> implements SuperConverter<EventLif
 									 .id(d.getId())
 									 .order(d.getOrder())
 									 .result(d.getResult())
-									 .history(d.getHistory())
+//									 .history(d.getHistory())
 									 .errorMessage(d.getErrorMessage())
 									 .extCommandSuccesful(d.getExtCommandSuccesful())
 									 .taskEntity(taskEntity).build();

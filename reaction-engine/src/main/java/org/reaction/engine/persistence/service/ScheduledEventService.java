@@ -1,11 +1,16 @@
 package org.reaction.engine.persistence.service;
 
-import org.reaction.common.domain.Event;
+import java.util.List;
+
 import org.reaction.common.domain.ScheduledEvent;
-import org.reaction.common.domain.ExecutionFlow;
 
 public interface ScheduledEventService {
 
-	public ScheduledEvent save(ScheduledEvent scheduledEvent);
+	
+	public ScheduledEvent save(ScheduledEvent d);
+	
+	public boolean isTaskExecuted(ScheduledEvent d);
+	
+	public List<ScheduledEvent> getTasksNotBeingExecuted();
 	
 }

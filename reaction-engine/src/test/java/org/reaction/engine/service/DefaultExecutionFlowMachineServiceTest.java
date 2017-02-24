@@ -1,9 +1,12 @@
 package org.reaction.engine.service;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.*;
-import static org.mockito.Matchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -11,32 +14,27 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Calendar;
 
-import static org.junit.Assert.*;
-
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.Answers;
 import org.mockito.ArgumentCaptor;
+import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
-import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.MaintenanceWindow;
-import org.reaction.common.domain.ScheduledTask;
-import org.reaction.common.domain.Systm;
 import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.domain.MaintenanceWindow;
+import org.reaction.common.domain.ScheduledEvent;
+import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ScheduledTaskService;
+import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -56,7 +54,7 @@ public class DefaultExecutionFlowMachineServiceTest {
 	@MockBean
 	private TaskService mockedTaskService;
 	@MockBean
-	private ScheduledTaskService mockedScheduledTaskService;
+	private ScheduledEventService mockedScheduledEventService;
 	@MockBean
 	private Scheduler mockedScheduler;
 	@MockBean
@@ -84,7 +82,8 @@ public class DefaultExecutionFlowMachineServiceTest {
 		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
 				                                       .executionFlow(executionFlow ).build();
 		Event event = Event.builder().errorDetector(errorDetector)
-				                     .eventType(EventTypeEnum.INITIATED_BY_LOG).build();
+				                     .initiatedBy(EventInitiatorEnum.BY_LOG)
+				                     .build();
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event savedEvent = Event.builder().identifier("1")
@@ -122,7 +121,7 @@ public class DefaultExecutionFlowMachineServiceTest {
 		
 		verify(mockedCommand, times(1)).execute(captorEventLife.getValue());
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledTaskService, mockedScheduler);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledEventService, mockedScheduler);
 	}
 	
 	
@@ -145,7 +144,7 @@ public class DefaultExecutionFlowMachineServiceTest {
 		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
 				                                       .executionFlow(executionFlow ).build();
 		Event event = Event.builder().errorDetector(errorDetector )
-				                     .eventType(EventTypeEnum.INITIATED_BY_LOG).build();
+				                     .initiatedBy(EventInitiatorEnum.BY_LOG).build();
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event savedEvent = Event.builder().identifier("1")
@@ -169,7 +168,7 @@ public class DefaultExecutionFlowMachineServiceTest {
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
 		assertEquals(false, captorEvent.getValue().getSuccessful());
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledTaskService, mockedScheduler, mockedCommand);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledEventService, mockedScheduler, mockedCommand);
 	}
 
 	
@@ -191,7 +190,7 @@ public class DefaultExecutionFlowMachineServiceTest {
 		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
 				                                       .executionFlow(executionFlow ).build();
 		Event event = Event.builder().errorDetector(errorDetector )
-				                     .eventType(EventTypeEnum.INITIATED_BY_LOG).build();
+									 .initiatedBy(EventInitiatorEnum.BY_LOG).build();
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event savedEvent = Event.builder().identifier("1")
@@ -200,11 +199,11 @@ public class DefaultExecutionFlowMachineServiceTest {
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T16:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
-		//    for mockedScheduledTaskService
-		ScheduledTask storedScheduledTask = ScheduledTask.builder().build();
-		when(mockedScheduledTaskService.save(any(ScheduledTask.class))).thenReturn(storedScheduledTask);
+		//    for mockedScheduledEventService
+		ScheduledEvent storedScheduledEvent = ScheduledEvent.builder().build();
+		when(mockedScheduledEventService.save(any(ScheduledEvent.class))).thenReturn(storedScheduledEvent);
 		//    for mockedScheduler
-		doNothing().when(mockedScheduler).schedule(storedScheduledTask);
+		doNothing().when(mockedScheduler).schedule(storedScheduledEvent);
 		
 		// call the method to be tested
 		instance.startIt(event);
@@ -212,20 +211,20 @@ public class DefaultExecutionFlowMachineServiceTest {
 		// check & verify
 		verify(mockedEventService,times(1)).save(any(Event.class));
 
-		ArgumentCaptor<ScheduledTask> captorScheduledTask = ArgumentCaptor.forClass(ScheduledTask.class);
-		verify(mockedScheduledTaskService, times(1)).save(captorScheduledTask.capture());
-		assertEquals(2017, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.YEAR));
-		assertEquals(0, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.MONTH));
-		assertEquals(27, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.DAY_OF_MONTH));
-		assertEquals(23, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.HOUR_OF_DAY));
-		assertEquals(0, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.MINUTE));
-		assertEquals(0, captorScheduledTask.getValue().getScheduledStartDate().get(Calendar.SECOND));
-		assertFalse(captorScheduledTask.getValue().getIsStarted());
-		assertEquals(savedEvent, captorScheduledTask.getValue().getEvent());
+		ArgumentCaptor<ScheduledEvent> captorScheduledEvent = ArgumentCaptor.forClass(ScheduledEvent.class);
+		verify(mockedScheduledEventService, times(1)).save(captorScheduledEvent.capture());
+		assertEquals(2017, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.YEAR));
+		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.MONTH));
+		assertEquals(27, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.DAY_OF_MONTH));
+		assertEquals(23, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.HOUR_OF_DAY));
+		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.MINUTE));
+		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.SECOND));
+		assertFalse(captorScheduledEvent.getValue().getIsStarted());
+		assertEquals(savedEvent, captorScheduledEvent.getValue().getEvent());
 		
-		verify(mockedScheduler, times(1)).schedule(storedScheduledTask);
+		verify(mockedScheduler, times(1)).schedule(storedScheduledEvent);
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledTaskService, mockedScheduler, mockedCommand);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledEventService, mockedScheduler, mockedCommand);
 	}
 
 	

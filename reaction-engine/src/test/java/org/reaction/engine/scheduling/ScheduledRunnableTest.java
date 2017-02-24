@@ -1,7 +1,13 @@
 package org.reaction.engine.scheduling;
 
-import static org.mockito.Mockito.*;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -13,14 +19,13 @@ import java.util.List;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
-import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.ScheduledEvent;
-import org.reaction.common.domain.ScheduledTask;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.domain.ScheduledEvent;
+import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ScheduledTaskService;
+import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.reaction.engine.utils.ErrorHandler;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +42,7 @@ public class ScheduledRunnableTest {
 	@Autowired
 	private ScheduledRunnable instance;
 	@MockBean
-	private ScheduledTaskService mockedScheduledTaskService;
+	private ScheduledEventService mockedScheduledEventService;
 	@MockBean
 	private EventService mockedEventService;
 	@MockBean
@@ -49,63 +54,63 @@ public class ScheduledRunnableTest {
 	@Test
 	public void testRun_successful() throws ReactionExecutionFlowException {
 		// cron expression : every Monday at 22:00
-		ScheduledEvent scheduledEvent = ScheduledEvent.builder().cronExpression("0 0 22 ? * MON").build();
+		ScheduledExecutionFlow scheduledExecutionFlow = ScheduledExecutionFlow.builder().cronExpression("0 0 22 ? * MON").build();
 		ExecutionFlow executionFlow = ExecutionFlow.builder().build();
-		Event event = Event.builder().scheduledEvent(scheduledEvent)
+		Event event = Event.builder().scheduledExecutionFlow(scheduledExecutionFlow)
                                      .executionFlow(executionFlow).build();
-		instance.scheduledTask.setEvent(event);
+		instance.scheduledEvent.setEvent(event);
 		
-		when(mockedScheduledTaskService.isTaskExecuted(instance.scheduledTask)).thenReturn(false);
-		when(mockedScheduledTaskService.save(instance.scheduledTask)).thenReturn(null);
-		ScheduledTask storedScheduledTask = ScheduledTask.builder().build();
-		when(mockedScheduledTaskService.save(any(ScheduledTask.class))).thenReturn(storedScheduledTask);
+		when(mockedScheduledEventService.isTaskExecuted(instance.scheduledEvent)).thenReturn(false);
+		when(mockedScheduledEventService.save(instance.scheduledEvent)).thenReturn(null);
+		ScheduledEvent storedscheduledEvent = ScheduledEvent.builder().build();
+		when(mockedScheduledEventService.save(any(ScheduledEvent.class))).thenReturn(storedscheduledEvent);
 		
 		Event savedEvent = Event.builder().build();
 		when(mockedEventService.save(any(Event.class))).thenReturn(savedEvent);
 		
-		doNothing().when(mockedExecutionFlowMachineService).startIt(storedScheduledTask.getEvent());
+		doNothing().when(mockedExecutionFlowMachineService).startIt(storedscheduledEvent.getEvent());
 		
 		// call the method to be tested
 		instance.run();
 		
 		// check & verify
-		verify(mockedScheduledTaskService,times(1)).isTaskExecuted(instance.scheduledTask);
+		verify(mockedScheduledEventService,times(1)).isTaskExecuted(instance.scheduledEvent);
 		
-		ArgumentCaptor<ScheduledTask> captorScheduledTask = ArgumentCaptor.forClass(ScheduledTask.class);
-		verify(mockedScheduledTaskService,times(2)).save(captorScheduledTask.capture());
-		List<ScheduledTask> scheduledTasks = captorScheduledTask.getAllValues();
+		ArgumentCaptor<ScheduledEvent> captorScheduledEvent = ArgumentCaptor.forClass(ScheduledEvent.class);
+		verify(mockedScheduledEventService,times(2)).save(captorScheduledEvent.capture());
+		List<ScheduledEvent> scheduledEvents = captorScheduledEvent.getAllValues();
 		//    first save
-		assertEquals(true, scheduledTasks.get(0).getIsStarted());
+		assertEquals(true, scheduledEvents.get(0).getIsStarted());
 		//    second save
 		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		assertEquals("2017-02-06T22:00:00.000+0100", dateFormat.format(scheduledTasks.get(1).getScheduledStartDate().getTime())) ;
-		assertEquals(false, scheduledTasks.get(1).getIsStarted());
-		assertEquals(savedEvent, scheduledTasks.get(1).getEvent());
+		assertEquals("2017-02-06T22:00:00.000+0100", dateFormat.format(scheduledEvents.get(1).getScheduledStartDate().getTime())) ;
+		assertEquals(false, scheduledEvents.get(1).getIsStarted());
+		assertEquals(savedEvent, scheduledEvents.get(1).getEvent());
 		
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
 		assertFalse(captorEvent.getValue().getIdentifier().isEmpty());
 		assertEquals(EventTypeEnum.SCHEDULED, captorEvent.getValue().getEventType());
 		assertEquals(executionFlow, captorEvent.getValue().getExecutionFlow());
-		assertEquals(instance.scheduledTask.getEvent().getScheduledEvent(), captorEvent.getValue().getScheduledEvent());
+		assertEquals(instance.scheduledEvent.getEvent().getScheduledExecutionFlow(), captorEvent.getValue().getScheduledExecutionFlow());
 		
 		verify(mockedExecutionFlowMachineService, times(1)).startIt(any(Event.class));
 		
-		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedErrorHandler, mockedScheduledTaskService);
+		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedErrorHandler, mockedScheduledEventService);
 	}
 
 	
 	@Test
 	public void testRun_successful_alreadyExcuted() throws ReactionExecutionFlowException {
-		when(mockedScheduledTaskService.isTaskExecuted(instance.scheduledTask)).thenReturn(true);
+		when(mockedScheduledEventService.isTaskExecuted(instance.scheduledEvent)).thenReturn(true);
 
 		// call the method to be tested
 		instance.run();
 		
 		// check & verify
-		verify(mockedScheduledTaskService,times(1)).isTaskExecuted(instance.scheduledTask);
+		verify(mockedScheduledEventService,times(1)).isTaskExecuted(instance.scheduledEvent);
 		
-		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedErrorHandler, mockedScheduledTaskService);
+		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedErrorHandler, mockedScheduledEventService);
 	}
 	
 	
@@ -113,8 +118,8 @@ public class ScheduledRunnableTest {
 	@Import(ScheduledRunnable.class)
 	static class Config {
 		@Bean
-		public ScheduledTask scheduledTask() {
-			return ScheduledTask.builder().build();
+		public ScheduledEvent scheduledEvent() {
+			return ScheduledEvent.builder().build();
 		}
 		@Bean
 		public Date date() {

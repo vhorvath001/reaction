@@ -4,23 +4,16 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
-import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledEvent;
-import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.engine.persistence.converter.EventToDomainConverter;
-import org.reaction.engine.persistence.converter.EventToEntityConverter;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.converter.ScheduledEventToDomainConverter;
 import org.reaction.engine.persistence.converter.ScheduledEventToEntityConverter;
-import org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter;
-import org.reaction.engine.persistence.model.EventEntity;
 import org.reaction.engine.persistence.model.ScheduledEventEntity;
-import org.reaction.engine.persistence.model.ExecutionFlowEntity;
-import org.reaction.engine.persistence.repository.EventEntityRepository;
 import org.reaction.engine.persistence.repository.ScheduledEventEntityRepository;
-import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 
 @Service
 public class RepositoryScheduledEventService implements ScheduledEventService {
@@ -29,17 +22,35 @@ public class RepositoryScheduledEventService implements ScheduledEventService {
 	@Autowired
 	private ScheduledEventEntityRepository scheduledEventEntityRepository;
 	@Autowired
-	private ScheduledEventToEntityConverter<ScheduledEvent, ScheduledEventEntity> scheduledEventToEntityConverter;
+	private ScheduledEventToEntityConverter<ScheduledEventEntity, ScheduledEvent> scheduledEventToEntityConverter;
 	@Autowired
-	private ScheduledEventToDomainConverter<ScheduledEventEntity, ScheduledEvent> scheduledEventToDomainConverter;
+	private ScheduledEventToDomainConverter<ScheduledEvent, ScheduledEventEntity> scheduledEventToDomainConverter;
 	
 	
 	@Override
 	@Transactional
-	public ScheduledEvent save(ScheduledEvent scheduledEvent) {
-		ScheduledEventEntity entity = scheduledEventToEntityConverter.convert(scheduledEvent);
-		ScheduledEventEntity savedEntity = scheduledEventEntityRepository.save(entity);
-		return scheduledEventToDomainConverter.convert(savedEntity);
+	public ScheduledEvent save(ScheduledEvent d) {
+		ScheduledEventEntity e = scheduledEventToEntityConverter.convert(d);
+		return scheduledEventToDomainConverter.convert(scheduledEventEntityRepository.save(e));
 	}
+
+
+	@Override
+	public boolean isTaskExecuted(ScheduledEvent d) {
+		List<ScheduledEventEntity> scheduledEventEntities = scheduledEventEntityRepository.getTaskNotBeingExecuted(d.getId());
+		if (scheduledEventEntities.size() > 1) {
+			throw new ReactionRuntimeException("There are more than one record for a ScheduledEvent (id="+d.getId()+") where is_started = 'false'!");
+		} else {
+			return scheduledEventEntities.size() == 0;
+		}
+	}
+
+
+	@Override
+	public List<ScheduledEvent> getTasksNotBeingExecuted() {
+		List<ScheduledEventEntity> scheduledEventEntities = scheduledEventEntityRepository.getTasksNotBeingExecuted();
+		return scheduledEventToDomainConverter.convertToList(scheduledEventEntities);
+	}
+
 
 }

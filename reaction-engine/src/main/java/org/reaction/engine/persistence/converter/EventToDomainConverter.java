@@ -2,11 +2,11 @@ package org.reaction.engine.persistence.converter;
 
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.ScheduledEvent;
+import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
 import org.reaction.engine.persistence.model.EventEntity;
-import org.reaction.engine.persistence.model.ScheduledEventEntity;
+import org.reaction.engine.persistence.model.ScheduledExecutionFlowEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -18,7 +18,7 @@ public class EventToDomainConverter<A, B> implements SuperConverter<EventEntity,
 	@Autowired
 	private ExecutionFlowToDomainConverter<ExecutionFlowEntity, ExecutionFlow> executionFlowToDomainConverter;
 	@Autowired
-	private ScheduledEventToDomainConverter<ScheduledEventEntity, ScheduledEvent> scheduledEventToDomainConverter;
+	private ScheduledExecutionFlowToDomainConverter<ScheduledExecutionFlowEntity, ScheduledExecutionFlow> scheduledExecutionFlowToDomainConverter;
 
 
 	@Override
@@ -32,14 +32,15 @@ public class EventToDomainConverter<A, B> implements SuperConverter<EventEntity,
 				 	   .id(e.getId())
 				 	   .identifier(e.getIdentifier())
 				 	   .logLevel(e.getLogLevel())
-				 	   .eventType(e.getEventType())
+				 	   .initiatedBy(e.getInitiatedBy())
+				 	   .status(e.getStatus())
 				 	   .startDate(e.getStartDate())
 				 	   .endDate(e.getEndDate())
 				 	   .firstEventArrived(e.getFirstEventArrived())
 				 	   .successful(e.getSuccessful())
 				 	   .reason(e.getReason())
 				 	   .executionFlow(executionFlowToDomainConverter.convert(e.getExecutionFlowEntity()))
-				 	   .scheduledEvent(scheduledEventToDomainConverter.convert(e.getScheduledEventEntity()))
+				 	   .scheduledExecutionFlow(scheduledExecutionFlowToDomainConverter.convert(e.getScheduledExecutionFlowEntity()))
 				 	   .message(e.getMessage()).build();
 		return d;
 	}

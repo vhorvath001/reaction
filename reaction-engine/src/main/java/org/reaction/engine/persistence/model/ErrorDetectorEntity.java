@@ -12,6 +12,7 @@ import javax.persistence.Table;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
@@ -20,7 +21,7 @@ import lombok.ToString;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@Data
 public class ErrorDetectorEntity {
 
 	@Id
@@ -44,55 +45,4 @@ public class ErrorDetectorEntity {
 	@JoinColumn(name = "SYSTM_ID")
 	private SystmEntity systmEntity;
 
-	
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public SystmEntity getSystmEntity() {
-		return systmEntity;
-	}
-
-	public void setSystmEntity(SystmEntity systmEntity) {
-		this.systmEntity = systmEntity;
-	}
-
-	public String getMessagePattern() {
-		return messagePattern;
-	}
-
-	public void setMessagePattern(String messagePattern) {
-		this.messagePattern = messagePattern;
-	}
-
-	public boolean isActivated() {
-		return activated;
-	}
-
-	public void setActivated(boolean activated) {
-		this.activated = activated;
-	}
-
-	public ExecutionFlowEntity getExecutionFlowEntity() {
-		return executionFlowEntity;
-	}
-
-	public void setExecutionFlowEntity(ExecutionFlowEntity executionFlowEntity) {
-		this.executionFlowEntity = executionFlowEntity;
-	}
-	
-	
-	
 }

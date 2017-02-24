@@ -17,6 +17,7 @@ import org.reaction.common.contants.OperationEnum;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
@@ -24,7 +25,7 @@ import lombok.ToString;
 @Entity
 @Table(name = "TASK")
 @Builder
-@ToString
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class TaskEntity {
@@ -75,111 +76,5 @@ public class TaskEntity {
 	@JoinColumn(name = "SECONDARY_TASK_ID")
 	// it is for the commands if the 'if' condition is false; it doesn't make sense for 'loop'
 	private TaskEntity secondaryTaskEntity;
-
-	
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public Integer getOrder() {
-		return order;
-	}
-
-	public void setOrder(Integer order) {
-		this.order = order;
-	}
-
-	public String getCommand() {
-		return command;
-	}
-
-	public void setCommand(String command) {
-		this.command = command;
-	}
-
-	public String getHost() {
-		return host;
-	}
-
-	public void setHost(String host) {
-		this.host = host;
-	}
-
-	public InternalTaskEnum getInternalTask() {
-		return internalTask;
-	}
-
-	public void setInternalTask(InternalTaskEnum internalTask) {
-		this.internalTask = internalTask;
-	}
-
-	public Long getSleepingTime() {
-		return sleepingTime;
-	}
-
-	public void setSleepingTime(Long sleepingTime) {
-		this.sleepingTime = sleepingTime;
-	}
-
-	public OperationEnum getIfOperation() {
-		return ifOperation;
-	}
-
-	public void setIfOperation(OperationEnum ifOperation) {
-		this.ifOperation = ifOperation;
-	}
-
-	public String getIfValue() {
-		return ifValue;
-	}
-
-	public void setIfValue(String ifValue) {
-		this.ifValue = ifValue;
-	}
-
-	public TaskEntity getPrimaryTaskEntity() {
-		return primaryTaskEntity;
-	}
-
-	public void setPrimaryTaskEntity(TaskEntity primaryTaskEntity) {
-		this.primaryTaskEntity = primaryTaskEntity;
-	}
-
-	public TaskEntity getSecondaryTaskEntity() {
-		return secondaryTaskEntity;
-	}
-
-	public void setSecondaryTaskEntity(TaskEntity secondaryTaskEntity) {
-		this.secondaryTaskEntity = secondaryTaskEntity;
-	}
-
-	public String getOutputPattern() {
-		return outputPattern;
-	}
-
-	public void setOutputPattern(String outputPattern) {
-		this.outputPattern = outputPattern;
-	}
-
-	public ExecutionFlowEntity getExecutionFlowEntity() {
-		return executionFlowEntity;
-	}
-
-	public void setExecutionFlowEntity(ExecutionFlowEntity executionFlowEntity) {
-		this.executionFlowEntity = executionFlowEntity;
-	}
-
 
 }

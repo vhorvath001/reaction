@@ -1,11 +1,15 @@
 package org.reaction.engine.tasks;
 
-import static org.mockito.Matchers.*;
-import static org.mockito.Mockito.*;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.fail;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
-import java.nio.channels.AsynchronousServerSocketChannel;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -16,12 +20,10 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.OperationEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.SuperCommand;
-import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
-import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
@@ -103,7 +105,6 @@ public class IfElseTaskCommandTest {
 		List<EventLife> capturedEventLifes = captorEventLife.getAllValues();
 		//               first save
 		assertEquals(EventStatusEnum.FINISHED, capturedEventLifes.get(0).getEventStatus());
-		assertTrue(capturedEventLifes.get(0).getHistory().contains("\"eventStatus\":\"STARTED\""));
 		//               second save
 		assertNull(capturedEventLifes.get(1).getEvent().getId());
 		assertEquals(mockedNextCommand, capturedEventLifes.get(1).getTask());
@@ -169,7 +170,6 @@ public class IfElseTaskCommandTest {
 		List<EventLife> capturedEventLifes = captorEventLife.getAllValues();
 		//               first save
 		assertEquals(EventStatusEnum.FINISHED, capturedEventLifes.get(0).getEventStatus());
-		assertTrue(capturedEventLifes.get(0).getHistory().contains("\"eventStatus\":\"STARTED\""));
 		//               second save
 		assertNull(capturedEventLifes.get(1).getEvent().getId());
 		assertEquals(mockedNextCommand, capturedEventLifes.get(1).getTask());

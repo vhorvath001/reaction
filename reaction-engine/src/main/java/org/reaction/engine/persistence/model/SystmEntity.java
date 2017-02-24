@@ -17,6 +17,7 @@ import org.reaction.common.contants.SystemTypeEnum;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
@@ -25,7 +26,7 @@ import lombok.ToString;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@Data
 public class SystmEntity {
 
 	
@@ -84,87 +85,6 @@ public class SystmEntity {
 	@JoinColumn(name = "PARENT_ID")
 	private SystmEntity parent;
 
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public String getHost() {
-		return host;
-	}
-
-	public void setHost(String host) {
-		this.host = host;
-	}
-
-	public String getLogPath() {
-		return logPath;
-	}
-
-	public void setLogPath(String logPath) {
-		this.logPath = logPath;
-	}
-
-	public String getDescription() {
-		return description;
-	}
-
-	public void setDescription(String description) {
-		this.description = description;
-	}
-
-	public SystemTypeEnum getType() {
-		return type;
-	}
-
-	public void setType(SystemTypeEnum type) {
-		this.type = type;
-	}
-
-	public SystmEntity getParent() {
-		return parent;
-	}
-
-	public void setParent(SystmEntity parent) {
-		this.parent = parent;
-	}
-
-	public LogLevelEnum getLogLevel() {
-		return logLevel;
-	}
-
-	public void setLogLevel(LogLevelEnum logLevel) {
-		this.logLevel = logLevel;
-	}
-
-	public String getLogHeaderPattern() {
-		return logHeaderPattern;
-	}
-
-	public void setLogHeaderPattern(String logHeaderPattern) {
-		this.logHeaderPattern = logHeaderPattern;
-	}
-
-	public String getMaintenanceWindow() {
-		return maintenanceWindow;
-	}
-
-	public void setMaintenanceWindow(String maintenanceWindow) {
-		this.maintenanceWindow = maintenanceWindow;
-	}
-
-	
 }
 
 /*

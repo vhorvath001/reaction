@@ -3,15 +3,15 @@ package org.reaction.engine.collector.controller;
 import java.util.Calendar;
 import java.util.UUID;
 
-import org.reaction.common.contants.EventTypeEnum;
+import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.ScheduledEvent;
-import org.reaction.common.domain.ScheduledTask;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.domain.ScheduledEvent;
+import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
-import org.reaction.engine.persistence.service.ScheduledTaskService;
+import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.slf4j.Logger;
@@ -34,13 +34,13 @@ public class ExecutionFlowStartController extends ParentController {
 	@Autowired
 	private ExecutionFlowMachineService executionFlowMachineService;
 	@Autowired
-	private ScheduledTaskService scheduledTaskService;
+	private ScheduledEventService scheduledEventService;
 	@Autowired
 	private Scheduler scheduler;
 	@Autowired
 	private EventService eventService;
 	@Autowired
-	private ScheduledEventService scheduledEventService;
+	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	
 	
 	@RequestMapping(value = "/manual", method = RequestMethod.POST, consumes = "application/json")
@@ -51,7 +51,7 @@ public class ExecutionFlowStartController extends ParentController {
 		// creating an Event
 		Event event = Event.builder()
 						   .identifier(UUID.randomUUID().toString())
-						   .eventType(EventTypeEnum.START_MANUALLY)
+						   .initiatedBy(EventInitiatorEnum.MANUALLY)
 						   .executionFlow(executionFlow)
 						   .reason(reason).build();
 		LOGGER.debug("I built the following Event: \n{}", event);
@@ -70,20 +70,20 @@ public class ExecutionFlowStartController extends ParentController {
 			  									 @RequestBody String cronExpression) {
 		LOGGER.info("A request arrived to scedule following executionFlow. \n{}\nReason = {}\nCron expression = ", executionFlow, reason, cronExpression);
 		
-		// creating a ScheduledEvent and store it
-		ScheduledEvent scheduledEvent = ScheduledEvent.builder()
-													  .cronExpression(cronExpression)
-													  .reason(reason)
-													  .executionFlow(executionFlow).build();
-		ScheduledEvent storedScheduledEvent = scheduledEventService.save(scheduledEvent);
-		LOGGER.debug("The following ScheduledEvent is saved: \n{}", storedScheduledEvent);
+		// creating a ScheduledExecutionFlow and store it
+		ScheduledExecutionFlow scheduledExecutionFlow = ScheduledExecutionFlow.builder()
+													                          .cronExpression(cronExpression)
+													                          .reason(reason)
+													                          .executionFlow(executionFlow).build();
+		ScheduledExecutionFlow storedScheduledExecutionFlow = scheduledExecutionFlowService.save(scheduledExecutionFlow);
+		LOGGER.debug("The following ScheduledExecutionFlow is saved: \n{}", storedScheduledExecutionFlow);
 		
 		// creating an Event and store it
 		Event event = Event.builder()
 						   .identifier(UUID.randomUUID().toString())
-						   .eventType(EventTypeEnum.SCHEDULED)
+						   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 						   .executionFlow(executionFlow)
-						   .scheduledEvent(storedScheduledEvent).build();
+						   .scheduledExecutionFlow(storedScheduledExecutionFlow).build();
 		Event savedEvent = eventService.save(event);
 		LOGGER.debug("The following Event is saved: \n{}", savedEvent);
 
@@ -91,14 +91,14 @@ public class ExecutionFlowStartController extends ParentController {
 		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(cronExpression);
 		Calendar next = Calendar.getInstance();
 		next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));
-		ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
+		ScheduledEvent scheduledEvent = ScheduledEvent.builder().scheduledStartDate(next)
 															 .isStarted(false)
 															 .event(savedEvent).build();
-		ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
-		LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
+		ScheduledEvent storedScheduledEvent = scheduledEventService.save(scheduledEvent);
+		LOGGER.debug("The following ScheduledEvent is saved: \n{}", storedScheduledEvent);
 		
 		// scheduling it to run in the maintenance window
-		scheduler.schedule(storedScheduledTask);
+		scheduler.schedule(storedScheduledEvent);
 		
 		return OK;
 	}

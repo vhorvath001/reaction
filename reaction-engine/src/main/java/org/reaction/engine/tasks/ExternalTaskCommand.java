@@ -50,16 +50,16 @@ public class ExternalTaskCommand extends SuperNextCommand {
 //		LOGGER.trace("The saved CommandsToBeExecutedEntity is {}", savedD);
 		
 		// updating the EventLife with WAITING_FOR_EXECUTION
-		//   first adding the current state to the history
-		Map<String, Object> historyRec = new HashMap<>();
-		historyRec.put("date", eventLife.getDate());
-		historyRec.put("eventStatus", eventLife.getEventStatus());
-		List<Map<String, Object>> historyMap = eventLife.historyToMap();
-		historyMap.add(historyRec);
+//		//   first adding the current state to the history
+//		Map<String, Object> historyRec = new HashMap<>();
+//		historyRec.put("date", eventLife.getDate());
+//		historyRec.put("eventStatus", eventLife.getEventStatus());
+//		List<Map<String, Object>> historyMap = eventLife.historyToMap();
+//		historyMap.add(historyRec);
 		//   and then altering the EventLife
 		eventLife.setDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.WAITING_FOR_EXECUTION);
-		eventLife.setHistory(eventLife.historyToString(historyMap));
+//		eventLife.setHistory(eventLife.historyToString(historyMap));
 		EventLife savedEventLife = eventLifeService.save(eventLife);
 		LOGGER.debug("The EvenLife is updated: \n{}", savedEventLife);
 	}

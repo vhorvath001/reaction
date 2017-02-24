@@ -2,7 +2,7 @@ package org.reaction.engine.scheduling;
 
 import java.util.Calendar;
 
-import org.reaction.common.domain.ScheduledTask;
+import org.reaction.common.domain.ScheduledEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +15,9 @@ public class ThreadPoolScheduler implements Scheduler {
 	@Autowired
     private ThreadPoolTaskScheduler threadPoolTaskScheduler;
 	
-	public void schedule(ScheduledTask scheduledTask) {
-		LOGGER.info("The following task will be scheduled: {}", scheduledTask);
-        Runnable task = new ScheduledRunnable(scheduledTask, Calendar.getInstance().getTime());
-		threadPoolTaskScheduler.schedule(task, scheduledTask.getScheduledStartDate().getTime());
+	public void schedule(ScheduledEvent scheduledEvent) {
+		LOGGER.info("The following event will be scheduled: {}", scheduledEvent);
+        Runnable task = new ScheduledRunnable(scheduledEvent, Calendar.getInstance().getTime());
+		threadPoolTaskScheduler.schedule(task, scheduledEvent.getScheduledStartDate().getTime());
     }
 }

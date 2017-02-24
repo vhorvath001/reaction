@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
-import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.ErrorDetector;
@@ -75,7 +75,7 @@ public class WorkerController extends ParentController {
 				           .logLevel(logLevel )
 				           .identifier(UUID.randomUUID().toString())
 				           .systmId(systmId)
-				           .eventType(EventTypeEnum.INITIATED_BY_LOG)
+				           .initiatedBy(EventInitiatorEnum.BY_LOG)
 				           .message(message).build();
 		LOGGER.debug("I built the following Event: \n{}", event);
 		ErrorDetector errorDetector = errorDetectorService.search(event);
@@ -103,16 +103,16 @@ public class WorkerController extends ParentController {
 		// TODO if there is an exception then the worker won't get records that were set to EXECUTION_STARTED but they are already in the EXECUTION_STARTED state => all the records have to be altered in one transaction!
 		listCommandsToBeExecuted.stream().forEach(c -> {
 			EventLife eventLife = c.getEventLife();
-			//   first adding the current state to the history
-			Map<String, Object> historyRec = new HashMap<>();
-			historyRec.put("date", eventLife.getDate());
-			historyRec.put("eventStatus", eventLife.getEventStatus());
-			List<Map<String, Object>> historyMap = eventLife.historyToMap();
-			historyMap.add(historyRec);
+//			//   first adding the current state to the history
+//			Map<String, Object> historyRec = new HashMap<>();
+//			historyRec.put("date", eventLife.getDate());
+//			historyRec.put("eventStatus", eventLife.getEventStatus());
+//			List<Map<String, Object>> historyMap = eventLife.historyToMap();
+//			historyMap.add(historyRec);
 			//   and then altering the EventLife
 			eventLife.setDate(Calendar.getInstance());
 			eventLife.setEventStatus(EventStatusEnum.EXECUTION_STARTED);
-			eventLife.setHistory(eventLife.historyToString(historyMap));
+//			eventLife.setHistory(eventLife.historyToString(historyMap));
 			eventLifeService.save(eventLife);
 			LOGGER.debug("The following eventLife is stored : {}", eventLife);
 		});
@@ -143,18 +143,18 @@ public class WorkerController extends ParentController {
 			String result = commandResult.get("result");
 			String successful = commandResult.get("successful");
 			eventLife = eventLifeService.getEventLife(eventLifeId);
-			// adding the current state to the history
-			Map<String, Object> historyRec = new HashMap<>();
-			historyRec.put("date", eventLife.getDate());
-			historyRec.put("eventStatus", eventLife.getEventStatus());
-			List<Map<String, Object>> historyMap = eventLife.historyToMap();
-			historyMap.add(historyRec);
+//			// adding the current state to the history
+//			Map<String, Object> historyRec = new HashMap<>();
+//			historyRec.put("date", eventLife.getDate());
+//			historyRec.put("eventStatus", eventLife.getEventStatus());
+//			List<Map<String, Object>> historyMap = eventLife.historyToMap();
+//			historyMap.add(historyRec);
 			// save the result of the command and update the status of EventLife record
 			eventLife.setResult(result);
 			eventLife.setDate(Calendar.getInstance());
 			eventLife.setExtCommandSuccesful(successful.toUpperCase().equals("TRUE"));
 			eventLife.setEventStatus(EventStatusEnum.FINISHED);
-			eventLife.setHistory(eventLife.historyToString(historyMap));
+//			eventLife.setHistory(eventLife.historyToString(historyMap));
 			eventLifeService.save(eventLife);
 			LOGGER.debug("The following eventLife is stored : {}", eventLife);
 			// call the next() method of the current Command if successful

@@ -1,9 +1,9 @@
 package org.reaction.engine.scheduling;
 
-import org.reaction.common.domain.ScheduledTask;
+import org.reaction.common.domain.ScheduledEvent;
 
 public interface Scheduler {
 
-	public void schedule(ScheduledTask scheduledTask);
+	public void schedule(ScheduledEvent scheduledEvent);
 	
 }

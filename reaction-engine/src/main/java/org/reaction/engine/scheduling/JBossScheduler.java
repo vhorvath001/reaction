@@ -8,7 +8,7 @@ import javax.enterprise.concurrent.LastExecution;
 import javax.enterprise.concurrent.ManagedScheduledExecutorService;
 import javax.enterprise.concurrent.Trigger;
 
-import org.reaction.common.domain.ScheduledTask;
+import org.reaction.common.domain.ScheduledEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,10 +22,10 @@ public class JBossScheduler implements Scheduler {
     private ManagedScheduledExecutorService executorService;
  
 	
-	public void schedule(ScheduledTask scheduledTask) {
-		LOGGER.info("The following task will be scheduled: {}", scheduledTask);
-		Runnable task = new ScheduledRunnable(scheduledTask, Calendar.getInstance().getTime());
-        Trigger trigger = new SingleDateTrigger(scheduledTask.getScheduledStartDate().getTime());
+	public void schedule(ScheduledEvent scheduledEvent) {
+		LOGGER.info("The following task will be scheduled: {}", scheduledEvent);
+		Runnable task = new ScheduledRunnable(scheduledEvent, Calendar.getInstance().getTime());
+        Trigger trigger = new SingleDateTrigger(scheduledEvent.getScheduledStartDate().getTime());
 		executorService.schedule(task, trigger );
 	}
 	

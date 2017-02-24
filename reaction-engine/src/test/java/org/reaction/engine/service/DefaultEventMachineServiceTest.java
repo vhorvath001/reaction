@@ -1,14 +1,16 @@
 package org.reaction.engine.service;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.*;
-import static org.junit.Assert.*;
-import static org.mockito.Matchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.Calendar;
-import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -206,7 +208,7 @@ public class DefaultEventMachineServiceTest {
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		when(mockedEventLifeService.getCountByEventWhereStatusIsWaitingForOthers(latestEvent)).thenReturn(2);
+		when(mockedEventLifeService.getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS)).thenReturn(2);
 		EventLife savedEventLife2 = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife2);
 		//    for mockedExecutionFlowMachineService
@@ -225,7 +227,7 @@ public class DefaultEventMachineServiceTest {
 		assertEquals(latestEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
 		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
-		verify(mockedEventLifeService, times(1)).getCountByEventWhereStatusIsWaitingForOthers(latestEvent);
+		verify(mockedEventLifeService, times(1)).getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 		
 		verify(mockedExecutionFlowMachineService, times(1)).startIt(latestEvent);
 
@@ -262,7 +264,7 @@ public class DefaultEventMachineServiceTest {
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		when(mockedEventLifeService.getCountByEventWhereStatusIsWaitingForOthers(latestEvent)).thenReturn(3);
+		when(mockedEventLifeService.getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS)).thenReturn(3);
 		EventLife savedEventLife2 = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife2);
 
@@ -282,7 +284,7 @@ public class DefaultEventMachineServiceTest {
 		assertEquals(savedEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
 		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
-		verify(mockedEventLifeService, times(1)).getCountByEventWhereStatusIsWaitingForOthers(latestEvent);
+		verify(mockedEventLifeService, times(1)).getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
 	}
@@ -315,7 +317,7 @@ public class DefaultEventMachineServiceTest {
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		when(mockedEventLifeService.getCountByEventWhereStatusIsWaitingForOthers(latestEvent)).thenReturn(2);
+		when(mockedEventLifeService.getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS)).thenReturn(2);
 		EventLife savedEventLife2 = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife2);
 
@@ -332,7 +334,7 @@ public class DefaultEventMachineServiceTest {
 		assertEquals(latestEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
 		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
-		verify(mockedEventLifeService, times(1)).getCountByEventWhereStatusIsWaitingForOthers(latestEvent);
+		verify(mockedEventLifeService, times(1)).getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
 	}
@@ -421,7 +423,7 @@ public class DefaultEventMachineServiceTest {
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		when(mockedEventLifeService.getCountByEventWhereStatusIsWaitingForOthers(latestEvent)).thenReturn(2);
+		when(mockedEventLifeService.getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS)).thenReturn(2);
 		EventLife savedEventLife2 = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife2);
 
@@ -438,7 +440,7 @@ public class DefaultEventMachineServiceTest {
 		assertEquals(latestEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
 		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
-		verify(mockedEventLifeService, times(1)).getCountByEventWhereStatusIsWaitingForOthers(latestEvent);
+		verify(mockedEventLifeService, times(1)).getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
 	}

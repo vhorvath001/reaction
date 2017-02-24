@@ -4,17 +4,17 @@ import java.util.Calendar;
 
 import javax.transaction.Transactional;
 
+import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
-import org.reaction.common.contants.EventTypeEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.ScheduledTask;
-import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.domain.ScheduledEvent;
+import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ScheduledTaskService;
+import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.slf4j.Logger;
@@ -35,7 +35,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	@Autowired
 	private TaskService taskService;
 	@Autowired
-	private ScheduledTaskService scheduledTaskService;
+	private ScheduledEventService scheduledEventService;
 	@Autowired
 	private Scheduler scheduler;
 
@@ -46,13 +46,13 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	@Override
 	@Transactional
 	public void startIt(Event event) throws ReactionExecutionFlowException {
+		Calendar now = Calendar.getInstance();
 		// if confirmation is needed to start the execution flow then it mustn't be started but
 		if (!isConfirmationNeeded(event)) {
 			// checking if maintenance window is set for the system and if we are in this window
-			if (event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow() || event.getEventType().equals(EventTypeEnum.START_MANUALLY)) {
+			if (event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow() || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY)) {
 				LOGGER.info("A executionFlow will be started for \n{}.", event);
 				// storing an EventEntity
-				Calendar now = Calendar.getInstance();
 				event.setSuccessful(false);
 				event.setStartDate(now);
 				Event savedEvent = eventService.save(event);
@@ -83,34 +83,44 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			// the executionFlow cannot be started now but schedule it to run in the next maintenance window
 			else {
 				LOGGER.info("The event has to be scheduled \n{}.", event);
-				// storing the event
+				// storing the event and eventLife
 				Event savedEvent = eventService.save(event);
+				EventLife eventLife = EventLife.builder()
+						                       .date(now)
+						                       .event(savedEvent)
+						                       .eventStatus(EventStatusEnum.SCHEDULED)
+						                       .order(-1).build();
+				eventLifeService.save(eventLife);
 				
-				// storing the ScheduledTask to the DB
+				// storing the ScheduledEvent to the DB
 				Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
 				LOGGER.debug("The event is going to run on {}\n{}", next, savedEvent);
-				ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
-																	 .isStarted(false)
-																	 .event(savedEvent).build();
-				ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
-				LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
+				ScheduledEvent scheduledEvent = ScheduledEvent.builder().scheduledStartDate(next)
+																	    .isStarted(false)
+																	    .event(savedEvent).build();
+				ScheduledEvent storedScheduledEvent = scheduledEventService.save(scheduledEvent);
+				LOGGER.debug("The following ScheduledEvent is saved: \n{}", storedScheduledEvent);
 				
 				// scheduling it to run in the maintenance window
-				scheduler.schedule(storedScheduledTask);
+				scheduler.schedule(storedScheduledEvent);
 			}
 		}
 		// manual confirmation needed on the web application
 		else {
 			// save a eventLife
-			
-			// ???????? alter the event ???????
-			????????????
+			Event savedEvent = eventService.save(event);
+			EventLife eventLife = EventLife.builder()
+					   .date(now)
+					   .event(savedEvent)
+					   .eventStatus(EventStatusEnum.CONFIRMATION_NEEDED)
+					   .order(-1).build();
+			eventLifeService.save(eventLife);
 		}
 	}
 
 
 	private boolean isConfirmationNeeded(Event event) {
-		if (!event.getExecutionFlow().isConfirmationNeeded()) {
+		if (!event.getExecutionFlow().getConfirmationNeeded()) {
 			return false;
 		} else {
 			// check if there is a confirmationNeeded eventLife record for the Event

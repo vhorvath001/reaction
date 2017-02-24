@@ -6,12 +6,11 @@ import java.util.UUID;
 
 import javax.transaction.Transactional;
 
-import org.reaction.common.contants.EventTypeEnum;
+import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.ScheduledTask;
+import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
-import org.reaction.engine.persistence.service.ScheduledTaskService;
 import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
@@ -24,20 +23,23 @@ public class ScheduledRunnable implements Runnable {
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(ScheduledRunnable.class);
 
-	ScheduledTask scheduledTask = null;
+	ScheduledEvent scheduledEvent = null;
 	Date date = null;
+	
 	@Autowired
 	private ExecutionFlowMachineService executionFlowMachineService;
 	@Autowired
-	private ScheduledTaskService scheduledTaskService;
+	private ScheduledEventService scheduledEventService;
 	@Autowired
 	private ErrorHandler errorHandler;
 	@Autowired
 	private EventService eventService;
+	@Autowired
+	private Scheduler scheduler;
 	
 	
-	public ScheduledRunnable(ScheduledTask scheduledTask, Date date) {
-		this.scheduledTask = scheduledTask;
+	public ScheduledRunnable(ScheduledEvent scheduledEvent, Date date) {
+		this.scheduledEvent = scheduledEvent;
 		this.date = date;
 	}
 	
@@ -45,43 +47,52 @@ public class ScheduledRunnable implements Runnable {
 	@Transactional
 	@Override
 	public void run() {
-		LOGGER.info("Starting the scheduled task! {}", scheduledTask);
+		LOGGER.info("Starting the scheduled task! {}", scheduledEvent);
 		try {
 			// using SELECT .. FOR UPDATE to check if this task hasn't been executed yet (important in clustered environment)
-			if (scheduledTaskService.isTaskExecuted(scheduledTask)) {
-				LOGGER.warn("The ScheduledTask (id={} has been already executed (likely by another node in the cluster)!", scheduledTask.getId());
+			if (scheduledEventService.isTaskExecuted(scheduledEvent)) {
+				LOGGER.warn("The ScheduledEvent (id={} has been already executed (likely by another node in the cluster)!", scheduledEvent.getId());
 				return;
 			}
 			
-			// updating the isStarted of ScheduledTask to true
-			scheduledTask.setIsStarted(true);
-			scheduledTaskService.save(scheduledTask);
+			// ok, so the followings have to be done:
+			//   1. start the current scheduledEvent (event)
+			//   2. create a next scheduledEvent (and event) and schedule it with the next date
 			
-			// if the event is a SCHEDULED event then a new record has to be inserted to the ScheduledTask with the next date
-			// creating an Event and store it
-			Event event = Event.builder()
-							   .identifier(UUID.randomUUID().toString())
-							   .eventType(EventTypeEnum.SCHEDULED)
-							   .executionFlow(scheduledTask.getEvent().getExecutionFlow())
-							   .scheduledEvent(scheduledTask.getEvent().getScheduledEvent()).build();
-			Event savedEvent = eventService.save(event);
-			LOGGER.debug("The following Event is saved: \n{}", savedEvent);
-
-			// storing the executionFlow into the DB
-			CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledTask.getEvent().getScheduledEvent().getCronExpression());
-			Calendar next = Calendar.getInstance();
-			next.setTime(cronSequenceGenerator.next(date));
-			ScheduledTask scheduledTask = ScheduledTask.builder().scheduledStartDate(next)
-																 .isStarted(false)
-																 .event(savedEvent).build();
-			ScheduledTask storedScheduledTask = scheduledTaskService.save(scheduledTask);
-			LOGGER.debug("The following ScheduledTask is saved: \n{}", storedScheduledTask);
+			// updating the isStarted of ScheduledTask to true
+			scheduledEvent.setIsStarted(true);
+			scheduledEventService.save(scheduledEvent);
+			
+			// there will be a next event if it comes from the scheduled and not scheduled by the maintenance window
+			if (scheduledEvent.getEvent().getInitiatedBy().equals( EventInitiatorEnum.BY_SCHEDULER )) {
+				// A new event and scheduledEvent record has to be inserted to the ScheduledTask with the next date
+				//       event
+				Event nextEvent = Event.builder()
+									   .identifier(UUID.randomUUID().toString())
+									   .eventType(EventTypeEnum.SCHEDULED)
+									   .executionFlow(scheduledEvent.getEvent().getExecutionFlow())
+									   .scheduledExecutionFlow(scheduledEvent.getEvent().getScheduledExecutionFlow()).build();
+				Event savedNextEvent = eventService.save(nextEvent);
+				LOGGER.debug("The following Event is saved: \n{}", savedNextEvent);
+				//       scheduledEvent
+				CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledEvent.getEvent().getScheduledExecutionFlow().getCronExpression());
+				Calendar next = Calendar.getInstance();
+				next.setTime(cronSequenceGenerator.next(date));
+				ScheduledEvent nextScheduledEvent = ScheduledEvent.builder().scheduledStartDate(next)
+																			.isStarted(false)
+																			.event(savedNextEvent).build();
+				ScheduledEvent storedNextScheduledEvent = scheduledEventService.save(nextScheduledEvent);
+				LOGGER.debug("The following ScheduledTask is saved: \n{}", storedNextScheduledEvent);
+	
+				// schedule the next scheduledEvent only if it has to (ie. it comes from the scheduled and not scheduled by maintenance window)
+				scheduler.schedule(storedNextScheduledEvent);
+			}
 			
 			// start the executionFlow
-			executionFlowMachineService.startIt(storedScheduledTask.getEvent());
+			executionFlowMachineService.startIt(scheduledEvent.getEvent());
 		} catch (Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);
-			errorHandler.handleError(scheduledTask.getEvent(), t);
+			errorHandler.handleError(scheduledEvent.getEvent(), t);
 		}
 	}
 

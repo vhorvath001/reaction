@@ -9,6 +9,7 @@ import javax.persistence.Table;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
@@ -17,7 +18,7 @@ import lombok.ToString;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@Data
 public class ExecutionFlowEntity {
 
 	
@@ -42,27 +43,6 @@ public class ExecutionFlowEntity {
 	// in seconds
 	@Column(name = "MULTIPLE_EVENTS_TIMEFR")
 	private Integer multipleEventsTimeframe;
-
-	
-	public Long getId() {
-		return id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public Integer getTimeBetweenExecutions() {
-		return timeBetweenExecutions;
-	}
-
-	public Integer getMultipleEventsCnt() {
-		return multipleEventsCnt;
-	}
-
-	public Integer getMultipleEventsTimeframe() {
-		return multipleEventsTimeframe;
-	}
 
 	
 }

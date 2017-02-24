@@ -12,6 +12,7 @@ import javax.persistence.Table;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
@@ -20,7 +21,7 @@ import lombok.ToString;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@Data
 public class CommandsToBeExecutedEntity {
 
 	
@@ -35,20 +36,4 @@ public class CommandsToBeExecutedEntity {
 	@JoinColumn(name = "EVENT_LIFE_ID")
 	private EventLifeEntity eventLifeEntity;
 
-	public Long getId() {
-		return id;
-	}
-
-	public boolean isExecuted() {
-		return executed;
-	}
-
-	public EventLifeEntity getEventLifeEntity() {
-		return eventLifeEntity;
-	}
-
-	public void setExecuted(boolean executed) {
-		this.executed = executed;
-	}
-	
 }

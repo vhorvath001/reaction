@@ -1,7 +1,12 @@
 package org.reaction.engine.tasks;
 
-import static org.mockito.Mockito.*;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
+
 import java.util.Calendar;
 
 import org.junit.Test;
@@ -58,7 +63,6 @@ public class ExternalTaskCommandTest {
 		verify(mockedCommandsToBeExecutedService, times(1)).save(commandsToBeExecuted);
 		verify(mockedEventLifeService, times(1)).save(eventLife);
 		assertEquals(EventStatusEnum.WAITING_FOR_EXECUTION, eventLife.getEventStatus());
-		assertTrue(eventLife.getHistory().contains("\"eventStatus\":\"STARTED\""));
 		
 		verifyNoMoreInteractions(mockedCommandsToBeExecutedService, mockedEventLifeService, mockedTaskService, mockedEventService);
 	}

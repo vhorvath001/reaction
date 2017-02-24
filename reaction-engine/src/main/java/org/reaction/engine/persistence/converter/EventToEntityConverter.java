@@ -4,7 +4,7 @@ import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
 import org.reaction.engine.persistence.model.EventEntity;
-import org.reaction.engine.persistence.model.ScheduledEventEntity;
+import org.reaction.engine.persistence.model.ScheduledExecutionFlowEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.service.SystmService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,8 +25,8 @@ public class EventToEntityConverter<A, B> implements SuperConverter<Event, Event
 															   .id(d.getErrorDetector().getId()).build();
 		ExecutionFlowEntity executionFlowEntity = ExecutionFlowEntity.builder()
 													  .id(d.getExecutionFlow().getId()).build();
-		ScheduledEventEntity scheduledEventEntity = ScheduledEventEntity.builder()
-																		.id(d.getScheduledEvent().getId()).build();
+		ScheduledExecutionFlowEntity scheduledExecutionFlowEntity = ScheduledExecutionFlowEntity.builder()
+																		.id(d.getScheduledExecutionFlow().getId()).build();
 		
 		EventEntity e = EventEntity.builder()
 								   .errorDetectorEntity(errorDetectorEntity)
@@ -34,14 +34,15 @@ public class EventToEntityConverter<A, B> implements SuperConverter<Event, Event
 								   .id(d.getId())
 								   .identifier(d.getIdentifier())
 								   .logLevel(d.getLogLevel())
-								   .eventType(d.getEventType())
+								   .initiatedBy(d.getInitiatedBy())
+								   .status(d.getStatus())
 							 	   .startDate(d.getStartDate())
 							 	   .endDate(d.getEndDate())
 							 	   .firstEventArrived(d.getFirstEventArrived())
 							 	   .successful(d.getSuccessful())
 							 	   .reason(d.getReason())
 							 	   .executionFlowEntity(executionFlowEntity)
-							 	   .scheduledEventEntity(scheduledEventEntity)
+							 	   .scheduledExecutionFlowEntity(scheduledExecutionFlowEntity)
 								   .message(d.getMessage()).build();
 		return e;
 	}
