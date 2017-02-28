@@ -169,13 +169,14 @@ public class DefaultEventMachineServiceTest {
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService, times(1)).save(captorEvent.capture());
 		assertNotNull(captorEvent.getValue().getFirstEventArrived());
+		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEvent.getValue().getStatus());
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
 		assertNotNull(captorEventLife.getValue().getDate());
 		assertEquals(savedEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
-		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
+		assertEquals(-3, captorEventLife.getValue().getOrder().intValue());
 
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
 	}
@@ -226,7 +227,7 @@ public class DefaultEventMachineServiceTest {
 		assertNotNull(captorEventLife.getValue().getDate());
 		assertEquals(latestEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
-		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
+		assertEquals(-3, captorEventLife.getValue().getOrder().intValue());
 		verify(mockedEventLifeService, times(1)).getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 		
 		verify(mockedExecutionFlowMachineService, times(1)).startIt(latestEvent);
@@ -277,13 +278,14 @@ public class DefaultEventMachineServiceTest {
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService, times(1)).save(captorEvent.capture());
 		assertNull(captorEvent.getValue().getId());
+		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEvent.getValue().getStatus());
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
 		assertNotNull(captorEventLife.getValue().getDate());
 		assertEquals(savedEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
-		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
+		assertEquals(-3, captorEventLife.getValue().getOrder().intValue());
 		verify(mockedEventLifeService, times(1)).getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
@@ -333,7 +335,7 @@ public class DefaultEventMachineServiceTest {
 		assertNotNull(captorEventLife.getValue().getDate());
 		assertEquals(latestEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
-		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
+		assertEquals(-3, captorEventLife.getValue().getOrder().intValue());
 		verify(mockedEventLifeService, times(1)).getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
@@ -380,13 +382,14 @@ public class DefaultEventMachineServiceTest {
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService, times(1)).save(captorEvent.capture());
 		assertNull(captorEvent.getValue().getId());
+		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEvent.getValue().getStatus());
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
 		assertNotNull(captorEventLife.getValue().getDate());
 		assertEquals(savedEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
-		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
+		assertEquals(-3, captorEventLife.getValue().getOrder().intValue());
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
 	}
@@ -411,7 +414,7 @@ public class DefaultEventMachineServiceTest {
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Calendar endDate = Calendar.getInstance();
-		endDate.add(Calendar.MINUTE, -40);;
+		endDate.add(Calendar.MINUTE, -40);
 		Event latestFinishedEvent = Event.builder().endDate(endDate).build();
 		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
@@ -433,13 +436,16 @@ public class DefaultEventMachineServiceTest {
 		// check & verify
 		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
+		verify(mockedEventService, times(1)).save(captorEvent.capture());
+		assertEquals(EventStatusEnum.IGNORED, captorEvent.getValue().getStatus());
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
 		assertNotNull(captorEventLife.getValue().getDate());
 		assertEquals(latestEvent.getId(), captorEventLife.getValue().getEvent().getId());
 		assertEquals(EventStatusEnum.WAITING_FOR_OTHERS, captorEventLife.getValue().getEventStatus());
-		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
+		assertEquals(-3, captorEventLife.getValue().getOrder().intValue());
 		verify(mockedEventLifeService, times(1)).getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);

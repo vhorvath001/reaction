@@ -1,22 +1,23 @@
 package org.reaction.common.domain;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Calendar;
 
-import static org.junit.Assert.*;
-import static org.mockito.Mockito.*;
-import static org.junit.Assert.*;
-
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.reaction.common.exception.ReactionRuntimeException;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 
 //@RunWith(SpringJUnit4ClassRunner.class)
@@ -85,7 +86,7 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 
 		// call the method to be tested
-		boolean is = instance.isInMaintenanceWindow();
+		boolean is = instance.isInMaintenanceWindow(null);
 		
 		// check
 		assertTrue(is);
@@ -114,7 +115,7 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 		
 		// call the method to be tested
-		boolean is = instance.isInMaintenanceWindow();
+		boolean is = instance.isInMaintenanceWindow(null);
 		
 		// check
 		assertTrue(is);
@@ -139,7 +140,7 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 		
 		// call the method to be tested
-		boolean is = instance.isInMaintenanceWindow();
+		boolean is = instance.isInMaintenanceWindow(null);
 		
 		// check
 		assertTrue(is);
@@ -164,7 +165,7 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 		
 		// call the method to be tested
-		boolean is = instance.isInMaintenanceWindow();
+		boolean is = instance.isInMaintenanceWindow(null);
 		
 		// check
 		assertTrue(is);
@@ -189,7 +190,7 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 		
 		// call the method to be tested
-		boolean is = instance.isInMaintenanceWindow();
+		boolean is = instance.isInMaintenanceWindow(null);
 		
 		// check
 		assertTrue(is);
@@ -218,7 +219,7 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
 		
 		// call the method to be tested
-		boolean is = instance.isInMaintenanceWindow();
+		boolean is = instance.isInMaintenanceWindow(null);
 		
 		// check
 		assertFalse(is);
@@ -248,7 +249,7 @@ public class MaintenanceWindowTest {
 
 		// call the method to be tested
 		try {
-			instance.isInMaintenanceWindow();
+			instance.isInMaintenanceWindow(null);
 			fail("ReactionRuntimeException should have been thrown!");
 		} catch(ReactionRuntimeException e) {
 			assertEquals("The value '" + "14:00=04:00" + "' is not a valid time period (01:00-04:00)!", e.getMessage());
@@ -330,4 +331,83 @@ public class MaintenanceWindowTest {
 		verifyNoMoreInteractions(mockedClock);
 	}
 
+
+	// I will pass Wednesday 23:11 and 60 min execution time that is in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_successful_inTheMaintenanceWindow_withExecTime() {
+		String json =
+				"{ \"Sun\": [\"14:00-04:00\"]," +
+				"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
+				"  \"Tue\": [\"23:00-04:00\"]," +
+				"  \"Wed\": [\"23:00-04:00\"]," +
+				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
+				"  \"Fri\": [\"23:00-04:00\"]," +
+				"  \"Sat\": [\"20:00-04:00\"] }";
+		instance = new MaintenanceWindow(json, mockedClock);
+		
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-25T23:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(60);
+		
+		// check
+		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();		
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+
+	// I will pass Tuesday 00:11 and 48 min execution time that is in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_successful_inTheMaintenanceWindow_overflow3_withExecTime() {
+		String json =
+				"{ \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
+				"  \"Tue\": [\"23:00-04:00\"]," +
+				"  \"Sat\": [\"20:00-04:00\"] }";		
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(48);
+		
+		// check
+		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+
+	// I will pass Tuesday 00:11  and 50 min execution time that is NOT in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_notInTheMaintenanceWindow_overflow3_withExecTime() {
+		String json =
+				"{ \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
+				"  \"Tue\": [\"23:00-04:00\"]," +
+				"  \"Sat\": [\"20:00-04:00\"] }";		
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(50);
+		
+		// check
+		assertFalse(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
 }
+

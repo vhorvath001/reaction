@@ -24,7 +24,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
 
 @Entity
 @Table(name = "EVENT")
@@ -78,7 +77,7 @@ public class EventEntity {
 	@Column(name = "REASON")
 	private String reason;
 
-	// it will have value only at START_MANUALLY events
+	// it will have value only when starting manually or by the scheduler
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EXECUTION_FLOW_ID")
 	private ExecutionFlowEntity executionFlowEntity;

@@ -5,9 +5,7 @@ import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.time.format.TextStyle;
-import java.time.temporal.TemporalUnit;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -60,7 +58,8 @@ public class MaintenanceWindow {
 		  "Fri": ["01:00-04:00"],
 		  "Sat": ["01:00-04:00", "20:00-04:00"] }
 	 */
-	public boolean isInMaintenanceWindow() {
+	public boolean isInMaintenanceWindow(Integer _executionTime) {
+		int executionTime = _executionTime == null ? 0 : _executionTime;
 		if (maintenanceWindow == null || maintenanceWindow.isEmpty()) {
 			return true;
 		}
@@ -81,7 +80,7 @@ public class MaintenanceWindow {
 		// if now is Tuesday 01:00 and there maintenance window is 'Tuesday:19:00-23:00' and 'Monday:22:00-03:00'
 		//   then first will get the 'Tuesday:19:00-23:00' but it will retrieve false which is wrong => the previous day has to be checked too
 		//   (and at this sample it will be true)
-		boolean b = checkPeriods(now, periods, checkOverflow);
+		boolean b = checkPeriods(now, periods, checkOverflow, executionTime);
 		if (periods == null) {
 			return false;
 		} else if (!checkOverflow && !b) {
@@ -89,7 +88,7 @@ public class MaintenanceWindow {
 			checkOverflow = true;
 			LocalDateTime yesterday = now.minusDays(1);
 			periods = maintenanceWindow.get(yesterday.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US));
-			return periods == null ? false : checkPeriods(now, periods, checkOverflow);
+			return periods == null ? false : checkPeriods(now, periods, checkOverflow, executionTime);
 		} else {
 			return b;
 		}
@@ -131,11 +130,12 @@ public class MaintenanceWindow {
 	}
 
 	
-	private boolean checkPeriods(LocalDateTime now, List<String> periods, boolean checkOverflow) {
+	private boolean checkPeriods(LocalDateTime now, List<String> periods, boolean checkOverflow, int executionTime) {
 		// check if the prev day (yesterday) really contains a period that overflows to the next day (today) , i.e. end of period < start of period
 		for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList()) ) {
 			LocalDateTime[] startAndEndDateTime = getStartAndEnd(period, now, checkOverflow);
-			if (now.isAfter(startAndEndDateTime[0]) && now.isBefore(startAndEndDateTime[1])) {
+			// the executionTime has to be deducted from the end of the period (e.g. period is 20:00 - 23:30; execution time is 60 min and the event occured at 23:10 => the end period will be 22:30 so it cannot be started)
+			if (now.isAfter(startAndEndDateTime[0]) && now.isBefore(startAndEndDateTime[1].minusMinutes(executionTime))) {
 				return true;
 			}
 		}

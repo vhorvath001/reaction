@@ -7,6 +7,7 @@ import java.util.UUID;
 import javax.transaction.Transactional;
 
 import org.reaction.common.contants.EventInitiatorEnum;
+import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.engine.persistence.service.EventService;
@@ -69,7 +70,8 @@ public class ScheduledRunnable implements Runnable {
 				//       event
 				Event nextEvent = Event.builder()
 									   .identifier(UUID.randomUUID().toString())
-									   .eventType(EventTypeEnum.SCHEDULED)
+									   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
+									   .status(EventStatusEnum.SCHEDULED)
 									   .executionFlow(scheduledEvent.getEvent().getExecutionFlow())
 									   .scheduledExecutionFlow(scheduledEvent.getEvent().getScheduledExecutionFlow()).build();
 				Event savedNextEvent = eventService.save(nextEvent);
@@ -91,7 +93,7 @@ public class ScheduledRunnable implements Runnable {
 			// start the executionFlow
 			executionFlowMachineService.startIt(scheduledEvent.getEvent());
 		} catch (Throwable t) {
-			LOGGER.error("Error happened when processing the event!", t);
+			LOGGER.error("Error occured when processing the event!", t);
 			errorHandler.handleError(scheduledEvent.getEvent(), t);
 		}
 	}

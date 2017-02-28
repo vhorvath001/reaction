@@ -125,6 +125,8 @@ public class DefaultEventMachineService implements EventMachineService {
 						else {
 							// ignore the exception
 							LOGGER.warn("The event will be ignored as the same worklow has been started already!");
+							event.setStatus(EventStatusEnum.IGNORED);
+							saveEvent(event);
 							return Status.END_OF_PROCESSING;
 						}
 					} else {
@@ -143,12 +145,13 @@ public class DefaultEventMachineService implements EventMachineService {
 		if (latestEvent == null) {
 			LOGGER.debug("There isn't latest event yet -> creating a new Event + EventLife record");
 			// creating a new Event + EventLife record
+			event.setStatus(EventStatusEnum.WAITING_FOR_OTHERS);
 			saveEventLife( saveEvent(event));
 			return false;
 		} else {
 			// this exception is the n-times one in the given period
 			//    check if it is in the given period: now - firstEventArrived < multipleEventsTimeframe*1000
-			LOGGER.trace("{} <? {}", Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis(), (latestEvent.getErrorDetector().getExecutionFlow().getMultipleEventsTimeframe() * 1000));
+			LOGGER.trace("Is {} smaller than {} ?", Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis(), (latestEvent.getErrorDetector().getExecutionFlow().getMultipleEventsTimeframe() * 1000));
 			if ( Calendar.getInstance().getTimeInMillis() - latestEvent.getFirstEventArrived().getTimeInMillis() < (latestEvent.getErrorDetector().getExecutionFlow().getMultipleEventsTimeframe() * 1000) ) {
 				LOGGER.debug("The event is in the given period.");
 				//    check if it is the n-times one
@@ -163,11 +166,12 @@ public class DefaultEventMachineService implements EventMachineService {
 				} else if (cnt > multipleEventsCnt - 1) {
 					LOGGER.debug("The latest stored Event has all the necessary EventLife records to start the executionFlow (likely it has started already) so new Event and EventLife (with WAITING_FOR_OTHERS status) records have to be stored.");
 					// creating a new Event + EventLife record with WAITING_FOR_OTHERS status
+					event.setStatus(EventStatusEnum.WAITING_FOR_OTHERS);
 					Event savedEvent = saveEvent(event);
 					saveEventLife(savedEvent);
 					return false;
 				} else {
-					LOGGER.debug("We don't have necessary EventLife records to start the executionFlow, inserting a new EventLife (with WAITING_FOR_OTHERS status) record.");
+					LOGGER.debug("We don't have the necessary number of the EventLife records to start the executionFlow, inserting a new EventLife (with WAITING_FOR_OTHERS status) record.");
 					// inserting an EventLife record with WAITING_FOR_OTHERS status
 					saveEventLife(latestEvent);
 					return false;
@@ -176,6 +180,7 @@ public class DefaultEventMachineService implements EventMachineService {
 				LOGGER.debug("The event has arrived too late so it cannot be used for the latest event. Creating a new Event record and EventLife entity.");
 				// the event has arrived too late so it cannot be used for the latest event (i.e. cannot be inserted it as a WAITING_FOR_OTHERS EventLife)
 				// however it doesn't mean that we have to leave it to be lost => creating a new Event record and EventLife entity with WAITING_FOR_OTHERS status
+				event.setStatus(EventStatusEnum.WAITING_FOR_OTHERS);
 				Event savedEvent = saveEvent(event);
 				saveEventLife( savedEvent);
 				return false;
@@ -191,7 +196,7 @@ public class DefaultEventMachineService implements EventMachineService {
 									   .date(now)
 									   .event(event)
 									   .eventStatus(EventStatusEnum.WAITING_FOR_OTHERS)
-									   .order(-1).build();
+									   .order(-3).build();
 		EventLife savedEventLife = eventLifeService.save( eventLife );
 		LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
 		return savedEventLife;
