@@ -27,7 +27,7 @@ public class RepositoryExecutionFlowService implements ExecutionFlowService {
 	@Transactional
 	public ExecutionFlow getExecutionFlow(ErrorDetector errorDetector) throws ReactionExecutionFlowException {
 		// searching for the executionFlow in the DB
-		ErrorDetectorEntity errorDetectorEntity = errorDetectorEntityRepository.findByErrorNameAndSystem(errorDetector.getName(), errorDetector.getSystem().getName());
+		ErrorDetectorEntity errorDetectorEntity = errorDetectorEntityRepository.findByNameAndSystem(errorDetector.getName(), errorDetector.getSystem().getName());
 		if (errorDetectorEntity.getExecutionFlowEntity() == null) {
 			throw new ReactionExecutionFlowException("The ErrorDetector entity doesn't have a joined ExecutionFlow entity!");
 		}

@@ -1,13 +1,9 @@
 package org.reaction.engine.persistence.converter;
 
-import org.reaction.common.domain.ErrorDetector;
-import org.reaction.common.domain.Event;
-import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.engine.persistence.model.ErrorDetectorEntity;
-import org.reaction.engine.persistence.model.EventEntity;
-import org.reaction.engine.persistence.model.ScheduledExecutionFlowEntity;
+import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
+import org.reaction.engine.persistence.model.ScheduledExecutionFlowEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class ScheduledExecutionFlowToDomainConverter<A, B> implements SuperConverter<ScheduledExecutionFlowEntity, ScheduledExecutionFlow> {

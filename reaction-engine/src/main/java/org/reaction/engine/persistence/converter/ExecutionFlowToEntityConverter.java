@@ -19,6 +19,8 @@ public class ExecutionFlowToEntityConverter<A, B> implements SuperConverter<Exec
                                                       .multipleEventsCnt(d.getMultipleEventsCnt())
                                                       .multipleEventsTimeframe(d.getMultipleEventsTimeframe())
                                                       .timeBetweenExecutions(d.getTimeBetweenExecutions())
+                                                      .confirmationNeeded(d.getConfirmationNeeded())
+                                                      .executionTime(d.getExecutionTime())
                                                       .name(d.getName()).build();
 		return executionFlowEntity;
 	}

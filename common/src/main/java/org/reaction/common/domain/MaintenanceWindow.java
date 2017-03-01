@@ -196,7 +196,7 @@ public class MaintenanceWindow {
 
 	@Override
 	public String toString() {
-		return maintenanceWindow.toString();
+		return maintenanceWindow == null ? null : maintenanceWindow.toString();
 	}
 
 

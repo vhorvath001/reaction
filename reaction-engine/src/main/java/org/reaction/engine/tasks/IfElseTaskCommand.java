@@ -1,20 +1,13 @@
 package org.reaction.engine.tasks;
 
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.domain.task.SuperTask;
-import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,9 +1,6 @@
 package org.reaction.engine.tasks;
 
 import java.util.Calendar;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.CommandsToBeExecuted;

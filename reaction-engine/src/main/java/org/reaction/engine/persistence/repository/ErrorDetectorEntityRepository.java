@@ -20,7 +20,7 @@ public interface ErrorDetectorEntityRepository extends JpaRepository<ErrorDetect
 	
 	@Query(value = "SELECT ese " +
             	   "FROM ErrorDetectorEntity ese LEFT JOIN ese.systmEntity se " +
-				   "WHERE se.name = :system AND ese.errorName = :errorName")
-	public ErrorDetectorEntity findByErrorNameAndSystem(@Param("errorName") String errorName, @Param("system") String system);
+				   "WHERE se.name = :system AND ese.name = :errorName")
+	public ErrorDetectorEntity findByNameAndSystem(@Param("errorName") String errorName, @Param("system") String system);
 	
 }

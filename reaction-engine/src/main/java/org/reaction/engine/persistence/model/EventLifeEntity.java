@@ -22,7 +22,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
 
 @Entity
 @Table(name = "EVENT_LIFE")
@@ -53,9 +52,6 @@ public class EventLifeEntity {
 	@Column(name = "STATUS")
 	@Enumerated(EnumType.STRING)
 	private EventStatusEnum eventStatus;
-	
-//	@Column(name = "HISTORY")
-//	private String history;
 	
 	@Column(name = "ERROR_MESSAGE")
 	private String errorMessage;

@@ -83,7 +83,7 @@ public class EventEntity {
 	private ExecutionFlowEntity executionFlowEntity;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "ERROR_SOURCE_ID")
+	@JoinColumn(name = "ERROR_DETECTOR_ID")
 	private ErrorDetectorEntity errorDetectorEntity;
 
 	@ManyToOne(fetch = FetchType.LAZY)

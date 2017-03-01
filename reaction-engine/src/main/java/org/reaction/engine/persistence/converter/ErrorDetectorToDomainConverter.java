@@ -3,8 +3,8 @@ package org.reaction.engine.persistence.converter;
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
-import org.reaction.engine.persistence.model.SystmEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
+import org.reaction.engine.persistence.model.SystmEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 
 

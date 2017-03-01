@@ -14,21 +14,23 @@ class ExecutionFlow(ParentModel):
 	multiple_events_timefr = models.IntegerField(blank = True, null = True)
 	confirmation_needed = models.BooleanField(default=False)
 	execution_time = models.IntegerField(blank = True, null = True)
+	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
+		
 	def __str__(self):
 		return "{0}".format(self.name)
 
 
 
-# ################################## ScheduledEvent ##################################
-class ScheduledEvent(ParentModel):
+# ################################## ScheduledExecutionFlow ##################################
+class ScheduledExecutionFlow(ParentModel):
 	reason = models.CharField(max_length=4000)
 	cron_expression = models.CharField(max_length=20)
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE)
 
 	class Meta:
-		db_table = 'SCHEDULED_EVENT'
+		db_table = 'SCHEDULED_EXECUTION_FLOW'
 
 
 # ################################## Task ##################################

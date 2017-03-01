@@ -19,6 +19,8 @@ public class ExecutionFlowToDomainConverter<A, B> implements SuperConverter<Exec
                                     .multipleEventsCnt(e.getMultipleEventsCnt())
                                     .multipleEventsTimeframe(e.getMultipleEventsTimeframe())
                                     .timeBetweenExecutions(e.getTimeBetweenExecutions())
+                                    .confirmationNeeded(e.getConfirmationNeeded())
+                                    .executionTime(e.getExecutionTime())
                                     .name(e.getName()).build();
 		return executionFlow;
 	}

@@ -1,12 +1,8 @@
 package org.reaction.engine.persistence.converter;
 
-import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledExecutionFlow;
-import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.engine.persistence.model.ErrorDetectorEntity;
-import org.reaction.engine.persistence.model.EventEntity;
-import org.reaction.engine.persistence.model.ScheduledExecutionFlowEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
+import org.reaction.engine.persistence.model.ScheduledExecutionFlowEntity;
 
 public class ScheduledExecutionFlowToEntityConverter<A, B> implements SuperConverter<ScheduledExecutionFlow, ScheduledExecutionFlowEntity> {
 

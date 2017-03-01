@@ -7,6 +7,7 @@ rest_call:
 application:
     reader:
         sleeping: 1
+        multiline_error_supported: true
     executor:
         sleeping: 1
         execute_os_command: /bin/sh

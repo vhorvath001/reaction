@@ -11,7 +11,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
 
 @Entity
 @Table(name = "EXECUTION_FLOW")
@@ -43,6 +42,14 @@ public class ExecutionFlowEntity {
 	// in seconds
 	@Column(name = "MULTIPLE_EVENTS_TIMEFR")
 	private Integer multipleEventsTimeframe;
+
+	@Column(name = "CONFIRMATION_NEEDED")
+	private Boolean confirmationNeeded;
+	
+	// the average execution time of the flow )
+	// in minutes
+	@Column(name = "EXECUTION_TIME")
+	private Integer executionTime;
 
 	
 }
