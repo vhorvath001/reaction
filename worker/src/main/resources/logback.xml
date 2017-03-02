@@ -23,6 +23,7 @@
 
 	<logger name="org.reaction" level="TRACE"/>
 	<logger name="org.apache.http" level="TRACE"/>
+	<logger name="org.reaction.worker.log.LogAnalyzer" level="DEBUG"/>
 
 	
 	<root level="INFO">

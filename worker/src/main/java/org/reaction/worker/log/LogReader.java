@@ -44,6 +44,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 		try {
 			// before start watching store the previous position
 			previousPos = new File(systm.getLogPath()).length();
+			LOGGER.debug("The previos position is {}", previousPos);
 			
 			// checking if the file is changed
 			startMonitoring(systm.getLogPath());
@@ -118,8 +119,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	@Override
 	public void onFileCreate(File file) {
-		LOGGER.debug("The onFileCreate is fired. {}", file);
-		previousPos = 0;
+		LOGGER.trace("The onFileCreate is fired. {}", file);
 	}
 
 	@Override
@@ -129,13 +129,19 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	@Override
 	public void onFileChange(File file) {
-		LOGGER.debug("The onFileChange is fired. {}", file);
+		waiting();
+		long fileSize = new File(systm.getLogPath()).length();
+		if (fileSize < previousPos) {
+			previousPos = fileSize;
+		}
+		LOGGER.debug("The onFileChange is fired. {}; previous position = {}", file, previousPos);
 		
 		// if the file is changed then 
 		try {
 			//       open the file
 			InputStream is = new FileInputStream(file);
-			BufferedReader reader = new BufferedReader(new InputStreamReader(is,"UTF-8"));
+			// TODO using US ASCII -> make it configurable? or use the 'file -i /local/vikhor/container/nevisidm/wildfly-8.2.1.Final/standalone/log/server.log' command to find out automatically?
+			BufferedReader reader = new BufferedReader(new InputStreamReader(is, "US-ASCII"));
 			//       go to the previous position
 			reader.skip(previousPos);
 			
@@ -188,6 +194,11 @@ public class LogReader implements Runnable, FileAlterationListener {
 		}
 	}
 
+	private void waiting() {
+		try {
+			Thread.sleep(3000);
+		} catch (InterruptedException e) {		}
+	}
 
 	public void setLogAnalyzer(LogAnalyzer logAnalyzer) {
 		this.logAnalyzer = logAnalyzer;
