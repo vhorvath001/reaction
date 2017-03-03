@@ -5,7 +5,6 @@ import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
@@ -120,6 +119,9 @@ public class LogReader implements Runnable, FileAlterationListener {
 	@Override
 	public void onFileCreate(File file) {
 		LOGGER.trace("The onFileCreate is fired. {}", file);
+		previousPos = 0;
+		
+		readLogFile(file);
 	}
 
 	@Override
@@ -129,43 +131,21 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	@Override
 	public void onFileChange(File file) {
-		waiting();
+		// how the log rotation should work (from internet):
+		//    - " 'current logfile is moved' Nope. It is copied, the old file gets emptied (moving would leave a slight option for the software that uses the log file to crash due to it expecting the log to be there)."
+		//    - "if the option truncate is enabled in configuration file, then the file will not be moved - its content will only be copied to another file which is newly created and the current file will be cleared, so the inode id will not change. Actually the file is never changed."
+		// ie. the onFileCreate is almost never called
+		// !! if the log file is edited from vi or similar (for testing purposes) then it will behave differently -> new file is created and write the the whole again => it cannot be tested from vi!
 		long fileSize = new File(systm.getLogPath()).length();
 		if (fileSize < previousPos) {
-			previousPos = fileSize;
+			LOGGER.debug("The previous position is bigger then the file size, likely new file is created. file size = {}; previous position = {}", fileSize, previousPos);
+			previousPos = 0;
 		}
 		LOGGER.debug("The onFileChange is fired. {}; previous position = {}", file, previousPos);
 		
-		// if the file is changed then 
-		try {
-			//       open the file
-			InputStream is = new FileInputStream(file);
-			// TODO using US ASCII -> make it configurable? or use the 'file -i /local/vikhor/container/nevisidm/wildfly-8.2.1.Final/standalone/log/server.log' command to find out automatically?
-			BufferedReader reader = new BufferedReader(new InputStreamReader(is, "US-ASCII"));
-			//       go to the previous position
-			reader.skip(previousPos);
-			
-			//       reading till the end of file
-			String line = null;
-			List<String> lines = new ArrayList<>();
-			while ( (line = reader.readLine()) != null) {
-				if (line.length() > 0) {
-					lines.add(line);
-				}
-			}
-			
-			//       give the read content to the LogAnalyzer
-			processLines(lines);
-					
-			//       close the file
-			reader.close();
-		
-			//       store the current position as previous one
-			previousPos = file.length();
-		} catch(IOException ioe) {
-			LOGGER.error("Problem occured while handling the file " + file.getName(), ioe);
-		}
+		readLogFile(file);
 	}
+
 
 	@Override
 	public void onStop(FileAlterationObserver observer) { }
@@ -194,12 +174,43 @@ public class LogReader implements Runnable, FileAlterationListener {
 		}
 	}
 
-	private void waiting() {
-		try {
-			Thread.sleep(3000);
-		} catch (InterruptedException e) {		}
+	
+	private void readLogFile(File file) {
+		// if the file is changed then
+		//       open the file
+		try (FileInputStream is = new FileInputStream(file) ) {
+			//is.getChannel().lock();
+			// TODO using US ASCII -> make it configurable? or use the 'file -i /local/vikhor/container/nevisidm/wildfly-8.2.1.Final/standalone/log/server.log' command to find out automatically?
+			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, "US-ASCII")) ){
+				//       go to the previous position
+				reader.skip(previousPos);
+				
+				//       reading till the end of file
+				String line = null;
+				List<String> lines = new ArrayList<>();
+				long size = 0;
+				while ( (line = reader.readLine()) != null) {
+					if (line.length() > 0) {
+						lines.add(line);
+						size += line.length();
+					}
+				}
+				
+				//       give the read content to the LogAnalyzer
+				processLines(lines);
+						
+				//       store the current position as previous one
+				// TODO perhaps counting the read characters
+				previousPos = file.length();
+			} catch(IOException ioe) {
+				LOGGER.error("Problem occured while handling the file " + file.getName(), ioe);
+			}
+		} catch(IOException ioe) {
+			LOGGER.error("Problem occured while handling the file " + file.getName(), ioe);
+		}
 	}
 
+	
 	public void setLogAnalyzer(LogAnalyzer logAnalyzer) {
 		this.logAnalyzer = logAnalyzer;
 	}

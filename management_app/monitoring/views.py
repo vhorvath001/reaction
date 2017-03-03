@@ -22,6 +22,8 @@ class MonitoringList(FilteredListView):
 		
 		order = ['start_date' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
 		logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
+		
+		
 		return Event.objects.filter(**filter).order_by(*order)
 			#.filter( str(start_date) )\
 			

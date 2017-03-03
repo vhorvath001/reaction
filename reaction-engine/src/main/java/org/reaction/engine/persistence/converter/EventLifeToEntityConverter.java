@@ -15,11 +15,9 @@ public class EventLifeToEntityConverter<A, B> implements SuperConverter<EventLif
 		}
 		TaskEntity taskEntity = null;
 		if (d.getTask() != null) {
-			taskEntity = TaskEntity.builder()
-								   .id(d.getTask().getSuperTask().getId()).build();
+			taskEntity = TaskEntity.builder().id(d.getTask().getSuperTask().getId()).build();
 		}
-		EventEntity eventEntity = EventEntity.builder()
-											 .id(d.getEvent().getId()).build();
+		EventEntity eventEntity = EventEntity.builder().id(d.getEvent().getId()).build();
 		EventLifeEntity e = EventLifeEntity.builder()
 									 .date(d.getDate())
 									 .eventEntity(eventEntity)
@@ -27,7 +25,6 @@ public class EventLifeToEntityConverter<A, B> implements SuperConverter<EventLif
 									 .id(d.getId())
 									 .order(d.getOrder())
 									 .result(d.getResult())
-//									 .history(d.getHistory())
 									 .errorMessage(d.getErrorMessage())
 									 .extCommandSuccesful(d.getExtCommandSuccesful())
 									 .taskEntity(taskEntity).build();

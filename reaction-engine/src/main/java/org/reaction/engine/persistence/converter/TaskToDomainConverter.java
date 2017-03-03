@@ -31,8 +31,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 		SuperNextCommand command = null;
 		ExecutionFlow executionFlow = null;
 		if (t.getExecutionFlowEntity() != null) {
-			executionFlow = ExecutionFlow.builder()
-                               .id(t.getExecutionFlowEntity().getId()).build();
+			executionFlow = ExecutionFlow.builder().id(t.getExecutionFlowEntity().getId()).build();
 		}
 		switch(t.getInternalTask()) {
 			case EXTERNAL:
@@ -66,6 +65,5 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 		return command;
 	}
 
-	
 
 }

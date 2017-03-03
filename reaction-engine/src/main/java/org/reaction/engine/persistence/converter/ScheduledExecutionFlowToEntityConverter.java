@@ -12,8 +12,11 @@ public class ScheduledExecutionFlowToEntityConverter<A, B> implements SuperConve
 		if (d == null) {
 			return null;
 		}
-		ExecutionFlowEntity executionFlowEntity = ExecutionFlowEntity.builder()
-													  .id(d.getExecutionFlow().getId()).build();
+		
+		ExecutionFlowEntity executionFlowEntity = null;
+		if (d.getExecutionFlow() != null) {
+			executionFlowEntity = ExecutionFlowEntity.builder().id(d.getExecutionFlow().getId()).build();
+		}
 		
 		ScheduledExecutionFlowEntity e = ScheduledExecutionFlowEntity.builder()
 								   					 .id(d.getId())

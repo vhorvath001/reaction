@@ -16,23 +16,23 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='error_name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Name</a>
-                    {% autoescape off %}{% table_header_sort_icon 'error_name' %}{% endautoescape %}
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Name</a>
+                    {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='message_pattern' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Message pattern</a>
+                    <a href="?{% url_replace order='message_pattern' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Message pattern</a>
                     {% autoescape off %}{% table_header_sort_icon 'message_pattern' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='activated' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Activated</a>
+                    <a href="?{% url_replace order='activated' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow=filter_execution_flow filter_systm=filter_systm %}">Activated</a>
                     {% autoescape off %}{% table_header_sort_icon 'activated' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='execution_flow__name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow__name=filter_execution_flow__name filter_systm__name=filter_systm__name %}">Execution flow</a>
+                    <a href="?{% url_replace order='execution_flow__name' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow__name=filter_execution_flow__name filter_systm__name=filter_systm__name %}">Execution flow</a>
                     {% autoescape off %}{% table_header_sort_icon 'execution_flow__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='systm__name' filter_error_name=filter_error_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow__name=filter_execution_flow__name filter_systm__name=filter_systm__name %}">System</a>
+                    <a href="?{% url_replace order='systm__name' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_execution_flow__name=filter_execution_flow__name filter_systm__name=filter_systm__name %}">System</a>
                     {% autoescape off %}{% table_header_sort_icon 'systm__name' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
@@ -41,7 +41,7 @@
                 <form method="get" action="{% url 'admin_errordetector_list' %}">
 
                 <td>
-                    <input type="text" value="{{filter_error_name}}" name="filter_error_name" style="width: 100%;"/>
+                    <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
                 </td>
                 <td>
                     <input type="text" value="{{filter_message_pattern}}" name="filter_message_pattern" style="width: 100%;"/>
@@ -62,7 +62,7 @@
             </tr>
         {% for errorDetector in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
-                <td>{{ errorDetector.error_name|truncatechars:105 }}</td>
+                <td>{{ errorDetector.name|truncatechars:105 }}</td>
                 <td>{{ errorDetector.message_pattern|truncatechars:45 }}</td>
                 <td>{{ errorDetector.activated }}</td>
                 <td>{{ errorDetector.execution_flow.name|truncatechars:45 }}</td>

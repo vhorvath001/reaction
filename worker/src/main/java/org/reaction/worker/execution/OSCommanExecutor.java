@@ -34,6 +34,7 @@ public class OSCommanExecutor {
 		// 1. Initialization for command execution
 		Process proc = callCommand(command);
 		successful = proc.waitFor()==0 && proc.exitValue()==0;
+		LOGGER.info("The OS command is executed. {}", proc);
 		
 		// 2. executing the command and getting the output/error
 		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
@@ -64,6 +65,9 @@ public class OSCommanExecutor {
 		while ((line = stdError.readLine()) != null) {
 		    error.append(line);
 		}
+		LOGGER.debug("The standard output:\n{}", output);
+		LOGGER.debug("The extracted output:\n{}", extractedOutput);
+		LOGGER.debug("The error output:\n{}", error);
 	}
 
 	
@@ -73,13 +77,12 @@ public class OSCommanExecutor {
 		
 		if (isUnix()) {
 			String[] env = {"PATH=/bin:/usr/bin/"};
-			LOGGER.info("I will execute the following Unix command: {} {}\nEnvironment: {}", executeOSCommand, command, env);
+			LOGGER.info("I will execute the following Unix command: \n{} {}\nEnvironment: {}", executeOSCommand, command, env);
 			proc = runtime.exec(cmd, env);
 		} else {
 			LOGGER.info("I will execute the following non-Unix command: {} {}", executeOSCommand, command);
 			proc = runtime.exec(cmd);
 		}
-		LOGGER.info("The OS command is executed.", proc);
 		
 		return proc;
 	}

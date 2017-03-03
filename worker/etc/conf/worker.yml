@@ -6,7 +6,7 @@ rest_call:
     url_connection_timeout: 5000
 application:
     reader:
-        sleeping: 10
+        sleeping: 300
         multiline_error_supported: true
     executor:
         sleeping: 10

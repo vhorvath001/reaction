@@ -20,12 +20,19 @@ public class EventToEntityConverter<A, B> implements SuperConverter<Event, Event
 		if (d == null) {
 			return null;
 		}
-		ErrorDetectorEntity errorDetectorEntity = ErrorDetectorEntity.builder()
-															   .id(d.getErrorDetector().getId()).build();
-		ExecutionFlowEntity executionFlowEntity = ExecutionFlowEntity.builder()
-													  .id(d.getExecutionFlow().getId()).build();
-		ScheduledExecutionFlowEntity scheduledExecutionFlowEntity = ScheduledExecutionFlowEntity.builder()
-																		.id(d.getScheduledExecutionFlow().getId()).build();
+		
+		ErrorDetectorEntity errorDetectorEntity = null;
+		if (d.getErrorDetector() != null) {
+			errorDetectorEntity = ErrorDetectorEntity.builder().id(d.getErrorDetector().getId()).build();
+		}
+		ExecutionFlowEntity executionFlowEntity = null;
+		if (d.getExecutionFlow() != null) {													   
+			executionFlowEntity = ExecutionFlowEntity.builder().id(d.getExecutionFlow().getId()).build();
+		}
+		ScheduledExecutionFlowEntity scheduledExecutionFlowEntity = null;
+		if (d.getScheduledExecutionFlow() != null) {
+			scheduledExecutionFlowEntity = ScheduledExecutionFlowEntity.builder().id(d.getScheduledExecutionFlow().getId()).build();
+		}
 		
 		EventEntity e = EventEntity.builder()
 								   .errorDetectorEntity(errorDetectorEntity)
