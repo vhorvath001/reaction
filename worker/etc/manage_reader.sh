@@ -31,7 +31,8 @@ LOG_ERR="/home/vikhor/work/reaction/src/git/reaction/worker/etc/logs/$NAME.err"
 
 jsvc_exec()
 {
-    $EXEC -debug -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -wait 10 -pidfile $PID $1 $CLASS "reader"
+    #$EXEC -debug -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -wait 10 -pidfile $PID $1 $CLASS "reader"
+	$EXEC -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -wait 10 -pidfile $PID $1 $CLASS "reader"
 }
 
 # check the first argument (start/stop/restart/status)

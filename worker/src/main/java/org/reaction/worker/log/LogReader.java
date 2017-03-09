@@ -43,7 +43,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 		try {
 			// before start watching store the previous position
 			previousPos = new File(systm.getLogPath()).length();
-			LOGGER.debug("The previos position is {}", previousPos);
+			LOGGER.debug("The previous position is {}", previousPos);
 			
 			// checking if the file is changed
 			startMonitoring(systm.getLogPath());

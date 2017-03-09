@@ -1,5 +1,5 @@
 $( function() {
-    // showing help for specifying the date format at log header
+    // showing tooltip to help how to specify the date format at log header
     $(function() {
         $( '#icon_question_dateformat' ).tooltip({
             content: $('#t_dateFormat').html(),

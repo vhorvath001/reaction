@@ -7,16 +7,35 @@
     {% load staticfiles %}
     {% load custom_tags %}
 
-    {% load staticfiles %}
-
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
     <link rel="stylesheet" href="{% static 'datetimepicker/jquery.datetimepicker.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'datetimepicker/jquery.datetimepicker.full.js' %}"></script>
 
+    <style>
+        .hide {
+            display: none;
+        }
+    </style>
 
-<input id="datetimepicker4" value="" type="text">
+    <script>
+        $(document).ready(function () {
+            if ($("#s_filter_date").val() == "BETWEEN") {
+                $("#sp_date_period").removeClass("hide");
+            }
+
+            // ---------------------- handling the change event on the 's_insert_new_task_type' dropdown ----------------------
+            $("#s_filter_date").change(function() {
+                if ($(this).val() == "BETWEEN") {
+                    $("#sp_date_period").removeClass("hide");
+                } else {
+                    $("#sp_date_period").addClass("hide");
+                }
+            });
+        });
+    </script>
+
 
     <div class="container-fluid">
         <h2>Monitoring</h2>
@@ -24,6 +43,54 @@
 
 
         <table class="data_table">
+            <tr>
+
+            <form method="get" action="{% url 'monitoring_list' %}">
+            <tr style="background-color: #ddd">
+                <td colspan="10">
+                    Events started
+                    <select id="s_filter_date" name="by_date" class="form-control-static">
+                        <option value="NULL" {% if by_date == 'NULL' %}selected="true"{% endif %} ></option>
+                        <option value="LAST_5MINS" {% if by_date == 'LAST_5MINS' %}selected="true"{% endif %} >in the last 5 mins</option>
+                        <option value="LAST_30MINS" {% if by_date == 'LAST_30MINS' %}selected="true"{% endif %} >in the last 30 mins</option>
+                        <option value="LAST_1HOUR" {% if by_date == 'LAST_1HOUR' %}selected="true"{% endif %} >in the last one hour</option>
+                        <option value="LAST_1DAY" {% if by_date == 'LAST_1DAY' %}selected="true"{% endif %} >in the last one day</option>
+                        <option value="LAST_3DAYS" {% if by_date == 'LAST_3DAYS' %}selected="true"{% endif %} >in the last 3 days</option>
+                        <option value="LAST_7DAYS" {% if by_date == 'LAST_7DAYS' %}selected="true"{% endif %} >in the last 7 days</option>
+                        <option value="BETWEEN" {% if by_date == 'BETWEEN' %}selected="true"{% endif %} >between</option>
+                    </select>
+                    <span id="sp_date_period" class="hide"><input id="dtp_start_date" name="start_date" value="{{start_date}}" type="text"> and <input id="dtp_end_date" name="end_date" value="{{end_date}}" type="text"></span>
+                </td>
+            </tr>
+            <tr style="background-color: #ddd">
+                    <td></td>
+                    <td></td>
+                    <td>
+                        <input type="text" value="{{filter_identifier}}" name="filter_identifier" style="width: 100%;"/>
+                    </td>
+                    <td>
+                        <input type="text" value="{{filter_log_level}}" name="filter_log_level" style="width: 100%;"/>
+                    </td>
+                    <td>
+                        <input type="text" value="{{filter_event_type}}" name="filter_event_type" style="width: 100%;"/>
+                    </td>
+                    <td>
+                        <input type="text" value="{{filter_successful}}" name="filter_successful" style="width: 100%;"/>
+                    </td>
+                    <td>
+                        <input type="text" value="{{filter_execution_flow__name}}" name="filter_execution_flow__name" style="width: 100%;"/>
+                    </td>
+                    <td>
+                        <input type="text" value="{{filter_error_detector__name}}" name="filter_error_detector__name" style="width: 100%;"/>
+                    </td>
+                    <td>
+                        <input type="text" value="{{filter_systm__name}}" name="filter_systm__name" style="width: 100%;"/>
+                    </td>
+                    <td style="width: 20px;">
+                        <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
+                    </td>
+            </tr>
+            </form>
             <tr>
                 <th class="data_table_header">
                     <a href="?{% url_replace order='start_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Start date</a>
@@ -63,36 +130,6 @@
                 </th>
                 <th/>
             </tr>
-            <tr>
-                <form method="get" action="{% url 'monitoring_list' %}">
-                    <td></td>
-                    <td></td>
-                    <td>
-                        <input type="text" value="{{filter_identifier}}" name="filter_identifier" style="width: 100%;"/>
-                    </td>
-                    <td>
-                        <input type="text" value="{{filter_log_level}}" name="filter_log_level" style="width: 100%;"/>
-                    </td>
-                    <td>
-                        <input type="text" value="{{filter_event_type}}" name="filter_event_type" style="width: 100%;"/>
-                    </td>
-                    <td>
-                        <input type="text" value="{{filter_successful}}" name="filter_successful" style="width: 100%;"/>
-                    </td>
-                    <td>
-                        <input type="text" value="{{filter_execution_flow__name}}" name="filter_execution_flow__name" style="width: 100%;"/>
-                    </td>
-                    <td>
-                        <input type="text" value="{{filter_error_detector__name}}" name="filter_error_detector__name" style="width: 100%;"/>
-                    </td>
-                    <td>
-                        <input type="text" value="{{filter_systm__name}}" name="filter_systm__name" style="width: 100%;"/>
-                    </td>
-                    <td style="width: 20px;">
-                        <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
-                    </td>
-                </form>
-            </tr>
         {% for event in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
@@ -100,11 +137,13 @@
                 <td>{{ event.identifier }}</td>
                 <td>{{ event.log_level }}</td>
                 <td>{{ event.event_type }}</td>
-                <td>{{ event.successful }}</td>
-                <td title="{{ event.execution_flow }}">{{ event.execution_flow.name|truncatechars:40 }}</td>
-                <td title="{{ event.error_detector }}">{{ event.error_detector.name|truncatechars:40 }}</td>
+                <td style="color:{% if event.successful == 'True' %}green{% else %}red{% endif %}"> {{ event.successful }}</td>
+                <td title="{% if event.execution_flow %} {{ event.execution_flow }} {% else %} {{ event.error_detector.execution_flow }} {% endif %}">
+                    {% if event.execution_flow %} {{ event.execution_flow.name|truncatechars:50 }} {% else %} {{ event.error_detector.execution_flow.name|truncatechars:50 }} {% endif %}
+                </td>
+                <td title="{{ event.error_detector }}">{{ event.error_detector.name|truncatechars:50 }}</td>
                 <td title="{{ event.systm }}">{{ event.systm.name|truncatechars:40 }}</td>
-                <td/>
+                <td><a href="{% url 'monitoring_details' pk=event.id %}">Details</a></td>
             </tr>
         {% endfor %}
             <tr>
@@ -131,23 +170,17 @@
 
     </div>
 
-<script>
-$.datetimepicker.setLocale('en');
+    <script>
+    $.datetimepicker.setLocale('en');
 
-$('#datetimepicker_format').datetimepicker({value:'2015/04/15 05:03', format: $("#datetimepicker_format_value").val()});
-console.log($('#datetimepicker_format').datetimepicker('getValue'));
-
-$("#datetimepicker_format_change").on("click", function(e){
-	$("#datetimepicker_format").data('xdsoft_datetimepicker').setOptions({format: $("#datetimepicker_format_value").val()});
-});
-$("#datetimepicker_format_locale").on("change", function(e){
-	$.datetimepicker.setLocale($(e.currentTarget).val());
-});
-
-$('#datetimepicker4').datetimepicker({
-  format:'d.m.Y H:i',
-  lang:'ru'
-});
-</script>
+    $('#dtp_start_date').datetimepicker({
+        format:'Y.m.d H:i:s',
+        lang:'en'
+    });
+    $('#dtp_end_date').datetimepicker({
+        format:'Y.m.d H:i:s',
+        lang:'en'
+    });
+    </script>
 
 {% endblock %}

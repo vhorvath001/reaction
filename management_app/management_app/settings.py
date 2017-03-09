@@ -183,8 +183,8 @@ LOGGING = {
             'level' : 'DEBUG',
             'class' : 'logging.handlers.RotatingFileHandler',
             'filename' : 'reaction_debug.log',
-            'maxBytes': 1024*2, # 2 KB
-            'backupCount': 5000,
+            'maxBytes': 1024*1024*10, # 10 MB
+            'backupCount': 10,
             'formatter': 'standard'
         },
         'console' : {

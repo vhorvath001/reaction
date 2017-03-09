@@ -15,8 +15,6 @@ from common.view_utils import FilteredListView
 logger = logging.getLogger('root')
 
 class SystemList(ListView):
-    # Get an instance of a logger
-    logger.debug('SystemList is called - %s' % __name__)
     paginate_by = 10
     template_name = 'admin_system/list.html'
 
@@ -75,7 +73,6 @@ class SystemList(ListView):
 
 
 class SystemUpdateCreateView:
-    logger.debug('SystemUpdateCreateView is called - %s' % __name__)
     model = Systm
     form_class = SystemForm
     template_name = 'admin_system/form.html'
@@ -115,12 +112,9 @@ def delete_system(request, pk):
 
 
 class SystemTreeList(APIView):
-    logger.debug('SystemTreeList is called - %s' % __name__)
-
-    #def get_queryset(self):
-    #    return Systm.objects.order_by('name')
 
     def get(self, request, format=None):
+        logger.debug('System tree list is called.')
         queryset = Systm.objects.filter(parent=None).order_by('name')
         serializer = SystemSerializer(queryset, many=True)
         return Response(serializer.data)

@@ -30,11 +30,11 @@ public class OSCommanExecutor {
 	 * The outputPattern must contain a named capturing group with the name of VALUE_TO_BE_EXTRACTED, eg. 
 	 * 			.* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*
 	 */
-	public void execute(String command, String outputPattern) throws IOException, InterruptedException {
+	public void execute(String command, String osUser, String outputPattern) throws IOException, InterruptedException {
 		// 1. Initialization for command execution
-		Process proc = callCommand(command);
+		Process proc = callCommand(command, osUser);
 		successful = proc.waitFor()==0 && proc.exitValue()==0;
-		LOGGER.info("The OS command is executed. {}", proc);
+		LOGGER.info("The OS command is executed. successful={}, process=", successful, proc);
 		
 		// 2. executing the command and getting the output/error
 		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
@@ -58,28 +58,38 @@ public class OSCommanExecutor {
 					}
 				}
 			} else {
-				output.append(line);
+				output.append(line).append("\n");
 			}
 		}
 		// read any errors from the attempted command
 		while ((line = stdError.readLine()) != null) {
-		    error.append(line);
+		    error.append(line).append("\n");
 		}
 		LOGGER.debug("The standard output:\n{}", output);
 		LOGGER.debug("The extracted output:\n{}", extractedOutput);
-		LOGGER.debug("The error output:\n{}", error);
+		if (error.length() > 0) {
+			LOGGER.warn("The error output:\n{}", error);
+		}
 	}
 
 	
-	private Process callCommand(String command) throws IOException {
+	private Process callCommand(final String _command, final String osUser) throws IOException {
 		Process proc = null;
-		String[] cmd = new String[]{executeOSCommand, command};
+		String command = _command;
 		
 		if (isUnix()) {
 			String[] env = {"PATH=/bin:/usr/bin/"};
+			if (osUser != null && !osUser.isEmpty()) {
+				// sudo -u vikhor bash -c "cd /home/vikhor/projects/nevisidm && /opt/adnhome/scripts/ant.sh container-stop"
+				// sudo -u [USER] bash -c "[COMMAND]"
+				command = "sudo -u " + osUser + " bash -c \"" + command + "\"";
+			}
+			String[] cmd = new String[]{executeOSCommand, command};
 			LOGGER.info("I will execute the following Unix command: \n{} {}\nEnvironment: {}", executeOSCommand, command, env);
 			proc = runtime.exec(cmd, env);
 		} else {
+			// TODO not handled here if osUser is set!!
+			String[] cmd = new String[]{executeOSCommand, command};
 			LOGGER.info("I will execute the following non-Unix command: {} {}", executeOSCommand, command);
 			proc = runtime.exec(cmd);
 		}

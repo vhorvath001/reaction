@@ -19,7 +19,7 @@ class ExecutionFlow(ParentModel):
 		db_table = 'EXECUTION_FLOW'
 		
 	def __str__(self):
-		return "{0}".format(self.name)
+		return "Name: {}\nConfirmation needed: {}\nExecution Time: {}".format(self.name, self.confirmation_needed, self.execution_time)
 
 
 
@@ -38,6 +38,7 @@ class Task(ParentModel):
 	name = models.CharField(max_length=40)
 	ordr = models.IntegerField(default=1)
 	command = models.CharField(max_length=400, blank = True, null = True)
+	os_user = models.CharField(max_length=200, blank=True, null=True)
 	host = models.CharField(max_length=100, blank = True, null = True)
 	internal_task = models.CharField(choices=ParentModel.INTERNAL_TASKS, max_length = 40)
 	sleeping_time = models.IntegerField(blank = True, null = True)
@@ -53,3 +54,6 @@ class Task(ParentModel):
 		unique_together = ('name', 'execution_flow')
 		unique_together = ('name', 'primary_task')
 		unique_together = ('name', 'secondary_task')
+
+	def __str__(self):
+		return "Name: {}\nOrder: {}\nType: {}\nCommand: {}\nIf condition: {}".format(self.name, self.ordr, self.internal_task, self.command, ("" if self.if_operation==None else self.if_operation)+" "+("" if self.if_value==None else self.if_value))

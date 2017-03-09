@@ -42,6 +42,21 @@
             // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
 			$("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
 
+            $(function() {
+                $( '#icon_question_command' ).tooltip({
+                    content: $('#t_command').html(),
+                    open: function (event, ui) {
+                        ui.tooltip.css("max-width", "800px");
+                    }
+                });
+                $( '#icon_question_new_command' ).tooltip({
+                    content: $('#t_command').html(),
+                    open: function (event, ui) {
+                        ui.tooltip.css("max-width", "800px");
+                    }
+                });
+            });
+
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
@@ -150,6 +165,7 @@
                     if (task.internal_task == "IF_ELSE") {
                         // hiding / showing the necessary fields
                         $("#tr_command").hide();
+                        $("#tr_os_user").hide();
                         $("#tr_host").hide();
                         $("#tr_output_pattern").hide();
                         $("#tr_if").show();
@@ -162,10 +178,12 @@
                         // hiding / showing the necessary fields
                         $("#tr_if").hide();
                         $("#tr_command").show();
+                        $("#tr_os_user").show();
                         $("#tr_host").show();
                         $("#tr_output_pattern").show();
                         // setting the textfields
                         $("#i_command").val(task.command);
+                        $("#i_os_user").val(task.os_user);
                         $("#i_host").val(task.host);
                         // hiding the warning message that belongs to IF-ELSE
                         $(".del_ifelse_warning").addClass("hide");
@@ -223,6 +241,7 @@
             } else if (task.internal_task == "EXTERNAL") {
                 task['host'] = $("#i_host").val();
                 task['command'] = $("#i_command").val();
+                task['os_user'] = $("#i_os_user").val();
                 task['output_pattern'] = $("#i_output_pattern").val();
             }
 
@@ -239,6 +258,7 @@
                     if_value : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#i_if_new_value").val(),
                     host : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null  : $("#i_new_host").val(),
                     command : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_command").val(),
+                    os_user : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_os_user").val(),
                 }
             };
             data.if_else_type = $("#s_insert_if_else_type").val();
@@ -273,6 +293,7 @@
             if ($("#s_insert_new_task_type").val() == "IF_ELSE") {
                 // hiding / showing the necessary fields
                 $("#tr_new_command").hide();
+                $("#tr_new_os_user").hide();
                 $("#tr_new_host").hide();
                 $("#tr_new_output_pattern").show();
                 $("#tr_new_if").show();
@@ -280,6 +301,7 @@
                 // hiding / showing the necessary fields
                 $("#tr_new_if").hide();
                 $("#tr_new_command").show();
+                $("#tr_new_os_user").show();
                 $("#tr_new_host").show();
                 $("#tr_new_output_pattern").show();
             }
@@ -409,9 +431,15 @@
                 </div>
             </div>
             <div class="form-group" id="tr_command">
-                <label class="control-label col-md-2">Command:</label>
+                <label class="control-label col-md-2">Command:<span id="icon_question_command" class="glyphicon glyphicon-question-sign" title=""></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_command" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_os_user">
+                <label class="control-label col-md-2">OS user:<span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <div class="col-md-10">
+                    <input type="text" id="i_os_user" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_host">
@@ -504,9 +532,15 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_command">
-                <label class="control-label col-md-3">Command:</label>
+                <label class="control-label col-md-3">Command:<span id="icon_question_new_command" class="glyphicon glyphicon-question-sign" title=""></span></label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_command" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_os_user">
+                <label class="control-label col-md-3">OS users:<span class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_os_user" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_host">
@@ -537,4 +571,10 @@
         </div>
     </div>
 
+<!-- TOOLTIP for date pattern: the table is for displaying when defining the log header pattern -->
+<div id="t_command"  style="width: 800px;display:none">
+    The command will be executed by the root user (or with the user that is started the executer -> see in manage_executor.sh) by default.<br>
+    If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:<br><br>
+    sudo -u [user] bash -c "[command]"
+</div>
 {% endblock %}
