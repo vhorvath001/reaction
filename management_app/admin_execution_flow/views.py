@@ -32,11 +32,39 @@ class ExecutionFlowList(FilteredListView):
     template_name = 'admin_execution_flow/list.html'
 
     def get_queryset(self):
+        # building the filter
         filter = self.build_filter()
+        #     remove the hosts related filter and build it correctly later
+        filter.pop('hosts__contains', None)
+        # building the order
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
-        return ExecutionFlow.objects.filter(**filter).order_by(*order)
+        # execute the query result and add it to kwargs for the build_host
+        execution_flows = ExecutionFlow.objects.filter(**filter).order_by(*order)
+        self.kwargs['execution_flows'] = self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts') )
+        return self.kwargs['execution_flows']
 
+    def get_context_data(self, **kwargs):
+        context = super(ExecutionFlowList, self).get_context_data(**kwargs)
+        context['hosts'] = self.build_hosts()
+        return context
+
+    def build_hosts(self):
+        execution_flows = self.kwargs['execution_flows']
+        hosts = {}
+        for execution_flow in execution_flows:
+            hosts[execution_flow.id] =  set( Task.objects.filter(execution_flow=execution_flow).values_list('host', flat=True) )
+        return hosts
+    
+    # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
+    def filter_by_hosts(self, execution_flows, filter_hosts):
+        if filter_hosts is None or not filter_hosts:
+            return execution_flows
+        filtered_execution_flows = []
+        for execution_flow in execution_flows:
+            if Task.objects.filter(execution_flow=execution_flow, host__contains=filter_hosts).exists():
+                filtered_execution_flows.append(execution_flow)
+        return filtered_execution_flows
 
 class ExecutionFlowUpdateCreateView:
     logger.debug('ExecutionFlowUpdateCreateView is called - {}'.format(__name__))

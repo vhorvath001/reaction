@@ -44,3 +44,9 @@ def table_header_sort_icon(context, header):
         return '<span class="glyphicon glyphicon-triangle-top"></span>'
     else:
         return ''
+
+
+# See: https://push.cx/2007/django-template-tag-for-dictionary-access
+@register.filter
+def hash(h, key):
+    return h[key]

@@ -47,7 +47,7 @@
 
             <form method="get" action="{% url 'monitoring_list' %}">
             <tr style="background-color: #ddd">
-                <td colspan="10">
+                <td colspan="11">
                     Events started
                     <select id="s_filter_date" name="by_date" class="form-control-static">
                         <option value="NULL" {% if by_date == 'NULL' %}selected="true"{% endif %} ></option>
@@ -85,6 +85,9 @@
                     </td>
                     <td>
                         <input type="text" value="{{filter_systm__name}}" name="filter_systm__name" style="width: 100%;"/>
+                    </td>
+                    <td>
+                        <input type="text" value="{{filter_hosts}}" name="filter_hosts" style="width: 100%;"/>
                     </td>
                     <td style="width: 20px;">
                         <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
@@ -128,6 +131,9 @@
                     <a href="?{% url_replace order='systm__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">System</a>
                     {% autoescape off %}{% table_header_sort_icon 'systm__name' %}{% endautoescape %}
                 </th>
+                <th class="data_table_header">
+                    Hosts
+                </th>
                 <th/>
             </tr>
         {% for event in object_list %}
@@ -143,6 +149,7 @@
                 </td>
                 <td title="{{ event.error_detector }}">{{ event.error_detector.name|truncatechars:50 }}</td>
                 <td title="{{ event.systm }}">{{ event.systm.name|truncatechars:40 }}</td>
+                <td>{{ hosts|hash:event.id|join:", " }}</td>
                 <td><a href="{% url 'monitoring_details' pk=event.id %}">Details</a></td>
             </tr>
         {% endfor %}

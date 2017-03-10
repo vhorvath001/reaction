@@ -23,6 +23,9 @@
                     <a href="?{% url_replace order='confirmation_needed' filter_name=filter_name filter_confirmation_needed=filter_confirmation_needed %}">Confirmation needed</a>
                     {% autoescape off %}{% table_header_sort_icon 'confirmation_needed' %}{% endautoescape %}
                 </th>
+                <th class="data_table_header">
+                    Hosts
+                </th>
 
                 <th colspan="2"/>
             </tr>
@@ -35,6 +38,9 @@
                 <td>
                     <input type="text" value="{{filter_confirmation_needed}}" name="filter_confirmation_needed" style="width: 100%;"/>
                 </td>
+                <td>
+                    <input type="text" value="{{filter_hosts}}" name="filter_hosts" style="width: 100%;"/>
+                </td>
                 <td colspan="2" style="width: 110px;">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
                 </td>
@@ -44,6 +50,7 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ execution_flow.name }}</td>
                 <td>{{ execution_flow.confirmation_needed }}</td>
+                <td>{{ hosts|hash:execution_flow.id|join:", " }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">Edit</a></td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
             </tr>

@@ -3,6 +3,7 @@ import datetime
 from django.views.generic import ListView
 from common.view_utils import FilteredListView
 from .models import Event, EventLife
+from admin_execution_flow.models import Task
 
 
 logger = logging.getLogger('root')
@@ -16,6 +17,8 @@ class MonitoringList(FilteredListView):
 	def get_queryset(self):
 		# build the filter
 		filter = self.build_filter()
+		#      remove the hosts related filter and build it correctly later
+		filter.pop('hosts__contains', None)
 		#      but successful is boolean so handle it differently
 		filter.pop('successful__contains', None)
 		if self.request.GET.get('filter_successful') and self.request.GET.get('filter_successful') in ['True','False']:
@@ -25,8 +28,10 @@ class MonitoringList(FilteredListView):
 		# build the order
 		order = ['-start_date' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
 		logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
-		# execute the query
-		return Event.objects.filter(**filter).order_by(*order)
+		# execute the query result and add it to kwargs for the build_host
+		events = Event.objects.filter(**filter).order_by(*order)
+		self.kwargs['events'] = self.filter_by_hosts(events, self.request.GET.get('filter_hosts'))
+		return self.kwargs['events']
 
 	def get_context_data(self, **kwargs):
 		context = super(MonitoringList, self).get_context_data(**kwargs)
@@ -44,8 +49,30 @@ class MonitoringList(FilteredListView):
 			context['start_date'] = self.request.GET.get('start_date')
 		if 'end_date' in self.request.GET and self.request.GET.get('by_date') == 'BETWEEN':
 			context['end_date'] = self.request.GET.get('end_date')
+		context['hosts'] = self.build_hosts()
 		return context
-
+	
+	def build_hosts(self):
+		events = self.kwargs['events']
+		hosts = {}
+		for event in events:
+			execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
+			hosts[event.id] = set(
+				Task.objects.filter(execution_flow=execution_flow).values_list('host', flat=True)
+			)
+		return hosts
+	
+	# the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
+	def filter_by_hosts(self, events, filter_hosts):
+		if filter_hosts is None or not filter_hosts:
+			return events
+		filtered_events = []
+		for event in events:
+			execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
+			if Task.objects.filter(execution_flow=execution_flow, host__contains=filter_hosts).exists():
+				filtered_events.append(event)
+		return filtered_events
+	
 	def build_filter_date(self, filter,by_date, start_date_text, end_date_text):
 		end_date = datetime.datetime.now()
 		# set the start date
