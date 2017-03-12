@@ -59,7 +59,7 @@ public class WorkerController extends ParentController {
 	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = "application/json")
-	public @ResponseBody String reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
+	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
 		LOGGER.info("An event has just arrived: \n{}", eventMap);
 		// searching for an ErrorDetector record -> checking if the error is registered in the database and action (executionFlow) should be taken
 		String message = eventMap.get("message");
@@ -87,7 +87,6 @@ public class WorkerController extends ParentController {
 		} else {
 			LOGGER.info("No ErrorDetector record belongs to arrived event => it cannot be processed, it will be ignored.");
 		}
-		return OK;
 	}
 	
 	
@@ -128,7 +127,7 @@ public class WorkerController extends ParentController {
 	// the external tasks are executed asynchronously -> the worker can send back the result of the external task via this endpoint
 	// TODO using PUT instead of POST!!!! this call has to be made to be idempotent!!!!
 	@RequestMapping(value = "/command/result", method = RequestMethod.POST, consumes = "application/json")
-	public @ResponseBody String setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionExecutionFlowException {
+	public void setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionExecutionFlowException {
 		LOGGER.info("A command result has arrived! \n{}", commandResult);
 		EventLife eventLife = null;
 		try {
@@ -153,7 +152,6 @@ public class WorkerController extends ParentController {
 				LOGGER.warn("The command WASN'T executed successfully so I terminated the executionFlow.");
 				// TODO notify somebody??
 			}
-			return OK;
 		} catch(Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);
 			if (eventLife != null) {
@@ -161,7 +159,6 @@ public class WorkerController extends ParentController {
 			} else {
 				LOGGER.error("The event cannot be retrieved from the database so the error won't be attached to the any of the events!", t);
 			}
-			return ERROR;
 		}
 	}
 	

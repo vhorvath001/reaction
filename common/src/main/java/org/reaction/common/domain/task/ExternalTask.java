@@ -15,6 +15,7 @@ public class ExternalTask extends SuperTask {
 
 	
 	private String command;
+	private String osUser;
 	private String host;
 	private String outputPattern;
 	

@@ -42,6 +42,9 @@ public class TaskEntity {
 	@Column(name = "COMMAND")
 	private String command;
 	
+	@Column(name = "OS_USER")
+	private String osUser;
+
 	@Column(name = "HOST")
 	private String host;
 	

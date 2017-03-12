@@ -37,6 +37,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 			case EXTERNAL:
 				ExternalTask externalTask = ExternalTask.builder()
                 										.command(t.getCommand())
+                										.osUser(t.getOsUser())
                 										.host(t.getHost())
                 										.outputPattern(t.getOutputPattern()).build();
 				externalTask.setId(t.getId());

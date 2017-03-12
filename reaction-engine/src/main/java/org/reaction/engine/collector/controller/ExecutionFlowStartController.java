@@ -5,10 +5,12 @@ import java.util.UUID;
 
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
+import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
@@ -25,7 +27,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
-@RequestMapping("/executionFlowStart")
+@RequestMapping("/executionflow/start")
 public class ExecutionFlowStartController extends ParentController {
 	
 	
@@ -40,11 +42,13 @@ public class ExecutionFlowStartController extends ParentController {
 	@Autowired
 	private EventService eventService;
 	@Autowired
+	private EventLifeService eventLifeService;
+	@Autowired
 	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	
 	
 	@RequestMapping(value = "/manual", method = RequestMethod.POST, consumes = "application/json")
-	public @ResponseBody String startExecutionFlowManually(@RequestBody ExecutionFlow executionFlow, 
+	public void startExecutionFlowManually(@RequestBody ExecutionFlow executionFlow, 
 													  @RequestBody String reason) throws ReactionExecutionFlowException {
 		LOGGER.info("A request arrived to start the following executionFlow manually. \n{}\nReason = {}", executionFlow, reason);
 		
@@ -58,13 +62,11 @@ public class ExecutionFlowStartController extends ParentController {
 		
 		// start the executionFlow
 		executionFlowMachineService.startIt(event);
-		
-		return OK;
 	}
 	
 	
 	@RequestMapping(value = "/scheduled", method = RequestMethod.POST, consumes = "application/json")
-	public @ResponseBody String scheduleExecutionFlow(@RequestBody ExecutionFlow executionFlow, 
+	public void scheduleExecutionFlow(@RequestBody ExecutionFlow executionFlow, 
 			  									 @RequestBody String reason,
 			  									 // org.springframework.scheduling.support.CronSequenceGenerator
 			  									 @RequestBody String cronExpression) {
@@ -99,8 +101,14 @@ public class ExecutionFlowStartController extends ParentController {
 		
 		// scheduling it to run in the maintenance window
 		scheduler.schedule(storedScheduledEvent);
-		
-		return OK;
 	}
 	
-}
+
+	@RequestMapping(value = "/eventlife", method = RequestMethod.POST, consumes = "application/json")
+	public void restartEventLife(@RequestBody Long eventLifeId) {
+		LOGGER.info("A request arrived to restart a failed event life. eventLifeId={}", eventLifeId);
+		
+		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
+		
+		
+}	}

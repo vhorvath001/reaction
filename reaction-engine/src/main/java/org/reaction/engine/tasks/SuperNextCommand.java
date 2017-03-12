@@ -69,7 +69,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 					   					   .event(eventLife.getEvent())
 					   					   .task(command)
 					   					   .eventStatus(EventStatusEnum.STARTED)
-					   					   .order(command.getSuperTask().getOrder()).build();
+					   					   .order(eventLife.getOrder() + 1).build();
 			EventLife savedNewEventLife = eventLifeService.save( newEventLife );
 			// executing the execute() method of the next task
 			command.execute( savedNewEventLife );

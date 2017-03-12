@@ -55,7 +55,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
 				LOGGER.info("A executionFlow will be started for \n{}.", event);
 				// storing an EventEntity
-				event.setSuccessful(false);
 				event.setStartDate(now);
 				event.setStatus(EventStatusEnum.STARTED);
 				Event savedEvent = eventService.save(event);
@@ -131,6 +130,32 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 
 	private boolean isConfirmationNeeded(Event event) {
 		return event.getExecutionFlow() != null ? event.getExecutionFlow().getConfirmationNeeded() : event.getErrorDetector().getExecutionFlow().getConfirmationNeeded();
+	}
+
+
+	@Override
+	public void restartEventLife(EventLife eventLife) throws ReactionExecutionFlowException {
+		// set & save the event 
+		Event event = eventLife.getEvent();
+		event.setEndDate(null);
+		event.setStatus(EventStatusEnum.STARTED);
+		event.setSuccessful(null);
+		Event savedEvent = eventService.save(event);
+		
+		// set & save the failed event life
+		eventLife.setEventStatus(EventStatusEnum.FAILED_AND_RESTARTED);
+		eventLifeService.save(eventLife);
+		
+		// storing an EventLife record for the next task
+		EventLife newEventLife = EventLife.builder()
+				   					   .date(Calendar.getInstance())
+				   					   .event(savedEvent)
+				   					   .task(eventLife.getTask())
+				   					   .eventStatus(EventStatusEnum.STARTED)
+				   					   .order(eventLife.getOrder() + 1).build();
+		EventLife savedNewEventLife = eventLifeService.save( newEventLife );
+		// executing the execute() method of the next task
+		eventLife.getTask().execute( savedNewEventLife );
 	}
 
 
