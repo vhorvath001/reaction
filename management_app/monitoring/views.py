@@ -4,13 +4,13 @@ from django.views.generic import ListView
 from common.view_utils import FilteredListView
 from .models import Event, EventLife
 from admin_execution_flow.models import Task
+import monitoring.services
 
 
 logger = logging.getLogger('root')
 
 
 class MonitoringList(FilteredListView):
-	logger.debug('MonitoringList is called - {}'.format(__name__))
 	paginate_by = 10
 	template_name = 'monitoring/list.html'
 	
@@ -112,3 +112,7 @@ class MonitoringDetailsView(ListView):
 	def get_queryset(self):
 		event_id = self.kwargs.get('pk')
 		return EventLife.objects.filter(event__id=event_id)
+
+
+def restart_eventlife(request, pk):
+	services.restart_eventlife(pk)

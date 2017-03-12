@@ -96,8 +96,6 @@ class SystemUpdate(SystemUpdateCreateView, UpdateView):
 
 
 class SystemCreate(SystemUpdateCreateView, CreateView):
-    logger.debug('SystemUpdate is called - %s' % __name__)
-
     def get_initial(self):
         initial = super(SystemCreate, self).get_initial()
         if 'parent_id' in self.kwargs:

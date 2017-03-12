@@ -56,6 +56,9 @@
                 <td>{{ event_life.status }}</td>
                 <td>{{ event_life.error_message|default_if_none:""|truncatechars:30 }}</td>
                 <td title="{{ event_life.task }}">{{ event_life.task.name|truncatechars:40 }}</td>
+                <td title="Restart the failed task">
+                    <a href="monitoring_restart   {% url 'monitoring_restart' pk=event_life.id %}#"> <span class="glyphicon glyphicon-repeat"></span> </a>
+                </td>
             </tr>
             {% endfor %}
 

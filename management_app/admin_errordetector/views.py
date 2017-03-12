@@ -17,7 +17,6 @@ logger = logging.getLogger('root')
 
 class ErrorDetectorList(FilteredListView):
     # Get an instance of a logger
-    logger.debug('ErrorDetectorList is called - %s' % __name__)
     paginate_by = 10
     template_name = 'admin_errordetector/list.html'
 
@@ -29,7 +28,6 @@ class ErrorDetectorList(FilteredListView):
 
 
 class ErrorDetectorUpdateCreateView:
-    logger.debug('ErrorDetectorUpdateCreateView is called - %s' % __name__)
     model = ErrorDetector
     form_class = ErrorDetectorForm
     template_name = 'admin_errordetector/form.html'
@@ -55,6 +53,6 @@ class ErrorDetectorCreate(ErrorDetectorUpdateCreateView, CreateView):
 
 
 def delete_errordetector(request, pk):
-    logger.debug('delete_errordetector is called - %s' % __name__)
+    logger.debug('delete_errordetector is called - request={}; pk={}'.format(request,pk))
     ErrorDetector.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_errordetector_list'))
