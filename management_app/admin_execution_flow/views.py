@@ -27,7 +27,6 @@ logger = logging.getLogger('root')
 
 
 class ExecutionFlowList(FilteredListView):
-    logger.debug('ExecutionFlowList is called - {}'.format(__name__))
     paginate_by = 10
     template_name = 'admin_execution_flow/list.html'
 
@@ -67,7 +66,6 @@ class ExecutionFlowList(FilteredListView):
         return filtered_execution_flows
 
 class ExecutionFlowUpdateCreateView:
-    logger.debug('ExecutionFlowUpdateCreateView is called - {}'.format(__name__))
     model = ExecutionFlow
     form_class = WorfklowForm
     template_name = 'admin_execution_flow/form.html'
