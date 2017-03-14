@@ -9,41 +9,82 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
 
-    <div class="container">
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        .hide {
+            display: none;
+        }
+    </style>
+
+	<script>
+        $(document).ready(function () {
+            $("#full_text_dialog").dialog({
+                autoOpen: false,
+                height: 650,
+                width: 1020,
+                modal: true
+            });
+        });
+
+        function showFull(event_life_id, what) {
+            //      displaying the loading DIV
+            $("#loadingDiv").show();
+            // getting the output / extracted value / error message
+            var url = '{% url "monitoring_event_life_full" pk="972563956385638462754838" what="ahfkvbnrzkdbvgeeidmqomyortyxdehf"%}';
+            $.ajax({
+                type: 'GET',
+                url: url = url.replace('972563956385638462754838', event_life_id).replace('ahfkvbnrzkdbvgeeidmqomyortyxdehf', what),
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (_full, text) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // opening the dialog
+                    $( "#full_text_dialog" ).dialog( "open" );
+                    $( "#full_text_dialog" ).removeClass("hide");
+                    $( '#full_text_dialog' ).dialog('option', 'title', "Full "+what);
+                    // set the text area
+                    $( "#ta_full" ).val(_full);
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+
+
+        }
+
+        function handleError(request, status, error) {
+            // hiding the loading DIV
+            $("#loadingDiv").hide();
+            // displaying the error
+            var errorText = error;
+            if (request.status >= 400 && request.status < 500) {
+                error = error.concat('\n' + request.responseText);
+            }
+            alert("Warning! " + error);
+        }
+
+    </script>
+
+    <div class="container-fluid">
         <h2>Monitoring details</h2>
-        <p>Please see below the life of the events</p>
+        <p>Please see below the life of the event</p>
 
         <table class="data_table">
 
             <tr>
-                <th class="data_table_header">
-                    <a href="?{% url_replace order='date' %}">Event life date</a>
-                    {% autoescape off %}{% table_header_sort_icon 'date' %}{% endautoescape %}
-                </th>
-                <th class="data_table_header">
-                    <a href="?{% url_replace order='ordr' %}">Order</a>
-                    {% autoescape off %}{% table_header_sort_icon 'ordr' %}{% endautoescape %}
-                </th>
-                <th class="data_table_header">
-                    <a href="?{% url_replace order='result' %}">External command output</a>
-                    {% autoescape off %}{% table_header_sort_icon 'result' %}{% endautoescape %}
-                </th>
-                <th class="data_table_header">
-                    <a href="?{% url_replace order='ext_command_successful' %}">External command successful</a>
-                    {% autoescape off %}{% table_header_sort_icon 'ext_command_successful' %}{% endautoescape %}
-                </th>
-                <th class="data_table_header">
-                    <a href="?{% url_replace order='status' %}">Status</a>
-                    {% autoescape off %}{% table_header_sort_icon 'status' %}{% endautoescape %}
-                </th>
-                <th class="data_table_header">
-                    <a href="?{% url_replace order='error_message' %}">Error message</a>
-                    {% autoescape off %}{% table_header_sort_icon 'error_message' %}{% endautoescape %}
-                </th>
-                <th class="data_table_header">
-                    <a href="?{% url_replace order='task__name' %}">Task</a>
-                    {% autoescape off %}{% table_header_sort_icon 'task__name' %}{% endautoescape %}
-                </th>
+                <th class="data_table_header">Event life date</th>
+                <th class="data_table_header">Order</th>
+                <th class="data_table_header">External command output</th>
+                <th class="data_table_header">Extracted output value</th>
+                <th class="data_table_header">External command successful</th>
+                <th class="data_table_header">Status</th>
+                <th class="data_table_header">Error message</th>
+                <th class="data_table_header">Task</th>
                 <th/>
             </tr>
 
@@ -51,18 +92,41 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ event_life.date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td>{{ event_life.ordr }}</td>
-                <td>{{ event_life.result|truncatechars:30 }}</td>
-                <td>{{ event_life.ext_command_successful }}</td>
-                <td>{{ event_life.status }}</td>
-                <td>{{ event_life.error_message|default_if_none:""|truncatechars:30 }}</td>
+                <td >
+                    {{ event_life.output|default_if_none:""|truncatechars:80 }}
+                    {% if event_life.output %}<a href="#" style="float: right;" title="Show the full output" onclick="showFull({{event_life.id}},'output');"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                </td>
+                <td>
+                    {{ event_life.extracted_value|default_if_none:""|truncatechars:30 }}
+                    {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                </td>
+                <td {% if event_life.ext_command_successful == True %}style="color:green"{% else %}style="color:red"{% endif %}>{{ event_life.ext_command_successful|default_if_none:"" }}</td>
+                <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' %}style="color:red"
+                    {% elif event_life.status == 'FINISHED' %}style="color:green"{% endif %}>
+                    {{ event_life.status }}
+                </td>
+                <td>
+                    {{ event_life.error_message|default_if_none:""|truncatechars:50 }}
+                    {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                </td>
                 <td title="{{ event_life.task }}">{{ event_life.task.name|truncatechars:40 }}</td>
-                <td title="Restart the failed task">
-                    <a href="monitoring_restart   {% url 'monitoring_restart' pk=event_life.id %}#"> <span class="glyphicon glyphicon-repeat"></span> </a>
+                <td>
+                    {% if event_life.status == 'FAILED' %}
+                        <a href="{% url 'monitoring_restart' pk=event_life.id %}#"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task"></span> </a>
+                    {% endif %}
                 </td>
             </tr>
             {% endfor %}
 
         </table>
     </div>
+
+
+    <!-- the div element for displaying the full output / extracted value / error message -->
+    <div id="full_text_dialog" class="hide">
+        <textarea id="ta_full" style="width: 100%;-webkit-box-sizing: border-box; -moz-box-sizing: border-box; box-sizing: border-box; height: 100%;"></textarea>
+    </div>
+
+<!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
 
 {% endblock %}

@@ -42,16 +42,23 @@ public class EventLifeEntity {
 	@Column(name = "ORDR")
 	private Integer order;
 	
-	// it is the response of the external task
-	@Column(name = "RESULT")
-	private String result;
+	// it is the output of the external command after being executed (the last 30 lines only)
+	@Column(name = "OUTPUT")
+	private String output;
 	
+	// The extracted value from the OUTPUT (based on the TaskEntity.outputPattern). If no outputPattern exists then it contains the last line of the output
+	@Column(name = "EXTRACTED_VALUE")
+	private String extractedValue;
+
 	@Column(name = "EXT_COMMAND_SUCCESSFUL")
 	private Boolean extCommandSuccesful;
 
 	@Column(name = "STATUS")
 	@Enumerated(EnumType.STRING)
 	private EventStatusEnum eventStatus;
+	
+	@Column(name = "HISTORY")
+	private String history;
 	
 	@Column(name = "ERROR_MESSAGE")
 	private String errorMessage;

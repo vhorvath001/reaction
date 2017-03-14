@@ -67,11 +67,12 @@ public class RestClient {
 	}
 
 
-	public void sendResult(String eventLifeId, boolean successful, String result) {
+	public void sendResult(String eventLifeId, Boolean successful, String output, String extractedValue) {
 		// building the request
 		Map<String, Object> commandResult = new HashMap<>();
 		commandResult.put("eventLifeId", eventLifeId);
-		commandResult.put("result", result);
+		commandResult.put("output", output);
+		commandResult.put("extractedValue", extractedValue);
 		commandResult.put("successful", successful);
 		HttpEntity<?> requestEntity = buildRequestEntity(commandResult);
 		

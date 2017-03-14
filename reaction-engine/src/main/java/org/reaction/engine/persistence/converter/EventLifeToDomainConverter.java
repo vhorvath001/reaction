@@ -29,7 +29,8 @@ public class EventLifeToDomainConverter<A, B> implements SuperConverter<EventLif
 							   .eventStatus(e.getEventStatus())
 							   .id(e.getId())
 							   .order(e.getOrder())
-							   .result(e.getResult())
+							   .output(e.getOutput())
+							   .extractedValue(e.getExtractedValue())
 							   .errorMessage(e.getErrorMessage())
 							   .extCommandSuccesful(e.getExtCommandSuccesful())
 							   .task( taskToDomainConverter.convert(e.getTaskEntity()) ).build();

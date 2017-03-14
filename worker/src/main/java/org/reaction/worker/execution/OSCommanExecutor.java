@@ -3,8 +3,12 @@ package org.reaction.worker.execution;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +20,7 @@ public class OSCommanExecutor {
 	private static final String OS = System.getProperty("os.name").toLowerCase();
 	private static final Logger LOGGER = LoggerFactory.getLogger(OSCommanExecutor.class);
 	
-	private boolean successful = false;
+	private Boolean successful = null;
 	private StringBuffer output = new StringBuffer();
 	private String extractedOutput = null;
 	private StringBuffer error = new StringBuffer();
@@ -30,11 +34,11 @@ public class OSCommanExecutor {
 	 * The outputPattern must contain a named capturing group with the name of VALUE_TO_BE_EXTRACTED, eg. 
 	 * 			.* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*
 	 */
-	public void execute(String command, String osUser, String outputPattern) throws IOException, InterruptedException {
+	public Map<String,Object> execute(String command, String osUser, String outputPattern) throws IOException, InterruptedException {
 		// 1. Initialization for command execution
 		Process proc = callCommand(command, osUser);
 		successful = proc.waitFor()==0 && proc.exitValue()==0;
-		LOGGER.info("The OS command is executed. successful={}, process=", successful, proc);
+		LOGGER.info("The OS command is executed. successful={}, process={}", successful, proc);
 		
 		// 2. executing the command and getting the output/error
 		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
@@ -45,31 +49,45 @@ public class OSCommanExecutor {
 			pattern = Pattern.compile(outputPattern);
 		}
 		String line = null;
+
+		// Only store the last 30 lines in the output!
+		LimitedQueue<String> limitedQueue = new LimitedQueue<>(30);
 		while ((line = stdInput.readLine()) != null) {
+			limitedQueue.add(line);
 			if (successful) {
-				// if the output pattern is null (no reg expr) then restrieve only the first line
+				// if the output pattern is null (no reg expr) then retrieve only the first line
 				if (outputPattern == null) {
 					extractedOutput = line;
-					break;
 				} else {
 					Matcher matcher = pattern.matcher(line);
 					if (matcher.find()) {
 						extractedOutput = matcher.group("VALUETOBEEXTRACTED");
 					}
 				}
-			} else {
-				output.append(line).append("\n");
 			}
 		}
+		for(String s : limitedQueue) {
+			output.append(output.length() == 0 ? "" : "\n")
+			      .append(s);
+		}
+		
 		// read any errors from the attempted command
 		while ((line = stdError.readLine()) != null) {
-		    error.append(line).append("\n");
+		    error.append(error.length() == 0 ? "" : "\n")
+		         .append(line);
 		}
-		LOGGER.debug("The standard output:\n{}", output);
-		LOGGER.debug("The extracted output:\n{}", extractedOutput);
-		if (error.length() > 0) {
-			LOGGER.warn("The error output:\n{}", error);
+		LOGGER.debug("The standard output:\n{}", output.toString());
+		LOGGER.debug("The extracted output:\n{}", extractedOutput == null ? "" : extractedOutput);
+		if (!successful) {
+			LOGGER.warn("The error output:\n{}", error.toString());
 		}
+		
+		// building the map to be retrieved
+		Map<String, Object> result = new HashMap<>();
+		result.put("successful", isSuccessful());
+		result.put("output", getOutput());
+		result.put("extractedValue", getExtractedValue());
+		return result;
 	}
 
 	
@@ -78,15 +96,16 @@ public class OSCommanExecutor {
 		String command = _command;
 		
 		if (isUnix()) {
-			String[] env = {"PATH=/bin:/usr/bin/"};
+			String[] unixCommand = new String[] { command };
 			if (osUser != null && !osUser.isEmpty()) {
 				// sudo -u vikhor bash -c "cd /home/vikhor/projects/nevisidm && /opt/adnhome/scripts/ant.sh container-stop"
 				// sudo -u [USER] bash -c "[COMMAND]"
-				command = "sudo -u " + osUser + " bash -c \"" + command + "\"";
+				unixCommand = new String[] {
+						"sudo", "-u", osUser, "sh", "-c", command
+				};
 			}
-			String[] cmd = new String[]{executeOSCommand, command};
-			LOGGER.info("I will execute the following Unix command: \n{} {}\nEnvironment: {}", executeOSCommand, command, env);
-			proc = runtime.exec(cmd, env);
+			LOGGER.info("I will execute the following Unix command:\n{}", Arrays.stream(unixCommand).collect(Collectors.joining(" ")) );
+			proc = runtime.exec(unixCommand);
 		} else {
 			// TODO not handled here if osUser is set!!
 			String[] cmd = new String[]{executeOSCommand, command};
@@ -96,46 +115,6 @@ public class OSCommanExecutor {
 		
 		return proc;
 	}
-
-
-//	public static void main(String[] args) throws Exception {
-////		Process proc = Runtime.getRuntime().exec("cmd /c dir -p");
-////		System.out.println(proc.waitFor());
-////		System.out.println(proc.exitValue());
-////		System.out.println(proc.getOutputStream());
-////		
-////		String line;
-////		BufferedReader input = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-////		while ((line = input.readLine()) != null) {
-////			System.out.println(line);
-////		}
-////		input.close();
-//		
-//		
-//		String command = "ls -l /local";
-//		Runtime rt = Runtime.getRuntime();
-//		Process proc = rt.exec(command);
-//
-//		System.out.println(proc.waitFor());
-//		System.out.println(proc.exitValue());
-//		
-//		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-//		BufferedReader stdError = new BufferedReader(new InputStreamReader(proc.getErrorStream()));
-//
-//		// read the output from the command
-//		System.out.println("Here is the standard output of the command:\n");
-//		String s = null;
-//		while ((s = stdInput.readLine()) != null) {
-//		    System.out.println(s);
-//		}
-//
-//		// read any errors from the attempted command
-//		System.out.println("Here is the standard error of the command (if any):\n");
-//		while ((s = stdError.readLine()) != null) {
-//		    System.out.println(s);
-//		}
-//		
-//	}
 
 
     private static boolean isWindows() {
@@ -155,21 +134,60 @@ public class OSCommanExecutor {
     }
     
     
-	public boolean isSuccessful() {
+    private Boolean isSuccessful() {
 		return successful;
 	}
 
-	public String getOutput() {
+    private String getOutput() {
 		return isSuccessful() ? 
-				extractedOutput :
+				output.toString() :
 				(error.length() != 0 ? error.toString() : output.toString());
 	}
 
+    private String getExtractedValue() {
+		return isSuccessful() ? extractedOutput : null;
+	}
 
 	public void setRuntime(Runtime runtime) {
 		this.runtime = runtime;
 	}
+	
 
-	
-	
+	public static void main(String[] args) throws Exception {
+		// Process proc = Runtime.getRuntime().exec("cmd /c dir -p");
+		// System.out.println(proc.waitFor());
+		// System.out.println(proc.exitValue());
+		// System.out.println(proc.getOutputStream());
+		//
+		// String line;
+		// BufferedReader input = new BufferedReader(new
+		// InputStreamReader(proc.getInputStream()));
+		// while ((line = input.readLine()) != null) {
+		// System.out.println(line);
+		// }
+		// input.close();
+
+		Runtime runtime = Runtime.getRuntime();
+		Process proc = runtime.exec("sudo -u vikhor bash -c \"pwd\"");
+		
+		System.out.println(proc.waitFor());
+		System.out.println(proc.exitValue());
+
+		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+		BufferedReader stdError = new BufferedReader(new InputStreamReader(proc.getErrorStream()));
+
+		// read the output from the command
+		System.out.println("Here is the standard output of the command:\n");
+		String s = null;
+		while ((s = stdInput.readLine()) != null) {
+			System.out.println(s);
+		}
+
+		// read any errors from the attempted command
+		System.out.println("Here is the standard error of the command (if any):\n");
+		while ((s = stdError.readLine()) != null) {
+			System.out.println(s);
+		}
+
+	}
 }

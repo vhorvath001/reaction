@@ -10,8 +10,7 @@ application:
         multiline_error_supported: true
     executor:
         sleeping: 10
-        execute_os_command: /bin/sh
-                            # for window: cmd /c
+        execute_os_command: cmd /c
                             
                             
 # multiline_error_supported
@@ -25,3 +24,9 @@ application:
 #
 #   values: - true  : the above scenario will be supported; disadvantage: if more than one applicaton uses the same log file with different heaeder pattern then they cannot be differentiated
 #           - false : won't be supported
+#
+#
+# execute_os_command
+#			the specified text will be inserted in the front when executing the operationg system command
+#			eg. cmd /c dir    -> only the command 'dir' is specified for the task
+#			This tag is not used for Linux

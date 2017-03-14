@@ -1,6 +1,7 @@
 package org.reaction.engine.collector.controller;
 
 import java.util.Calendar;
+import java.util.Map;
 import java.util.UUID;
 
 import org.reaction.common.contants.EventInitiatorEnum;
@@ -10,6 +11,7 @@ import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
@@ -24,7 +26,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 @RequestMapping("/executionflow/start")
@@ -105,10 +106,20 @@ public class ExecutionFlowStartController extends ParentController {
 	
 
 	@RequestMapping(value = "/eventlife", method = RequestMethod.POST, consumes = "application/json")
-	public void restartEventLife(@RequestBody Long eventLifeId) {
-		LOGGER.info("A request arrived to restart a failed event life. eventLifeId={}", eventLifeId);
+	public void restartEventLife(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
+		LOGGER.info("A request arrived to restart a failed event life. eventLifeId={}", request);
 		
+		// getting the event life id from the request
+		Long eventLifeId = null;
+		try {
+			eventLifeId = Long.valueOf(request.get("eventLifeId").toString());
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The request doesn't contain the event life id!");
+		}
+		
+		// getting the event life DO and ...
 		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
-		
-		
-}	}
+		// restart the it
+		executionFlowMachineService.restartEventLife(eventLife);
+	}	
+}

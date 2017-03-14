@@ -67,13 +67,16 @@ public class ExecutorWorker {
 			String osUser = c.get("osUser");
 			String outputPattern = c.get("outputPattern");
 			try {
-				osCommandExecutor.execute(command, osUser, outputPattern);
+				Map<String,Object> result = osCommandExecutor.execute(command, osUser, outputPattern);
 				// sending back the result
-				restClient.sendResult(eventLifeId, osCommandExecutor.isSuccessful(), osCommandExecutor.getOutput());
+				restClient.sendResult(eventLifeId, 
+						              (Boolean)result.get("successful"), 
+						              (String)result.get("output"), 
+						              (String)result.get("extractedValue"));
 			}
 			catch (Throwable t) {
 				// sending back the error message
-				restClient.sendResult(eventLifeId, false, t.getMessage());
+				restClient.sendResult(eventLifeId, false, t.getMessage(), null);
 			}
 		});
 

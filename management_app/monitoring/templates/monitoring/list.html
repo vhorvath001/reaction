@@ -143,7 +143,7 @@
                 <td>{{ event.identifier }}</td>
                 <td>{{ event.log_level }}</td>
                 <td>{{ event.event_type }}</td>
-                <td style="color:{% if event.successful == 'True' %}green{% else %}red{% endif %}"> {{ event.successful }}</td>
+                <td style="color:{% if event.successful == True %}green{% else %}red{% endif %}"> {{ event.successful|default_if_none:"" }}</td>
                 <td title="{% if event.execution_flow %} {{ event.execution_flow }} {% else %} {{ event.error_detector.execution_flow }} {% endif %}">
                     {% if event.execution_flow %} {{ event.execution_flow.name|truncatechars:50 }} {% else %} {{ event.error_detector.execution_flow.name|truncatechars:50 }} {% endif %}
                 </td>

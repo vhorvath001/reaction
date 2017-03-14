@@ -43,21 +43,12 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		if (prevEventLife == null) {
 			throw new ReactionExecutionFlowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an external command doesn't precede it!");
 		}
-		String value = prevEventLife.getResult();
+		String value = prevEventLife.getExtractedValue();
 		// comparing the value in EventLife and the ifValue in TaskEntity
 		boolean inIf = evaluate(value);
 		// updating the EventLife with FINISHED
-//		//   first adding the current state to the history
-//		Map<String, Object> historyRec = new HashMap<>();
-//		historyRec.put("date", eventLife.getDate());
-//		historyRec.put("eventStatus", eventLife.getEventStatus());
-//		historyRec.put("comment", inIf ? "Executing the 'if' branch" : "Executing the 'else' branch");
-//		List<Map<String, Object>> historyMap = eventLife.historyToMap();
-//		historyMap.add(historyRec);
-		//   and then altering the EventLife
 		eventLife.setDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
-//		eventLife.setHistory(eventLife.historyToString(historyMap));
 		eventLifeService.save(eventLife);
 				
 		if (inIf) {

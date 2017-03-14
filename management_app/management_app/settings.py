@@ -22,11 +22,6 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'km7xub+#9fonyx+w_jw*058mpmcy1gy!wsbup()m$+=*+t96*g'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
-
 
 # Application definition
 
@@ -77,49 +72,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'management_app.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/1.9/ref/settings/#databases
-
-DATABASES = {
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.sqlite3',
-    #     'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    # }
-
-    'default': {
-        'ENGINE': 'mysql.connector.django',
-        'NAME': 'reactionStore',
-        'USER': 'reaction',
-        'PASSWORD': 'reaction',
-        'HOST': 'localhost',
-        'PORT': '3306',
-        'OPTIONS': {
-            'autocommit': False,
-         },
-    }
-    
-# on Windows only the python mysql connector can be used but the latest version supports only django 1.8. I have 1.9.
-#	'default': {
-#		'ENGINE': 'mysql.connector.django',
-#		'OPTIONS': {
-#			'read_default_file': 'mysql.cnf'
-#		}
-#	}
-#    'default': {
-#        'NAME': 'reactionstore',
-#        'ENGINE': 'mysql.connector.django',
-#        'USER': 'reaction',
-#        'PASSWORD': 'reaction',
-#		'DATABASE': 'reactionstore',
-#		'HOST': 'localhost',
-#		'PORT': '3306',
-#        'OPTIONS': {
-#          'autocommit': True,
-#        },
-#    }
-}
-
-
 # Password validation
 # https://docs.djangoproject.com/en/1.9/ref/settings/#auth-password-validators
 
@@ -141,21 +93,15 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 # https://docs.djangoproject.com/en/1.9/topics/i18n/
-
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_L10N = True
-
 USE_TZ = False
 
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.9/howto/static-files/
-
 STATIC_URL = '/static/'
 
 # for REST framework
@@ -169,7 +115,6 @@ REST_FRAMEWORK = {
 
 
 # configuring logging
-
 LOGGING = {
     'version' : 1,
     'disable_existing_loggers' : False,
@@ -201,3 +146,14 @@ LOGGING = {
         }
     }
 }
+
+
+# Loading the environment specific variables
+# try:
+django_environment = os.environ.get('DJANGO_ENVIRONMENT', 'local')
+if django_environment == 'local':
+    from .settings_local import *
+elif django_environment == 'production':
+    from .settings_production import *
+# except ImportError:
+#     pass

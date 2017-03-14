@@ -1,12 +1,8 @@
-//apply plugin: 'gradle-one-jar'
 
 buildscript {
     repositories {
         mavenCentral()
     }
-    /*dependencies {
-        classpath 'com.github.rholder:gradle-one-jar:1.0.4'
-    }*/
 }
 
 dependencies {
@@ -33,6 +29,7 @@ jar {
     archiveName 'reaction-worker.jar'
 }
 
+// the task copies all the dependencieas (spring JARs, etc. to build/dependencies
 task copyRuntimeLibs(type: Copy) {
 	into "build/dependencies"
 	from configurations.testRuntime

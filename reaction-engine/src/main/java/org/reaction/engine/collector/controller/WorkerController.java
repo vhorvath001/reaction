@@ -133,14 +133,16 @@ public class WorkerController extends ParentController {
 		try {
 			// get the date from the req and retrieve the EventLife
 			Long eventLifeId = Long.valueOf(commandResult.get("eventLifeId"));
-			String result = commandResult.get("result");
-			String successful = commandResult.get("successful");
+			String output = commandResult.get("output");
+			String extractedValue = commandResult.get("extractedValue");
+			boolean successful = commandResult.get("successful").toUpperCase().equals("TRUE");
 			eventLife = eventLifeService.getEventLife(eventLifeId);
 			// save the result of the command and update the status of EventLife record
-			eventLife.setResult(result);
+			eventLife.setOutput(output);
+			eventLife.setExtractedValue(extractedValue);
 			eventLife.setDate(Calendar.getInstance());
-			eventLife.setExtCommandSuccesful(successful.toUpperCase().equals("TRUE"));
-			eventLife.setEventStatus(EventStatusEnum.FINISHED);
+			eventLife.setExtCommandSuccesful(successful);
+			eventLife.setEventStatus(successful ? EventStatusEnum.FINISHED : EventStatusEnum.FAILED);
 			eventLifeService.save(eventLife);
 			LOGGER.debug("The following eventLife is stored : {}", eventLife);
 			// call the next() method of the current Command if successful
