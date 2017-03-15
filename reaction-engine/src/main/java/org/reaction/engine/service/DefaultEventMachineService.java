@@ -192,6 +192,9 @@ public class DefaultEventMachineService implements EventMachineService {
 	private EventLife saveEventLife(Event event) {
 		// storing an eventLife
 		Calendar now = Calendar.getInstance();
+		
+		Think it again! not saving more event life records
+		
 		EventLife eventLife = EventLife.builder()
 									   .date(now)
 									   .event(event)

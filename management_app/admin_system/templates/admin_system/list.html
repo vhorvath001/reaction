@@ -209,7 +209,7 @@
                 <td>{{ system.host|truncatechars:35 }}</td>
                 <td><a href="{% url 'admin_system_update' pk=system.id %}">Edit</a></td>
                 <td colspan="">
-                    <a href="{% url 'admin_system_delete' pk=system.id %}" onclick="return confirm('Are you sure?')">Delete</a>
+                    <a href="{% url 'admin_system_delete' pk=system.id %}" onclick="return confirm('Are you sure to delete the system?')">Delete</a>
                     {% if system.type != 'LOG_FILE' %}&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'admin_system_list' parent_id=system.id %}" title="Go one level deeper">...</a>{% endif %}
                 </td>
             </tr>

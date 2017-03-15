@@ -68,7 +68,7 @@
                 <td>{{ errorDetector.execution_flow.name|truncatechars:45 }}</td>
                 <td>{{ errorDetector.systm.name|truncatechars:45 }}</td>
                 <td><a href="{% url 'admin_errordetector_update' pk=errorDetector.id %}">Edit</a></td>
-                <td><a href="{% url 'admin_errordetector_delete' pk=errorDetector.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
+                <td><a href="{% url 'admin_errordetector_delete' pk=errorDetector.id %}" onclick="return confirm('Are you sure to delete the error detector?')">Delete</a> </td>
             </tr>
         {% endfor %}
             <tr>

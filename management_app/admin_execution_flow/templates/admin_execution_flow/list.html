@@ -52,7 +52,7 @@
                 <td>{{ execution_flow.confirmation_needed }}</td>
                 <td>{{ hosts|hash:execution_flow.id|join:", " }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">Edit</a></td>
-                <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure?')">Delete</a> </td>
+                <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a> </td>
             </tr>
         {% endfor %}
             <tr>

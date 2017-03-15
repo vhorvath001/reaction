@@ -143,6 +143,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		Event savedEvent = eventService.save(event);
 		
 		// set & save the failed event life
+		eventLife.addToHistory();
+		eventLife.setDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FAILED_AND_RESTARTED);
 		eventLifeService.save(eventLife);
 		

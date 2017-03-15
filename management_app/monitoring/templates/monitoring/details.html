@@ -26,6 +26,14 @@
                 width: 1020,
                 modal: true
             });
+
+            $("#history_dialog").dialog({
+                autoOpen: false,
+                height: 650,
+                width: 1020,
+                modal: true
+            });
+
         });
 
         function showFull(event_life_id, what) {
@@ -53,8 +61,35 @@
                     handleError(request, status, error);
                 }
             });
+        }
 
-
+        function openHistoryDialog(eventLifeId) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // calling the REST to get the history
+            var url = '{% url "monitoring_event_life_history" pk="5725739562856368462754838" %}';
+            $.ajax({
+                type: 'GET',
+                url: url = url.replace('5725739562856368462754838', eventLifeId),
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (_full, historyList) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // opening the dialog
+                    $( "#history_dialog" ).dialog( "open" );
+                    $( "#history_dialog" ).removeClass("hide");
+                    // build the history table
+                    $("#history_table tbody tr").remove();
+                    for(var history in historyList) {
+                        ???????????????
+                    }
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
         }
 
         function handleError(request, status, error) {
@@ -112,8 +147,9 @@
                 <td title="{{ event_life.task }}">{{ event_life.task.name|truncatechars:40 }}</td>
                 <td>
                     {% if event_life.status == 'FAILED' %}
-                        <a href="{% url 'monitoring_restart' pk=event_life.id %}#"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task"></span> </a>
+                        <a href="{% url 'monitoring_restart' pk=event_life.id %}#"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task" onclick="return confirm('Are you sure to restart it?')"></span> </a>
                     {% endif %}
+                    <a onclick="openHistoryDialog({{event_life.id}});return false;" href="#"> <span class="glyphicon glyphicon-search" title="View the history of event life"></span> </a>
                 </td>
             </tr>
             {% endfor %}
@@ -125,6 +161,27 @@
     <!-- the div element for displaying the full output / extracted value / error message -->
     <div id="full_text_dialog" class="hide">
         <textarea id="ta_full" style="width: 100%;-webkit-box-sizing: border-box; -moz-box-sizing: border-box; box-sizing: border-box; height: 100%;"></textarea>
+    </div>
+
+
+    <!-- the div element for displaying the full output / extracted value / error message -->
+    <div id="history_dialog" title="The full history of the event life" class="hide">
+        <table class="data_table" id="history_table">
+
+            <tr>
+                <th class="data_table_header">Date</th>
+                <th class="data_table_header">Status</th>
+                <th/>
+            </tr>
+
+            <!--{% for history in object_list %}-->
+            <!--<tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">-->
+                <!--<td>{{ history.date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>-->
+                <!--<td>{{ history.status }}</td>-->
+            <!--</tr>-->
+            <!--{% endfor %}-->
+
+        </table>
     </div>
 
 <!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->

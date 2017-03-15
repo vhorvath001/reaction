@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
+import json
 
 
 logger = logging.getLogger('root')
@@ -123,6 +124,7 @@ def restart_eventlife(request, pk):
     return redirect('monitoring_details', pk = event_life.event.id)
 
 
+# get the full text of the output / extracted value / error message (based on the what parameter) of the event life
 @api_view(['GET'])
 def get_full_text_of_event_life(request, pk, what):
     logger.debug('get_full_text_of_event_life / GET is called - pk={}, what={}, request={}'.format(pk, what, request.data))
@@ -135,3 +137,15 @@ def get_full_text_of_event_life(request, pk, what):
         return Response(event_life.error_message, status=status.HTTP_200_OK)
     else:
         return Response(status=status.HTTP_404_NOT_FOUND)
+
+
+# get the history of the event life (the history property contains a JSON string that has to be parsed)
+@api_view(['GET'])
+def get_history_of_event_life(request, pk):
+    event_life = get_object_or_404(EventLife, id=pk)
+    try:
+        h = json.loads(event_life.history)
+    except ValueError:
+        return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The history of the event life({}) is not a valid JSON!'.format(pk))
+    else:
+        return Response(h, status=status.HTTP_200_OK)

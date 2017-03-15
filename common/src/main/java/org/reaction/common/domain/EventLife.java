@@ -31,7 +31,7 @@ public class EventLife {
 	private Event event;
 	private SuperCommand task;
 
-	public List<EventLifeHistory> ????????????() {
+	public List<EventLifeHistory> getHistory() {
 		ObjectMapper mapper = new ObjectMapper();
 		mapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ"));
 		try {
@@ -45,14 +45,19 @@ public class EventLife {
 		}
 	}
 
-	public String historyToString(List<EventLifeHistory> h) {
-		if (h == null) {
-			return null;
-		}
+	
+	// adding the date and eventStatus of the current EventLife as they will be changed after the call addToHistory (see for example IfElseTaskCommand._execute(...))
+	public void addToHistory() {
+		// get the current history
+		List<EventLifeHistory> history = getHistory();
+		// add the date and eventStatus of the current EventLife to it
+		history.add(EventLifeHistory.builder().date(this.date)
+											  .eventStatus(this.eventStatus).build());
+		// serialize it and put it back to history property		
 		ObjectMapper mapper = new ObjectMapper();
 		mapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ"));
 		try {
-			return mapper./* writerWithDefaultPrettyPrinter(). */writeValueAsString(h);
+			this.history = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(history);
 		} catch (IOException e) {
 			throw new ReactionRuntimeException("Error during converting the EventLife.history from String to JSON!", e);
 		}
