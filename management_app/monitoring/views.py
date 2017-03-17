@@ -22,6 +22,8 @@ class MonitoringList(FilteredListView):
     def get_queryset(self):
         # build the filter
         filter = self.build_filter()
+        #      build log level filter
+        self.build_multichoice_filter('log_level', filter)
         #      remove the hosts related filter and build it correctly later
         filter.pop('hosts__contains', None)
         #      but successful is boolean so handle it differently
@@ -55,6 +57,7 @@ class MonitoringList(FilteredListView):
         if 'end_date' in self.request.GET and self.request.GET.get('by_date') == 'BETWEEN':
             context['end_date'] = self.request.GET.get('end_date')
         context['hosts'] = self.build_hosts()
+        context['filter_log_level'] = self.request.GET.getlist('filter_log_level')
         return context
     
     def build_hosts(self):
@@ -109,7 +112,15 @@ class MonitoringList(FilteredListView):
         except ValueError:
             raise ValueError("Incorrect data format, should be YYYY-MM-DD")
 
-    
+    def build_multichoice_filter(self, field, filter):
+        # remove the filter and ...
+        filter.pop(field+'__contains', None)
+        # build it correctly later
+        arr = self.request.GET.getlist('filter_'+field)
+        if arr:
+            filter[field+'__in'] = arr
+
+
 class MonitoringDetailsView(ListView):
     template_name = 'monitoring/details.html'
     
@@ -142,7 +153,10 @@ def get_full_text_of_event_life(request, pk, what):
 # get the history of the event life (the history property contains a JSON string that has to be parsed)
 @api_view(['GET'])
 def get_history_of_event_life(request, pk):
+    logger.debug('get_history_of_event_life / GET is called - pk={}, request={}'.format(pk, request.data))
     event_life = get_object_or_404(EventLife, id=pk)
+    if event_life.history is None:
+        return Response(None, status=status.HTTP_200_OK)
     try:
         h = json.loads(event_life.history)
     except ValueError:

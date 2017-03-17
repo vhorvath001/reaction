@@ -45,6 +45,7 @@ public class EventToEntityConverter<A, B> implements SuperConverter<Event, Event
 							 	   .startDate(d.getStartDate())
 							 	   .endDate(d.getEndDate())
 							 	   .firstEventArrived(d.getFirstEventArrived())
+							 	   .multipleEventsCounter(d.getMultipleEventsCounter())
 							 	   .successful(d.getSuccessful())
 							 	   .reason(d.getReason())
 							 	   .executionFlowEntity(executionFlowEntity)

@@ -145,6 +145,8 @@ public class WorkerController extends ParentController {
 			eventLife.setDate(Calendar.getInstance());
 			eventLife.setExtCommandSuccesful(successful);
 			eventLife.setEventStatus(successful ? EventStatusEnum.FINISHED : EventStatusEnum.FAILED);
+			// to have a full history the current state (FINISHED / FAILED) has to be added to the history too
+			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
 			LOGGER.debug("The following eventLife is stored : {}", eventLife);
 			// call the next() method of the current Command if successful

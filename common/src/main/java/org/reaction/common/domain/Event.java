@@ -29,6 +29,7 @@ public class Event {
 	private Calendar startDate;
 	private Calendar endDate;
 	private Calendar firstEventArrived;
+	private Integer multipleEventsCounter;
 	private Boolean successful;
 	private String reason;
 	private ExecutionFlow executionFlow;

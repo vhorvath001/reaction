@@ -50,6 +50,8 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		eventLife.addToHistory();
 		eventLife.setDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
+		// in order to have the full history
+		eventLife.addToHistory();
 		eventLifeService.save(eventLife);
 				
 		if (inIf) {

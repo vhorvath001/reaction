@@ -33,6 +33,7 @@ public class EventLifeToDomainConverter<A, B> implements SuperConverter<EventLif
 							   .extractedValue(e.getExtractedValue())
 							   .errorMessage(e.getErrorMessage())
 							   .extCommandSuccesful(e.getExtCommandSuccesful())
+							   .history(e.getHistory())
 							   .task( taskToDomainConverter.convert(e.getTaskEntity()) ).build();
 		return d;
 	}

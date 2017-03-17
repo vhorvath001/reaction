@@ -143,7 +143,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		Event savedEvent = eventService.save(event);
 		
 		// set & save the failed event life
-		eventLife.addToHistory();
+		// eventLife.addToHistory();   -> in the WorkerController.setCommandResult(...) the latest state is already added to have the full history (it has to be there as not sure if restart will be done)
 		eventLife.setDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FAILED_AND_RESTARTED);
 		eventLifeService.save(eventLife);

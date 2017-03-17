@@ -36,18 +36,18 @@
 
         });
 
-        function showFull(event_life_id, what) {
+        function showFull(eventLifeId, what) {
             //      displaying the loading DIV
             $("#loadingDiv").show();
             // getting the output / extracted value / error message
             var url = '{% url "monitoring_event_life_full" pk="972563956385638462754838" what="ahfkvbnrzkdbvgeeidmqomyortyxdehf"%}';
             $.ajax({
                 type: 'GET',
-                url: url = url.replace('972563956385638462754838', event_life_id).replace('ahfkvbnrzkdbvgeeidmqomyortyxdehf', what),
+                url: url = url.replace('972563956385638462754838', eventLifeId).replace('ahfkvbnrzkdbvgeeidmqomyortyxdehf', what),
                 accepts: {
                     text: "application/json"
                 },
-                success: function (_full, text) {
+                success: function (_full, result) {
                     // hiding the loading DIV
                     $("#loadingDiv").hide();
                     // opening the dialog
@@ -74,17 +74,23 @@
                 accepts: {
                     text: "application/json"
                 },
-                success: function (_full, historyList) {
+                success: function (_historyList, result) {
                     // hiding the loading DIV
                     $("#loadingDiv").hide();
                     // opening the dialog
                     $( "#history_dialog" ).dialog( "open" );
                     $( "#history_dialog" ).removeClass("hide");
                     // build the history table
-                    $("#history_table tbody tr").remove();
-                    for(var history in historyList) {
-                        ???????????????
-                    }
+                    $("#history_table > tbody").html("");
+                    $.each(_historyList, function(nr, _history) {
+                        var str = "";
+                        var clazz = (nr % 2 == 0) ? "data_table_even_line" : "data_table_event_odd";
+                        str += "<tr class='"+ clazz + "'>";
+                        str += "<td>" + _history.date + "</td>";
+                        str += "<td>" + _history.eventStatus + "</td>";
+                        str += "</tr>";
+                        $("#history_table tbody").append(str);
+                    });
                 },
                 error: function (request, status, error) {
                     handleError(request, status, error);
@@ -129,11 +135,11 @@
                 <td>{{ event_life.ordr }}</td>
                 <td >
                     {{ event_life.output|default_if_none:""|truncatechars:80 }}
-                    {% if event_life.output %}<a href="#" style="float: right;" title="Show the full output" onclick="showFull({{event_life.id}},'output');"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                    {% if event_life.output %}<a href="#" style="float: right;" title="Show the full output" onclick="showFull({{event_life.id}},'output');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
                 <td>
                     {{ event_life.extracted_value|default_if_none:""|truncatechars:30 }}
-                    {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                    {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
                 <td {% if event_life.ext_command_successful == True %}style="color:green"{% else %}style="color:red"{% endif %}>{{ event_life.ext_command_successful|default_if_none:"" }}</td>
                 <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' %}style="color:red"
@@ -142,7 +148,7 @@
                 </td>
                 <td>
                     {{ event_life.error_message|default_if_none:""|truncatechars:50 }}
-                    {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                    {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
                 <td title="{{ event_life.task }}">{{ event_life.task.name|truncatechars:40 }}</td>
                 <td>
@@ -168,18 +174,22 @@
     <div id="history_dialog" title="The full history of the event life" class="hide">
         <table class="data_table" id="history_table">
 
+            <thead>
             <tr>
                 <th class="data_table_header">Date</th>
                 <th class="data_table_header">Status</th>
                 <th/>
             </tr>
+            </thead>
 
+            <tbody>
             <!--{% for history in object_list %}-->
             <!--<tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">-->
                 <!--<td>{{ history.date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>-->
                 <!--<td>{{ history.status }}</td>-->
             <!--</tr>-->
             <!--{% endfor %}-->
+            </tbody>
 
         </table>
     </div>

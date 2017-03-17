@@ -19,7 +19,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 			       "(SELECT MAX(ee.endDate) " +
                    "FROM EventEntity ee LEFT JOIN ee.errorDetectorEntity ese " +
 			       "WHERE ese.executionFlowEntity = :executionFlowEntity AND " +
-                   "ee.successful = true AND " +
+                   "ee.successful is not null AND " +
 			       "ee.endDate is not null) " +
                    "ORDER BY ee.id")
 	public List<EventEntity> findLatestFinishedEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
@@ -31,6 +31,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
                    "(SELECT MAX(ee.firstEventArrived) " +
                    "FROM EventEntity ee LEFT JOIN ee.errorDetectorEntity ese " +
                    "WHERE ese.executionFlowEntity = :executionFlowEntity AND " +
+                   "ee.status = 'WAITING_FOR_OTHERS' AND " +
                    "ee.firstEventArrived is not null) " +
                    "ORDER BY ee.id")
 	public List<EventEntity> findLatestEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);

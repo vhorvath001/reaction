@@ -68,6 +68,11 @@ public class EventEntity {
 	@Column(name = "FIRST_EVENT_ARRIVED")
 	@Temporal(TemporalType.TIMESTAMP)
 	private Calendar firstEventArrived;
+	
+	// it makes sense only at events where more exceptions are needed to start the executionFlow (MULTIPLE... are set)
+	// the counter of the how many events arrived
+	@Column(name = "MULTIPLE_EVENTS_COUNTER")
+	private Integer multipleEventsCounter;
 
 	@Column(name = "SUCCESSFUL")
 	private Boolean successful;

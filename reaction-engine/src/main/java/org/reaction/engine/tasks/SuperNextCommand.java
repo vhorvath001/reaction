@@ -78,9 +78,10 @@ public abstract class SuperNextCommand extends SuperCommand {
 			Event event = eventLife.getEvent();
 			event.setSuccessful(true);
 			event.setEndDate(Calendar.getInstance());
+			event.setStatus(EventStatusEnum.FINISHED);
 			eventService.save(event);
 			// no more task => end of executionFlow
-			LOGGER.info("No more tasks in the executionFlow!");
+			LOGGER.info("No more tasks in the execution flow, the flow finished successfully! event id = {}", event.getId());
 		}
 	}
 	
