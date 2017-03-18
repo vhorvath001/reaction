@@ -10,33 +10,23 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
     <link rel="stylesheet" href="{% static 'datetimepicker/jquery.datetimepicker.css' %}" />
-    <!--<link rel="stylesheet" href="{% static 'selectize/selectize.bootstrap3.css' %}" />-->
     <link rel="stylesheet" href="{% static 'select2/select2.min.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'datetimepicker/jquery.datetimepicker.full.js' %}"></script>
     <script src="{% static 'select2/select2.min.js' %}"></script>
 
-    <!--<script src="{% static 'selectize/microplugin.min.js' %}"></script>-->
-    <!--<script src="{% static 'selectize/sifter.min.js' %}"></script>-->
-    <!--<script src="{% static 'selectize/selectize.min.js' %}"></script>-->
-    <!--<script src="{% static 'selectize/selectize.standalone.js' %}"></script>-->
 
     <style>
         .hide {
             display: none;
         }
-        .select2-selection__rendered {
-white-space:normal!important;
-}
-
     </style>
 
 
     <div class="container-fluid">
         <h2>Monitoring</h2>
         <p></p>
-
 
         <table class="data_table">
             <tr>
@@ -65,10 +55,10 @@ white-space:normal!important;
                         <input type="text" value="{{filter_identifier}}" name="filter_identifier" class="form-control" style="width: 100%;"/>
                     </td>
                     <td>
-                        <select value="{{filter_log_level}}" name="filter_log_level" id="filter_log_level" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;" placeholder="Pick a log level..."></select>
+                        <select value="{{filter_log_level}}" name="filter_log_level" id="filter_log_level" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>
                     </td>
                     <td>
-                        <select value="{{filter_event_type}}" name="filter_event_type" id="filter_event_type" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;" placeholder="Pick an event type..."></select>
+                        <select value="{{filter_status}}" name="filter_status" id="filter_status" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>
                     </td>
                     <td>
                         <input type="text" value="{{filter_successful}}" name="filter_successful" class="form-control" style="width: 100%;"/>
@@ -92,39 +82,39 @@ white-space:normal!important;
             </form>
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='start_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Start date</a>
+                    <a href="?{% url_replace order='start_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Start date</a>
                     {% autoescape off %}{% table_header_sort_icon 'start_date' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='end_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">End date</a>
+                    <a href="?{% url_replace order='end_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">End date</a>
                     {% autoescape off %}{% table_header_sort_icon 'end_date' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='identifier' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Identifier</a>
+                    <a href="?{% url_replace order='identifier' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Identifier</a>
                     {% autoescape off %}{% table_header_sort_icon 'identifier' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='log_level' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Log level</a>
+                    <a href="?{% url_replace order='log_level' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Log level</a>
                     {% autoescape off %}{% table_header_sort_icon 'log_level' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='event_type' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Event type</a>
-                    {% autoescape off %}{% table_header_sort_icon 'event_type' %}{% endautoescape %}
+                    <a href="?{% url_replace order='status' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Status</a>
+                    {% autoescape off %}{% table_header_sort_icon 'status' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='successful' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Successful</a>
+                    <a href="?{% url_replace order='successful' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Successful</a>
                     {% autoescape off %}{% table_header_sort_icon 'successful' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='execution_flow__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Execution Flow</a>
+                    <a href="?{% url_replace order='execution_flow__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Execution Flow</a>
                     {% autoescape off %}{% table_header_sort_icon 'execution_flow__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='error_detector__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Error Detector</a>
+                    <a href="?{% url_replace order='error_detector__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">Error Detector</a>
                     {% autoescape off %}{% table_header_sort_icon 'error_detector__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='systm__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_event_type=filter_event_type filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">System</a>
+                    <a href="?{% url_replace order='systm__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_log_level=filter_log_level filter_status=filter_status filter_successful=filter_successful filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name %}">System</a>
                     {% autoescape off %}{% table_header_sort_icon 'systm__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
@@ -202,8 +192,10 @@ white-space:normal!important;
                 }
             });
 
-            // ---------------------- adding the select2 support to log level ----------------------
+            // ---------------------- adding the select2 to support log level ----------------------
+            // the filtered_log_levels contains the previously chosen log levels
             var filtered_log_levels = [{% for f in filter_log_level %}'{{f}}',{% endfor %}];
+            // all the log levels that have to be displayed
             var log_levels = [{
                 id: 'TRACE',
                 text: "TRACE"
@@ -224,16 +216,21 @@ white-space:normal!important;
                 text: "FATAL"
             }, {
             }];
-
+            // building the select2 drop down
             $('#filter_log_level').select2({
                 closeOnSelect: false,
                 data: log_levels,
-                dropdownAutoWidth : true
+                dropdownAutoWidth : true,
+                placeholder: "Click..."
             });
+            // adding the previously chosen log levels
+            $('#filter_log_level').val(filtered_log_levels).trigger('change');
 
-            // ---------------------- adding the select2 support to event type ----------------------
-            var filtered_event_types = [{% for f in filter_event_type %}'{{f}}',{% endfor %}];
-            var event_types = [{
+            // ---------------------- adding the select2 to support status ----------------------
+            // the filtered_statuses contains the previously chosen statuses
+            var filtered_statuses = [{% for f in filter_status %}'{{f}}',{% endfor %}];
+            // all the statuses that have to be displayed
+            var statuses = [{
                 id: 'SCHEDULED',
                 text: "SCHEDULED"
             }, {
@@ -253,12 +250,15 @@ white-space:normal!important;
                 text: "FAILED"
             }, {
             }];
-
-            $('#filter_event_type').select2({
+            // building the select2 drop down
+            $('#filter_status').select2({
                 closeOnSelect: false,
-                data: event_types,
-                dropdownAutoWidth : true
+                data: statuses,
+                dropdownAutoWidth : true,
+                placeholder: "Click..."
             });
+            // adding the previously chosen statuses
+            $('#filter_status').val(filtered_statuses).trigger('change');
 
         });
     </script>

@@ -10,7 +10,7 @@ class Event(ParentModel):
 	identifier = models.CharField(max_length = 40)
 	log_level = models.CharField(choices = ParentModel.LOG_LEVELS, max_length = 40, default='ERROR')
 	initiated_by = models.CharField(choices = ParentModel.INITIATORS, max_length = 40, default='BY_LOG')
-	status = models.CharField(choices = ParentModel.EVENT_STATUSES, max_length = 40, default='FAILED')
+	status = models.CharField(choices = ParentModel.EVENT_STATUSES, max_length = 40)
 	message = models.TextField(blank = True, null = True)
 	start_date = models.DateTimeField(blank = True, null = True)
 	end_date = models.DateTimeField(blank = True, null = True)

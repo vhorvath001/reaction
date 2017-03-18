@@ -22,8 +22,9 @@ class MonitoringList(FilteredListView):
     def get_queryset(self):
         # build the filter
         filter = self.build_filter()
-        #      build log level filter
+        #      build log level & event type filters
         self.build_multichoice_filter('log_level', filter)
+        self.build_multichoice_filter('status', filter)
         #      remove the hosts related filter and build it correctly later
         filter.pop('hosts__contains', None)
         #      but successful is boolean so handle it differently
@@ -58,6 +59,7 @@ class MonitoringList(FilteredListView):
             context['end_date'] = self.request.GET.get('end_date')
         context['hosts'] = self.build_hosts()
         context['filter_log_level'] = self.request.GET.getlist('filter_log_level')
+        context['filter_status'] = self.request.GET.getlist('filter_status')
         return context
     
     def build_hosts(self):
