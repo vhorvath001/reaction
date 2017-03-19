@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'admin_execution_flow',
     'admin_errordetector',
     'admin_system',
+    'scheduler',
     'monitoring',
     'common',
 ]

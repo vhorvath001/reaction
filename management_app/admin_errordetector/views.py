@@ -1,11 +1,9 @@
-from django.views.generic import ListView, UpdateView, CreateView
+from django.views.generic import UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from .models import ErrorDetector
 from admin_system.models import Systm
 from admin_execution_flow.models import ExecutionFlow
-from rest_framework.views import APIView
-from rest_framework.response import Response
 from .forms import ErrorDetectorForm
 from common.view_utils import FilteredListView
 import logging

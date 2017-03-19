@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Scheduler administration{% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+
+    <!-------------------------------------- MAIN CONTENT -------------------------------------------->
+    <div class="container">
+        <h2>Scheduler administration</h2>
+        <p></p>
+
+        <table class="data_table">
+            <tr>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_reason=filter_reason filter_cron_expression=filter_cron_expression filter_execution_flow__name=filter_execution_flow__name %}">Name</a>
+                    {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
+                </th>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='reason' filter_name=filter_name filter_reason=filter_reason filter_cron_expression=filter_cron_expression filter_execution_flow__name=filter_execution_flow__name %}">Reason</a>
+                    {% autoescape off %}{% table_header_sort_icon 'reason' %}{% endautoescape %}
+                </th>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='cron_expression' filter_name=filter_name filter_reason=filter_reason filter_cron_expression=filter_cron_expression filter_execution_flow__name=filter_execution_flow__name %}">Cron eexpression</a>
+                    {% autoescape off %}{% table_header_sort_icon 'cron_expression' %}{% endautoescape %}
+                </th>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='execution_flow__name' filter_name=filter_name filter_reason=filter_reason filter_cron_expression=filter_cron_expression filter_execution_flow__name=filter_execution_flow__name %}">Execution flow</a>
+                    {% autoescape off %}{% table_header_sort_icon 'execution_flow__name' %}{% endautoescape %}
+                </th>
+
+                <th colspan="2"/>
+            </tr>
+            <tr>
+                <form method="get" action="{% url 'scheduler_list' %}">
+
+                <td>
+                    <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
+                </td>
+                <td>
+                    <input type="text" value="{{filter_reason}}" name="filter_reason" style="width: 100%;"/>
+                </td>
+                <td>
+                    <input type="text" value="{{filter_cron_expression}}" name="filter_cron_expression" style="width: 100%;"/>
+                </td>
+                <td>
+                    <input type="text" value="{{filter_execution_flow__name}}" name="filter_execution_flow__name" style="width: 100%;"/>
+                </td>
+                <td colspan="2" style="width: 110px;">
+                    <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
+                </td>
+                </form>
+            </tr>
+        {% for scheduled_execution_flow in object_list %}
+            <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
+                <td>{{ scheduled_execution_flow.name }}</td>
+                <td>{{ scheduled_execution_flow.reason }}</td>
+                <td>{{ scheduled_execution_flow.cron_expression }}</td>
+                <td title="{{scheduled_execution_flow.execution_flow}}">{{ scheduled_execution_flow.execution_flow__name }}</td>
+                <td style="width: 60px;"><a href="{% url 'scheduler_update' pk=scheduled_execution_flow.id %}">Edit</a></td>
+                <td style="width: 60px;"><a href="{% url 'scheduler_delete' pk=scheduled_execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a> </td>
+            </tr>
+        {% endfor %}
+            <tr>
+                {# .... **Now the pagination section** .... #}
+                <td colspan="5">
+                {% if is_paginated %}
+                    <span class="pagination">
+                        <span class="page-links">
+                            {% if page_obj.has_previous %}
+                                <a href="?{% url_replace page=page_obj.previous_page_number %}" class="btn btn-info">&#60;&#60; Previous</a>
+                            {% endif %}
+                            <span class="page-current">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                            </span>
+                            {% if page_obj.has_next %}
+                                <a href="?{% url_replace page=page_obj.next_page_number %}" class="btn btn-info">Next &#62;&#62;</a>
+                            {% endif %}
+                        </span>
+                    </span>
+                {% endif %}
+                </td>
+            </tr>
+            {# .... **the Create,... buttons** .... #}
+            <tr>
+                <td colspan="5">
+                    <a href="{% url 'scheduler_create'%}" class="btn btn-primary">Create</a>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+
+{% endblock %}

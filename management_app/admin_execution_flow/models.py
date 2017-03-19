@@ -22,17 +22,6 @@ class ExecutionFlow(ParentModel):
 		return "Name: {}\nConfirmation needed: {}\nExecution Time: {}".format(self.name, self.confirmation_needed, self.execution_time)
 
 
-
-# ################################## ScheduledExecutionFlow ##################################
-class ScheduledExecutionFlow(ParentModel):
-	reason = models.CharField(max_length=4000)
-	cron_expression = models.CharField(max_length=20)
-	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE)
-
-	class Meta:
-		db_table = 'SCHEDULED_EXECUTION_FLOW'
-
-
 # ################################## Task ##################################
 class Task(ParentModel):
 	name = models.CharField(max_length=40)

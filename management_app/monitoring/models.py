@@ -1,7 +1,8 @@
 from django.db import models
 from admin_system.models import ParentModel, Systm
 import admin_errordetector.models
-from admin_execution_flow.models import ExecutionFlow, ScheduledExecutionFlow, Task
+from admin_execution_flow.models import ExecutionFlow, Task
+from scheduler.models import ScheduledExecutionFlow
 from admin_system.models import ParentModel
 
 

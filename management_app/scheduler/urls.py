@@ -2,5 +2,12 @@ from django.conf.urls import url
 from . import views
 
 urlpatterns = [
-    url(r'^scheduler/list$',                  views.SchedulerList.as_view(),          'scheduler_list')
+    url(r'^scheduler$',                                   views.SchedulerList.as_view(),          name='scheduler_list'),
+
+    url(r'^scheduler/(?P<pk>[0-9]+)/update$',             views.SchedulerUpdate.as_view(),        name='scheduler_update'),
+
+    url(r'^scheduler/create$',                            views.SchedulerCreate.as_view(),        name='scheduler_create'),
+
+    url(r'^scheduler/(?P<pk>[0-9]+)/delete$',             views.delete_scheduler,                 name='scheduler_delete'),
+
 ]

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %} {% if form_operation == "update" %}Edit an existing scheduled execution flow{% else %}Create a new scheduled execution flow{% endif %} {% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+    <link rel="stylesheet" href="{% static 'switch.css' %}" />
+	<link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
+
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        .hide {
+            display: none;
+        }
+    </style>
+
+
+    <div class="container">
+        <h2>{% if form_operation == "update" %}Edit an existing scheduled execution flow{% else %}Create a new scheduled execution flow{% endif %}</h2>
+
+        <form method="post">
+            {% csrf_token %}
+			{{ form.non_field_errors }}
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
+            <div class="row">
+                <div class="col-md-5 .col-md-offset-1">
+                    <div class="form-group">
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">The nr of events needed to start the execution:</label>
+                        {{ form.multiple_events_cnt }}
+                        {{ form.multiple_events_cnt.errors }}
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label for="{{ form.multiple_events_timefr.id_for_label }}">Timeframe while the events have to arrive (sec):</label>
+                        {{ form.multiple_events_timefr }}
+                        {{ form.multiple_events_timefr.errors }}
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-5 .col-md-offset-1">
+                    <div class="form-group">
+                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec):</label>
+                        {{ form.time_between_exec }}
+                        {{ form.time_between_exec.errors }}
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min):</label>
+                        {{ form.execution_time }}
+                        {{ form.execution_time.errors }}
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed :</label>
+                No
+                <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
+                    {{ form.confirmation_needed }}
+                    <div class="slider"></div>
+                </label>
+                Yes
+                {{ form.confirmation_needed.errors }}
+            </div>
+
+            <input type="submit" value="Save" class="btn btn-primary"/>
+            <a href="{% url 'admin_execution_flow_list' %}" class="btn btn-primary">Cancel</a>
+        </form>
+
+    </div>
+
+    <div class="container">
+        <h2>Building the execution_flow</h2>
+        <div class="mermaid mermaid-container" id="flowDiv">
+            {% if form_operation == 'update' %}
+                {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
+            {% else %}
+                <b>The execution_flow can be built only in that case if the execution_flow is created already! Please save it first and edit it.</b>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- the div element for displaying the details dialog of execution_flow task -->
+    <div id="execution_flow_task_details_dialog" title="ExecutionFlow task details" class="hide">
+        <div class="form-horizontal">
+            <div class="form-group" id="tr_name">
+                <label class="control-label col-md-2">Name:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_name" class="form-control" maxlength="40">
+                </div>
+            </div>
+            <div class="form-group" id="tr_command">
+                <label class="control-label col-md-2">Command:<span id="icon_question_command" class="glyphicon glyphicon-question-sign" title=""></span> </label>
+                <div class="col-md-10">
+                    <input type="text" id="i_command" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_os_user">
+                <label class="control-label col-md-2">OS user:<span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <div class="col-md-10">
+                    <input type="text" id="i_os_user" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_host">
+                <label class="control-label col-md-2">Host:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_host" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_output_pattern">
+                <label class="control-label col-md-2">Output pattern:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_output_pattern" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_if">
+                <label class="control-label col-md-2">IF condition:</label>
+                <div class="col-md-10">
+                    <select id="s_if_operation" class="form-control-static" style="width: 45px;">
+                        <option value="GREATER_THAN">&gt;</option>
+                        <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
+                        <option value="EQUAL_TO">=</option>
+                        <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
+                        <option value="LESS_THAN">&lt;</option>
+                    </select>
+                    <input type="text" id="i_if_value" class="form-control" style="width: 90%; display:inline;"> </td>
+                </div>
+            </div>
+            <div class="form-group">
+                <hr>
+            </div>
+
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-remove-sign" style="padding-right: 10px;"></span>
+                <label>Delete the current task:&nbsp;</label> <label class="del_ifelse_warning hide">Warning! All the child elements will be removed!</label>
+                <input id="b_delete" type="button" value="Do it!" onclick="deleteTask();" class="btn btn-primary" />
+            </div>
+            <div>
+                <hr>
+            </div>
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-import" style="padding-right: 10px;"></span>
+                <label>Move the current task
+                    <select id="s_move_where" class="form-control-static">
+                        <option value="AFTER">after</option>
+                        <option value="TO_TRUE">to TRUE branch of</option>
+                        <option value="TO_FALSE">to FALSE branch of</option>
+                    </select> the following task
+                    <select id="s_move_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
+                </label>&nbsp;
+                <input id="b_move" type="button" value="Do it!" onclick="moveTask();" class="btn btn-primary" />
+            </div>
+            <div>
+                <hr>
+            </div>
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-export" style="padding-right: 10px;"></span>
+                <label style="display:inline;">Insert a new
+                    <select id="s_insert_new_task_type" class="form-control-static">
+                        <option value="EXTERNAL">External</option>
+                        <option value="IF_ELSE">If-Else</option>
+                    </select> task &nbsp;
+                    <select id="s_insert_if_else_type" class="hide form-control-static">
+                        <option value="WITH_TRUE_AND_FALSE" title="Creating a new IF-ELSE task with empty TRUE and FALSE branches">with empty TRUE and FALSE branches</option>
+                        <option value="ADD_TO_TRUE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the TRUE branch of the new task">and add the subsequent existing tasks to the TRUE branch</option>
+                        <option value="ADD_TO_FALSE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the FALSE branch of the new task">and add the subsequent existing tasks to the FALSE branch</option>
+                    </select>
+                    <select id="s_insert_where" class="form-control-static">
+                        <option value="AFTER">after</option>
+                        <option value="TO_TRUE">to TRUE branch of</option>
+                        <option value="TO_FALSE">to FALSE branch of</option>
+                    </select> the following task
+                    <select id="s_insert_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
+                </label>&nbsp;
+                <input id="b_insert" type="button" value="Do it!" onclick="insertTask();" class="btn btn-primary" style="display:inline;"/> <br>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- the div element for displaying the dialog to insert a new task -->
+    <div id="execution_flow_task_insert_dialog" title="New execution flow task data" class="hide">
+        <label>Inserting a new <span id="sp_new_task_display"></span> task</label>
+        <div class="form-horizontal">
+            <div class="form-group">
+                <label class="control-label col-md-3">Name:</label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_name" class="form-control" maxlength="40">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_command">
+                <label class="control-label col-md-3">Command:<span id="icon_question_new_command" class="glyphicon glyphicon-question-sign" title=""></span></label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_command" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_os_user">
+                <label class="control-label col-md-3">OS users:<span class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_os_user" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_host">
+                <label class="control-label col-md-3">Host:</label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_host" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_output_pattern">
+                <label class="control-label col-md-3">Output pattern:</label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_output_pattern" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_if">
+                <label class="control-label col-md-3">IF condition:</label>
+                <div class="col-md-9">
+                    <select id="s_new_if_operation" class="form-control-static" style="width: 45px;">
+                        <option value="GREATER_THAN">&gt;</option>
+                        <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
+                        <option value="EQUAL_TO">=</option>
+                        <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
+                        <option value="LESS_THAN">&lt;</option>
+                    </select>
+                    <input type="text" id="i_new_if_value" class="form-control" style="width: 90%; display:inline;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- TOOLTIP for date pattern: the table is for displaying when defining the log header pattern -->
+<div id="t_command"  style="width: 800px;display:none">
+    The command will be executed by the root user (or with the user that is started the executer -> see in manage_executor.sh) by default.<br>
+    If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:<br><br>
+    sudo -u [user] bash -c "[command]"
+</div>
+{% endblock %}
