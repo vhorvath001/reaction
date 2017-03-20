@@ -6,6 +6,8 @@ from admin_execution_flow.models import ExecutionFlow
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from .forms import SchedulerForm
+from cron_descriptor import ExpressionDescriptor, CasingTypeEnum, Exception
+from django.db import transaction
 
 
 logger = logging.getLogger('root')
@@ -37,6 +39,14 @@ class SchedulerUpdateCreateView:
         context = super(SchedulerUpdateCreateView, self).get_context_data(**kwargs)
         context['form'].fields['execution_flow'].queryset = ExecutionFlow.objects.all().order_by('name')
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SchedulerUpdate' else 'create'
+        if context['form_operation'] == 'update':
+            descripter = ExpressionDescriptor(context['scheduledexecutionflow'].cron_expression, throw_exception_on_parse_error = True, casing_type = CasingTypeEnum.Sentence, use_24hour_time_format = True)
+            try:
+                context['cron_expression_description'] = descripter.get_description()
+            except Exception.FormatException as e:
+                context['cron_expression_description'] = 'The cron expression is not valid! The error is "{}"'.format(e)
+        else:
+            context['cron_expression_description'] = 'Please save it first!'
         return context
 
 
@@ -52,3 +62,9 @@ def delete_scheduler(request, pk):
     logger.debug('delete_scheduler is called - request={}; pk={}'.format(request,pk))
     ScheduledExecutionFlow.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('scheduler_list'))
+
+
+@transaction.atomic
+def start_scheduling(request, pk):
+    # call the REST of reaction engine
+    # ????

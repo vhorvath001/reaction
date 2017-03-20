@@ -67,33 +67,25 @@ public class ExecutionFlowStartController extends ParentController {
 	
 	
 	@RequestMapping(value = "/scheduled", method = RequestMethod.POST, consumes = "application/json")
-	public void scheduleExecutionFlow(@RequestBody ExecutionFlow executionFlow, 
-			  									 @RequestBody String reason,
-			  									 // org.springframework.scheduling.support.CronSequenceGenerator
-			  									 @RequestBody String cronExpression) {
-		LOGGER.info("A request arrived to scedule following executionFlow. \n{}\nReason = {}\nCron expression = ", executionFlow, reason, cronExpression);
+	public void scheduleExecutionFlow(@RequestBody ScheduledExecutionFlow scheduledExecutionFlow) {
+		LOGGER.info("A request arrived to schedule an executionFlow. \n{}", scheduledExecutionFlow);
 		
-		// creating a ScheduledExecutionFlow and store it
-		ScheduledExecutionFlow scheduledExecutionFlow = ScheduledExecutionFlow.builder()
-													                          .cronExpression(cronExpression)
-													                          .reason(reason)
-													                          .executionFlow(executionFlow).build();
-		ScheduledExecutionFlow storedScheduledExecutionFlow = scheduledExecutionFlowService.save(scheduledExecutionFlow);
-		LOGGER.debug("The following ScheduledExecutionFlow is saved: \n{}", storedScheduledExecutionFlow);
-		
+		// calculating the future date when the execution flow will run
+		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledExecutionFlow.getCronExpression());
+		Calendar next = Calendar.getInstance();
+		next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));
+
 		// creating an Event and store it
 		Event event = Event.builder()
 						   .identifier(UUID.randomUUID().toString())
 						   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
-						   .executionFlow(executionFlow)
-						   .scheduledExecutionFlow(storedScheduledExecutionFlow).build();
+						   .startDate(next)
+						   .executionFlow(scheduledExecutionFlow.getExecutionFlow())
+						   .scheduledExecutionFlow(scheduledExecutionFlow).build();
 		Event savedEvent = eventService.save(event);
 		LOGGER.debug("The following Event is saved: \n{}", savedEvent);
 
 		// storing the executionFlow into the DB
-		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(cronExpression);
-		Calendar next = Calendar.getInstance();
-		next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));
 		ScheduledEvent scheduledEvent = ScheduledEvent.builder().scheduledStartDate(next)
 															 .isStarted(false)
 															 .event(savedEvent).build();

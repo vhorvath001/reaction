@@ -179,17 +179,6 @@ def delete_task_of_execution_flow(request, pk):
     return Response(status=status.HTTP_200_OK)
 
 
-# def remove_record(self, task):
-# 	# if the task is an IF_ELSE then all the tasks in IF and ELSE branches have to the be removed too
-# 	if task.internal_task == 'IF_ELSE':
-# 		# looping through the IF and ELSE branches
-# 		ts = Task.objects.filter(Q(primary_task=task.id) | Q(secondary_task=task.id))
-# 		for t in ts:
-# 			self.remove_record(t)
-# 	# delete the task
-# 	task.delete()
-
-
 @api_view(['POST'])
 @transaction.atomic
 def insert_task(request):

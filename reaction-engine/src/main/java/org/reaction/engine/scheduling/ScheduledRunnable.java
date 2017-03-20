@@ -64,22 +64,24 @@ public class ScheduledRunnable implements Runnable {
 			scheduledEvent.setIsStarted(true);
 			scheduledEventService.save(scheduledEvent);
 			
-			// there will be a next event if it comes from the scheduled and not scheduled by the maintenance window
+			// there will be a next event if it comes from the scheduler and not scheduled by the maintenance window
 			if (scheduledEvent.getEvent().getInitiatedBy().equals( EventInitiatorEnum.BY_SCHEDULER )) {
 				// A new event and scheduledEvent record has to be inserted to the ScheduledTask with the next date
+				//       calculating the future date when the execution flow will run
+				CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledEvent.getEvent().getScheduledExecutionFlow().getCronExpression());
+				Calendar next = Calendar.getInstance();
+				next.setTime(cronSequenceGenerator.next(date));
 				//       event
 				Event nextEvent = Event.builder()
 									   .identifier(UUID.randomUUID().toString())
 									   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 									   .status(EventStatusEnum.SCHEDULED)
+									   .startDate(next)
 									   .executionFlow(scheduledEvent.getEvent().getExecutionFlow())
 									   .scheduledExecutionFlow(scheduledEvent.getEvent().getScheduledExecutionFlow()).build();
 				Event savedNextEvent = eventService.save(nextEvent);
 				LOGGER.debug("The following Event is saved: \n{}", savedNextEvent);
 				//       scheduledEvent
-				CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledEvent.getEvent().getScheduledExecutionFlow().getCronExpression());
-				Calendar next = Calendar.getInstance();
-				next.setTime(cronSequenceGenerator.next(date));
 				ScheduledEvent nextScheduledEvent = ScheduledEvent.builder().scheduledStartDate(next)
 																			.isStarted(false)
 																			.event(savedNextEvent).build();
