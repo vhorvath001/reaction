@@ -31,4 +31,11 @@ public class RepositoryScheduledExecutionFlowService implements ScheduledExecuti
 		return scheduledExecutionFlowToDomainConverter.convert(savedEntity);
 	}
 
+	@Override
+	@Transactional
+	public ScheduledExecutionFlow getScheduledExecutionFlow(Long scheduledExecutionFlowId) {
+		ScheduledExecutionFlowEntity entity = scheduledExecutionFlowEntityRepository.getOne(scheduledExecutionFlowId);
+		return scheduledExecutionFlowToDomainConverter.convert(entity);
+	}
+
 }

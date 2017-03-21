@@ -20,8 +20,10 @@ public class ScheduledExecutionFlowToDomainConverter<A, B> implements SuperConve
 		}
 		ScheduledExecutionFlow d = ScheduledExecutionFlow.builder()
 				 	   					 .id(e.getId())
+				 	   					 .name(e.getName())
 				 	   					 .cronExpression(e.getCronExpression())
 				 	   					 .reason(e.getReason())
+				 	   					 .scheduledAlready(e.getScheduledAlready())
 				 	   					 .executionFlow(executionFlowToDomainConverter.convert(e.getExecutionFlowEntity())).build();
 		return d;
 	}

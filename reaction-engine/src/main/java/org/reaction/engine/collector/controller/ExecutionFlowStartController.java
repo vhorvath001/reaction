@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.reaction.common.contants.EventInitiatorEnum;
+import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
@@ -67,18 +68,33 @@ public class ExecutionFlowStartController extends ParentController {
 	
 	
 	@RequestMapping(value = "/scheduled", method = RequestMethod.POST, consumes = "application/json")
-	public void scheduleExecutionFlow(@RequestBody ScheduledExecutionFlow scheduledExecutionFlow) {
-		LOGGER.info("A request arrived to schedule an executionFlow. \n{}", scheduledExecutionFlow);
+	public void scheduleExecutionFlow(@RequestBody Map<String,String> request) {
+		LOGGER.info("A request arrived to schedule an executionFlow. request={}", request);
+		
+		// getting the scheduled execution flow id from the request
+		Long scheduledExecutionFlowId = null;
+		try {
+			scheduledExecutionFlowId = Long.valueOf(request.get("scheduledExecutionFlowId").toString());
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The request doesn't contain the scheduled execution flowId id!");
+		}
+		// getting the DO
+		ScheduledExecutionFlow scheduledExecutionFlow = scheduledExecutionFlowService.getScheduledExecutionFlow(scheduledExecutionFlowId);
 		
 		// calculating the future date when the execution flow will run
 		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledExecutionFlow.getCronExpression());
 		Calendar next = Calendar.getInstance();
 		next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));
 
+		// set the setScheduledAlready property to true
+		scheduledExecutionFlow.setScheduledAlready(true);
+		scheduledExecutionFlowService.save(scheduledExecutionFlow);
+		
 		// creating an Event and store it
 		Event event = Event.builder()
 						   .identifier(UUID.randomUUID().toString())
 						   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
+						   .status(EventStatusEnum.SCHEDULED)
 						   .startDate(next)
 						   .executionFlow(scheduledExecutionFlow.getExecutionFlow())
 						   .scheduledExecutionFlow(scheduledExecutionFlow).build();
@@ -108,7 +124,6 @@ public class ExecutionFlowStartController extends ParentController {
 		} catch(Exception e) {
 			throw new ReactionRuntimeException("The request doesn't contain the event life id!");
 		}
-		
 		// getting the event life DO and ...
 		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
 		// restart the it

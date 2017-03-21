@@ -14,8 +14,10 @@ public class ScheduledExecutionFlow {
 
 	
 	private Long id;
+	private String name;
 	private String reason;
 	private String cronExpression;
+	private Boolean scheduledAlready;
 	private ExecutionFlow executionFlow;
 
 }

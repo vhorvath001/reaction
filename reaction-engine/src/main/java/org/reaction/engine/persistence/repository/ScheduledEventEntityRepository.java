@@ -9,18 +9,18 @@ import org.springframework.data.repository.query.Param;
 
 public interface ScheduledEventEntityRepository extends JpaRepository<ScheduledEventEntity, Long> {
 
-	@Query(value = "SELECT st.* " +
-	               "FROM scheduled_task st " +
-	               "WHERE st.id = :id AND " +
-	               "st.is_started = 'false' " +
+	@Query(value = "SELECT se.* " +
+	               "FROM scheduled_event se " +
+	               "WHERE se.id = :id AND " +
+	               "se.is_started = 'false' " +
 	               "FOR UPDATE",
 	   nativeQuery = true)
 	public List<ScheduledEventEntity> getTaskNotBeingExecuted(@Param("id") Long id);
 	
 	
-	@Query(value = "SELECT st.* " +
-                   "FROM scheduled_task st " +
-                   "WHERE st.is_started = 'false' " +
+	@Query(value = "SELECT se.* " +
+                   "FROM scheduled_event se " +
+                   "WHERE se.is_started = 'false' " +
                    "FOR UPDATE",
         nativeQuery = true)
 	public List<ScheduledEventEntity> getTasksNotBeingExecuted();

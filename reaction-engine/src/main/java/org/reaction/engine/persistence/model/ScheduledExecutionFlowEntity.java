@@ -27,6 +27,9 @@ public class ScheduledExecutionFlowEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
 	
+	@Column(name = "NAME")
+	private String name;
+
 	// set a reason why the executionFlow is scheduled
 	// no meaning for INITIATED_BY_LOG events
 	@Column(name = "REASON")
@@ -34,6 +37,9 @@ public class ScheduledExecutionFlowEntity {
 	
 	@Column(name = "CRON_EXPRESSION")
 	private String cronExpression;
+	
+	@Column(name = "SCHEDULED_ALREADY")
+	private Boolean scheduledAlready;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EXECUTION_FLOW_ID")

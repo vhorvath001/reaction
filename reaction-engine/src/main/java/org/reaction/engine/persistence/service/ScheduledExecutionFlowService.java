@@ -6,4 +6,6 @@ public interface ScheduledExecutionFlowService {
 
 	public ScheduledExecutionFlow save(ScheduledExecutionFlow scheduledExecutionFlow);
 	
+	public ScheduledExecutionFlow getScheduledExecutionFlow(Long scheduledExecutionFlowId);
+	
 }

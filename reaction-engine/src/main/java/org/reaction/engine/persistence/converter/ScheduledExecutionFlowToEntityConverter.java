@@ -20,8 +20,10 @@ public class ScheduledExecutionFlowToEntityConverter<A, B> implements SuperConve
 		
 		ScheduledExecutionFlowEntity e = ScheduledExecutionFlowEntity.builder()
 								   					 .id(d.getId())
+								   					 .name(d.getName())
 								   					 .cronExpression(d.getCronExpression())
 								   					 .reason(d.getReason())
+								   					 .scheduledAlready(d.getScheduledAlready())
 								   					 .executionFlowEntity(executionFlowEntity).build();
 		return e;
 	}

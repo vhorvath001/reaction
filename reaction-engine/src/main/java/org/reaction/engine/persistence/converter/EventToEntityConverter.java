@@ -5,6 +5,7 @@ import org.reaction.engine.persistence.model.ErrorDetectorEntity;
 import org.reaction.engine.persistence.model.EventEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.model.ScheduledExecutionFlowEntity;
+import org.reaction.engine.persistence.model.SystmEntity;
 import org.reaction.engine.persistence.service.SystmService;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -33,10 +34,14 @@ public class EventToEntityConverter<A, B> implements SuperConverter<Event, Event
 		if (d.getScheduledExecutionFlow() != null) {
 			scheduledExecutionFlowEntity = ScheduledExecutionFlowEntity.builder().id(d.getScheduledExecutionFlow().getId()).build();
 		}
+		SystmEntity systmEntity = null;
+		if (d.getSystmId() != null) {
+			systmEntity = systmService.getSystmEntity(d.getSystmId());
+		}
 		
 		EventEntity e = EventEntity.builder()
 								   .errorDetectorEntity(errorDetectorEntity)
-								   .systmEntity( systmService.getSystmEntity(d.getSystmId()) )
+								   .systmEntity( systmEntity )
 								   .id(d.getId())
 								   .identifier(d.getIdentifier())
 								   .logLevel(d.getLogLevel())

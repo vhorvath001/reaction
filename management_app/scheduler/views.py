@@ -8,6 +8,8 @@ from django.http import HttpResponseRedirect
 from .forms import SchedulerForm
 from cron_descriptor import ExpressionDescriptor, CasingTypeEnum, Exception
 from django.db import transaction
+from scheduler.service_clients import *
+from django.shortcuts import get_object_or_404, redirect
 
 
 logger = logging.getLogger('root')
@@ -66,5 +68,7 @@ def delete_scheduler(request, pk):
 
 @transaction.atomic
 def start_scheduling(request, pk):
+    logger.debug('start_scheduling is called - request={}; pk={}'.format(request, pk))
     # call the REST of reaction engine
-    # ????
+    call_start_scheduling(pk)
+    return redirect('scheduler_list')

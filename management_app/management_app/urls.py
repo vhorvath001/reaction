@@ -15,6 +15,10 @@ Including another URLconf
 """
 from django.conf.urls import include, url
 from django.contrib import admin
+from django.conf.urls import handler500
+
+# for custom error handling
+handler500 = 'common.view_utils.custom_500'
 
 urlpatterns = [
     url(r'^reaction/',      include('admin_system.urls')),

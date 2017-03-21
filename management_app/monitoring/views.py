@@ -4,7 +4,7 @@ from django.views.generic import ListView
 from common.view_utils import FilteredListView
 from .models import Event, EventLife
 from admin_execution_flow.models import Task
-from monitoring.services import *
+from monitoring.service_clients import *
 from django.shortcuts import get_object_or_404, redirect
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -128,6 +128,7 @@ class MonitoringDetailsView(ListView):
     
     def get_queryset(self):
         event_id = self.kwargs.get('pk')
+        logger.debug('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
         return EventLife.objects.filter(event__id=event_id).order_by('date')
 
 

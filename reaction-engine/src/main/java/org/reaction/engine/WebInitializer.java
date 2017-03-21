@@ -17,7 +17,8 @@ import org.springframework.web.WebApplicationInitializer;
 @ComponentScan(basePackages = {"org.reaction.engine.collector.controller", 
 		                       "org.reaction.engine.persistence.service",
 		                       "org.reaction.engine.persistence.converter",
-		                       "org.reaction.engine.service"})
+		                       "org.reaction.engine.service",
+		                       "org.reaction.engine.scheduling.utils"})
 @EnableAutoConfiguration
 @ImportResource("classpath:applicationContext.xml")
 public class WebInitializer extends SpringBootServletInitializer implements WebApplicationInitializer {

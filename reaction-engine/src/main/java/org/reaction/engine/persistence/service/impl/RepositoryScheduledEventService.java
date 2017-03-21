@@ -36,6 +36,7 @@ public class RepositoryScheduledEventService implements ScheduledEventService {
 
 
 	@Override
+	@Transactional
 	public boolean isTaskExecuted(ScheduledEvent d) {
 		List<ScheduledEventEntity> scheduledEventEntities = scheduledEventEntityRepository.getTaskNotBeingExecuted(d.getId());
 		if (scheduledEventEntities.size() > 1) {
@@ -47,6 +48,7 @@ public class RepositoryScheduledEventService implements ScheduledEventService {
 
 
 	@Override
+	@Transactional
 	public List<ScheduledEvent> getTasksNotBeingExecuted() {
 		List<ScheduledEventEntity> scheduledEventEntities = scheduledEventEntityRepository.getTasksNotBeingExecuted();
 		return scheduledEventToDomainConverter.convertToList(scheduledEventEntities);
