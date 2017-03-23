@@ -13,4 +13,7 @@ public interface ScheduledEventService {
 	
 	public List<ScheduledEvent> getTasksNotBeingExecuted();
 	
+	public void delete(ScheduledEvent d);
+	
+	public ScheduledEvent getScheduledEvent(Long id);
 }

@@ -66,9 +66,15 @@ def delete_scheduler(request, pk):
     return HttpResponseRedirect(reverse_lazy('scheduler_list'))
 
 
-@transaction.atomic
 def start_scheduling(request, pk):
     logger.debug('start_scheduling is called - request={}; pk={}'.format(request, pk))
     # call the REST of reaction engine
     call_start_scheduling(pk)
+    return redirect('scheduler_list')
+
+
+def stop_scheduling(request, pk):
+    logger.debug('stop_scheduling is called - request={}; pk={}'.format(request, pk))
+    # call the REST of reaction engine
+    call_stop_scheduling(pk)
     return redirect('scheduler_list')

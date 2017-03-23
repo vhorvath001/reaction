@@ -18,6 +18,7 @@ public class ScheduledExecutionFlow {
 	private String reason;
 	private String cronExpression;
 	private Boolean scheduledAlready;
+	private String errorAtLastRun;
 	private ExecutionFlow executionFlow;
 
 }

@@ -70,6 +70,10 @@
                 <label >The description of the interpreted cron expression:</label>
                 {{ cron_expression_description }}
             </div>
+            <div class="form-group">
+                <label>The next possible run of the flow:</label>
+                <h1>Well, if nobody will answer to http://stackoverflow.com/questions/42946533/get-the-next-running-date-of-a-cron-expression-with-6-fields then make a REST call to reaction engine and get it from there</h1>
+            </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{% url 'scheduler_list' %}" class="btn btn-primary">Cancel</a>

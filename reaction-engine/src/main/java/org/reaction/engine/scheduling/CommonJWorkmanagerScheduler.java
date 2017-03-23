@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.commonj.TimerManagerTaskScheduler;
 
-public class CommonJWorkmanagerScheduler implements Scheduler {
+public class CommonJWorkmanagerScheduler extends SuperScheduler {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(CommonJWorkmanagerScheduler.class);
 	
@@ -17,7 +17,9 @@ public class CommonJWorkmanagerScheduler implements Scheduler {
 	
 	public void schedule(ScheduledEvent scheduledEvent) {
 		LOGGER.info("The following task will be scheduled: {}", scheduledEvent);
-        Runnable task = new ScheduledRunnable(scheduledEvent, Calendar.getInstance().getTime());
+		ScheduledRunnable task = getTask();
+		task.setScheduledEvent(scheduledEvent);
+		task.setDate(Calendar.getInstance().getTime());
 		timerManagerTaskScheduler.schedule(task, scheduledEvent.getScheduledStartDate().getTime());
     }
 	

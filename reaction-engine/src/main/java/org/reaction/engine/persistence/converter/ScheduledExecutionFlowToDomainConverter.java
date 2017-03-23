@@ -24,6 +24,7 @@ public class ScheduledExecutionFlowToDomainConverter<A, B> implements SuperConve
 				 	   					 .cronExpression(e.getCronExpression())
 				 	   					 .reason(e.getReason())
 				 	   					 .scheduledAlready(e.getScheduledAlready())
+				 	   					 .errorAtLastRun(e.getErrorAtLastRun())
 				 	   					 .executionFlow(executionFlowToDomainConverter.convert(e.getExecutionFlowEntity())).build();
 		return d;
 	}

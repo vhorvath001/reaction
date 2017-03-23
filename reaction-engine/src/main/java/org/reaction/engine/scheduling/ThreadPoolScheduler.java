@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-public class ThreadPoolScheduler implements Scheduler {
+public class ThreadPoolScheduler extends SuperScheduler {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ThreadPoolScheduler.class);
 	
@@ -17,7 +17,9 @@ public class ThreadPoolScheduler implements Scheduler {
 	
 	public void schedule(ScheduledEvent scheduledEvent) {
 		LOGGER.info("The following event will be scheduled: {}", scheduledEvent);
-        Runnable task = new ScheduledRunnable(scheduledEvent, Calendar.getInstance().getTime());
+		ScheduledRunnable task = getTask();
+		task.setScheduledEvent(scheduledEvent);
+		task.setDate(Calendar.getInstance().getTime());
 		threadPoolTaskScheduler.schedule(task, scheduledEvent.getScheduledStartDate().getTime());
     }
 }

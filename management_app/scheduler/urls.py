@@ -12,5 +12,5 @@ urlpatterns = [
     
     url(r'^scheduler/(?P<pk>[0-9]+)/start',               views.start_scheduling,                 name='scheduler_start'),
 
-
+    url(r'^scheduler/(?P<pk>[0-9]+)/stop',                views.stop_scheduling,                  name='scheduler_stop'),
 ]

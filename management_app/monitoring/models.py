@@ -39,7 +39,7 @@ class EventLife(ParentModel):
 	history = models.CharField(max_length=2000, blank = True, null = True)
 	error_message = models.TextField(blank = True, null = True)
 	event = models.ForeignKey(Event, on_delete = models.CASCADE)
-	task = models.ForeignKey(Task, on_delete = models.DO_NOTHING)
+	task = models.ForeignKey(Task, on_delete = models.DO_NOTHING, blank = True, null = True)
 
 	class Meta:
 		db_table = 'EVENT_LIFE'

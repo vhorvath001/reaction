@@ -24,6 +24,7 @@ public class ScheduledExecutionFlowToEntityConverter<A, B> implements SuperConve
 								   					 .cronExpression(d.getCronExpression())
 								   					 .reason(d.getReason())
 								   					 .scheduledAlready(d.getScheduledAlready())
+								   					 .errorAtLastRun(d.getErrorAtLastRun())
 								   					 .executionFlowEntity(executionFlowEntity).build();
 		return e;
 	}

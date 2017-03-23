@@ -60,8 +60,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				Event savedEvent = eventService.save(event);
 				LOGGER.debug("The Even is updated: \n{}", savedEvent);
 				// querying the first task in the executionFlow
-				ExecutionFlow executionFlow = ExecutionFlow.builder()
-		                                    .id(event.getErrorDetector().getExecutionFlow().getId()).build();
+				ExecutionFlow executionFlow = event.getErrorDetector() == null ? event.getExecutionFlow() : event.getErrorDetector().getExecutionFlow();
 				SuperCommand command = taskService.getTopByExecutionFlowEntityOrderByOrderAsc( executionFlow );
 				LOGGER.debug("The following Command has been found with getTopByExecutionFlowEntityOrderByOrderAsc: \n{}", command);
 				if (command != null) {
@@ -72,6 +71,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 												   .task(command)
 												   .eventStatus(EventStatusEnum.STARTED)
 												   .order(0).build();
+					eventLife.addToHistory();
 					EventLife savedEventLife = eventLifeService.save(eventLife);
 					LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
 					// starting the first task of the executionFlow
@@ -98,6 +98,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 						                       .event(savedEvent)
 						                       .eventStatus(EventStatusEnum.SCHEDULED)
 						                       .order(-1).build();
+				eventLife.addToHistory();
 				eventLifeService.save(eventLife);
 				
 				// storing the ScheduledEvent to the DB
@@ -123,13 +124,15 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 										   .event(savedEvent)
 										   .eventStatus(EventStatusEnum.CONFIRMATION_NEEDED)
 										   .order(-2).build();
+			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
 		}
 	}
 
 
 	private boolean isConfirmationNeeded(Event event) {
-		return event.getExecutionFlow() != null ? event.getExecutionFlow().getConfirmationNeeded() : event.getErrorDetector().getExecutionFlow().getConfirmationNeeded();
+		Boolean confirmationNeeded = event.getExecutionFlow() != null ? event.getExecutionFlow().getConfirmationNeeded() : event.getErrorDetector().getExecutionFlow().getConfirmationNeeded();
+		return confirmationNeeded == null ? false : true;
 	}
 
 
@@ -143,9 +146,9 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		Event savedEvent = eventService.save(event);
 		
 		// set & save the failed event life
-		// eventLife.addToHistory();   -> in the WorkerController.setCommandResult(...) the latest state is already added to have the full history (it has to be there as not sure if restart will be done)
 		eventLife.setDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FAILED_AND_RESTARTED);
+		eventLife.addToHistory();
 		eventLifeService.save(eventLife);
 		
 		// storing an EventLife record for the next task
@@ -155,6 +158,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				   					   .task(eventLife.getTask())
 				   					   .eventStatus(EventStatusEnum.STARTED)
 				   					   .order(eventLife.getOrder() + 1).build();
+		eventLife.addToHistory();
 		EventLife savedNewEventLife = eventLifeService.save( newEventLife );
 		// executing the execute() method of the next task
 		eventLife.getTask().execute( savedNewEventLife );

@@ -24,9 +24,6 @@ public class DefaultErrorHandler implements ErrorHandler {
 	private EventLifeService eventLifeService;
 
 	
-	/* (non-Javadoc)
-	 * @see org.reaction.engine.service.ErrorHandlerService#handleError(org.reaction.common.domain.Event, java.lang.Throwable)
-	 */
 	@Override
 	public void handleError(Event event, Throwable t) {
 		// if the event hasn't been saved yet then save it
@@ -43,7 +40,9 @@ public class DefaultErrorHandler implements ErrorHandler {
 									   .date(now)
 									   .event(savedEvent)
 									   .errorMessage(sw.toString())
+									   .order(9999)
 									   .eventStatus(EventStatusEnum.INTERNAL_ERROR).build();
+		eventLife.addToHistory();
 		EventLife savedEventLife = eventLifeService.save( eventLife );
 		LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
 	}

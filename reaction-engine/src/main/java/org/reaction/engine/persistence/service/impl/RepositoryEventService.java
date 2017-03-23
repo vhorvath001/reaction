@@ -64,4 +64,12 @@ public class RepositoryEventService implements EventService {
 		}
 	}
 
+
+	@Override
+	@Transactional
+	public Event getEvent(Long id) {
+		EventEntity eventEntity = eventEntityRepository.findOne(id);
+		return eventToDomainConverter.convert(eventEntity);
+	}
+
 }

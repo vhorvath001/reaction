@@ -29,11 +29,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 @Controller
-@RequestMapping("/executionflow/start")
-public class ExecutionFlowStartController extends ParentController {
+@RequestMapping("/executionflow")
+public class ExecutionFlowManagerController extends ParentController {
 	
 	
-	private static final Logger LOGGER = LoggerFactory.getLogger(ExecutionFlowStartController.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ExecutionFlowManagerController.class);
 
 	@Autowired
 	private ExecutionFlowMachineService executionFlowMachineService;
@@ -49,7 +49,7 @@ public class ExecutionFlowStartController extends ParentController {
 	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	
 	
-	@RequestMapping(value = "/manual", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/start/manual", method = RequestMethod.POST, consumes = "application/json")
 	public void startExecutionFlowManually(@RequestBody ExecutionFlow executionFlow, 
 													  @RequestBody String reason) throws ReactionExecutionFlowException {
 		LOGGER.info("A request arrived to start the following executionFlow manually. \n{}\nReason = {}", executionFlow, reason);
@@ -67,7 +67,7 @@ public class ExecutionFlowStartController extends ParentController {
 	}
 	
 	
-	@RequestMapping(value = "/scheduled", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/start/scheduled", method = RequestMethod.POST, consumes = "application/json")
 	public void scheduleExecutionFlow(@RequestBody Map<String,String> request) {
 		LOGGER.info("A request arrived to schedule an executionFlow. request={}", request);
 		
@@ -88,6 +88,7 @@ public class ExecutionFlowStartController extends ParentController {
 
 		// set the setScheduledAlready property to true
 		scheduledExecutionFlow.setScheduledAlready(true);
+		scheduledExecutionFlow.setErrorAtLastRun(null);
 		scheduledExecutionFlowService.save(scheduledExecutionFlow);
 		
 		// creating an Event and store it
@@ -113,7 +114,27 @@ public class ExecutionFlowStartController extends ParentController {
 	}
 	
 
-	@RequestMapping(value = "/eventlife", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/stop/scheduled", method = RequestMethod.POST, consumes = "application/json")
+	public void stopSchedulingExecutionFlow(@RequestBody Map<String,String> request) {
+		LOGGER.info("A request arrived to stop the scheduling of an executionFlow. request={}", request);
+		
+		// getting the scheduled execution flow id from the request
+		Long scheduledExecutionFlowId = null;
+		try {
+			scheduledExecutionFlowId = Long.valueOf(request.get("scheduledExecutionFlowId").toString());
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The request doesn't contain the scheduled execution flowId id!");
+		}
+		// getting the DO
+		ScheduledExecutionFlow scheduledExecutionFlow = scheduledExecutionFlowService.getScheduledExecutionFlow(scheduledExecutionFlowId);
+		
+		// set the setScheduledAlready property to true
+		scheduledExecutionFlow.setScheduledAlready(false);
+		scheduledExecutionFlowService.save(scheduledExecutionFlow);
+	}
+
+	
+	@RequestMapping(value = "/start/eventlife", method = RequestMethod.POST, consumes = "application/json")
 	public void restartEventLife(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
 		LOGGER.info("A request arrived to restart a failed event life. eventLifeId={}", request);
 		

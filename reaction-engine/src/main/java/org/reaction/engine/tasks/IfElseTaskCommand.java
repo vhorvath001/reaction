@@ -47,10 +47,8 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		// comparing the value in EventLife and the ifValue in TaskEntity
 		boolean inIf = evaluate(value);
 		// updating the EventLife with FINISHED
-		eventLife.addToHistory();
 		eventLife.setDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
-		// in order to have the full history
 		eventLife.addToHistory();
 		eventLifeService.save(eventLife);
 				

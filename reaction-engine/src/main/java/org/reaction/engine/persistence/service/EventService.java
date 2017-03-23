@@ -11,4 +11,5 @@ public interface EventService {
 	
 	public Event getLatestEventByExecutionFlow(ExecutionFlow executionFlow);
 	
+	public Event getEvent(Long id);
 }

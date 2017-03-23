@@ -55,4 +55,18 @@ public class RepositoryScheduledEventService implements ScheduledEventService {
 	}
 
 
+	@Override
+	@Transactional
+	public void delete(ScheduledEvent d) {
+		scheduledEventEntityRepository.delete(d.getId());
+	}
+
+
+	@Override
+	@Transactional
+	public ScheduledEvent getScheduledEvent(Long id) {
+		ScheduledEventEntity scheduledEventEntity = scheduledEventEntityRepository.findOne(id);
+		return scheduledEventToDomainConverter.convert(scheduledEventEntity);
+	}
+
 }

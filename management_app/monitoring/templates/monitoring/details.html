@@ -108,15 +108,86 @@
             }
             alert("Warning! " + error);
         }
-
     </script>
+
 
     <div class="container-fluid">
         <h2>Monitoring details</h2>
-        <p>Please see below the life of the event</p>
+        <p>Please see below the life and the details of the event</p>
+
+
+        <div class="row">
+            <div class="col-md-3">
+                <label>Identifier:</label>
+                {{ event.identifier }}
+            </div>
+            <div class="col-md-2">
+                <label>Successful:</label>
+                {{ event.successful|default_if_none:"" }}
+            </div>
+            <div class="col-md-2">
+                <label>Log level:</label>
+                {{ event.log_level|default_if_none:"" }}
+            </div>
+            <div class="col-md-2">
+                <label>Initiated by:</label>
+                {{ event.initiated_by }}
+            </div>
+            <div class="col-md-2">
+                <label>Status:</label>
+                {{ event.status }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3">
+                <label>Start date:</label>
+                {{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
+            </div>
+            <div class="col-md-3">
+                <label>End date:</label>
+                {{ event.end_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
+            </div>
+            <div class="col-md-2">
+                <label>The counter of multiple events:</label>
+                {{ event.multiple_events_counter|default_if_none:"" }}
+            </div>
+            <div class="col-md-3">
+                <label>First event arrived on:</label>
+                {{ event.first_event_arrived|date:'Y-m-d H:i:s'|default_if_none:"" }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-8">
+                <label>Reason:</label>
+                {{ event.reason|default_if_none:"" }}
+            </div>
+            <div class="col-md-4" title="{{event.scheduled_execution_flow|default_if_none:""}}">
+                <label>Scheduler:</label>
+                {{ event.scheduled_execution_flow.name|default_if_none:"" }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4" title="{{event.execution_flow|default_if_none:""}}">
+                <label>Execution flow:</label>
+                {{ event.execution_flow.name|default_if_none:"" }}
+            </div>
+            <div class="col-md-4" title="{{event.error_detector|default_if_none:""}}">
+                <label>Error detector:</label>
+                {{ event.error_detector.name|default_if_none:"" }}
+            </div>
+            <div class="col-md-4" title="{{event.systm|default_if_none:""}}">
+                <label>System:</label>
+                {{ event.systm__name|default_if_none:"" }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <label>Log entry: <span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The log entry coming from worker that is initialized the event"></span> </label>
+                {{ event.message|default_if_none:"" }}
+            </div>
+        </div>
 
         <table class="data_table">
-
             <tr>
                 <th class="data_table_header">Event life date</th>
                 <th class="data_table_header">Order</th>

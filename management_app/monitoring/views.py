@@ -16,7 +16,7 @@ logger = logging.getLogger('root')
 
 
 class MonitoringList(FilteredListView):
-    paginate_by = 10
+    paginate_by = 17
     template_name = 'monitoring/list.html'
     
     def get_queryset(self):
@@ -25,6 +25,7 @@ class MonitoringList(FilteredListView):
         #      build log level & event type filters
         self.build_multichoice_filter('log_level', filter)
         self.build_multichoice_filter('status', filter)
+        self.build_multichoice_filter('initiated_by', filter)
         #      remove the hosts related filter and build it correctly later
         filter.pop('hosts__contains', None)
         #      but successful is boolean so handle it differently
@@ -60,6 +61,7 @@ class MonitoringList(FilteredListView):
         context['hosts'] = self.build_hosts()
         context['filter_log_level'] = self.request.GET.getlist('filter_log_level')
         context['filter_status'] = self.request.GET.getlist('filter_status')
+        context['filter_initiated_by'] = self.request.GET.getlist('filter_initiated_by')
         return context
     
     def build_hosts(self):
@@ -130,6 +132,11 @@ class MonitoringDetailsView(ListView):
         event_id = self.kwargs.get('pk')
         logger.debug('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
         return EventLife.objects.filter(event__id=event_id).order_by('date')
+
+    def get_context_data(self, **kwargs):
+        context = super(MonitoringDetailsView, self).get_context_data(**kwargs)
+        context['event'] = Event.objects.get(id=self.kwargs['pk'])
+        return context
 
 
 def restart_eventlife(request, pk):

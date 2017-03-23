@@ -41,8 +41,13 @@ public class ScheduledExecutionFlowEntity {
 	@Column(name = "SCHEDULED_ALREADY")
 	private Boolean scheduledAlready;
 
+	// if an error occurred when executing the scheduled event (in)
+	@Column(name = "ERROR_AT_LAST_RUN")
+	private String errorAtLastRun;
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EXECUTION_FLOW_ID")
 	private ExecutionFlowEntity executionFlowEntity;
+	
 
 }

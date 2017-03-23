@@ -13,7 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 // http://blog.chris-ritchie.com/2013/09/how-to-configure-scheduled-tasks-in-wildfly..html
-public class JBossScheduler implements Scheduler {
+public class JBossScheduler extends SuperScheduler {
 
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(JBossScheduler.class);
@@ -24,7 +24,9 @@ public class JBossScheduler implements Scheduler {
 	
 	public void schedule(ScheduledEvent scheduledEvent) {
 		LOGGER.info("The following task will be scheduled: {}", scheduledEvent);
-		Runnable task = new ScheduledRunnable(scheduledEvent, Calendar.getInstance().getTime());
+		ScheduledRunnable task = getTask();
+		task.setScheduledEvent(scheduledEvent);
+		task.setDate(Calendar.getInstance().getTime());
         Trigger trigger = new SingleDateTrigger(scheduledEvent.getScheduledStartDate().getTime());
 		executorService.schedule(task, trigger );
 	}

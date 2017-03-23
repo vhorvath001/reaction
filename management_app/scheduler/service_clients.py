@@ -10,9 +10,14 @@ logger = logging.getLogger('root')
 
 
 def call_start_scheduling(pk):
+    call(settings.REACTION_ENGINE_REST_URL + '/executionflow/start/scheduled', pk)
+    
+def call_stop_scheduling(pk):
+    call(settings.REACTION_ENGINE_REST_URL + '/executionflow/stop/scheduled', pk)
+    
+def call(url, pk):
     # TODO load balancing ???
     # TODO put the URL to config file
-    url = settings.REACTION_ENGINE_REST_URL + '/executionflow/start/scheduled'
     # building the payload
     payload = {'scheduledExecutionFlowId': pk}
     # calling the REST
