@@ -26,6 +26,7 @@ urlpatterns = [
     url(r'^reaction/',      include('admin_execution_flow.urls')),
     url(r'^reaction/',      include('monitoring.urls')),
     url(r'^reaction/',      include('scheduler.urls')),
+    url(r'^reaction/',      include('executor.urls')),
 
     url(r'^admin/',         admin.site.urls),
 
