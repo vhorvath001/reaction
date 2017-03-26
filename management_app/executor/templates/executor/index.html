@@ -7,6 +7,48 @@
     {% load staticfiles %}
     {% load custom_tags %}
 
-    Start the execution flow on
+    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
 
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+
+
+    <script>
+   		// ---------------------- mermaid initialization ----------------------
+        var config = {
+            startOnLoad: true,
+            flowchart: {
+                useMaxWidth:false,
+                htmlLabels:true
+            }
+        };
+
+        mermaid.initialize(config);
+        mermaid.init();
+
+        // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
+        $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+        });
+    </script>
+
+
+    <form method="post" action="{% url 'executor_view_or_start' %}">
+        <input type="hidden" name="submit" value="Norway">
+        {% csrf_token %}
+        Start the execution flow
+        <select id="s_execution_flow" onchange="this.form.submit()" name="execution_flow_id" class="form-control" style="width: auto;display: inline;   ">
+            <option value="" selected="selected">---------</option>
+        {% for execution_flow in execution_flows %}
+            <option value="{{ execution_flow.id }}">{{ execution_flow.name }}</option>
+        {% endfor %}
+        </select>
+        on
+         <input type="submit" name="submit" value="Start it!" class="btn btn-info"/>
+    </form>
+
+    <div class="container">
+        <div class="mermaid mermaid-container" id="flowDiv">
+
+        </div>
+    </div>
 {% endblock %}

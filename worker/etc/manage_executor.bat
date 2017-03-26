@@ -32,15 +32,19 @@ SET STARTUP_MODE=manual
 REM for details see at https://commons.apache.org/proper/commons-daemon/procrun.html
 IF "%1" == "install" (
 	REM Install the service 
-	%EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm="c:\Program Files\Java\jre1.8.0_111\bin\server\jvm.dll" --StartMode=Java --StartClass=%CLASS% --StartParams=executor --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%JAVA_HOME% --Startup=%STARTUP_MODE%
+	ECHO Installing the reaction worker service
+	%EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm="c:\Program Files\Java\jre1.8.0_111\bin\server\jvm.dll" --StartMode=jvm --StartClass=org.reaction.worker.DaemonLauncer --StartMethod=startWindowService --StartParams=executor --StopMode=jvm --StopClass=org.reaction.worker.DaemonLauncer --StopMethod=stopWindowService --StopParams=executor --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%JAVA_HOME% --Startup=%STARTUP_MODE%
 ) ELSE IF "%1" == "deinstall" (
 	REM Deinstall the service 
+	ECHO Deleting the reaction worker service
 	%EXEC% delete %NAME%
 ) ELSE IF "%1" == "start" (
 	REM Start the service
+
 	%EXEC% start %NAME%
 ) ELSE IF "%1" == "stop" (
 	REM Stop the service
+	ECHO Stopping the reaction worker service
 	%EXEC% stop %NAME%
 ) ELSE (
 	ECHO Usage: manage_executor.bat {install|deinstall|start|stop}

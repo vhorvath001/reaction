@@ -185,6 +185,7 @@
                         $("#i_command").val(task.command);
                         $("#i_os_user").val(task.os_user);
                         $("#i_host").val(task.host);
+                        $("#i_output_pattern").val(task.output_pattern);
                         // hiding the warning message that belongs to IF-ELSE
                         $(".del_ifelse_warning").addClass("hide");
                     }
@@ -259,6 +260,7 @@
                     host : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null  : $("#i_new_host").val(),
                     command : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_command").val(),
                     os_user : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_os_user").val(),
+                    output_pattern : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_output_pattern").val(),
                 }
             };
             data.if_else_type = $("#s_insert_if_else_type").val();
@@ -295,7 +297,7 @@
                 $("#tr_new_command").hide();
                 $("#tr_new_os_user").hide();
                 $("#tr_new_host").hide();
-                $("#tr_new_output_pattern").show();
+                $("#tr_new_output_pattern").hide();
                 $("#tr_new_if").show();
             } else if ($("#s_insert_new_task_type").val() == "EXTERNAL") {
                 // hiding / showing the necessary fields
@@ -449,7 +451,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_output_pattern">
-                <label class="control-label col-md-2">Output pattern:</label>
+                <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command. Regular expression can be used but the following named capturing group has to be specified: ?<VALUETOBEEXTRACTED>. For example: .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*  =>  the VALUETOBEEXTRACTED has to be a number"></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_output_pattern" class="form-control">
                 </div>
