@@ -132,7 +132,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 
 	private boolean isConfirmationNeeded(Event event) {
 		Boolean confirmationNeeded = event.getExecutionFlow() != null ? event.getExecutionFlow().getConfirmationNeeded() : event.getErrorDetector().getExecutionFlow().getConfirmationNeeded();
-		return confirmationNeeded == null ? false : true;
+		return confirmationNeeded == null ? false : confirmationNeeded;
 	}
 
 

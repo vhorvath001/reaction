@@ -9,6 +9,7 @@ import org.reaction.engine.persistence.converter.ExecutionFlowToDomainConverter;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.repository.ErrorDetectorEntityRepository;
+import org.reaction.engine.persistence.repository.ExecutionFlowEntityRepository;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,8 @@ public class RepositoryExecutionFlowService implements ExecutionFlowService {
 	
 	@Autowired
 	private ErrorDetectorEntityRepository errorDetectorEntityRepository;
+	@Autowired
+	private ExecutionFlowEntityRepository executionFlowEntityRepository;
 	@Autowired
 	private ExecutionFlowToDomainConverter<ExecutionFlowEntity, ExecutionFlow> converter;
 	
@@ -34,6 +37,14 @@ public class RepositoryExecutionFlowService implements ExecutionFlowService {
 		ExecutionFlow executionFlow = converter.convert(errorDetectorEntity.getExecutionFlowEntity());
 		
 		return executionFlow;
+	}
+
+
+	@Override
+	@Transactional
+	public ExecutionFlow getExecutionFlow(Long executionFlowId) throws ReactionExecutionFlowException {
+		ExecutionFlowEntity entity = executionFlowEntityRepository.getOne(executionFlowId);
+		return converter.convert(entity);
 	}
 	
 }

@@ -1,5 +1,6 @@
 package org.reaction.engine.collector.controller;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.scheduling.Scheduler;
@@ -27,6 +29,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 @RequestMapping("/executionflow")
@@ -47,23 +50,71 @@ public class ExecutionFlowManagerController extends ParentController {
 	private EventLifeService eventLifeService;
 	@Autowired
 	private ScheduledExecutionFlowService scheduledExecutionFlowService;
+	@Autowired
+	private ExecutionFlowService executionFlowService;
 	
 	
 	@RequestMapping(value = "/start/manual", method = RequestMethod.POST, consumes = "application/json")
-	public void startExecutionFlowManually(@RequestBody ExecutionFlow executionFlow, 
-													  @RequestBody String reason) throws ReactionExecutionFlowException {
-		LOGGER.info("A request arrived to start the following executionFlow manually. \n{}\nReason = {}", executionFlow, reason);
+	public @ResponseBody String startExecutionFlowManually(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
+		LOGGER.info("A request arrived to start the following executionFlow manually. request={}", request);
 		
-		// creating an Event
-		Event event = Event.builder()
-						   .identifier(UUID.randomUUID().toString())
-						   .initiatedBy(EventInitiatorEnum.MANUALLY)
-						   .executionFlow(executionFlow)
-						   .reason(reason).build();
-		LOGGER.debug("I built the following Event: \n{}", event);
+		String uuid = UUID.randomUUID().toString();
+		// getting the execution flow id from the request
+		Long executionFlowId = null;
+		try {
+			executionFlowId = Long.valueOf(request.get("executionFlowId").toString());
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The request doesn't contain the scheduled execution flowId id!");
+		}
+		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(executionFlowId);
+		// getting the reason (why to execute the flow ) from the request
+		String reason = request.get("reason").toString();
 		
-		// start the executionFlow
-		executionFlowMachineService.startIt(event);
+		// starting the execution flow now
+		if (request.get("date") == null) {
+			// creating an Event
+			Event event = Event.builder()
+							   .identifier(uuid)
+							   .initiatedBy(EventInitiatorEnum.MANUALLY)
+							   .executionFlow(executionFlow)
+							   .startDate(Calendar.getInstance())
+							   .reason(reason).build();
+			LOGGER.debug("I built the following Event: \n{}", event);
+			
+			// start the executionFlow
+			executionFlowMachineService.startIt(event);
+		}
+		// scheduling the execution flow
+		else {
+			// getting the start date (when to schedule the exec flow to) from the request (if it is empty then it has to be executed now)
+			Calendar startDate = Calendar.getInstance();
+			try {
+				startDate.setTime(new SimpleDateFormat("yyyy.MM.dd HH:mm:dd").parse(request.get("date")));
+			} catch(Exception e) {
+				throw new ReactionRuntimeException("The request doesn't contain the start date or it is invalid!");
+			}
+			// creating an Event and store it
+			Event event = Event.builder()
+							   .identifier(uuid)
+							   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
+							   .status(EventStatusEnum.SCHEDULED)
+							   .startDate(startDate)
+							   .executionFlow(executionFlow)
+							   .reason(reason).build();
+			Event savedEvent = eventService.save(event);
+			LOGGER.debug("The following Event is saved: \n{}", savedEvent);
+
+			// storing the executionFlow into the DB
+			ScheduledEvent scheduledEvent = ScheduledEvent.builder().scheduledStartDate(startDate)
+																    .isStarted(false)
+																    .event(savedEvent).build();
+			ScheduledEvent storedScheduledEvent = scheduledEventService.save(scheduledEvent);
+			LOGGER.debug("The following ScheduledEvent is saved: \n{}", storedScheduledEvent);
+			
+			// scheduling it
+			scheduler.schedule(storedScheduledEvent);
+		}
+		return uuid;
 	}
 	
 	

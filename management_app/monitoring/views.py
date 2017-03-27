@@ -114,7 +114,7 @@ class MonitoringList(FilteredListView):
         try:
             return datetime.datetime.strptime(datetime_text, '%Y.%m.%d %H:%M:%S')
         except ValueError:
-            raise ValueError("Incorrect data format, should be YYYY-MM-DD")
+            raise ValueError("Incorrect data format, should be YYYY.mm.dd HH:MM:SS (e.g. 2017.03.16 17:00:41) !")
 
     def build_multichoice_filter(self, field, filter):
         # remove the filter and ...

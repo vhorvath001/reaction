@@ -23,32 +23,43 @@
             }
         };
 
-        mermaid.initialize(config);
-        mermaid.init();
+        $(document).ready(function () {
+            mermaid.initialize(config);
+            mermaid.init();
 
-        // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
-        $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+            // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
+            $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
         });
     </script>
 
 
-    <form method="post" action="{% url 'executor_view_or_start' %}">
-        <input type="hidden" name="submit" value="Norway">
-        {% csrf_token %}
-        Start the execution flow
-        <select id="s_execution_flow" onchange="this.form.submit()" name="execution_flow_id" class="form-control" style="width: auto;display: inline;   ">
-            <option value="" selected="selected">---------</option>
-        {% for execution_flow in execution_flows %}
-            <option value="{{ execution_flow.id }}">{{ execution_flow.name }}</option>
-        {% endfor %}
-        </select>
-        on
-         <input type="submit" name="submit" value="Start it!" class="btn btn-info"/>
-    </form>
-
     <div class="container">
-        <div class="mermaid mermaid-container" id="flowDiv">
 
+        <form method="post" action="{% url 'executor' %}">
+            {% csrf_token %}
+            <div class="row">
+                Start the execution flow
+                <select id="s_execution_flow" onchange="this.form.submit()" name="execution_flow_id" class="form-control" style="width: auto;display: inline;   ">
+                    <option value="" {% if not selected_execution_flow_id %}selected="selected"{% endif %}>---------</option>
+                    {% for execution_flow in execution_flows %}
+                    <option value="{{ execution_flow.id }}" {% if execution_flow.id == selected_execution_flow_id|add:0 %}selected="selected"{% endif %}>{{ execution_flow.name }}</option>
+                    {% endfor %}
+                </select>
+                on
+                 <input type="submit" name="operation" value="Start it!" class="btn btn-info">
+            </div>
+            <div class="row">
+                <label>Reason:</label>
+                <textarea id="ta_reason" name="reason"></textarea>
+            </div>
+            <div class="row">
+                <label style="color:green">{{message}}</label>
+            </div>
+        </form>
+
+        <b>The task of the selected execution flow</b>
+        <div class="mermaid mermaid-container" id="flowDiv">
+            {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
         </div>
     </div>
 {% endblock %}

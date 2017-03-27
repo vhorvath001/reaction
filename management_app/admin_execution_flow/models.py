@@ -45,4 +45,5 @@ class Task(ParentModel):
 		unique_together = ('name', 'secondary_task')
 
 	def __str__(self):
-		return "Name: {}\nOrder: {}\nType: {}\nCommand: {}\nIf condition: {}".format(self.name, self.ordr, self.internal_task, self.command, ("" if self.if_operation==None else self.if_operation)+" "+("" if self.if_value==None else self.if_value))
+		return "Name: {}\nOrder: {}\nType: {}\nCommand: {}\nHost: {}\nOS user: {}\nIf condition: {}".format(self.name, self.ordr, self.internal_task, self.command, self.host, self.os_user,
+		                                                                                       ("" if self.if_operation==None else self.if_operation)+" "+("" if self.if_value==None else self.if_value))

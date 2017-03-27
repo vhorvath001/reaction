@@ -7,5 +7,7 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 public interface ExecutionFlowService {
 
 	ExecutionFlow getExecutionFlow(ErrorDetector errorDetector) throws ReactionExecutionFlowException;
+	
+	ExecutionFlow getExecutionFlow(Long executionFlowId) throws ReactionExecutionFlowException;
 
 }
