@@ -96,7 +96,7 @@ public class ExecutionFlowManagerController extends ParentController {
 			// creating an Event and store it
 			Event event = Event.builder()
 							   .identifier(uuid)
-							   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
+							   .initiatedBy(EventInitiatorEnum.MANUALLY)
 							   .status(EventStatusEnum.SCHEDULED)
 							   .startDate(startDate)
 							   .executionFlow(executionFlow)

@@ -408,11 +408,32 @@
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{% url 'admin_execution_flow_list' %}" class="btn btn-primary">Cancel</a>
         </form>
-
     </div>
 
     <div class="container">
-        <h2>Building the execution_flow</h2>
+        <h2>Building the execution flow</h2>
+        {% if form_operation == 'update' %}
+        <form method="post" action="{% url 'admin_execution_flow_validate' pk=object.id %}">
+            {% csrf_token %}
+            {% if executionflow.validated %}
+                <label>The execution flow is already validated.</label>
+            {% else %}
+                <label style="color:brown;">The execution flow is NOT YET validated! It cannot be used to add to an error detector.</label>
+                <input type="submit" name="operation" value="Validate it!" class="btn btn-info">
+                {% if messages %}
+                    <br><label style="color:red;">There is an error in the flow!</label>
+                    <ul class="messages">
+                    {% for message in messages %}
+                        <li{% if message.tags %} class="{{ message.tags }}"{% endif %} style="color:red;">{{ message }}</li>
+                    {% endfor %}
+                    </ul>
+                {% endif %}
+<!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
+            {% endif %}
+        </form>
+        {% endif %}
+    </div>
+    <div class="container-fluid">
         <div class="mermaid mermaid-container" id="flowDiv">
             {% if form_operation == 'update' %}
                 {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
@@ -423,7 +444,7 @@
     </div>
 
 
-    <!-- the div element for displaying the details dialog of execution_flow task -->
+    <!-------------------------------------------- the div element for displaying the details dialog of execution_flow task -------------------------------------------->
     <div id="execution_flow_task_details_dialog" title="ExecutionFlow task details" class="hide">
         <div class="form-horizontal">
             <div class="form-group" id="tr_name">
@@ -523,7 +544,7 @@
     </div>
 
 
-    <!-- the div element for displaying the dialog to insert a new task -->
+    <!-------------------------------------------- the div element for displaying the dialog to insert a new task -------------------------------------------->
     <div id="execution_flow_task_insert_dialog" title="New execution flow task data" class="hide">
         <label>Inserting a new <span id="sp_new_task_display"></span> task</label>
         <div class="form-horizontal">
@@ -579,4 +600,5 @@
     If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:<br><br>
     sudo -u [user] bash -c "[command]"
 </div>
+
 {% endblock %}

@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.parsers import JSONParser
 import logging
-from .mermaid import FlowNodes, FlowBuilder
+from .mermaid import FlowNodes, FlowBuilder, ParentType
 from .models import ExecutionFlow, Task
 from django.db.models.functions import Coalesce
 from .serializers import TaskSerializer
@@ -21,6 +21,7 @@ from django.db import transaction
 import uuid
 from .forms import WorfklowForm
 from common.view_utils import FilteredListView
+from django.contrib import messages
 
 
 logger = logging.getLogger('root')
@@ -90,6 +91,12 @@ class ExecutionFlowUpdate(ExecutionFlowUpdateCreateView, UpdateView):
         return FlowBuilder.build(self.kwargs['pk'])
 
 
+    def get_context_data(self, **kwargs):
+        # setting the parent combo box
+        context = super(ExecutionFlowUpdate, self).get_context_data(**kwargs)
+        context['execution_flow_validated'] = 1
+        return context
+
 class ExecutionFlowCreate(ExecutionFlowUpdateCreateView, CreateView):
     pass
 
@@ -100,6 +107,42 @@ def delete_execution_flow(request, pk):
     return HttpResponseRedirect(reverse_lazy('admin_execution_flow_list'))
 
 
+def validate_execution_flow(request, pk):
+    logger.debug('validate_execution_flow is called - pk={}'.format(pk))
+    # the rules of validation
+    #    1. in front of every IF-ELSE an EXTERNAL command must exist
+    error = validate_one_floor(pk, ParentType.execution_flow)
+    # if no error was found then alter the validated field of the execution flow
+    if error is None:
+        obj = ExecutionFlow.objects.get(pk=pk)
+        obj.validated = True
+        obj.save()
+    else:
+        messages.add_message(request, messages.INFO, message=error)
+    return HttpResponseRedirect(reverse_lazy('admin_execution_flow_update', kwargs={'pk': pk}))
+
+def validate_one_floor(parent_id, parent_type):
+    ifelse_list = []
+    # get the tasks for this branch only
+    tasks_for_one_floor = FlowBuilder.get_tasks_on_one_floor(parent_id, parent_type)
+    for task_for_one_floor in tasks_for_one_floor:
+        # check the 1st rule (if more rules have to be added then consider using Rule classes or similar !!!!)
+        if task_for_one_floor.internal_task == 'IF_ELSE':
+            ifelse_list.append(task_for_one_floor.id)
+            # minus 1 is needed as the ordr starts from 1 but the index from 0
+            ordr = task_for_one_floor.ordr-1
+            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an EXTERNAL one then ERROR!
+            if (ordr == 0) or tasks_for_one_floor[ordr-1].internal_task != 'EXTERNAL':
+                return 'The task ({}) is an IF-ELSE but it is not preceded by an EXTERNAL command!'.format(task_for_one_floor.name)
+    # if the specific task is an IF-ELSE then put it in a list and jump into them here, at the end -> to make it recursive
+    for id in ifelse_list:
+        error = validate_one_floor(id, ParentType.primary_task)
+        if error is not None:
+            return error
+        validate_one_floor(id, ParentType.secondary_task)
+        if error is not None:
+            return error
+    return None
 # -------------------------------------------------- for REST --------------------------------------------------
 
 class ExecutionFlowTask(APIView):
@@ -210,7 +253,7 @@ def insert_or_move_task(request, pk):
     if not request.data['task_destination'].startswith('START'):
         task_destination = get_object_or_404(Task, pk=request.data['task_destination'])
     else:
-        task_destination = Task(execution_flow=get_object_or_404(ExecutionFlow, pk=request.data['task_destination'][6:]), ordr=-1, internal_task='EXTERNAL')
+        task_destination = Task(execution_flow=get_object_or_404(ExecutionFlow, pk=request.data['task_destination'][6:]), ordr=0, internal_task='EXTERNAL')
     #
     if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] and task_destination.internal_task != 'IF_ELSE':
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!')
@@ -237,11 +280,12 @@ def insert_or_move_task(request, pk):
                             task_destination.execution_flow if task_destination.execution_flow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
         filter_text = {
             '{0}__{1}'.format(field_name, 'exact'): field_value,
-            '{0}__{1}'.format('ordr', 'gt'): -1 if request.data['where'] in ['TO_TRUE','TO_FALSE'] else task_destination.ordr,
+            '{0}__{1}'.format('ordr', 'gt'): 0 if request.data['where'] in ['TO_TRUE','TO_FALSE'] else task_destination.ordr,
         }
         Task.objects.filter(**filter_text).update(ordr=F('ordr') + 1)
     # 4. modifying the properties of the task that has to be moved
-    task_source.ordr = 0 if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.ordr + 1
+    #if request.data['operation'] == 'MOVE':
+    task_source.ordr = 1 if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.ordr + 1
     if request.data['where'] == 'AFTER':
         task_source.primary_task = task_destination.primary_task
         task_source.secondary_task = task_destination.secondary_task
@@ -251,8 +295,6 @@ def insert_or_move_task(request, pk):
     elif request.data['where'] == 'TO_FALSE':
         task_source.primary_task = None
         task_source.secondary_task = task_destination
-    # task_source.primary_task = task_destination if request.data['where'] in ['TO_TRUE'] else task_destination.primary_task
-    # task_source.secondary_task = task_destination if request.data['where'] in ['TO_FALSE'] else task_destination.secondary_task
     task_source.execution_flow = None if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.execution_flow
     task_source.save()
     # 5. if the operation is INSERT and the internal_task is IF_ELSE ...
@@ -268,7 +310,7 @@ def insert_or_move_task(request, pk):
             }
             args = [ ~Q(id__exact=task_source.id) ]
             subsequent_task_set = Task.objects.filter(*args, **kwargs)
-            new_ordr = 0
+            new_ordr = 1
             for subsequent_task in subsequent_task_set:
                 subsequent_task.execution_flow = None
                 subsequent_task.primary_task = task_source if request.data['if_else_type'] == 'ADD_TO_TRUE' else None

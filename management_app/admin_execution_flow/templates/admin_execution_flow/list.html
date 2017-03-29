@@ -16,12 +16,16 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='name' filter_name=filter_name filter_confirmation_needed=filter_confirmation_needed %}">Name</a>
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_confirmation_needed=filter_confirmation_needed filter_validated=filter_validated %}">Name</a>
                     {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='confirmation_needed' filter_name=filter_name filter_confirmation_needed=filter_confirmation_needed %}">Confirmation needed</a>
+                    <a href="?{% url_replace order='confirmation_needed' filter_name=filter_name filter_confirmation_needed=filter_confirmation_needed filter_validated=filter_validated %}">Confirmation needed</a>
                     {% autoescape off %}{% table_header_sort_icon 'confirmation_needed' %}{% endautoescape %}
+                </th>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='validated' filter_name=filter_name filter_confirmation_needed=filter_confirmation_needed filter_validated=filter_validated %}">Validated</a>
+                    {% autoescape off %}{% table_header_sort_icon 'validated' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
                     Hosts
@@ -39,6 +43,9 @@
                     <input type="text" value="{{filter_confirmation_needed}}" name="filter_confirmation_needed" style="width: 100%;"/>
                 </td>
                 <td>
+                    <input type="text" value="{{filter_validated}}" name="filter_validated" style="width: 100%;"/>
+                </td>
+                <td>
                     <input type="text" value="{{filter_hosts}}" name="filter_hosts" style="width: 100%;"/>
                 </td>
                 <td colspan="2" style="width: 110px;">
@@ -50,6 +57,9 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ execution_flow.name }}</td>
                 <td>{{ execution_flow.confirmation_needed }}</td>
+                <td {% if execution_flow.validated == True %}style="color:green"{% endif %}>
+                    {{ execution_flow.validated }}
+                </td>
                 <td>{{ hosts|hash:execution_flow.id|join:", " }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">Edit</a></td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a> </td>
