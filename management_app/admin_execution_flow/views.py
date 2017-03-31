@@ -94,8 +94,16 @@ class ExecutionFlowUpdate(ExecutionFlowUpdateCreateView, UpdateView):
     def get_context_data(self, **kwargs):
         # setting the parent combo box
         context = super(ExecutionFlowUpdate, self).get_context_data(**kwargs)
-        context['execution_flow_validated'] = 1
+        # validating the execution flow afte the deletion
+        context['validation_error'] = validate_execution_flow(self.request, self.object.id)
+        # the 'object' exists in the context already but it has to be refreshed
+        context['object'] = ExecutionFlow.objects.get(pk=self.object.id)
+        # deactivate error detectors if necessary
+        if context['validation_error'] is not None:
+            logger.debug('There was validation error in the flow so the activated error detectors will be deactivated. validation_error={}'.format(context['validation_error']))
+            context['deactivated_error_detectors'] = deactivate_error_detectors(context['object'])
         return context
+
 
 class ExecutionFlowCreate(ExecutionFlowUpdateCreateView, CreateView):
     pass
@@ -107,54 +115,27 @@ def delete_execution_flow(request, pk):
     return HttpResponseRedirect(reverse_lazy('admin_execution_flow_list'))
 
 
-def validate_execution_flow(request, pk):
-    logger.debug('validate_execution_flow is called - pk={}'.format(pk))
-    # the rules of validation
-    #    1. in front of every IF-ELSE an EXTERNAL command must exist
-    error = validate_one_floor(pk, ParentType.execution_flow)
-    # if no error was found then alter the validated field of the execution flow
-    if error is None:
-        obj = ExecutionFlow.objects.get(pk=pk)
-        obj.validated = True
-        obj.save()
-    else:
-        messages.add_message(request, messages.INFO, message=error)
-    return HttpResponseRedirect(reverse_lazy('admin_execution_flow_update', kwargs={'pk': pk}))
+def deactivate_error_detectors(execution_flow):
+    # getting the error detectors that uses the exectuin flow and activated
+    error_detectors = [ed for ed in ErrorDetector.objects.filter(execution_flow=execution_flow, activated=True)]
+    # deactivate the error detectors
+    ErrorDetector.objects.filter(execution_flow=execution_flow, activated=True).update(activated=False)
+    return error_detectors
+    
 
-def validate_one_floor(parent_id, parent_type):
-    ifelse_list = []
-    # get the tasks for this branch only
-    tasks_for_one_floor = FlowBuilder.get_tasks_on_one_floor(parent_id, parent_type)
-    for task_for_one_floor in tasks_for_one_floor:
-        # check the 1st rule (if more rules have to be added then consider using Rule classes or similar !!!!)
-        if task_for_one_floor.internal_task == 'IF_ELSE':
-            ifelse_list.append(task_for_one_floor.id)
-            # minus 1 is needed as the ordr starts from 1 but the index from 0
-            ordr = task_for_one_floor.ordr-1
-            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an EXTERNAL one then ERROR!
-            if (ordr == 0) or tasks_for_one_floor[ordr-1].internal_task != 'EXTERNAL':
-                return 'The task ({}) is an IF-ELSE but it is not preceded by an EXTERNAL command!'.format(task_for_one_floor.name)
-    # if the specific task is an IF-ELSE then put it in a list and jump into them here, at the end -> to make it recursive
-    for id in ifelse_list:
-        error = validate_one_floor(id, ParentType.primary_task)
-        if error is not None:
-            return error
-        validate_one_floor(id, ParentType.secondary_task)
-        if error is not None:
-            return error
-    return None
 # -------------------------------------------------- for REST --------------------------------------------------
+
 
 class ExecutionFlowTask(APIView):
     def get(self, request, pk, format=None, ):
-        logger.debug('ExecutionFlowTask / GET is called - pk={}, request={}'.format(pk, request.data))
+        logger.debug('Getting a task of the execution flow - pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
         serializer = TaskSerializer(task, many=False)
         return Response(serializer.data)
 
     # for updating
     def put(self, request, pk, format=None):
-        logger.debug('ExecutionFlowTask / PUT is called - pk={}, request={}'.format(pk, request.data))
+        logger.debug('Updating (PUT) a task of the execution flow - pk={}, request={}'.format(pk, request.data))
         serializer = TaskSerializer(get_object_or_404(Task, pk=pk), data=request.data, many=False)
         if serializer.is_valid():
             serializer.save()
@@ -164,7 +145,7 @@ class ExecutionFlowTask(APIView):
 
     @transaction.atomic
     def delete(self, request, pk, format=None):
-        logger.debug('ExecutionFlowTask / DELETE is called - pk={}, request={}'.format(pk, request.data))
+        logger.debug('Deleting (DELETE) a task of the execution flow - pk={}, request={}'.format(pk, request.data))
         # get the record and delete it
         task = get_object_or_404(Task, pk=pk)
         task.delete()
@@ -176,13 +157,12 @@ class ExecutionFlowTask(APIView):
             '{0}__{1}'.format('ordr', 'gt'): task.ordr,
         }
         Task.objects.filter(**filter_text).update(ordr=F('ordr') - 1)
-
         return Response(status=status.HTTP_200_OK)
 
 
 @api_view(['GET'])
 def get_tasks_of_execution_flow(request, pk):
-    logger.debug('get_tasks_of_execution_flow / GET is called - pk={}, request={}'.format(pk, request.data))
+    logger.debug('Getting all the tasks of an execution_flow / GET is called - execution flow id={}, request={}'.format(pk, request.data))
     tasks_entities = Task.objects.filter(execution_flow=pk).order_by('ordr')
     serializer = TaskSerializer(tasks_entities, many=True)
     tasks = []
@@ -202,40 +182,21 @@ def _get_tasks_of_execution_flow(task):
     return tasks
 
 
-@api_view(['DELETE'])
-@transaction.atomic
-def delete_task_of_execution_flow(request, pk):
-    logger.debug('delete_task_of_execution_flow / DELETE is called - pk={}, request={}'.format(pk, request.data))
-    # get the record and delete it
-    task = get_object_or_404(Task, pk=pk)
-    # remove_record(task)
-    task.delete()
-    # update the other tasks on the same level after this one (decreasing the ordr)
-    field_name = 'execution_flow' if task.execution_flow is not None else 'primary_task' if task.primary_task is not None else 'secondary_task'
-    field_value = task.execution_flow if task.execution_flow is not None else task.primary_task if task.primary_task is not None else task.secondary_task
-    filter_text = {
-        '{0}__{1}'.format(field_name, 'exact'): field_value,
-        '{0}__{1}'.format('ordr', 'gt'): task.ordr,
-    }
-    Task.objects.filter(**filter_text).update(ordr=F('ordr') - 1)
-    # return OK
-    return Response(status=status.HTTP_200_OK)
-
-
 @api_view(['POST'])
 @transaction.atomic
 def insert_task(request):
+    logger.debug('Inserting (POST) a new task to the execution flow request.data={}'.format(request.data))
     return insert_or_move_task(request, None)
 
 
 @api_view(['PUT'])
 @transaction.atomic
 def move_task(request, pk):
+    logger.debug('Moving (PUT) a task in the execution flow pk={}, request.data={}'.format(pk, request.data))
     return insert_or_move_task(request, pk)
 
 
 def insert_or_move_task(request, pk):
-    logger.debug('insert_or_move_task / PUT is called - pk={}, request.data={}'.format(pk, request.data))
     # 1. get the tasks
     if request.data['operation'] == 'MOVE':
         task_source = get_object_or_404(Task, pk=pk)
@@ -302,22 +263,33 @@ def insert_or_move_task(request, pk):
         # if the subsequent tasks have to be added to the TRUE or FALSE branch of the new IF-ELSE task then
         #    set the primary / secondary task values of these tasks to the new IF_ELSE task
         if request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']:
-            field_name = 'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
-            field_value = task_destination.execution_flow if task_destination.execution_flow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
+            ordr = task_destination.ordr
+            if request.data['where'] == 'AFTER':
+                field_name = 'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
+                field_value = task_destination.execution_flow if task_destination.execution_flow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
+                ordr += 1
+            else:
+                field_name = 'primary_task' if request.data['where'] == 'ADD_TO_TRUE' else 'secondary_task'
+                field_value = task_destination
             kwargs = {
                 '{0}__{1}'.format(field_name, 'exact'): field_value,
-                '{0}__{1}'.format('ordr', 'gt'): task_destination.ordr,
+                '{0}__{1}'.format('ordr', 'gte'): ordr,
             }
             args = [ ~Q(id__exact=task_source.id) ]
             subsequent_task_set = Task.objects.filter(*args, **kwargs)
-            new_ordr = 1
+            if request.data['where'] == 'AFTER':
+                new_ordr = task_destination.ordr + 1
+            else:
+                new_ordr = 2
+            primary_task = task_source if request.data['if_else_type'] == 'ADD_TO_TRUE' else None
+            secondary_task = task_source if request.data['if_else_type'] == 'ADD_TO_FALSE' else None
             for subsequent_task in subsequent_task_set:
                 subsequent_task.execution_flow = None
-                subsequent_task.primary_task = task_source if request.data['if_else_type'] == 'ADD_TO_TRUE' else None
-                subsequent_task.secondary_task = task_source if request.data['if_else_type'] == 'ADD_TO_FALSE' else None
+                subsequent_task.primary_task = primary_task
+                subsequent_task.secondary_task = secondary_task
                 subsequent_task.ordr = new_ordr
-                new_ordr += 1
                 subsequent_task.save()
+                new_ordr += 1
         # adding 2 empty tasks to the TRUE and FALSE branches
         elif request.data['if_else_type'] == 'WITH_TRUE_AND_FALSE':
             empty_task_true = Task(name=uuid.uuid4(), internal_task='EXTERNAL', host=uuid.uuid4(), command=uuid.uuid4(), primary_task = task_source)
@@ -325,3 +297,43 @@ def insert_or_move_task(request, pk):
             empty_task_false = Task(name=uuid.uuid4(), internal_task='EXTERNAL', host=uuid.uuid4(), command=uuid.uuid4(), secondary_task=task_source)
             empty_task_false.save()
     return Response(status=status.HTTP_200_OK)
+
+
+
+def validate_execution_flow(request, pk):
+    logger.debug('validate_execution_flow is called - pk={}'.format(pk))
+    # the rules of validation
+    #    1. in front of every IF-ELSE an EXTERNAL command must exist
+    error = validate_one_floor(pk, ParentType.execution_flow)
+    # if error was found then add it to the messages
+    valid = True
+    if error is not None:
+        valid = False
+    # alter the valid field of the execution flow
+    obj = ExecutionFlow.objects.get(pk=pk)
+    obj.valid = valid
+    obj.save()
+    return error
+
+def validate_one_floor(parent_id, parent_type):
+    ifelse_list = []
+    # get the tasks for this branch only
+    tasks_for_one_floor = FlowBuilder.get_tasks_on_one_floor(parent_id, parent_type)
+    for task_for_one_floor in tasks_for_one_floor:
+        # check the 1st rule (if more rules have to be added then consider using Rule classes or similar !!!!)
+        if task_for_one_floor.internal_task == 'IF_ELSE':
+            ifelse_list.append(task_for_one_floor.id)
+            # minus 1 is needed as the ordr starts from 1 but the index from 0
+            ordr = task_for_one_floor.ordr-1
+            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an EXTERNAL one then ERROR!
+            if (ordr == 0) or tasks_for_one_floor[ordr-1].internal_task != 'EXTERNAL':
+                return 'The task ({}) is an IF-ELSE but it is not preceded by an EXTERNAL command!'.format(task_for_one_floor.name)
+    # if the specific task is an IF-ELSE then put it in a list and jump into them here, at the end -> to make it recursive
+    for id in ifelse_list:
+        error = validate_one_floor(id, ParentType.primary_task)
+        if error is not None:
+            return error
+        error = validate_one_floor(id, ParentType.secondary_task)
+        if error is not None:
+            return error
+    return None

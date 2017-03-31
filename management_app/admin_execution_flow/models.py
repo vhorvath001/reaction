@@ -14,7 +14,7 @@ class ExecutionFlow(ParentModel):
 	multiple_events_timefr = models.IntegerField(blank = True, null = True)
 	confirmation_needed = models.BooleanField(default=False)
 	execution_time = models.IntegerField(blank = True, null = True)
-	validated = models.BooleanField(default=False)
+	valid = models.BooleanField(default=False)
 	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'

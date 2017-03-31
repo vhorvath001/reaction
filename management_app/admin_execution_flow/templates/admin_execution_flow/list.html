@@ -7,6 +7,49 @@
     {% load staticfiles %}
     {% load custom_tags %}
 
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        .hide {
+            display: none;
+        }
+    </style>
+
+	<script>
+        $(document).ready(function () {
+            // ---------------------- jQuery for configuring the new exec flow dialog ----------------------
+            $("#d_copy_execution_flow").dialog({
+                autoOpen: false,
+                height: 200,
+                width: 800,
+                modal: true,
+                buttons: {
+                    "Start the copy": saveExecutionFlow,
+                    Cancel: function() {
+                        $("#d_copy_execution_flow").dialog("close");
+                    }
+                }
+            });
+        });
+
+        function copyExecutionFlow(name, id) {
+            // opening the dialog
+            $( "#d_copy_execution_flow" ).data("id",id).dialog( "open" );
+            $( "#d_copy_execution_flow" ).removeClass("hide");
+            // creating the name of the execution flow
+            $("#i_name").val(name);
+        }
+
+        function saveExecutionFlow() {
+            var id = $("#d_copy_execution_flow").data('id')
+            alert('saveExecutionFlow - ' + id);
+
+        }
+    </script>
+
 
     <!-------------------------------------- MAIN CONTENT -------------------------------------------->
     <div class="container">
@@ -31,7 +74,7 @@
                     Hosts
                 </th>
 
-                <th colspan="2"/>
+                <th colspan="3"/>
             </tr>
             <tr>
                 <form method="get" action="{% url 'admin_execution_flow_list' %}">
@@ -48,7 +91,7 @@
                 <td>
                     <input type="text" value="{{filter_hosts}}" name="filter_hosts" style="width: 100%;"/>
                 </td>
-                <td colspan="2" style="width: 110px;">
+                <td colspan="3" style="width: 110px;">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
                 </td>
                 </form>
@@ -63,6 +106,7 @@
                 <td>{{ hosts|hash:execution_flow.id|join:", " }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">Edit</a></td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a> </td>
+                <td style="width: 60px;"> <a href="#" title="Clone the execution flow" onclick="copyExecutionFlow('{{execution_flow.name}}', {{execution_flow.id}})"><span class="glyphicon glyphicon-copy"></span></a> </td>
             </tr>
         {% endfor %}
             <tr>
@@ -93,6 +137,22 @@
             </tr>
         </table>
 
+    </div>
+
+    <form>
+        
+    </form>
+
+    <!-------------------------------------------- the div element for displaying the dialog to specify the name of the new execution flow -------------------------------------------->
+    <div id="d_copy_execution_flow" title="Specify the name of the new execution flow" class="hide">
+        <div class="form-horizontal">
+            <div class="form-group" id="tr_name">
+                <label class="control-label col-md-2">Name:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_name" class="form-control" maxlength="40">
+                </div>
+            </div>
+        </div>
     </div>
 
 {% endblock %}

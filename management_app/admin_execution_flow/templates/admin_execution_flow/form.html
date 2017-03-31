@@ -413,24 +413,24 @@
     <div class="container">
         <h2>Building the execution flow</h2>
         {% if form_operation == 'update' %}
-        <form method="post" action="{% url 'admin_execution_flow_validate' pk=object.id %}">
             {% csrf_token %}
-            {% if executionflow.validated %}
-                <label>The execution flow is already validated.</label>
+            {% if object.valid %}
+                <label>The execution flow is valid.</label>
             {% else %}
-                <label style="color:brown;">The execution flow is NOT YET validated! It cannot be used to add to an error detector.</label>
-                <input type="submit" name="operation" value="Validate it!" class="btn btn-info">
-                {% if messages %}
-                    <br><label style="color:red;">There is an error in the flow!</label>
-                    <ul class="messages">
-                    {% for message in messages %}
-                        <li{% if message.tags %} class="{{ message.tags }}"{% endif %} style="color:red;">{{ message }}</li>
-                    {% endfor %}
+                <label style="color:brown;">The execution flow is INVALID! It cannot be used to add to an error detector.</label>
+                {% if validation_error %}
+                    <br><label style="color:red;padding-left: 30px;">{{validation_error}}</label>
+                {% endif %}
+                {% if deactivated_error_detectors %}
+                    <br><label style="color:red;">Warning!! As the execution flow is invalid the following error detectors got deactivated:</label>
+                    <ul>
+                        {% for deactivated_error_detector in deactivated_error_detectors %}
+                        <li style="color:red;"> <a href="{% url 'admin_errordetector_update' pk=deactivated_error_detector.id %}">{{deactivated_error_detector.name}}</a></li>
+                        {% endfor %}
                     </ul>
                 {% endif %}
 <!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
             {% endif %}
-        </form>
         {% endif %}
     </div>
     <div class="container-fluid">
