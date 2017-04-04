@@ -10,6 +10,9 @@ from cron_descriptor import ExpressionDescriptor, CasingTypeEnum, Exception
 from django.db import transaction
 from scheduler.service_clients import *
 from django.shortcuts import get_object_or_404, redirect
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
 
 
 logger = logging.getLogger('root')
@@ -39,8 +42,13 @@ class SchedulerUpdateCreateView:
     def get_context_data(self, **kwargs):
         # setting the parent combo box
         context = super(SchedulerUpdateCreateView, self).get_context_data(**kwargs)
-        context['form'].fields['execution_flow'].queryset = ExecutionFlow.objects.all().order_by('name')
+        # setting the execution flow id and name to the dropdown
+        choices = []
+        for ef in ExecutionFlow.objects.filter(valid=True).order_by('name'):
+            choices.append((ef.id, ef.name))
+            context['form'].fields['execution_flow'].choices = choices
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SchedulerUpdate' else 'create'
+        # setting the description of the cron expression
         if context['form_operation'] == 'update':
             descripter = ExpressionDescriptor(context['scheduledexecutionflow'].cron_expression, throw_exception_on_parse_error = True, casing_type = CasingTypeEnum.Sentence, use_24hour_time_format = True)
             try:
@@ -78,3 +86,11 @@ def stop_scheduling(request, pk):
     # call the REST of reaction engine
     call_stop_scheduling(pk)
     return redirect('scheduler_list')
+
+
+@api_view(['GET'])
+def get_next_run(request, cron):
+    logger.debug('Getting the next run date of a cron expression - request={}; cron={}'.format(request, cron))
+    # call the REST of reaction engine
+    next_run = call_get_next_run(cron)
+    return Response(next_run, status=status.HTTP_200_OK)

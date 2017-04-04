@@ -35,8 +35,8 @@
             // ---------------------- jQuery for configuring the system tree dialog ----------------------
             $("#tree_dialog").dialog({
                 autoOpen: false,
-                height: 500,
-                width: 700,
+                height: 650,
+                width: 950,
                 modal: false,
                 buttons: {
                     Cancel: function() {
@@ -93,7 +93,7 @@
             var treeHtml = "<ul>";
             systems.forEach(function(system) {
                 var liClass = system.children.length > 0 ? "" : "active";
-                treeHtml += "<li class='" + liClass  + "' style='padding-top: 5px;'><a title='" + getTooltip(system) + "' class='tree_node_" + system.type.toLowerCase()+ "' style='padding-top: 5px;'>" + system.name + " [" + system.type + "]</a>";
+                treeHtml += "<li class='" + liClass  + "' style='padding-top: 5px; white-space: nowrap;'><a title='" + getTooltip(system) + "' class='tree_node_" + system.type.toLowerCase()+ "' style='padding-top: 5px;'>" + system.name + " [" + system.type + "]</a>";
                 var url = '{% url 'admin_system_list' parent_id="972563956385638462754839" %}';
                 url = url.replace('972563956385638462754839', system.id);
                 if (system.type != 'LOG_FILE') {
@@ -162,7 +162,7 @@
         <p>The system level can be changed with the 'Path' below. Clicking on the 'Tree' button the whole system tree can be seen.</p>
 
         <div class="path_at_system">
-            Path: <a href="{% url 'admin_system_list' %}">*</a> <b>/</b>
+            Path: <a href="{% url 'admin_system_list' %}"><span class="glyphicon glyphicon-home"></span></a> <b>/</b>
             {% for station in path %}
                 <a href="{% url 'admin_system_list' parent_id=station.id %}">{{ station.name }}</a>
                  <b>/</b>

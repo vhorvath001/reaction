@@ -1,11 +1,11 @@
 package org.reaction.common.domain;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
+import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.exception.ReactionRuntimeException;
 
@@ -33,7 +33,7 @@ public class EventLife {
 
 	public List<EventLifeHistory> convertHistory() {
 		ObjectMapper mapper = new ObjectMapper();
-		mapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ"));
+		mapper.setDateFormat(Constants.getDateFormat());
 		try {
 			List<EventLifeHistory> historyList = 
 					history == null ? 
@@ -55,7 +55,7 @@ public class EventLife {
 											  .eventStatus(this.eventStatus).build());
 		// serialize it and put it back to history property		
 		ObjectMapper mapper = new ObjectMapper();
-		mapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ"));
+		mapper.setDateFormat(Constants.getDateFormat());
 		try {
 			this.history = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(history);
 		} catch (IOException e) {

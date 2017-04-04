@@ -13,8 +13,10 @@ import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.scheduling.Scheduler;
@@ -39,6 +41,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	private ScheduledEventService scheduledEventService;
 	@Autowired
 	private Scheduler scheduler;
+	@Autowired
+	private ExecutionFlowService executionFlowService;
 
 	
 	// Before starting the execution flow the following checks have to be performed:
@@ -64,6 +68,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				SuperCommand command = taskService.getTopByExecutionFlowEntityOrderByOrderAsc( executionFlow );
 				LOGGER.debug("The following Command has been found with getTopByExecutionFlowEntityOrderByOrderAsc: \n{}", command);
 				if (command != null) {
+					doFinalCheck(savedEvent);
 					// and storing an eventLifeEntity
 					EventLife eventLife = EventLife.builder()
 												   .date(now)
@@ -130,13 +135,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	}
 
 
-	private boolean isConfirmationNeeded(Event event) {
-		Boolean confirmationNeeded = event.getExecutionFlow() != null ? event.getExecutionFlow().getConfirmationNeeded() : event.getErrorDetector().getExecutionFlow().getConfirmationNeeded();
-		return confirmationNeeded == null ? false : confirmationNeeded;
-	}
-
-
 	@Override
+	@Transactional
 	public void restartEventLife(EventLife eventLife) throws ReactionExecutionFlowException {
 		// set & save the event 
 		Event event = eventLife.getEvent();
@@ -164,5 +164,20 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		eventLife.getTask().execute( savedNewEventLife );
 	}
 
+
+	private boolean isConfirmationNeeded(Event event) {
+		Boolean confirmationNeeded = event.getExecutionFlow() != null ? event.getExecutionFlow().getConfirmationNeeded() : event.getErrorDetector().getExecutionFlow().getConfirmationNeeded();
+		return confirmationNeeded == null ? false : confirmationNeeded;
+	}
+
+
+	// do final check before the start
+	//  1. check if the execution flow is still valid (it was scheduled but meanwhile somebody broke the flow)
+	private void doFinalCheck(Event event) throws ReactionExecutionFlowException {
+		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(event.getExecutionFlow().getId());
+		if (executionFlow.getValid() != null && !executionFlow.getValid()) {
+			throw new ReactionRuntimeException("The execution flow (" + executionFlow.getName() + ") is not valid, it cannot be started!");
+		}
+	}
 
 }

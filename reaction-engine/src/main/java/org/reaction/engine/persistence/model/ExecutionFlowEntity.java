@@ -51,5 +51,7 @@ public class ExecutionFlowEntity {
 	@Column(name = "EXECUTION_TIME")
 	private Integer executionTime;
 
+	@Column(name = "VALID")
+	private Boolean valid;
 	
 }

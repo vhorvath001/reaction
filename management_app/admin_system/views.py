@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from .forms import SystemForm
 import logging
 from common.view_utils import FilteredListView
+import json
 
 
 # Create your views here.
@@ -92,7 +93,13 @@ class SystemUpdateCreateView:
 
 
 class SystemUpdate(SystemUpdateCreateView, UpdateView):
-    pass
+    def form_valid(self, form):
+        maintenance_window = {"Mon" : form.data.get('maint_w_monday')}
+        form.maintenance_window = json.dumps(maintenance_window)
+        self.object = form.save()
+        # do something with self.object
+        # remember the import: from django.http import HttpResponseRedirect
+        return HttpResponseRedirect(self.get_success_url())
 
 
 class SystemCreate(SystemUpdateCreateView, CreateView):
@@ -101,6 +108,12 @@ class SystemCreate(SystemUpdateCreateView, CreateView):
         if 'parent_id' in self.kwargs:
             initial['parent'] = Systm.objects.get(id = self.kwargs['parent_id'])
         return initial
+
+    def form_valid(self, form):
+        self.object = form.save()
+        # do something with self.object
+        # remember the import: from django.http import HttpResponseRedirect
+        return HttpResponseRedirect(self.get_success_url())
 
 
 def delete_system(request, pk):

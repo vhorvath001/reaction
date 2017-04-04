@@ -36,7 +36,12 @@ class ErrorDetectorUpdateCreateView:
     def get_context_data(self, **kwargs):
         # setting the parent combo box
         context = super(ErrorDetectorUpdateCreateView, self).get_context_data(**kwargs)
-        context['form'].fields['execution_flow'].queryset = ExecutionFlow.objects.all().order_by('name')
+        # setting the execution flow id and name to the dropdown
+        choices = []
+        for ef in ExecutionFlow.objects.filter(valid=True).order_by('name'):
+            choices.append((ef.id, ef.name))
+            context['form'].fields['execution_flow'].choices = choices
+        # setting the systms to the dropdown
         context['form'].fields['systm'].queryset = Systm.objects.all().order_by('parent', 'name')
         context['form_operation'] = 'update' if self.__class__.__name__ == 'ErrorDetectorUpdate' else 'create'
         return context

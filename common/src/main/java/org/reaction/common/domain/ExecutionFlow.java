@@ -15,5 +15,6 @@ public class ExecutionFlow {
 	private Integer multipleEventsTimeframe;
 	private Boolean confirmationNeeded;
 	private Integer executionTime;
+	private Boolean valid;
 	
 }

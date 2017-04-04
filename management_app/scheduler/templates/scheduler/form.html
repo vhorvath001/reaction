@@ -30,7 +30,34 @@
                     ui.tooltip.css("max-width", "900px");
                 }
             });
+
+            refreshNextRun();
         });
+
+        $("#id_cron_expression").blur(function() {
+            refreshNextRun();
+        });
+
+        function refreshNextRun() {
+            var url = '{% url "scheduler_get_next_run" cron="f7256g3tks5b856384th62sh75j8s3h" %}';
+            var cron = $("#id_cron_expression").val();
+            if (cron){
+                $.ajax({
+                    type: 'GET',
+                    url: url = url.replace('f7256g3tks5b856384th62sh75j8s3h', cron),
+                    accepts: {
+                        text: "application/json"
+                    },
+                    success: function (_date, text) {
+                        $("#l_next_run").text(_date);
+                    },
+                    error: function (request, status, error) {
+                        $("#l_next_run").text("Warning! The server cannot be called! " + error);
+                    }
+                });
+            }
+        }
+
     </script>
 
     <div class="container">
@@ -72,7 +99,7 @@
             </div>
             <div class="form-group">
                 <label>The next possible run of the flow:</label>
-                <h1>Well, if nobody will answer to http://stackoverflow.com/questions/42946533/get-the-next-running-date-of-a-cron-expression-with-6-fields then make a REST call to reaction engine and get it from there</h1>
+                <label id="l_next_run" style="font-weight: normal; font-style: italic;"></label>
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>

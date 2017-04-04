@@ -22,6 +22,7 @@ import uuid
 from .forms import WorfklowForm
 from common.view_utils import FilteredListView
 from django.contrib import messages
+from django.views.decorators.http import require_http_methods
 
 
 logger = logging.getLogger('root')
@@ -121,6 +122,23 @@ def deactivate_error_detectors(execution_flow):
     # deactivate the error detectors
     ErrorDetector.objects.filter(execution_flow=execution_flow, activated=True).update(activated=False)
     return error_detectors
+
+
+@transaction.atomic
+@require_http_methods(['POST'])
+def copy_execution_flow(request):
+    orig_id = request.POST['orig_id']
+    new_name = request.POST['new_name']
+    logger.debug('copy_execution_flow (POST) is called - original execution flow id = {}, new name={}'.format(orig_id, new_name))
+    # getting the original execution flow
+    new_execution_flow = get_object_or_404(ExecutionFlow, pk=orig_id)
+    # create the new execution flow
+    new_execution_flow.pk = None
+    new_execution_flow.name = new_name
+    new_execution_flow.save()
+    # copy the tasks of the original execution flow
+    copy_tasks(orig_id, new_execution_flow, ParentType.execution_flow)
+    return HttpResponseRedirect(reverse_lazy('admin_execution_flow_list'))
     
 
 # -------------------------------------------------- for REST --------------------------------------------------
@@ -171,17 +189,6 @@ def get_tasks_of_execution_flow(request, pk):
     return Response(tasks, status=status.HTTP_200_OK)
 
 
-def _get_tasks_of_execution_flow(task):
-    tasks = [task]
-    if task['internal_task'] == 'IF_ELSE':
-        # looping through the IF and ELSE branches
-        tasks_entities = Task.objects.filter(Q(primary_task=task['id']) | Q(secondary_task=task['id'])).order_by('ordr')
-        serializer = TaskSerializer(tasks_entities, many=True)
-        for task in serializer.data:
-            tasks.extend(_get_tasks_of_execution_flow(task))
-    return tasks
-
-
 @api_view(['POST'])
 @transaction.atomic
 def insert_task(request):
@@ -194,6 +201,9 @@ def insert_task(request):
 def move_task(request, pk):
     logger.debug('Moving (PUT) a task in the execution flow pk={}, request.data={}'.format(pk, request.data))
     return insert_or_move_task(request, pk)
+
+
+# -------------------------------------------------- utility functions --------------------------------------------------
 
 
 def insert_or_move_task(request, pk):
@@ -299,7 +309,6 @@ def insert_or_move_task(request, pk):
     return Response(status=status.HTTP_200_OK)
 
 
-
 def validate_execution_flow(request, pk):
     logger.debug('validate_execution_flow is called - pk={}'.format(pk))
     # the rules of validation
@@ -337,3 +346,36 @@ def validate_one_floor(parent_id, parent_type):
         if error is not None:
             return error
     return None
+
+
+def _get_tasks_of_execution_flow(task):
+    tasks = [task]
+    if task['internal_task'] == 'IF_ELSE':
+        # looping through the IF and ELSE branches
+        tasks_entities = Task.objects.filter(Q(primary_task=task['id']) | Q(secondary_task=task['id'])).order_by('ordr')
+        serializer = TaskSerializer(tasks_entities, many=True)
+        for task in serializer.data:
+            tasks.extend(_get_tasks_of_execution_flow(task))
+    return tasks
+
+
+def copy_tasks(parent_id, new_parent_obj, parent_type):
+    ifelse_list = []
+    # get the tasks for this branch only
+    tasks_for_one_floor = FlowBuilder.get_tasks_on_one_floor(parent_id, parent_type)
+    for task_for_one_floor in tasks_for_one_floor:
+        orig_id = task_for_one_floor.pk
+        # save the new task
+        task_for_one_floor.pk = None
+        task_for_one_floor.execution_flow = new_parent_obj if parent_type == ParentType.execution_flow else None
+        task_for_one_floor.primary_task = new_parent_obj if parent_type == ParentType.primary_task else None
+        task_for_one_floor.secondary_task = new_parent_obj if parent_type == ParentType.secondary_task else None
+        task_for_one_floor.save()
+        # at IF-ELSE recursion is needed
+        if task_for_one_floor.internal_task == 'IF_ELSE':
+            ifelse_list.append({"parent_id":orig_id,
+                                "new_parent_obj": task_for_one_floor})
+    # recursive call
+    for rec in ifelse_list:
+        copy_tasks(rec['parent_id'], rec['new_parent_obj'], ParentType.primary_task)
+        copy_tasks(rec['parent_id'], rec['new_parent_obj'], ParentType.secondary_task)

@@ -415,19 +415,25 @@
         {% if form_operation == 'update' %}
             {% csrf_token %}
             {% if object.valid %}
-                <label>The execution flow is valid.</label>
+                <div class="alert alert-success" role="alert">
+                    <label>The execution flow is valid.</label>
+                </div>
             {% else %}
                 <label style="color:brown;">The execution flow is INVALID! It cannot be used to add to an error detector.</label>
                 {% if validation_error %}
-                    <br><label style="color:red;padding-left: 30px;">{{validation_error}}</label>
+                    <div class="alert alert-danger" role="alert">
+                        <label style="color:red">{{validation_error}}</label>
+                    </div>
                 {% endif %}
                 {% if deactivated_error_detectors %}
-                    <br><label style="color:red;">Warning!! As the execution flow is invalid the following error detectors got deactivated:</label>
-                    <ul>
-                        {% for deactivated_error_detector in deactivated_error_detectors %}
-                        <li style="color:red;"> <a href="{% url 'admin_errordetector_update' pk=deactivated_error_detector.id %}">{{deactivated_error_detector.name}}</a></li>
-                        {% endfor %}
-                    </ul>
+                    <div class="alert alert-warning" role="alert">
+                        <label>Warning!! As the execution flow is invalid the following error detectors got deactivated:</label>
+                        <ul>
+                            {% for deactivated_error_detector in deactivated_error_detectors %}
+                            <li> <a class="alert-link" href="{% url 'admin_errordetector_update' pk=deactivated_error_detector.id %}">{{deactivated_error_detector.name}}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
                 {% endif %}
 <!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
             {% endif %}
@@ -531,8 +537,8 @@
                     </select>
                     <select id="s_insert_where" class="form-control-static">
                         <option value="AFTER">after</option>
-                        <option value="TO_TRUE">to TRUE branch of</option>
-                        <option value="TO_FALSE">to FALSE branch of</option>
+                        <option value="TO_TRUE">to the beginnging of the TRUE branch of</option>
+                        <option value="TO_FALSE">to the beginnging of the FALSE branch of</option>
                     </select> the following task
                     <select id="s_insert_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;

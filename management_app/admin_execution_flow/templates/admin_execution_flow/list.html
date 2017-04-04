@@ -40,13 +40,14 @@
             $( "#d_copy_execution_flow" ).data("id",id).dialog( "open" );
             $( "#d_copy_execution_flow" ).removeClass("hide");
             // creating the name of the execution flow
-            $("#i_name").val(name);
+            $("#i_name").val(name + " - copy");
         }
 
         function saveExecutionFlow() {
-            var id = $("#d_copy_execution_flow").data('id')
-            alert('saveExecutionFlow - ' + id);
-
+            // setting the hidden parameter of form
+            $("#orig_id").val($("#d_copy_execution_flow").data('id'));
+            // submitting the form
+            $("#f_copy_exec_flow").submit();
         }
     </script>
 
@@ -106,7 +107,7 @@
                 <td>{{ hosts|hash:execution_flow.id|join:", " }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">Edit</a></td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a> </td>
-                <td style="width: 60px;"> <a href="#" title="Clone the execution flow" onclick="copyExecutionFlow('{{execution_flow.name}}', {{execution_flow.id}})"><span class="glyphicon glyphicon-copy"></span></a> </td>
+                <td style="width: 60px;"> <a href="#" title="Copy the execution flow" onclick="copyExecutionFlow('{{execution_flow.name}}', {{execution_flow.id}})"><span class="glyphicon glyphicon-plus"></span></a> </td>
             </tr>
         {% endfor %}
             <tr>
@@ -131,7 +132,7 @@
             </tr>
             {# .... **the Create,... buttons** .... #}
             <tr>
-                <td colspan="5">
+                <td colspan="7">
                     <a href="{% url 'admin_execution_flow_create'%}" class="btn btn-primary">Create</a>
                 </td>
             </tr>
@@ -140,17 +141,21 @@
     </div>
 
     <form>
-        
+
     </form>
 
     <!-------------------------------------------- the div element for displaying the dialog to specify the name of the new execution flow -------------------------------------------->
     <div id="d_copy_execution_flow" title="Specify the name of the new execution flow" class="hide">
         <div class="form-horizontal">
             <div class="form-group" id="tr_name">
-                <label class="control-label col-md-2">Name:</label>
-                <div class="col-md-10">
-                    <input type="text" id="i_name" class="form-control" maxlength="40">
-                </div>
+                <form method="post" action="{% url 'admin_execution_flow_copy' %}" id="f_copy_exec_flow">
+                    {% csrf_token %}
+                    <input type="hidden" id="orig_id" name="orig_id" value="" />
+                    <label class="control-label col-md-2">Name:</label>
+                    <div class="col-md-10">
+                        <input type="text" id="i_name" name="new_name" class="form-control" maxlength="40">
+                    </div>
+                </form>
             </div>
         </div>
     </div>

@@ -21,6 +21,7 @@ import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.service.ExecutionFlowMachineService;
+import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,9 +53,12 @@ public class ExecutionFlowManagerController extends ParentController {
 	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	@Autowired
 	private ExecutionFlowService executionFlowService;
+	@Autowired
+	private ErrorHandler errorHandler;
 	
 	
 	@RequestMapping(value = "/start/manual", method = RequestMethod.POST, consumes = "application/json")
+	// the request can arrive from the Executor: start it right now or schedule it once
 	public @ResponseBody String startExecutionFlowManually(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
 		LOGGER.info("A request arrived to start the following executionFlow manually. request={}", request);
 		
@@ -81,8 +85,13 @@ public class ExecutionFlowManagerController extends ParentController {
 							   .reason(reason).build();
 			LOGGER.debug("I built the following Event: \n{}", event);
 			
-			// start the executionFlow
-			executionFlowMachineService.startIt(event);
+			try {
+				// start the executionFlow
+				executionFlowMachineService.startIt(event);
+			} catch(Throwable t) {
+				LOGGER.error("Error happened when processing the event!", t);
+				errorHandler.handleError(event, t);
+			}
 		}
 		// scheduling the execution flow
 		else {
@@ -119,6 +128,7 @@ public class ExecutionFlowManagerController extends ParentController {
 	
 	
 	@RequestMapping(value = "/start/scheduled", method = RequestMethod.POST, consumes = "application/json")
+	// the request can arrive from the Scheduler: regular scheduling
 	public void scheduleExecutionFlow(@RequestBody Map<String,String> request) {
 		LOGGER.info("A request arrived to schedule an executionFlow. request={}", request);
 		
@@ -166,6 +176,7 @@ public class ExecutionFlowManagerController extends ParentController {
 	
 
 	@RequestMapping(value = "/stop/scheduled", method = RequestMethod.POST, consumes = "application/json")
+	// the request can arrive from the Scheduler
 	public void stopSchedulingExecutionFlow(@RequestBody Map<String,String> request) {
 		LOGGER.info("A request arrived to stop the scheduling of an executionFlow. request={}", request);
 		

@@ -14,7 +14,7 @@ logger = logging.getLogger('root')
 def index(request):
     logger.debug('Starting or viewing the flow / {} is called'.format(request.method))
     # building the execution flow list
-    execution_flows = ExecutionFlow.objects.all().order_by('name')
+    execution_flows = ExecutionFlow.objects.filter(valid=True).order_by('name')
     context = { 'execution_flows': execution_flows }
     if request.method == 'POST':
         # the execution flow drop down was changed or clicking on the 'Do it!'

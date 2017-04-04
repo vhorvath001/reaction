@@ -93,8 +93,48 @@
             </div>
             <div class="form-group">
                 <label for="{{ form.maintenance_window.id_for_label }}">Maintenance window:</label>
-                {{ form.maintenance_window }}
-                {{ form.maintenance_window.errors }}
+            </div>
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon">Monday</span>
+                    <input id="i_maint_w_monday" type="text" class="form-control" name="maint_w_monday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon">Tuesday</span>
+                    <input id="i_maint_w_tuesday" type="text" class="form-control" name="maint_w_tuesday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon">Wednesday</span>
+                    <input id="i_maint_w_wednesday" type="text" class="form-control" name="maint_w_wednesday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon">Thursday</span>
+                    <input id="i_maint_w_thursday" type="text" class="form-control" name="maint_w_thursday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon">Friday</span>
+                    <input id="i_maint_w_friday" type="text" class="form-control" name="maint_w_friday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon">Saturday</span>
+                    <input id="i_maint_w_saturday" type="text" class="form-control" name="maint_w_saturday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon">Sunday</span>
+                    <input id="i_maint_w_sunday" type="text" class="form-control" name="maint_w_sunday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                </div>
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>

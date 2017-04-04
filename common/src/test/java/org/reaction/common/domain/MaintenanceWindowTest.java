@@ -125,6 +125,64 @@ public class MaintenanceWindowTest {
 	}
 
 	
+	// I will pass Sunday 01:11 that is in the maintenance window (-> \"Sat\": [\"20:00-01:12\"]) and minute is set in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_successful_inTheMaintenanceWindow_overflow_minInWindow() {
+		String json =
+				"{ \"Sun\": [\"14:00-04:00\"]," +
+				"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
+				"  \"Tue\": [\"23:00-04:00\"]," +
+				"  \"Wed\": [\"23:00-04:00\"]," +
+				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
+				"  \"Fri\": [\"23:00-04:00\"]," +
+				"  \"Sat\": [\"20:00-01:12\"] }";		
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T01:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(null);
+		
+		// check
+		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+
+	// I will pass Sunday 01:13 that is in the maintenance window (-> \"Sat\": [\"20:00-01:12\"]) and minute is set in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_unsuccessful_inTheMaintenanceWindow_overflow_minInWindow() {
+		String json =
+				"{ \"Sun\": [\"14:00-04:00\"]," +
+				"  \"Mon\": [\"23:00-01:00\", \"01:30-02:00\", \"03:00-06:00\"]," +
+				"  \"Tue\": [\"23:00-04:00\"]," +
+				"  \"Wed\": [\"23:00-04:00\"]," +
+				"  \"Thu\": [\"23:00-01:00\", \"01:30-02:00\"]," +
+				"  \"Fri\": [\"23:00-04:00\"]," +
+				"  \"Sat\": [\"20:00-01:12\"] }";		
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T01:13:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(null);
+		
+		// check
+		assertFalse(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+	
 	// I will pass Monday 23:11 that is in the maintenance window
 	@Test
 	public void testIsInMaintenanceWindow_successful_inTheMaintenanceWindow_overflow2() {
@@ -409,5 +467,32 @@ public class MaintenanceWindowTest {
 		verify(mockedClock, times(1)).getZone();
 		verifyNoMoreInteractions(mockedClock);
 	}
+
+
+	// I will pass Tuesday 00:11  and 51 min execution time that is NOT in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_notInTheMaintenanceWindow_overflow3_withExecTime_minInWindow() {
+		String json =
+				"{ \"Mon\": [\"23:00-01:01\", \"01:30-02:00\", \"03:00-06:00\"]," +
+				"  \"Tue\": [\"23:00-04:00\"]," +
+				"  \"Sat\": [\"20:00-04:00\"] }";		
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(50);
+		
+		// check
+		assertFalse(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+
 }
 
