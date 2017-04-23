@@ -9,10 +9,8 @@ import javax.transaction.Transactional;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.reaction.engine.utils.ErrorHandler;
@@ -26,13 +24,11 @@ public class ScheduledRunnable implements Runnable {
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(ScheduledRunnable.class);
 
-	ScheduledEvent scheduledEvent = null;
+	Event event = null;
 	Date date = null;
 	
 	@Autowired
 	private ExecutionFlowMachineService executionFlowMachineService;
-	@Autowired
-	private ScheduledEventService scheduledEventService;
 	@Autowired
 	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	@Autowired
@@ -46,23 +42,23 @@ public class ScheduledRunnable implements Runnable {
 	@Transactional
 	@Override
 	public void run() {
-		LOGGER.info("Starting the scheduled task! {}", scheduledEvent);
+		LOGGER.info("Starting the scheduled event! {}", event);
 		try {
 			// check if the scheduled execution flow was descheduled then the scheduled event mustn't be started
-			if (scheduledEvent.getEvent().getScheduledExecutionFlow() != null) {
-				ScheduledExecutionFlow currentScheduledExecutionFlow = scheduledExecutionFlowService.getScheduledExecutionFlow(scheduledEvent.getEvent().getScheduledExecutionFlow().getId());
+			if (event.getScheduledExecutionFlow() != null) {
+				ScheduledExecutionFlow currentScheduledExecutionFlow = scheduledExecutionFlowService.getScheduledExecutionFlow(event.getScheduledExecutionFlow().getId());
 				if (!currentScheduledExecutionFlow.getScheduledAlready()) {
-					LOGGER.warn("The scheduled event (id={}) cannot be started as the scheudled execution flow (name={}, id={}) was stopped meanwhile (Already scheduled = false)!", 
-							scheduledEvent.getId(), currentScheduledExecutionFlow.getName(), currentScheduledExecutionFlow.getId() );
+					LOGGER.warn("The scheduled event (id={}) cannot be started as the scheduled execution flow (name={}, id={}) was stopped meanwhile (Already scheduled = false)!", 
+							event.getId(), currentScheduledExecutionFlow.getName(), currentScheduledExecutionFlow.getId() );
 					LOGGER.warn("Also the event won't be rescheduled!");
 					return;
 				}
-				scheduledEvent.getEvent().setScheduledExecutionFlow(currentScheduledExecutionFlow);
+				event.setScheduledExecutionFlow(currentScheduledExecutionFlow);
 			}
 			
 			// using SELECT .. FOR UPDATE to check if this task hasn't been executed yet (important in clustered environment)
-			if (scheduledEventService.isTaskExecuted(scheduledEvent)) {
-				LOGGER.warn("The ScheduledEvent (id={} has been already executed (likely by another node in the cluster)!", scheduledEvent.getId());
+			if (eventService.isScheduledEventExecuted(event)) {
+				LOGGER.warn("The scheduled event (id={} has been already executed (likely by another node in the cluster)!", event.getId());
 				return;
 			}
 			
@@ -71,14 +67,14 @@ public class ScheduledRunnable implements Runnable {
 			//   2. start the current scheduledEvent (event)
 			
 			// updating the isStarted of ScheduledTask to true
-			scheduledEvent.setIsStarted(true);
-			scheduledEventService.save(scheduledEvent);
+			event.setStarted(true);
+			eventService.save(event);
 			
 			// there will be a next event if it comes from the scheduler and not scheduled by the maintenance window
-			if (scheduledEvent.getEvent().getInitiatedBy().equals( EventInitiatorEnum.BY_SCHEDULER )) {
+			if (event.getInitiatedBy().equals( EventInitiatorEnum.BY_SCHEDULER )) {
 				// A new event and scheduledEvent record has to be inserted to the ScheduledTask with the next date
 				//       calculating the future date when the execution flow will run
-				CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(scheduledEvent.getEvent().getScheduledExecutionFlow().getCronExpression());
+				CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(event.getScheduledExecutionFlow().getCronExpression());
 				Calendar next = Calendar.getInstance();
 				next.setTime(cronSequenceGenerator.next(date));
 				//       event
@@ -87,29 +83,26 @@ public class ScheduledRunnable implements Runnable {
 									   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 									   .status(EventStatusEnum.SCHEDULED)
 									   .startDate(next)
-									   .executionFlow(scheduledEvent.getEvent().getExecutionFlow())
-									   .scheduledExecutionFlow(scheduledEvent.getEvent().getScheduledExecutionFlow()).build();
+									   .started(false)
+									   .executionFlow(event.getExecutionFlow())
+									   .scheduledExecutionFlow(event.getScheduledExecutionFlow()).build();
 				Event savedNextEvent = eventService.save(nextEvent);
 				LOGGER.debug("The following Event is saved: \n{}", savedNextEvent);
-				//       scheduledEvent
-				ScheduledEvent nextScheduledEvent = ScheduledEvent.builder().scheduledStartDate(next)
-																			.isStarted(false)
-																			.event(savedNextEvent).build();
-				ScheduledEvent storedNextScheduledEvent = scheduledEventService.save(nextScheduledEvent);
-				LOGGER.debug("The following ScheduledTask is saved (it is scheduled for the next run): \n{}", storedNextScheduledEvent);
 	
 				// schedule the next scheduledEvent only if it has to (ie. it comes from the scheduled and not scheduled by maintenance window)
-				scheduler.schedule(storedNextScheduledEvent);
+				scheduler.schedule(savedNextEvent);
 			}
 		} catch (Throwable t) {
 			LOGGER.error("Error occured when starting the scheduled event!", t);
-			LOGGER.info("{}", scheduledEvent);
-			errorHandler.handleError(scheduledEvent.getEvent(), t);
-			// delete the ScheduledTask otherwise it will be scheduled again
-			scheduledEventService.delete(scheduledEvent);
+			LOGGER.info("{}", event);
+			// set the 'started' to true otherwise it will be scheduled again
+			event.setStarted(true);
+			eventService.save(event);
+			// handle the error
+			errorHandler.handleError(event, t);
 			// altering the scheduled execution flow: not scheduled anymore and set the error message
-			if (scheduledEvent.getEvent().getScheduledExecutionFlow() != null) {
-				ScheduledExecutionFlow scheduledExecutionFlow = scheduledEvent.getEvent().getScheduledExecutionFlow();
+			if (event.getScheduledExecutionFlow() != null) {
+				ScheduledExecutionFlow scheduledExecutionFlow = event.getScheduledExecutionFlow();
 				LOGGER.warn("Due to the error the scheduled execution flow (scheduled execution flow id="+scheduledExecutionFlow.getId()+") will be stopped!");
 				scheduledExecutionFlow.setScheduledAlready(false);
 				scheduledExecutionFlow.setErrorAtLastRun(t.getMessage());
@@ -120,26 +113,24 @@ public class ScheduledRunnable implements Runnable {
 		
 		// start the executionFlow
 		try {
-			executionFlowMachineService.startIt(scheduledEvent.getEvent());
+			executionFlowMachineService.startIt(event);
 		} catch (Throwable t) {
 			LOGGER.error("Error occured when starting the scheduled event!", t);
-			LOGGER.info("{}", scheduledEvent);
-			errorHandler.handleError(scheduledEvent.getEvent(), t);
+			LOGGER.info("{}", event);
+			errorHandler.handleError(event, t);
 		}
-	}
-
-
-	public void setScheduledEvent(ScheduledEvent scheduledEvent) {
-		this.scheduledEvent = scheduledEvent;
 	}
 
 	public void setDate(Date date) {
 		this.date = date;
 	}
 
+	public Event getEvent() {
+		return event;
+	}
 
-	public ScheduledEvent getScheduledEvent() {
-		return scheduledEvent;
+	public void setEvent(Event event) {
+		this.event = event;
 	}
 
 }

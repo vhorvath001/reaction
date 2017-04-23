@@ -19,6 +19,18 @@
         .hide {
             display: none;
         }
+        /* changing bootstrap CSS classes to make it condensed */
+        .form-group {
+            margin-bottom: 1px;
+        }
+        input[type=text]{
+            margin-bottom:1px;
+            margin-top:1px;
+        }
+        .tight-hr {
+            margin-bottom:8px;
+            margin-top:8px;
+        }
     </style>
 
 	<script>
@@ -60,7 +72,7 @@
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
-                height: 650,
+                height: 520,
                 width: 1020,
                 modal: true,
                 buttons: {
@@ -89,8 +101,10 @@
 
             // ---------------------- handling the click events on the execution_flow nodes ----------------------
             // change the mouse to pointer when moving to the label
-            $('[id^=execution_flow_node_] > .label').css('cursor', 'pointer');
-            $('[id=execution_flow_start] > .label').css('cursor', 'pointer');
+            if ("{{object.status}}" != "FROZEN") {
+                $('[id^=execution_flow_node_] > .label').css('cursor', 'pointer');
+                $('[id=execution_flow_start] > .label').css('cursor', 'pointer');
+            }
             $('[id^=execution_flow_] > .label').hover(
                 function() {
                     if (isHoverActive)
@@ -106,7 +120,9 @@
                     case 1:
                         $( event.currentTarget ).css('color', 'red');
                         isHoverActive = false;
-                        open_details_dialog(event.currentTarget.parentElement.id.substr(20));
+                        if ("{{object.status}}" != "FROZEN") {
+                            open_details_dialog(event.currentTarget.parentElement.id.substr(20));
+                        }
                         break;
                 }
             });
@@ -115,14 +131,16 @@
                     case 1:
                         $( event.currentTarget ).css('color', 'red');
                         isHoverActive = false;
-                        // when clicking on the 'Start' node then an EXTERNAL task can be inserted only. In order to do that the following things have to be initialized.
-                        $("#s_insert_new_task_type").val("EXTERNAL");
-                        task = {id:-1};
-                        $("#s_insert_after_task").append('<option value="START_'+getExecutionFlowId()+'">Start [START]</option>');
-                        $("#s_insert_after_task").val('START_'+getExecutionFlowId());
-                        $("#s_insert_if_else_type").val("");
-                        // opening the dialog
-                        insertTask();
+                        if ("{{object.status}}" != "FROZEN") {
+                            // when clicking on the 'Start' node then an EXTERNAL task can be inserted only. In order to do that the following things have to be initialized.
+                            $("#s_insert_new_task_type").val("EXTERNAL");
+                            task = {id:-1};
+                            $("#s_insert_after_task").append('<option value="START_'+getExecutionFlowId()+'">Start [START]</option>');
+                            $("#s_insert_after_task").val('START_'+getExecutionFlowId());
+                            $("#s_insert_if_else_type").val("");
+                            // opening the dialog
+                            insertTask();
+                        }
                         break;
                 }
             });
@@ -150,6 +168,7 @@
 			$.ajax({
 			    type: 'GET',
 				url: url = url.replace('972563956385638462754839', taskId),
+				timeout: 10000,
 				accepts: {
 					text: "application/json"
 				},
@@ -196,6 +215,7 @@
                     $.ajax({
                         type: 'GET',
                         url: url = url.replace('972563956385638462754838', execution_flowId),
+                        timeout: 10000,
                         accepts: {
                             text: "application/json"
                         },
@@ -318,6 +338,7 @@
 			    type: operation,
 				url: reverseUrl.replace('972563956385638462754839', task.id),
 				data: JSON.stringify(data),
+				timeout: 10000,
 				contentType: "application/json; charset=utf-8",
 				accepts: {
 					text: "application/json"
@@ -342,7 +363,9 @@
             $("#loadingDiv").hide();
             // displaying the error
             var errorText = error;
-            if (request.status >= 400 && request.status < 500) {
+            if (request.readyState == 0) {
+                error = error.concat('\nNetwork error occured!');
+            } else if (request.status >= 400 && request.status < 500) {
                 error = error.concat('\n' + request.responseText);
             }
             alert("Warning! " + error);
@@ -358,9 +381,14 @@
 			{{ form.non_field_errors }}
 
             <div class="form-group">
-                <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
-                {{ form.name }}
-                {{ form.name.errors }}
+                {% if object.status != 'FROZEN' %}
+                    <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                {% else %}
+                    <label >Name :</label>
+                    {{ object.name }}
+                {% endif %}
             </div>
             <div class="row">
                 <div class="col-md-5 .col-md-offset-1">
@@ -394,6 +422,7 @@
                     </div>
                 </div>
             </div>
+            {% if object.status != 'FROZEN' %}
             <div class="form-group">
                 <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed :</label>
                 No
@@ -404,9 +433,15 @@
                 Yes
                 {{ form.confirmation_needed.errors }}
             </div>
+            {% else %}
+                <br >
+            {% endif %}
 
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{% url 'admin_execution_flow_list' %}" class="btn btn-primary">Cancel</a>
+            {% if object.status == 'FROZEN' %}
+                <a href="{% url 'admin_execution_flow_unfreeze' pk=object.id %}" class="btn btn-danger pull-right" title="The flow will can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like '<flow name> - version XX' and use this new flow)">Unfreeze it by deleting its history</a>
+            {% endif %}
         </form>
     </div>
 
@@ -414,9 +449,13 @@
         <h2>Building the execution flow</h2>
         {% if form_operation == 'update' %}
             {% csrf_token %}
-            {% if object.valid %}
+            {% if object.status == 'VALID' %}
                 <div class="alert alert-success" role="alert">
                     <label>The execution flow is valid.</label>
+                </div>
+            {% elif object.status == 'FROZEN' %}
+                <div class="alert alert-warning" role="alert">
+                    <label>The execution flow is frozen.</label>
                 </div>
             {% else %}
                 <label style="color:brown;">The execution flow is INVALID! It cannot be used to add to an error detector.</label>
@@ -454,15 +493,15 @@
     <div id="execution_flow_task_details_dialog" title="ExecutionFlow task details" class="hide">
         <div class="form-horizontal">
             <div class="form-group" id="tr_name">
-                <label class="control-label col-md-2">Name:</label>
+                <label class="control-label col-md-2">Name:<span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-10">
                     <input type="text" id="i_name" class="form-control" maxlength="40">
                 </div>
             </div>
             <div class="form-group" id="tr_command">
-                <label class="control-label col-md-2">Command:<span id="icon_question_command" class="glyphicon glyphicon-question-sign" title=""></span> </label>
+                <label class="control-label col-md-2">Command:<span class="glyphicon glyphicon-asterisk"></span><span id="icon_question_command" class="glyphicon glyphicon-question-sign" title=""></span> </label>
                 <div class="col-md-10">
-                    <input type="text" id="i_command" class="form-control">
+                    <input type="text" id="i_command" class="form-control" required="true">
                 </div>
             </div>
             <div class="form-group" id="tr_os_user">
@@ -472,7 +511,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_host">
-                <label class="control-label col-md-2">Host:</label>
+                <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-10">
                     <input type="text" id="i_host" class="form-control">
                 </div>
@@ -497,7 +536,7 @@
                 </div>
             </div>
             <div class="form-group">
-                <hr>
+                <hr class="tight-hr">
             </div>
 
             <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
@@ -506,7 +545,7 @@
                 <input id="b_delete" type="button" value="Do it!" onclick="deleteTask();" class="btn btn-primary" />
             </div>
             <div>
-                <hr>
+                <hr class="tight-hr">
             </div>
             <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
                 <span class="glyphicon glyphicon-import" style="padding-right: 10px;"></span>
@@ -521,7 +560,7 @@
                 <input id="b_move" type="button" value="Do it!" onclick="moveTask();" class="btn btn-primary" />
             </div>
             <div>
-                <hr>
+                <hr class="tight-hr">
             </div>
             <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
                 <span class="glyphicon glyphicon-export" style="padding-right: 10px;"></span>
@@ -555,13 +594,13 @@
         <label>Inserting a new <span id="sp_new_task_display"></span> task</label>
         <div class="form-horizontal">
             <div class="form-group">
-                <label class="control-label col-md-3">Name:</label>
+                <label class="control-label col-md-3">Name:<span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_name" class="form-control" maxlength="40">
                 </div>
             </div>
             <div class="form-group" id="tr_new_command">
-                <label class="control-label col-md-3">Command:<span id="icon_question_new_command" class="glyphicon glyphicon-question-sign" title=""></span></label>
+                <label class="control-label col-md-3">Command:<span class="glyphicon glyphicon-asterisk"></span><span id="icon_question_new_command" class="glyphicon glyphicon-question-sign" title=""></span></label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_command" class="form-control">
                 </div>
@@ -573,7 +612,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_host">
-                <label class="control-label col-md-3">Host:</label>
+                <label class="control-label col-md-3">Host:<span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_host" class="form-control">
                 </div>

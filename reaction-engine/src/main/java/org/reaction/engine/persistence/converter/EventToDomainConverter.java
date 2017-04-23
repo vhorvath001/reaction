@@ -41,6 +41,7 @@ public class EventToDomainConverter<A, B> implements SuperConverter<EventEntity,
 				 	   .firstEventArrived(e.getFirstEventArrived())
 				 	   .multipleEventsCounter(e.getMultipleEventsCounter())
 				 	   .successful(e.getSuccessful())
+				 	   .started(e.getStarted())
 				 	   .reason(e.getReason())
 				 	   .executionFlow(executionFlowToDomainConverter.convert(e.getExecutionFlowEntity()))
 				 	   .scheduledExecutionFlow(scheduledExecutionFlowToDomainConverter.convert(e.getScheduledExecutionFlowEntity()))

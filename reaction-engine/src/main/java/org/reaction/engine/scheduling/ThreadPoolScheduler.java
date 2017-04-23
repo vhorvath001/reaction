@@ -2,7 +2,7 @@ package org.reaction.engine.scheduling;
 
 import java.util.Calendar;
 
-import org.reaction.common.domain.ScheduledEvent;
+import org.reaction.common.domain.Event;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,11 +15,11 @@ public class ThreadPoolScheduler extends SuperScheduler {
 	@Autowired
     private ThreadPoolTaskScheduler threadPoolTaskScheduler;
 	
-	public void schedule(ScheduledEvent scheduledEvent) {
-		LOGGER.info("The following event will be scheduled: {}", scheduledEvent);
+	public void schedule(Event event) {
+		LOGGER.info("The following event will be scheduled: {}", event);
 		ScheduledRunnable task = getTask();
-		task.setScheduledEvent(scheduledEvent);
+		task.setEvent(event);
 		task.setDate(Calendar.getInstance().getTime());
-		threadPoolTaskScheduler.schedule(task, scheduledEvent.getScheduledStartDate().getTime());
+		threadPoolTaskScheduler.schedule(task, event.getStartDate().getTime());
     }
 }

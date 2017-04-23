@@ -14,13 +14,13 @@ class ExecutionFlow(ParentModel):
 	multiple_events_timefr = models.IntegerField(blank = True, null = True)
 	confirmation_needed = models.BooleanField(default=False)
 	execution_time = models.IntegerField(blank = True, null = True)
-	valid = models.BooleanField(default=False)
+	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40)
 	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
 		
 	def __str__(self):
-		return "Name: {}\nConfirmation needed: {}\nExecution Time: {}".format(self.name, self.confirmation_needed, self.execution_time)
+		return "Name: {}\nConfirmation needed: {}\nExecution Time: {}\nStatus: {}".format(self.name, self.confirmation_needed, self.execution_time, self.status)
 
 
 # ################################## Task ##################################

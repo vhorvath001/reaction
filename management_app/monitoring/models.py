@@ -52,13 +52,3 @@ class CommandsToBeExecuted(ParentModel):
 
 	class Meta:
 		db_table = 'COMMANDS_TO_BE_EXECUTED'
-
-
-# ################################## ScheduledEvent ##################################
-class ScheduledEvent(ParentModel):
-	scheduled_start_date = models.DateTimeField(blank = True, null = True)
-	is_started = models.BooleanField(default=False)
-	event = models.ForeignKey(Event, on_delete = models.CASCADE)
-
-	class Meta:
-		db_table = 'SCHEDULED_EVENT'

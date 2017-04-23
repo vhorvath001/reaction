@@ -8,7 +8,6 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .forms import SystemForm
 import logging
-from common.view_utils import FilteredListView
 import json
 
 
@@ -27,7 +26,6 @@ class SystemList(ListView):
 
     # building the filter for the query in get_queryset
     def build_filter(self):
-        filter = {}
         # adding the parent_id part to the filter
         if 'parent_id' in self.kwargs:
             filter = {
@@ -89,17 +87,30 @@ class SystemUpdateCreateView:
         context = super(SystemUpdateCreateView, self).get_context_data(**kwargs)
         context['form'].fields['parent'].queryset = Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP'))
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SystemUpdate' else 'create'
+        self.set_maintenance_window_params(context, self.object.maintenance_window)
         return context
+
+    def set_maintenance_window_params(self, context, maintenance_window_json_text):
+        if maintenance_window_json_text is not None:
+            maintenance_window = json.loads(maintenance_window_json_text)
+            if maintenance_window.get('Mon') is not None:
+                context['maint_w_monday'] = ', '.join(maintenance_window.get('Mon'))
+            if maintenance_window.get('Tue') is not None:
+                context['maint_w_tuesday'] = ', '.join(maintenance_window.get('Tue'))
+            if maintenance_window.get('Wed') is not None:
+                context['maint_w_wednesday'] = ', '.join(maintenance_window.get('Wed'))
+            if maintenance_window.get('Thu') is not None:
+                context['maint_w_thursday'] = ', '.join(maintenance_window.get('Thu'))
+            if maintenance_window.get('Fri') is not None:
+                context['maint_w_friday'] = ', '.join(maintenance_window.get('Fri'))
+            if maintenance_window.get('Sat') is not None:
+                context['maint_w_saturday'] = ', '.join(maintenance_window.get('Sat'))
+            if maintenance_window.get('Sun') is not None:
+                context['maint_w_sunday'] = ', '.join(maintenance_window.get('Sun'))
 
 
 class SystemUpdate(SystemUpdateCreateView, UpdateView):
-    def form_valid(self, form):
-        maintenance_window = {"Mon" : form.data.get('maint_w_monday')}
-        form.maintenance_window = json.dumps(maintenance_window)
-        self.object = form.save()
-        # do something with self.object
-        # remember the import: from django.http import HttpResponseRedirect
-        return HttpResponseRedirect(self.get_success_url())
+    pass
 
 
 class SystemCreate(SystemUpdateCreateView, CreateView):

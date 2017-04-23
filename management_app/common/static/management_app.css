@@ -187,7 +187,8 @@ body > .container {
 .log_header_pattern_textarea {
     width: 100%;
     margin-bottom: 10px;
-    height: 350px;
+    height: 250px;
+    resize: vertical;
 }
 
 .log_header_pattern_this_is tr td {

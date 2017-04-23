@@ -10,6 +10,7 @@ urlpatterns = [
     url(r'^admin/execution_flow/create$',                                   views.ExecutionFlowCreate.as_view(),           name = 'admin_execution_flow_create'),
     url(r'^admin/execution_flow/(?P<pk>[0-9]+)/delete$',                    views.delete_execution_flow,                   name = 'admin_execution_flow_delete'),
     url(r'^admin/execution_flow/copy$',                                     views.copy_execution_flow,                     name = 'admin_execution_flow_copy'),
+    url(r'^admin/execution_flow/(?P<pk>[0-9]+)/unfreeze',                   views.unfreeze_execution_flow,                 name = 'admin_execution_flow_unfreeze'),
 
 	# for REST service
     url(r'^admin/execution_flow/task/(?P<pk>[0-9]+)$',                      views.ExecutionFlowTask.as_view(),             name = 'admin_execution_flow_task'),

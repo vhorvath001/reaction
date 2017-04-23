@@ -6,6 +6,7 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.converter.EventToDomainConverter;
 import org.reaction.engine.persistence.converter.EventToEntityConverter;
 import org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter;
@@ -72,4 +73,24 @@ public class RepositoryEventService implements EventService {
 		return eventToDomainConverter.convert(eventEntity);
 	}
 
+	
+	@Override
+	@Transactional
+	public boolean isScheduledEventExecuted(Event e) {
+		List<EventEntity> scheduledEventEntities = eventEntityRepository.getScheduledEventNotBeingExecuted(e.getId());
+		if (scheduledEventEntities.size() > 1) {
+			throw new ReactionRuntimeException("There are more than one record for a scheduled event (id="+e.getId()+") where is_started = 'false'!");
+		} else {
+			return scheduledEventEntities.size() == 0;
+		}
+	}
+
+
+	@Override
+	@Transactional
+	public List<Event> getScheduledEventsNotBeingExecuted() {
+		List<EventEntity> scheduledEventEntities = eventEntityRepository.getScheduledEventsNotBeingExecuted();
+		return eventToDomainConverter.convertToList(scheduledEventEntities);
+	}
+	
 }

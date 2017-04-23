@@ -2,7 +2,7 @@ package org.reaction.engine.scheduling;
 
 import java.util.Calendar;
 
-import org.reaction.common.domain.ScheduledEvent;
+import org.reaction.common.domain.Event;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,12 +15,12 @@ public class CommonJWorkmanagerScheduler extends SuperScheduler {
 	@Autowired
     private TimerManagerTaskScheduler timerManagerTaskScheduler;
 	
-	public void schedule(ScheduledEvent scheduledEvent) {
-		LOGGER.info("The following task will be scheduled: {}", scheduledEvent);
+	public void schedule(Event event) {
+		LOGGER.info("The following event will be scheduled: {}", event);
 		ScheduledRunnable task = getTask();
-		task.setScheduledEvent(scheduledEvent);
+		task.setEvent(event);
 		task.setDate(Calendar.getInstance().getTime());
-		timerManagerTaskScheduler.schedule(task, scheduledEvent.getScheduledStartDate().getTime());
+		timerManagerTaskScheduler.schedule(task, event.getStartDate().getTime());
     }
 	
 }

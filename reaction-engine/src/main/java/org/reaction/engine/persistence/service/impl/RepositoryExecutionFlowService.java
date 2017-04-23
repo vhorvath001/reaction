@@ -6,6 +6,7 @@ import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.converter.ExecutionFlowToDomainConverter;
+import org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.repository.ErrorDetectorEntityRepository;
@@ -23,7 +24,9 @@ public class RepositoryExecutionFlowService implements ExecutionFlowService {
 	@Autowired
 	private ExecutionFlowEntityRepository executionFlowEntityRepository;
 	@Autowired
-	private ExecutionFlowToDomainConverter<ExecutionFlowEntity, ExecutionFlow> converter;
+	private ExecutionFlowToDomainConverter<ExecutionFlowEntity, ExecutionFlow> executionFlowToDomainConverter;
+	@Autowired
+	private ExecutionFlowToEntityConverter<ExecutionFlow, ExecutionFlowEntity> executionFlowToEntityConverter;
 	
 	
 	@Override
@@ -34,7 +37,7 @@ public class RepositoryExecutionFlowService implements ExecutionFlowService {
 		if (errorDetectorEntity.getExecutionFlowEntity() == null) {
 			throw new ReactionExecutionFlowException("The ErrorDetector entity doesn't have a joined ExecutionFlow entity!");
 		}
-		ExecutionFlow executionFlow = converter.convert(errorDetectorEntity.getExecutionFlowEntity());
+		ExecutionFlow executionFlow = executionFlowToDomainConverter.convert(errorDetectorEntity.getExecutionFlowEntity());
 		
 		return executionFlow;
 	}
@@ -44,7 +47,14 @@ public class RepositoryExecutionFlowService implements ExecutionFlowService {
 	@Transactional
 	public ExecutionFlow getExecutionFlow(Long executionFlowId) throws ReactionExecutionFlowException {
 		ExecutionFlowEntity entity = executionFlowEntityRepository.getOne(executionFlowId);
-		return converter.convert(entity);
+		return executionFlowToDomainConverter.convert(entity);
+	}
+
+
+	@Override
+	public void save(ExecutionFlow executionFlow) {
+		ExecutionFlowEntity entity = executionFlowToEntityConverter.convert(executionFlow);
+		executionFlowEntityRepository.save(entity);
 	}
 	
 }

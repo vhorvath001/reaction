@@ -36,4 +36,20 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
                    "ORDER BY ee.id")
 	public List<EventEntity> findLatestEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
 
+	@Query(value =  "SELECT e.* " +
+		            "FROM event e " +
+		            "WHERE e.id = :id AND " +
+		            "e.started = 'false' " +
+		            "FOR UPDATE",
+            nativeQuery = true)
+	public List<EventEntity> getScheduledEventNotBeingExecuted(@Param("id") Long id);
+
+
+	@Query(value =  "SELECT e.* " +
+		            "FROM event e " +
+		            "WHERE e.started = 'false' " +
+		            "FOR UPDATE",
+	 nativeQuery = true)
+	public List<EventEntity> getScheduledEventsNotBeingExecuted();
+
 }

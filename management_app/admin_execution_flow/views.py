@@ -2,7 +2,7 @@ from django.views.generic import UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from admin_errordetector.models import ErrorDetector
-from admin_system.models import Systm
+from monitoring.models import Event
 from .models import ExecutionFlow
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -21,7 +21,6 @@ from django.db import transaction
 import uuid
 from .forms import WorfklowForm
 from common.view_utils import FilteredListView
-from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 
 
@@ -122,6 +121,20 @@ def deactivate_error_detectors(execution_flow):
     # deactivate the error detectors
     ErrorDetector.objects.filter(execution_flow=execution_flow, activated=True).update(activated=False)
     return error_detectors
+
+
+def unfreeze_execution_flow(request, pk):
+    execution_flow = get_object_or_404(ExecutionFlow, pk=pk)
+    # remove the Event and the relating entities
+    #   - when started the flow manually or by the scheduled
+    Event.objects.filter(execution_flow=execution_flow).delete()
+    #   - when started the flow by the log
+    for error_detector in ErrorDetector.objects.filter(execution_flow=execution_flow):
+        Event.objects.filter(error_detector=error_detector).delete()
+    # change the status of the execution flow to VALID
+    execution_flow.status = 'VALID'
+    execution_flow.save()
+    return HttpResponseRedirect(reverse_lazy('admin_execution_flow_update', kwargs={'pk': pk}))
 
 
 @transaction.atomic

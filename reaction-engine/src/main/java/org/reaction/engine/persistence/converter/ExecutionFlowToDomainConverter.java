@@ -21,7 +21,7 @@ public class ExecutionFlowToDomainConverter<A, B> implements SuperConverter<Exec
                                     .timeBetweenExecutions(e.getTimeBetweenExecutions())
                                     .confirmationNeeded(e.getConfirmationNeeded())
                                     .executionTime(e.getExecutionTime())
-                                    .valid(e.getValid())
+                                    .status(e.getStatus())
                                     .name(e.getName()).build();
 		return executionFlow;
 	}

@@ -1,9 +1,7 @@
 import logging
 from admin_execution_flow.models import ExecutionFlow
 from django.shortcuts import render
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-from rest_framework import status
+from django.db.models import Q
 from admin_execution_flow.mermaid import FlowNodes, FlowBuilder
 from executor.service_clients import *
 
@@ -14,7 +12,7 @@ logger = logging.getLogger('root')
 def index(request):
     logger.debug('Starting or viewing the flow / {} is called'.format(request.method))
     # building the execution flow list
-    execution_flows = ExecutionFlow.objects.filter(valid=True).order_by('name')
+    execution_flows = ExecutionFlow.objects.filter(Q(status='VALID') | Q(status='FROZEN')).order_by('name')
     context = { 'execution_flows': execution_flows }
     if request.method == 'POST':
         # the execution flow drop down was changed or clicking on the 'Do it!'

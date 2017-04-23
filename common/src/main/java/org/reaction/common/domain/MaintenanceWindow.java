@@ -6,8 +6,10 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,7 +41,24 @@ public class MaintenanceWindow {
 			}
 		}
 		this.clock = clock;
-	}
+	}	
+//	public MaintenanceWindow(String maintenanceWindowJson, Clock clock) {
+//		if (maintenanceWindowJson != null && maintenanceWindowJson.length() > 0) {
+//			maintenanceWindow = new HashMap<>();
+//			ObjectMapper mapper = new ObjectMapper();
+//			try {
+//				Map<String,String> _maintenanceWindow = mapper.readValue(maintenanceWindowJson, new TypeReference<Map<String,String>>(){});
+//				for(String key : _maintenanceWindow.keySet()) {
+//					String[] array = _maintenanceWindow.get(key).split(",");
+//					List<String> oneDay = Arrays.stream(array).map(s -> s.trim()).collect(Collectors.toList());
+//					maintenanceWindow.put(key, oneDay);
+//				}
+//			} catch (IOException e) {
+//				throw new ReactionRuntimeException("The value in the maintenanceWindow column is not a valid!", e);
+//			}
+//		}
+//		this.clock = clock;
+//	}
 	
 	
 	/*
@@ -131,6 +150,9 @@ public class MaintenanceWindow {
 
 	
 	private boolean checkPeriods(LocalDateTime now, List<String> periods, boolean checkOverflow, int executionTime) {
+		if (periods == null) {
+			return false;
+		}
 		// check if the prev day (yesterday) really contains a period that overflows to the next day (today) , i.e. end of period < start of period
 		for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList()) ) {
 			LocalDateTime[] startAndEndDateTime = getStartAndEnd(period, now, checkOverflow);

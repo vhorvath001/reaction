@@ -5,19 +5,19 @@ import java.util.Calendar;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.transaction.Transactional;
+
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
-import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.service.ExecutionFlowMachineService;
@@ -42,8 +42,6 @@ public class ExecutionFlowManagerController extends ParentController {
 	@Autowired
 	private ExecutionFlowMachineService executionFlowMachineService;
 	@Autowired
-	private ScheduledEventService scheduledEventService;
-	@Autowired
 	private Scheduler scheduler;
 	@Autowired
 	private EventService eventService;
@@ -58,6 +56,7 @@ public class ExecutionFlowManagerController extends ParentController {
 	
 	
 	@RequestMapping(value = "/start/manual", method = RequestMethod.POST, consumes = "application/json")
+	@Transactional
 	// the request can arrive from the Executor: start it right now or schedule it once
 	public @ResponseBody String startExecutionFlowManually(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
 		LOGGER.info("A request arrived to start the following executionFlow manually. request={}", request);
@@ -108,26 +107,21 @@ public class ExecutionFlowManagerController extends ParentController {
 							   .initiatedBy(EventInitiatorEnum.MANUALLY)
 							   .status(EventStatusEnum.SCHEDULED)
 							   .startDate(startDate)
+							   .started(false)
 							   .executionFlow(executionFlow)
 							   .reason(reason).build();
 			Event savedEvent = eventService.save(event);
 			LOGGER.debug("The following Event is saved: \n{}", savedEvent);
 
-			// storing the executionFlow into the DB
-			ScheduledEvent scheduledEvent = ScheduledEvent.builder().scheduledStartDate(startDate)
-																    .isStarted(false)
-																    .event(savedEvent).build();
-			ScheduledEvent storedScheduledEvent = scheduledEventService.save(scheduledEvent);
-			LOGGER.debug("The following ScheduledEvent is saved: \n{}", storedScheduledEvent);
-			
 			// scheduling it
-			scheduler.schedule(storedScheduledEvent);
+			scheduler.schedule(savedEvent);
 		}
 		return uuid;
 	}
 	
 	
 	@RequestMapping(value = "/start/scheduled", method = RequestMethod.POST, consumes = "application/json")
+	@Transactional
 	// the request can arrive from the Scheduler: regular scheduling
 	public void scheduleExecutionFlow(@RequestBody Map<String,String> request) {
 		LOGGER.info("A request arrived to schedule an executionFlow. request={}", request);
@@ -158,24 +152,19 @@ public class ExecutionFlowManagerController extends ParentController {
 						   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 						   .status(EventStatusEnum.SCHEDULED)
 						   .startDate(next)
+						   .started(false)
 						   .executionFlow(scheduledExecutionFlow.getExecutionFlow())
 						   .scheduledExecutionFlow(scheduledExecutionFlow).build();
 		Event savedEvent = eventService.save(event);
 		LOGGER.debug("The following Event is saved: \n{}", savedEvent);
 
-		// storing the executionFlow into the DB
-		ScheduledEvent scheduledEvent = ScheduledEvent.builder().scheduledStartDate(next)
-															 .isStarted(false)
-															 .event(savedEvent).build();
-		ScheduledEvent storedScheduledEvent = scheduledEventService.save(scheduledEvent);
-		LOGGER.debug("The following ScheduledEvent is saved: \n{}", storedScheduledEvent);
-		
 		// scheduling it to run in the maintenance window
-		scheduler.schedule(storedScheduledEvent);
+		scheduler.schedule(savedEvent);
 	}
 	
 
 	@RequestMapping(value = "/stop/scheduled", method = RequestMethod.POST, consumes = "application/json")
+	@Transactional
 	// the request can arrive from the Scheduler
 	public void stopSchedulingExecutionFlow(@RequestBody Map<String,String> request) {
 		LOGGER.info("A request arrived to stop the scheduling of an executionFlow. request={}", request);
@@ -212,4 +201,28 @@ public class ExecutionFlowManagerController extends ParentController {
 		// restart the it
 		executionFlowMachineService.restartEventLife(eventLife);
 	}	
+
+
+	@RequestMapping(value = "/approve", method = RequestMethod.POST, consumes = "application/json")
+	@Transactional
+	public void approve(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
+		LOGGER.info("The following event is approved: {}", request);
+		// getting the event 
+		Long eventId = null;
+		try {
+			eventId = Long.valueOf(request.get("eventId").toString());
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The request doesn't contain the event id!");
+		}
+		Event event = eventService.getEvent(eventId);
+		// set to CONFIRMED
+		event.setStatus(EventStatusEnum.CONFIRMED);
+		eventService.save(event);
+		
+		adding an CONFIRMED event life just for the history???
+		
+		// call the exec flow machine
+		executionFlowMachineService.startIt(event);
+	}	
+
 }

@@ -7,17 +7,16 @@ import javax.transaction.Transactional;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
+import org.reaction.common.contants.ExecutionFlowStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.ScheduledEvent;
 import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
-import org.reaction.engine.persistence.service.ScheduledEventService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.slf4j.Logger;
@@ -38,8 +37,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	@Autowired
 	private TaskService taskService;
 	@Autowired
-	private ScheduledEventService scheduledEventService;
-	@Autowired
 	private Scheduler scheduler;
 	@Autowired
 	private ExecutionFlowService executionFlowService;
@@ -53,11 +50,20 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	public void startIt(Event event) throws ReactionExecutionFlowException {
 		Calendar now = Calendar.getInstance();
 		// if confirmation is needed to start the execution flow then it mustn't be started
-		if (!isConfirmationNeeded(event)) {
+		//     ONLY if the initiator is the LOG (scheduled and manual execution will be started immediately even if the confirmation needed flag is true)
+		//     if the event was just confirmed then it must go through
+		if ( event.getStatus().equals(EventStatusEnum.CONFIRMED) ||
+				(!isConfirmationNeeded(event) && !event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) {
 			// checking if it is started manually or by the scheduler or maintenance window is set for the system and if we are in this window
 			if (event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) || 
 					event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
 				LOGGER.info("A executionFlow will be started for \n{}.", event);
+				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
+				if (!event.getExecutionFlow().getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
+					ExecutionFlow executionFlow = event.getExecutionFlow();
+					executionFlow.setStatus(ExecutionFlowStatusEnum.FROZEN);
+					executionFlowService.save(executionFlow);
+				}
 				// storing an EventEntity
 				event.setStartDate(now);
 				event.setStatus(EventStatusEnum.STARTED);
@@ -95,9 +101,13 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			// the executionFlow cannot be started now but schedule it to run in the next maintenance window
 			else {
 				LOGGER.info("The event has to be scheduled \n{}.", event);
+				Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
 				// storing the event and eventLife
 				event.setStatus(EventStatusEnum.SCHEDULED);
+				event.setStarted(false);
+				event.setStartDate(next);
 				Event savedEvent = eventService.save(event);
+				LOGGER.debug("The event below is going to run on {}\n{}", Constants.getDateFormat().format(next.getTime()), savedEvent);
 				EventLife eventLife = EventLife.builder()
 						                       .date(now)
 						                       .event(savedEvent)
@@ -106,23 +116,15 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				eventLife.addToHistory();
 				eventLifeService.save(eventLife);
 				
-				// storing the ScheduledEvent to the DB
-				Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
-				LOGGER.debug("The event below is going to run on {}\n{}", Constants.getDateFormat().format(next.getTime()), savedEvent);
-				ScheduledEvent scheduledEvent = ScheduledEvent.builder().scheduledStartDate(next)
-																	    .isStarted(false)
-																	    .event(savedEvent).build();
-				ScheduledEvent storedScheduledEvent = scheduledEventService.save(scheduledEvent);
-				LOGGER.debug("The following ScheduledEvent is saved: \n{}", storedScheduledEvent);
-				
 				// scheduling it to run in the maintenance window
-				scheduler.schedule(storedScheduledEvent);
+				scheduler.schedule(savedEvent);
 			}
 		}
 		// manual confirmation needed on the web application
 		else {
 			// save a eventLife
 			event.setStatus(EventStatusEnum.CONFIRMATION_NEEDED);
+			event.setStartDate(Calendar.getInstance());
 			Event savedEvent = eventService.save(event);
 			EventLife eventLife = EventLife.builder()
 										   .date(now)
@@ -174,8 +176,9 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	// do final check before the start
 	//  1. check if the execution flow is still valid (it was scheduled but meanwhile somebody broke the flow)
 	private void doFinalCheck(Event event) throws ReactionExecutionFlowException {
+		// reload the execution flow
 		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(event.getExecutionFlow().getId());
-		if (executionFlow.getValid() != null && !executionFlow.getValid()) {
+		if (ExecutionFlowStatusEnum.INVALID.equals(executionFlow.getStatus())) {
 			throw new ReactionRuntimeException("The execution flow (" + executionFlow.getName() + ") is not valid, it cannot be started!");
 		}
 	}

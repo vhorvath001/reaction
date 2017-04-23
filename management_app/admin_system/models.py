@@ -37,6 +37,8 @@ class ParentModel(models.Model):
 	)
 	EVENT_STATUSES = (
 		('CONFIRMATION_NEEDED', 'CONFIRMATION_NEEDED'),
+		('CONFIRMED', 'CONFIRMED'),
+		('REJECTED', 'REJECTED'),
 		('SCHEDULED', 'SCHEDULED'),
 		('WAITING_FOR_OTHERS', 'WAITING_FOR_OTHERS'),
 		('IGNORED', 'IGNORED'),
@@ -46,6 +48,11 @@ class ParentModel(models.Model):
 		('INTERNAL_ERROR', 'INTERNAL_ERROR'),
 		('FAILED', 'FAILED'),
 		('FINISHED', 'FINISHED')
+	)
+	EXECUTION_FLOW_STATUSES = (
+		('INVALID', 'INVALID'),
+		('VALID', 'VALID'),
+		('FROZEN', 'FROZEN')
 	)
 
 	def __str__(self):

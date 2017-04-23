@@ -10,4 +10,6 @@ public interface ExecutionFlowService {
 	
 	ExecutionFlow getExecutionFlow(Long executionFlowId) throws ReactionExecutionFlowException;
 
+	void save(ExecutionFlow executionFlow);
+
 }

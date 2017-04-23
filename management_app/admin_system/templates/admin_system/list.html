@@ -35,7 +35,7 @@
             // ---------------------- jQuery for configuring the system tree dialog ----------------------
             $("#tree_dialog").dialog({
                 autoOpen: false,
-                height: 650,
+                height: 550,
                 width: 950,
                 modal: false,
                 buttons: {
@@ -65,6 +65,7 @@
                 $.ajax({
                     type: 'GET',
                     url: "{% url 'admin_system_tree' %}",
+                    timeout: 10000,
                     accepts: {
                         text: "application/json"
                     },
@@ -80,14 +81,25 @@
                         $( "#tree_dialog" ).dialog( "open" );
                     },
                     error: function (request, status, error) {
-                        // hiding the loading DIV
-                        $("#loadingDiv").hide();
-                        // displaying the error
-                        alert("Warning! " + error);
+                        handleError(request, status, error);
                     }
                 });
             });
         } );
+
+        function handleError(request, status, error) {
+            // hiding the loading DIV
+            $("#loadingDiv").hide();
+            // displaying the error
+            var errorText = error;
+            if (request.readyState == 0) {
+                error = error.concat('\nNetwork error occured!');
+            } else if (request.status >= 400 && request.status < 500) {
+                error = error.concat('\n' + request.responseText);
+            }
+            alert("Warning! " + error);
+        }
+
 
         function buildTreeContent(systems) {
             var treeHtml = "<ul>";
@@ -107,12 +119,14 @@
 
         function getTooltip(system) {
             tooltip = "<table>";
-            tooltip += system.host != null ? "<tr><td><b>Host:</b></td><td>" + escapeHtml(system.host) + "</td></tr>" : "";
-            tooltip += system.log_path != null ? "<tr><td><b>Log file path:</b></td><td>" + escapeHtml(system.log_path) + "</td></tr>" : "";
-            tooltip += system.log_header_pattern != null ? "<tr><td><b>Log header pattern:</b></td><td>" + escapeHtml(system.log_header_pattern) + "</td></tr>" : "";
-            tooltip += system.description != null ? "<tr><td><b>Description:</b></td><td>" + escapeHtml(system.description) + "</td></tr>" : "";
-            tooltip += system.log_level != null ? "<tr><td><b>Log level:</b></td><td>" + escapeHtml(system.log_level) + "</td></tr>" : "";
-            tooltip += system.maintenance_window != null && system.maintenance_window.length > 0 ? "<tr><td><b>Maintenance window:</b></td><td>" + escapeHtml(system.maintenance_window) + "</td></tr>" : "";
+            tooltip += system.name ? "<tr><td><b>Name:</b></td><td>" + escapeHtml(system.name) + "</td></tr>" : "";
+            tooltip += system.type ? "<tr><td><b>Type:</b></td><td>" + escapeHtml(system.type) + "</td></tr>" : "";
+            tooltip += system.host ? "<tr><td><b>Host:</b></td><td>" + escapeHtml(system.host) + "</td></tr>" : "";
+            tooltip += system.log_path ? "<tr><td><b>Log file path:</b></td><td>" + escapeHtml(system.log_path) + "</td></tr>" : "";
+            tooltip += system.log_header_pattern ? "<tr><td><b>Log header pattern:</b></td><td>" + escapeHtml(system.log_header_pattern) + "</td></tr>" : "";
+            tooltip += system.description ? "<tr><td><b>Description:</b></td><td>" + escapeHtml(system.description) + "</td></tr>" : "";
+            tooltip += system.log_level ? "<tr><td><b>Log level:</b></td><td>" + escapeHtml(system.log_level) + "</td></tr>" : "";
+            tooltip += system.maintenance_window && system.maintenance_window.length > 0 ? "<tr><td><b>Maintenance window:</b></td><td>" + escapeHtml(system.maintenance_window) + "</td></tr>" : "";
             tooltip += "</table>";
             return tooltip;
         }

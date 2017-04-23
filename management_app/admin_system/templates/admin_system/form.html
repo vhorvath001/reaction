@@ -20,7 +20,7 @@
         #accordion-resizer {
             padding: 10px;
             width: 830px;
-            height: 510px;
+            height: 400px;
         }
     </style>
 
@@ -28,7 +28,7 @@
     <div class="container">
         <h2>{% if form_operation == "update" %}Edit an existing system{% else %}Create a new system{% endif %}</h2>
 
-        <form method="post">
+        <form method="post" id="f_system_update">
             {% csrf_token %}
             {{ form.non_field_errors }}
 
@@ -97,44 +97,52 @@
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Monday</span>
-                    <input id="i_maint_w_monday" type="text" class="form-control" name="maint_w_monday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                    <input id="i_maint_w_monday" type="text" class="form-control" name="maint_w_monday" value="{{maint_w_monday|default_if_none:''}}" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+
                 </div>
+                <label id="l_maint_w_monday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Tuesday</span>
-                    <input id="i_maint_w_tuesday" type="text" class="form-control" name="maint_w_tuesday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                    <input id="i_maint_w_tuesday" type="text" class="form-control" name="maint_w_tuesday" value="{{maint_w_tuesday|default_if_none:''}}" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
                 </div>
+                <label id="l_maint_w_tuesday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Wednesday</span>
-                    <input id="i_maint_w_wednesday" type="text" class="form-control" name="maint_w_wednesday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                    <input id="i_maint_w_wednesday" type="text" class="form-control" name="maint_w_wednesday" value="{{maint_w_wednesday|default_if_none:''}}" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
                 </div>
+                <label id="l_maint_w_wednesday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Thursday</span>
-                    <input id="i_maint_w_thursday" type="text" class="form-control" name="maint_w_thursday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                    <input id="i_maint_w_thursday" type="text" class="form-control" name="maint_w_thursday" value="{{maint_w_thursday|default_if_none:''}}" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
                 </div>
+                <label id="l_maint_w_thursday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Friday</span>
-                    <input id="i_maint_w_friday" type="text" class="form-control" name="maint_w_friday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                    <input id="i_maint_w_friday" type="text" class="form-control" name="maint_w_friday" value="{{maint_w_friday|default_if_none:''}}" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
                 </div>
+                <label id="l_maint_w_friday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Saturday</span>
-                    <input id="i_maint_w_saturday" type="text" class="form-control" name="maint_w_saturday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                    <input id="i_maint_w_saturday" type="text" class="form-control" name="maint_w_saturday" value="{{maint_w_saturday|default_if_none:''}}" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
                 </div>
+                <label id="l_maint_w_saturday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Sunday</span>
-                    <input id="i_maint_w_sunday" type="text" class="form-control" name="maint_w_sunday" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
+                    <input id="i_maint_w_sunday" type="text" class="form-control" name="maint_w_sunday" value="{{maint_w_sunday|default_if_none:''}}" placeholder="Enter date range like 20:00-23:00, 23:30-06:00">
                 </div>
+                <label id="l_maint_w_sunday_error" style="color: red;"/>
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
@@ -169,17 +177,31 @@
             </div>
             <h3>Specify the parts of the log header!</h3>
             <div>
-                <input id="i_log_header" style="width: 100%;"/>
-                <table class="log_header_pattern_this_is">
+                <b>Please specify the parts of the log header pattern by selecting the text and clicking on a button!</b>
+                <pre id="i_log_header" style="width: 100%;"></pre>
+                <table class="log_header_pattern_this_is" style="width: 100%;">
                     <tr>
-                        <td>This is a</td><td> <button id="b_p_date" type="button" class="btn btn-success">DATE</button></td>
-                        <td>Date pattern:<span id="icon_question_dateformat" class="glyphicon glyphicon-question-sign" title=""></span> <input id="i_date_pattern" style="width: 370px;"/></td>
+                        <td style="width: 55px;white-space: nowrap ;">This is a</td>
+                        <td style="width: 85px;"> <button id="b_p_date" type="button" class="btn btn-success">DATE</button></td>
+                        <td style="width: 98%;" class=".form-inline">
+                            <label >Date pattern:</label>
+                            <span id="icon_question_dateformat" class="glyphicon glyphicon-question-sign" title=""></span>
+                            <input id="i_date_pattern" type="text" style="width: 70%;"/>
+                        </td>
                     </tr>
-                    <tr> <td>This is a</td><td> <button id="b_p_loglevel" type="button" class="btn btn-success">LOGLEVEL *</button></td> </tr>
-                    <tr> <td>This is a</td><td> <button id="b_p_component" type="button" class="btn btn-success">COMPONENT</button></td> </tr>
-                    <tr> <td>This is an</td><td> <button id="b_p_errorcode" type="button" class="btn btn-success">ERRORCODE</button></td> </tr>
-                    <tr> <td>This is a</td><td> <button id="b_p_class" type="button" class="btn btn-success">CLASS</button></td> </tr>
-                    <tr> <td>This is an</td><td> <button id="b_p_unknown" type="button" class="btn btn-success">UNKNOWN</button></td> </tr>
+                    <tr>
+                        <td style="width: 55px;white-space: nowrap ;">This is a</td>
+                        <td> <button id="b_p_loglevel" type="button" class="btn btn-success">LOGLEVEL *</button></td>
+                        <td/>
+                    </tr>
+                    <!--<tr> <td>This is a</td><td> <button id="b_p_component" type="button" class="btn btn-success">COMPONENT</button></td> </tr>-->
+                    <!--<tr> <td>This is an</td><td> <button id="b_p_errorcode" type="button" class="btn btn-success">ERRORCODE</button></td> </tr>-->
+                    <!--<tr> <td>This is a</td><td> <button id="b_p_class" type="button" class="btn btn-success">CLASS</button></td> </tr>-->
+                    <tr>
+                        <td style="width: 55px;white-space: nowrap ;">This is an</td>
+                        <td> <button id="b_p_unknown" type="button" class="btn btn-success">UNKNOWN</button></td>
+                        <td/>
+                    </tr>
                 </table>
                 <button id="b_to_first_accord" type="button" class="btn btn-info" style="margin-top: 20px;">Reset & Go back</button>
             </div>
@@ -189,7 +211,7 @@
 
 
 <!-- TOOLTIP for date pattern: the table is for displaying when defining the log header pattern -->
-<div id="t_dateFormat"  style="width: 800px;display:none">
+<div id="t_dateFormat"  style="width: 900px; display:none">
  <table summary="Chart shows pattern letters, date/time component, presentation, and examples." cellpadding="0" cellspacing="3" border="0">
      <tbody><tr bgcolor="#ccccff">
          <th align="left">Letter
@@ -292,7 +314,7 @@
          </td><td><a href="#rfc822timezone">RFC 822 time zone</a>
          </td><td><code>-0800</code>
  </td></tr></tbody></table>
-<h3>Examples</h3>
+<b>Examples</b>
 
  <table summary="Examples of date and time patterns interpreted in the U.S. locale" cellpadding="0" cellspacing="3" border="0">
      <tbody><tr bgcolor="#ccccff">

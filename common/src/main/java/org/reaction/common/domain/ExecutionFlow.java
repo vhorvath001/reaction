@@ -1,5 +1,7 @@
 package org.reaction.common.domain;
 
+import org.reaction.common.contants.ExecutionFlowStatusEnum;
+
 import lombok.Builder;
 import lombok.Data;
 
@@ -15,6 +17,6 @@ public class ExecutionFlow {
 	private Integer multipleEventsTimeframe;
 	private Boolean confirmationNeeded;
 	private Integer executionTime;
-	private Boolean valid;
+	private ExecutionFlowStatusEnum status;
 	
 }

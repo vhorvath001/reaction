@@ -5,6 +5,7 @@ import java.util.Calendar;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.utils.ErrorHandler;
@@ -84,7 +85,7 @@ public class DefaultEventMachineService implements EventMachineService {
 			// the process has just started
 			case THE_BEGINNING:
 					// **************** case 1 ****************
-					// the executionFlow needs only one event to start
+					// if the executionFlow needs only one event to start
 					if (isOneEventNeeded(event)) {
 						LOGGER.trace("The executionFlow needs only one event to start");
 						// the same executionFlow isn't started recently (the same executionFlow finished recently + ExecutionFlowEntity.timeBetweenExecutions < current time)
@@ -94,9 +95,8 @@ public class DefaultEventMachineService implements EventMachineService {
 							return Status.START_SINGLE;
 						}
 						else {
-							// ignore the exception
-							LOGGER.warn("The event will be ignored as the same worklow has been started already!");
-							return Status.END_OF_PROCESSING;
+							// ignore the error
+							return ignoreEvent(event);
 						}
 					}
 					// the executionFlow needs more events to be started
@@ -117,12 +117,7 @@ public class DefaultEventMachineService implements EventMachineService {
 							return Status.START_MULTIPLE;
 						}
 						else {
-							// ignore the exception
-							LOGGER.warn("The event will be ignored as the same worklow has been started already!");
-							event.setStatus(EventStatusEnum.IGNORED);
-							Event savedNewEvent = eventService.save(event);
-							LOGGER.debug("The following Event is saved: \n{}", savedNewEvent);
-							return Status.END_OF_PROCESSING;
+							return ignoreEvent(event);
 						}
 					} else {
 						return Status.END_OF_PROCESSING;
@@ -132,6 +127,18 @@ public class DefaultEventMachineService implements EventMachineService {
 					throw new ReactionExecutionFlowException("Unexpected status when processing the event: " + status.name());
 		}
 		
+	}
+
+
+	private Status ignoreEvent(final Event event) {
+		LOGGER.warn("The event will be ignored as the same worklow has been started already!");
+		event.setStatus(EventStatusEnum.IGNORED);
+		event.setReason("The event will be ignored as the same worklow has been started already!");
+		event.setStartDate(Calendar.getInstance());
+		event.setEndDate(event.getStartDate());
+		Event savedNewEvent = eventService.save(event);
+		LOGGER.debug("The following Event is saved: \n{}", savedNewEvent);
+		return Status.END_OF_PROCESSING;
 	}
 
 	
@@ -199,7 +206,8 @@ public class DefaultEventMachineService implements EventMachineService {
 			LOGGER.trace("The endDate of the same succesful executionFlow is null.");
 			return true;
 		} else {
-			int timeBetweenExecutions = event.getErrorDetector().getExecutionFlow().getTimeBetweenExecutions() == null ? 0 : event.getErrorDetector().getExecutionFlow().getTimeBetweenExecutions(); 
+			ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
+			int timeBetweenExecutions = executionFlow.getTimeBetweenExecutions() == null ? 0 : executionFlow.getTimeBetweenExecutions(); 
 			boolean b = latestFinishedEvent.getEndDate().getTimeInMillis() + (timeBetweenExecutions * 1000) < Calendar.getInstance().getTimeInMillis();
 			LOGGER.trace("The endDate of the same succesful executionFlow is {}, the time needed between executions is {} sec and the value of the isSameExecutionFlowNotStarted is {}.", Constants.getDateFormat().format(latestFinishedEvent.getEndDate().getTime()), timeBetweenExecutions, b);
 			return b;

@@ -7,9 +7,8 @@ from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from .forms import SchedulerForm
 from cron_descriptor import ExpressionDescriptor, CasingTypeEnum, Exception
-from django.db import transaction
 from scheduler.service_clients import *
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import redirect
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response

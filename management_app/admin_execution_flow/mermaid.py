@@ -26,8 +26,9 @@ class FlowNodes:
         return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'.format(id, order, operation, value)
 
     @staticmethod
-    def clickandtooltip_external(id, command, host, order):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> </table>"'.format(id, order, host, command)
+    def clickandtooltip_external(id, command, host, order, os_user, output_pattern):
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
+            .format(id, order, host, command, '' if os_user is None else os_user, '' if output_pattern is None else output_pattern)
 
 
 class FlowBuilder:
@@ -58,7 +59,7 @@ class FlowBuilder:
             # specifying the current node
             if task_for_one_floor.internal_task == 'EXTERNAL':
                 current_node = FlowNodes.node_external(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_external(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr)
+                click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_external(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
             elif task_for_one_floor.internal_task == 'IF_ELSE':
                 current_node = FlowNodes.node_if_else(task_for_one_floor.id, task_for_one_floor.name)
                 click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_operation, task_for_one_floor.if_value, task_for_one_floor.ordr)

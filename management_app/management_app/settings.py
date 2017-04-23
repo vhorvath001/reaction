@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'scheduler',
     'monitoring',
     'executor',
+    'approval',
     'common',
 ]
 

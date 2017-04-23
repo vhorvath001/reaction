@@ -45,6 +45,7 @@
                 $.ajax({
                     type: 'GET',
                     url: url = url.replace('f7256g3tks5b856384th62sh75j8s3h', cron),
+                    timeout: 10000,
                     accepts: {
                         text: "application/json"
                     },

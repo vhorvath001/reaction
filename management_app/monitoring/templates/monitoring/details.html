@@ -22,15 +22,15 @@
         $(document).ready(function () {
             $("#full_text_dialog").dialog({
                 autoOpen: false,
-                height: 650,
-                width: 1020,
+                height: 550,
+                width: 1000,
                 modal: true
             });
 
             $("#history_dialog").dialog({
                 autoOpen: false,
-                height: 650,
-                width: 1020,
+                height: 550,
+                width: 1000,
                 modal: true
             });
 
@@ -44,6 +44,7 @@
             $.ajax({
                 type: 'GET',
                 url: url = url.replace('972563956385638462754838', eventLifeId).replace('ahfkvbnrzkdbvgeeidmqomyortyxdehf', what),
+                timeout: 10000,
                 accepts: {
                     text: "application/json"
                 },
@@ -71,6 +72,7 @@
             $.ajax({
                 type: 'GET',
                 url: url = url.replace('5725739562856368462754838', eventLifeId),
+                timeout: 10000,
                 accepts: {
                     text: "application/json"
                 },
@@ -103,7 +105,9 @@
             $("#loadingDiv").hide();
             // displaying the error
             var errorText = error;
-            if (request.status >= 400 && request.status < 500) {
+            if (request.readyState == 0) {
+                error = error.concat('\nNetwork error occured!');
+            } else if (request.status >= 400 && request.status < 500) {
                 error = error.concat('\n' + request.responseText);
             }
             alert("Warning! " + error);
@@ -115,77 +119,83 @@
         <h2>Monitoring details</h2>
         <p>Please see below the life and the details of the event</p>
 
+        <table class="table table-condensed table-striped">
+            <tr>
+                <td colspan="2">
+                    <label>Identifier:</label>
+                    {{ event.identifier }}
+                </td>
+                <td colspan="2">
+                    <label>Start date:</label>
+                    {{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
+                </td>
+                <td colspan="2">
+                    <label>End date:</label>
+                    {{ event.end_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <label>Status:</label>
+                    {{ event.status }}
+                </td>
+                <td colspan="2">
+                    <label>Successful:</label>
+                    {{ event.successful|default_if_none:"" }}
+                </td>
+                <td colspan="2">
+                    <label>Log level:</label>
+                    {{ event.log_level|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <label>Initiated by:</label>
+                    {{ event.initiated_by }}
+                </td>
+                <td colspan="2">
+                    <label>The counter of multiple events:</label>
+                    {{ event.multiple_events_counter|default_if_none:"" }}
+                </td>
+                <td colspan="2">
+                    <label>First event arrived on:</label>
+                    {{ event.first_event_arrived|date:'Y-m-d H:i:s'|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="6">
+                    <label>Reason:</label>
+                    {{ event.reason|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="6">
+                    <label>Log entry: <span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The log entry coming from worker that is initialized the event"></span> </label>
+                    {{ event.message|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td title="{{event.scheduled_execution_flow|default_if_none:''}}" colspan="3">
+                    <label>Scheduler:</label>
+                    {{ event.scheduled_execution_flow.name|default_if_none:"" }}
+                </td>
+                <td title="{% if event.execution_flow %} {{ event.execution_flow|default_if_none:'' }} {% else %} {{ event.error_detector.execution_flow|default_if_none:'' }} {% endif %}" colspan="3">
+                    <label>Execution flow:</label>
+                    {% if event.execution_flow %} {{ event.execution_flow.name|default_if_none:'' }} {% else %} {{ event.error_detector.execution_flow.name|default_if_none:'' }} {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td title="{{event.error_detector|default_if_none:''}}" colspan="3">
+                    <label>Error detector:</label>
+                    {{ event.error_detector.name|default_if_none:"" }}
+                </td>
+                <td title="{{event.systm|default_if_none:''}}" colspan="3">
+                    <label>System:</label>
+                    {{ event.systm.name|default_if_none:"" }}
+                </td>
+            </tr>
+        </table>
 
-        <div class="row">
-            <div class="col-md-3">
-                <label>Identifier:</label>
-                {{ event.identifier }}
-            </div>
-            <div class="col-md-2">
-                <label>Successful:</label>
-                {{ event.successful|default_if_none:"" }}
-            </div>
-            <div class="col-md-2">
-                <label>Log level:</label>
-                {{ event.log_level|default_if_none:"" }}
-            </div>
-            <div class="col-md-2">
-                <label>Initiated by:</label>
-                {{ event.initiated_by }}
-            </div>
-            <div class="col-md-2">
-                <label>Status:</label>
-                {{ event.status }}
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-3">
-                <label>Start date:</label>
-                {{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
-            </div>
-            <div class="col-md-3">
-                <label>End date:</label>
-                {{ event.end_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
-            </div>
-            <div class="col-md-2">
-                <label>The counter of multiple events:</label>
-                {{ event.multiple_events_counter|default_if_none:"" }}
-            </div>
-            <div class="col-md-3">
-                <label>First event arrived on:</label>
-                {{ event.first_event_arrived|date:'Y-m-d H:i:s'|default_if_none:"" }}
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-8">
-                <label>Reason:</label>
-                {{ event.reason|default_if_none:"" }}
-            </div>
-            <div class="col-md-4" title="{{event.scheduled_execution_flow|default_if_none:""}}">
-                <label>Scheduler:</label>
-                {{ event.scheduled_execution_flow.name|default_if_none:"" }}
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-4" title="{{event.execution_flow|default_if_none:""}}">
-                <label>Execution flow:</label>
-                {{ event.execution_flow.name|default_if_none:"" }}
-            </div>
-            <div class="col-md-4" title="{{event.error_detector|default_if_none:""}}">
-                <label>Error detector:</label>
-                {{ event.error_detector.name|default_if_none:"" }}
-            </div>
-            <div class="col-md-4" title="{{event.systm|default_if_none:""}}">
-                <label>System:</label>
-                {{ event.systm__name|default_if_none:"" }}
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12">
-                <label>Log entry: <span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The log entry coming from worker that is initialized the event"></span> </label>
-                {{ event.message|default_if_none:"" }}
-            </div>
-        </div>
 
         <table class="data_table">
             <tr>
