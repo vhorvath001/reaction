@@ -101,7 +101,7 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ execution_flow.name }}</td>
                 <td>{{ execution_flow.confirmation_needed }}</td>
-                <td {% if execution_flow.status == 'VALID' %}style="color:green"{% elif execution_flow.status == 'INVALID' %}style="color:green"{% else %}style="color:gray"{% endif %}>
+                <td {% if execution_flow.status == 'VALID' %}style="color:green"{% elif execution_flow.status == 'INVALID' %}style="color:red"{% else %}style="color:gray"{% endif %}>
                     {{ execution_flow.status }}
                 </td>
                 <td>{{ hosts|hash:execution_flow.id|join:", " }}</td>

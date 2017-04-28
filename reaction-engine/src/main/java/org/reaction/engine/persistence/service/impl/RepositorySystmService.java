@@ -6,8 +6,11 @@ import java.util.stream.Collectors;
 
 import javax.transaction.Transactional;
 
+import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.SystemTypeEnum;
+import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.common.domain.Systm;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.converter.SystmToDomainConverter;
 import org.reaction.engine.persistence.model.SystmEntity;
 import org.reaction.engine.persistence.repository.SystmEntityRepository;
@@ -45,7 +48,8 @@ public class RepositorySystmService implements SystmService {
 		logFiles.addAll(
 				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
 		);
-		// convert them to DOs
+		// fill the null values from the parent (or from the parent of their parent, etc.)
+		fillIfNull(logFiles);
 		return logFiles;
 	}
 	
@@ -65,7 +69,6 @@ public class RepositorySystmService implements SystmService {
 			// the children have to inherit properties from their parent if the property is null
 			for (Systm s : systms) {
 				List<Systm> childrenSystms = converter.convertToList(systmEntityRepository.findByParent( SystmEntity.builder().id(s.getId()).build() ));
-				fillIfNull(childrenSystms, s);
 				children.addAll(childrenSystms);
 			}
 			LOGGER.trace("The systm list contains not LOG_FILE Systems only so find all their children and put them in the children list, the children are\n{}", 
@@ -85,23 +88,60 @@ public class RepositorySystmService implements SystmService {
 	}
 
 
-	// the children systems have to inherit properties from their parent if their properties are null
-	private void fillIfNull(List<Systm> childrenSystms, Systm parentSystm) {
-		childrenSystms.stream().forEach( childSystm -> {
-			if (childSystm.getHost() == null) {
-				childSystm.setHost(parentSystm.getHost());
+	// the children systems have to inherit properties from their parent (or from the parent of their parent, etc.) if one of their properties is null
+	private void fillIfNull(List<Systm> systms) {
+		systms.stream().forEach( systm -> {
+			if (systm.getHost() == null) {
+				systm.setHost(getHostFromParentSystm(systm.getParent()));
 			}
-			if (childSystm.getLogHeaderPattern() == null) {
-				childSystm.setLogHeaderPattern(parentSystm.getLogHeaderPattern());
+			if (systm.getLogHeaderPattern() == null) {
+				systm.setLogHeaderPattern(getLogHeaderPatternFromParentSystm(systm.getParent()));
 			}
-			if (childSystm.getLogLevel() == null) {
-				childSystm.setLogLevel(parentSystm.getLogLevel());
+			if (systm.getLogLevel() == null) {
+				systm.setLogLevel(getLogLevelFromParentSystm(systm.getParent()));
 			}
-			if (childSystm.getLogPath() == null) {
-				childSystm.setLogPath(parentSystm.getLogPath());
+			if (systm.getLogPath() == null) {
+				systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
+			}
+			if (systm.getMaintenanceWindow() == null) {
+				systm.setMaintenanceWindow(getMaintenanceWindowFromParentSystm(systm.getParent()));
 			}
 		});
 	}
 
 
+	private String getHostFromParentSystm(Systm parent) {
+		if (parent == null) {
+			throw new ReactionRuntimeException("The host value is not defined!");
+		}
+		return parent.getHost() == null ? getHostFromParentSystm(parent.getParent()) : parent.getHost();
+	}
+
+	private String getLogHeaderPatternFromParentSystm(Systm parent) {
+		if (parent == null) {
+			throw new ReactionRuntimeException("The LogHeaderPattern value is not defined!");
+		}
+		return parent.getLogHeaderPattern() == null ? getLogHeaderPatternFromParentSystm(parent.getParent()) : parent.getLogHeaderPattern();
+	}
+
+	private LogLevelEnum getLogLevelFromParentSystm(Systm parent) {
+		if (parent == null) {
+			throw new ReactionRuntimeException("The LogLevel value is not defined!");
+		}
+		return parent.getLogLevel() == null ? getLogLevelFromParentSystm(parent.getParent()) : parent.getLogLevel();
+	}
+
+	private String getLogPathFromParentSystm(Systm parent) {
+		if (parent == null) {
+			throw new ReactionRuntimeException("The LogPath value is not defined!");
+		}
+		return parent.getLogPath() == null ? getLogPathFromParentSystm(parent.getParent()) : parent.getLogPath();
+	}
+
+	private MaintenanceWindow getMaintenanceWindowFromParentSystm(Systm parent) {
+		if (parent == null) {
+			throw new ReactionRuntimeException("The MaintenanceWindow value is not defined!");
+		}
+		return parent.getMaintenanceWindow() == null ? getMaintenanceWindowFromParentSystm(parent.getParent()) : parent.getMaintenanceWindow();
+	}
 }

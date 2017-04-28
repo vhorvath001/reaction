@@ -7,6 +7,7 @@ from admin_execution_flow.models import ExecutionFlow
 from .forms import ErrorDetectorForm
 from common.view_utils import FilteredListView
 import logging
+from django.db.models import Q
 
 
 # Create your views here.
@@ -38,7 +39,7 @@ class ErrorDetectorUpdateCreateView:
         context = super(ErrorDetectorUpdateCreateView, self).get_context_data(**kwargs)
         # setting the execution flow id and name to the dropdown
         choices = []
-        for ef in ExecutionFlow.objects.filter(valid=True).order_by('name'):
+        for ef in ExecutionFlow.objects.filter(~Q(status='INVALID')).order_by('name'):
             choices.append((ef.id, ef.name))
             context['form'].fields['execution_flow'].choices = choices
         # setting the systms to the dropdown

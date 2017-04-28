@@ -20,7 +20,10 @@ class ExecutionFlow(ParentModel):
 		db_table = 'EXECUTION_FLOW'
 		
 	def __str__(self):
-		return "Name: {}\nConfirmation needed: {}\nExecution Time: {}\nStatus: {}".format(self.name, self.confirmation_needed, self.execution_time, self.status)
+		return "Name: {}\nConfirmation needed: {}\nExecution Time: {}\nStatus: {}".format(self.name,
+		                                                                                  self.confirmation_needed,
+		                                                                                  "" if self.execution_time is None else self.execution_time,
+		                                                                                  self.status)
 
 
 # ################################## Task ##################################

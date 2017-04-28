@@ -30,10 +30,6 @@ class MonitoringList(FilteredListView):
         self.build_multichoice_filter('initiated_by', filter)
         #      remove the hosts related filter and build it correctly later
         filter.pop('hosts__contains', None)
-        #      but successful is boolean so handle it differently
-        filter.pop('successful__contains', None)
-        if self.request.GET.get('filter_successful') and self.request.GET.get('filter_successful') in ['True','False']:
-            filter['successful'] = self.request.GET.get('filter_successful')
         #      build the date filters
         self.build_filter_date(filter, self.request.GET.get('by_date'), self.request.GET.get('start_date'), self.request.GET.get('end_date'))
         # build the order

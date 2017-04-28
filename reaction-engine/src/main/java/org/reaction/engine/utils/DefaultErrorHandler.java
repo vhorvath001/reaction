@@ -29,7 +29,6 @@ public class DefaultErrorHandler implements ErrorHandler {
 		// if the event hasn't been saved yet then save it
 		event.setStatus(EventStatusEnum.FAILED);
 		event.setEndDate(Calendar.getInstance());
-		event.setSuccessful(false);
 		Event savedEvent = eventService.save(event);
 		LOGGER.debug("The following Even is saved: \n{}", savedEvent);
 		// adding an INTERNAL_ERROR EventLife at the end

@@ -334,7 +334,7 @@ def validate_execution_flow(request, pk):
     if obj.status != 'FROZEN':
         status = 'VALID'
         if error is not None:
-            valid = 'INVALID'
+            status = 'INVALID'
         # alter the valid field of the execution flow
         obj = ExecutionFlow.objects.get(pk=pk)
         obj.status = status

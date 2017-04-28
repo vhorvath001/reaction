@@ -90,7 +90,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					command.execute( eventLife );
 				} else {
 					// no task in the execution flow but it means that it was successful... (the start and end date will be the same)
-					savedEvent.setSuccessful(true);
 					savedEvent.setStatus(EventStatusEnum.FINISHED);
 					savedEvent.setEndDate(now);
 					eventService.save(savedEvent);
@@ -143,7 +142,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		Event event = eventLife.getEvent();
 		event.setEndDate(null);
 		event.setStatus(EventStatusEnum.STARTED);
-		event.setSuccessful(null);
 		Event savedEvent = eventService.save(event);
 		
 		// set & save the failed event life

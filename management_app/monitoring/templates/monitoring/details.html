@@ -165,10 +165,6 @@
                     {{ event.status }}
                 </td>
                 <td colspan="2">
-                    <label>Successful:</label>
-                    {{ event.successful|default_if_none:"" }}
-                </td>
-                <td colspan="2">
                     <label>Log level:</label>
                     {{ event.log_level|default_if_none:"" }}
                 </td>

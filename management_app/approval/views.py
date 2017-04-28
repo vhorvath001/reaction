@@ -141,7 +141,6 @@ def reject(request, pk):
     # set the status of the event to REJECTED
     event = Event.objects.get(pk=pk)
     event.status = 'REJECTED'
-    event.successful = False
     event.save()
     # save an event life record with REJECTED
     EventLife.objects.create(date = datetime.now(), event = event, ordr = -2, status = 'REJECTED')

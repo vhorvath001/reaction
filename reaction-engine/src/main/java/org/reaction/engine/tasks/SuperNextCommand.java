@@ -77,7 +77,6 @@ public abstract class SuperNextCommand extends SuperCommand {
 		} else {
 			// setting the endDate and successful properties of EventEntity
 			Event event = eventLife.getEvent();
-			event.setSuccessful(true);
 			event.setEndDate(Calendar.getInstance());
 			event.setStatus(EventStatusEnum.FINISHED);
 			eventService.save(event);

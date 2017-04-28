@@ -17,7 +17,6 @@ class Event(ParentModel):
 	end_date = models.DateTimeField(blank = True, null = True)
 	first_event_arrived = models.DateTimeField(blank = True, null = True)
 	multiple_events_counter = models.IntegerField(blank = True, null = True)
-	successful = models.NullBooleanField(blank = True, null = True)
 	reason = models.CharField(max_length=4000, blank=True, null=True)
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True)
 	error_detector = models.ForeignKey("admin_errordetector.ErrorDetector", on_delete=models.DO_NOTHING, blank=True, null=True)
