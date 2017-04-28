@@ -52,12 +52,12 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		// if confirmation is needed to start the execution flow then it mustn't be started
 		//     ONLY if the initiator is the LOG (scheduled and manual execution will be started immediately even if the confirmation needed flag is true)
 		//     if the event was just confirmed then it must go through
-		if ( event.getStatus().equals(EventStatusEnum.CONFIRMED) ||
+		if ( (event.getStatus() != null && event.getStatus().equals(EventStatusEnum.CONFIRMED)) ||
 				(!isConfirmationNeeded(event) && !event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) {
 			// checking if it is started manually or by the scheduler or maintenance window is set for the system and if we are in this window
 			if (event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) || 
 					event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
-				LOGGER.info("A executionFlow will be started for \n{}.", event);
+				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
 				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
 				if (!event.getExecutionFlow().getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
 					ExecutionFlow executionFlow = event.getExecutionFlow();
@@ -100,7 +100,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			}
 			// the executionFlow cannot be started now but schedule it to run in the next maintenance window
 			else {
-				LOGGER.info("The event has to be scheduled \n{}.", event);
+				LOGGER.info("The event has to be scheduled as it is not in the maintenance window\n{}.", event);
 				Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
 				// storing the event and eventLife
 				event.setStatus(EventStatusEnum.SCHEDULED);
@@ -131,7 +131,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 										   .event(savedEvent)
 										   .eventStatus(EventStatusEnum.CONFIRMATION_NEEDED)
 										   .order(-2).build();
-			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
 		}
 	}

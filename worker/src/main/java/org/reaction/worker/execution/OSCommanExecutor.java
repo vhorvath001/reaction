@@ -38,7 +38,7 @@ public class OSCommanExecutor {
 		// 1. Initialization for command execution
 		Process proc = callCommand(command, osUser);
 		successful = proc.waitFor()==0 && proc.exitValue()==0;
-		LOGGER.info("The OS command is executed. successful={}, process={}", successful, proc);
+		LOGGER.info("The OS command ({}) is executed (OS user={}, output pattern={}). successful={}", command, osUser, outputPattern, successful);
 		
 		// 2. executing the command and getting the output/error
 		BufferedReader stdInput = new BufferedReader(new InputStreamReader(proc.getInputStream()));
@@ -55,8 +55,8 @@ public class OSCommanExecutor {
 		while ((line = stdInput.readLine()) != null) {
 			limitedQueue.add(line);
 			if (successful) {
-				// if the output pattern is null (no reg expr) then retrieve only the first line
-				if (outputPattern == null) {
+				// if the output pattern is null (no reg expr) then retrieve only the last line
+				if (outputPattern == null || outputPattern.isEmpty()) {
 					extractedOutput = line;
 				} else {
 					Matcher matcher = pattern.matcher(line);

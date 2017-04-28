@@ -8,8 +8,10 @@
     {% load custom_tags %}
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+    <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
 
     <!-- only for hidden the div of the dialog -->
     <style>
@@ -19,7 +21,23 @@
     </style>
 
 	<script>
+   		// ---------------------- mermaid initialization ----------------------
+        var config = {
+            startOnLoad: true,
+            flowchart: {
+                useMaxWidth:false,
+                htmlLabels:true
+            }
+        };
+
         $(document).ready(function () {
+            // building the mermaid flow
+            mermaid.initialize(config);
+            mermaid.init();
+
+            // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
+            $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+
             $("#full_text_dialog").dialog({
                 autoOpen: false,
                 height: 550,
@@ -34,6 +52,13 @@
                 modal: true
             });
 
+            // highlighting the tasks in the mermaid flow that were executed
+            var eventLifeIds = {{event_life_ids}};
+            $('[id^=execution_flow_node_').css('opacity', '0.4');
+            for (i = 0; i < eventLifeIds.length; i++) {
+                //$('[id=execution_flow_node_'+eventLifeIds[i]+'] > .label').css('color', 'red');
+                $('[id=execution_flow_node_'+eventLifeIds[i]+']').css('opacity', '1');
+            }
         });
 
         function showFull(eventLifeId, what) {
@@ -207,7 +232,6 @@
                 <th class="data_table_header">External command successful</th>
                 <th class="data_table_header">Status</th>
                 <th class="data_table_header">Error message</th>
-                <th class="data_table_header">Task</th>
                 <th/>
             </tr>
 
@@ -215,7 +239,7 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ event_life.date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td>{{ event_life.ordr }}</td>
-                <td title="{{ event_life.task|default_if_none:'' }}">{{ event_life.task.name|default_if_none:""|truncatechars:30 }}</td>
+                <td title="{{ event_life.task|default_if_none:'' }}">{{ event_life.task.name|default_if_none:""|truncatechars:30 }} [{{event_life.task.internal_task}}]</td>
                 <td >
                     {{ event_life.output|default_if_none:""|truncatechars:80 }}
                     {% if event_life.output %}<a href="#" style="float: right;" title="Show the full output" onclick="showFull({{event_life.id}},'output');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
@@ -233,7 +257,6 @@
                     {{ event_life.error_message|default_if_none:""|truncatechars:50 }}
                     {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
-                <td title="{{ event_life.task }}">{{ event_life.task.name|truncatechars:40 }}</td>
                 <td>
                     {% if event_life.status == 'FAILED' %}
                         <a href="{% url 'monitoring_restart' pk=event_life.id %}#"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task" onclick="return confirm('Are you sure to restart it?')"></span> </a>
@@ -244,6 +267,12 @@
             {% endfor %}
 
         </table>
+
+        <b>The tasks of the executed flow</b>
+        <div class="mermaid mermaid-container" id="flowDiv">
+            {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
+        </div>
+
     </div>
 
 

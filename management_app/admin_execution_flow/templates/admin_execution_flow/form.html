@@ -275,8 +275,8 @@
                 newTask : {
                     name : $("#i_new_name").val(),
                     internal_task : $("#s_insert_new_task_type").val(),
-                    if_operation : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#s_if_new_operation").val(),
-                    if_value : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#i_if_new_value").val(),
+                    if_operation : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#s_new_if_operation").val(),
+                    if_value : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#i_new_if_value").val(),
                     host : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null  : $("#i_new_host").val(),
                     command : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_command").val(),
                     os_user : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_os_user").val(),
@@ -440,7 +440,7 @@
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{% url 'admin_execution_flow_list' %}" class="btn btn-primary">Cancel</a>
             {% if object.status == 'FROZEN' %}
-                <a href="{% url 'admin_execution_flow_unfreeze' pk=object.id %}" class="btn btn-danger pull-right" title="The flow will can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like '<flow name> - version XX' and use this new flow)">Unfreeze it by deleting its history</a>
+                <a href="{% url 'admin_execution_flow_unfreeze' pk=object.id %}" class="btn btn-danger pull-right" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow)">Unfreeze it by deleting its history</a>
             {% endif %}
         </form>
     </div>
@@ -517,7 +517,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_output_pattern">
-                <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command. Regular expression can be used but the following named capturing group has to be specified: ?<VALUETOBEEXTRACTED>. For example: .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*  =>  the VALUETOBEEXTRACTED has to be a number"></span> </label>
+                <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: ?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_output_pattern" class="form-control">
                 </div>
@@ -574,12 +574,12 @@
                         <option value="ADD_TO_TRUE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the TRUE branch of the new task">and add the subsequent existing tasks to the TRUE branch</option>
                         <option value="ADD_TO_FALSE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the FALSE branch of the new task">and add the subsequent existing tasks to the FALSE branch</option>
                     </select>
-                    <select id="s_insert_where" class="form-control-static">
+                    <select id="s_insert_where" class="form-control-static" style="margin-top: 5px; margin-left: 15px;">
                         <option value="AFTER">after</option>
                         <option value="TO_TRUE">to the beginnging of the TRUE branch of</option>
                         <option value="TO_FALSE">to the beginnging of the FALSE branch of</option>
                     </select> the following task
-                    <select id="s_insert_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
+                    <select id="s_insert_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;
                 <input id="b_insert" type="button" value="Do it!" onclick="insertTask();" class="btn btn-primary" style="display:inline;"/> <br>
             </div>
@@ -618,7 +618,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_output_pattern">
-                <label class="control-label col-md-3">Output pattern:</label>
+                <label class="control-label col-md-3">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: ?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span></label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_output_pattern" class="form-control">
                 </div>

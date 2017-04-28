@@ -281,6 +281,54 @@ public class MaintenanceWindowTest {
 		verifyNoMoreInteractions(mockedClock);
 	}
 
+
+	// I will pass Sunday 03:11 that is in the maintenance window
+	//   it is not in the window of Sunday but in the overflowing window of Saturday
+	@Test
+	public void testIsInMaintenanceWindow_successful_inTheMaintenanceWindow_overflow5() {
+		String json =
+				"{ \"Sun\": [\"14:00-17:00\"]," +
+				"  \"Sat\": [\"20:00-04:00\"] }";		
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-30T03:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+		
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(null);
+		
+		// check
+		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+
+	// I will pass Sunday 03:11 that is in the maintenance window
+	//   the maintenance window is open for the whole day
+	@Test
+	public void testIsInMaintenanceWindow_successful_inTheMaintenanceWindow_wholeDay() {
+		String json = "{ \"Sun\": [\"00:00-24:00\"] }";		
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-30T03:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+		
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(null);
+		
+		// check
+		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
 	
 	// I will pass Wednesday 23:11 that should be in the maintenance window but the json is wrong
 	@Test
@@ -414,6 +462,35 @@ public class MaintenanceWindowTest {
 	}
 
 
+	// I will pass 2017.04.23 Sunday 01:11
+	@Test
+	public void testNextInMaintenanceWindow_successful3() {
+		String json = "{ \"Mon\": [\"00:00-24:00\"] }";		
+		instance = new MaintenanceWindow(json,mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-23T01:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		
+		// call the method to be tested
+		Calendar next = instance.nextInMaintenanceWindow();
+		
+		// check
+		// Monday 01:11
+		assertEquals(2017, next.get(Calendar.YEAR));
+		assertEquals(3, next.get(Calendar.MONTH));
+		assertEquals(24, next.get(Calendar.DAY_OF_MONTH));
+		assertEquals(0, next.get(Calendar.HOUR));
+		assertEquals(0, next.get(Calendar.MINUTE));
+		assertEquals(0, next.get(Calendar.SECOND));
+		assertEquals(0, next.get(Calendar.MILLISECOND));
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+	
 	// I will pass Wednesday 23:11 and 60 min execution time that is in the maintenance window
 	@Test
 	public void testIsInMaintenanceWindow_successful_inTheMaintenanceWindow_withExecTime() {

@@ -1,5 +1,5 @@
 network:
-    localhost_name: Zsana
+    localhost_name: localhost
 rest_call:
     engine_endpoint: http://localhost:8070/reaction-engine-0.1
     url_read_timeout: 10000

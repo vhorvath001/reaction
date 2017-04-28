@@ -87,7 +87,8 @@ class SystemUpdateCreateView:
         context = super(SystemUpdateCreateView, self).get_context_data(**kwargs)
         context['form'].fields['parent'].queryset = Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP'))
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SystemUpdate' else 'create'
-        self.set_maintenance_window_params(context, self.object.maintenance_window)
+        if self.object is not None:
+            self.set_maintenance_window_params(context, self.object.maintenance_window)
         return context
 
     def set_maintenance_window_params(self, context, maintenance_window_json_text):

@@ -8,13 +8,13 @@ import admin_errordetector.models
 
 # ################################## ExecutionFlow ##################################
 class ExecutionFlow(ParentModel):
-	name = models.CharField(max_length=200)
+	name = models.CharField(max_length=200, unique=True)
 	time_between_exec = models.IntegerField(blank = True, null = True)
 	multiple_events_cnt = models.IntegerField(blank = True, null = True)
 	multiple_events_timefr = models.IntegerField(blank = True, null = True)
 	confirmation_needed = models.BooleanField(default=False)
 	execution_time = models.IntegerField(blank = True, null = True)
-	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40)
+	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40, blank = True, null = True)
 	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
@@ -46,5 +46,11 @@ class Task(ParentModel):
 		unique_together = ('name', 'secondary_task')
 
 	def __str__(self):
-		return "Name: {}\nOrder: {}\nType: {}\nCommand: {}\nHost: {}\nOS user: {}\nIf condition: {}".format(self.name, self.ordr, self.internal_task, self.command, self.host, self.os_user,
-		                                                                                       ("" if self.if_operation==None else self.if_operation)+" "+("" if self.if_value==None else self.if_value))
+		return "Name: {}\nOrder: {}\nType: {}\nCommand: {}\nHost: {}\nOS user: {}\nIf condition: {}"\
+			.format(self.name,
+		            self.ordr,
+		            self.internal_task,
+		            ("" if self.command is None else self.command),
+		            ("" if self.host is None else self.host),
+		            ("" if self.os_user is None else self.os_user),
+		            ("" if self.if_operation is None else self.if_operation)+" "+("" if self.if_value==None else self.if_value))

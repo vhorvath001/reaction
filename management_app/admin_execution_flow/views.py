@@ -53,7 +53,7 @@ class ExecutionFlowList(FilteredListView):
         execution_flows = self.kwargs['execution_flows']
         hosts = {}
         for execution_flow in execution_flows:
-            hosts[execution_flow.id] =  set( Task.objects.filter(execution_flow=execution_flow).values_list('host', flat=True) )
+            hosts[execution_flow.id] =  set( Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True) )
         return hosts
     
     # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
@@ -65,6 +65,7 @@ class ExecutionFlowList(FilteredListView):
             if Task.objects.filter(execution_flow=execution_flow, host__contains=filter_hosts).exists():
                 filtered_execution_flows.append(execution_flow)
         return filtered_execution_flows
+
 
 class ExecutionFlowUpdateCreateView:
     model = ExecutionFlow
@@ -89,7 +90,6 @@ class ExecutionFlowUpdate(ExecutionFlowUpdateCreateView, UpdateView):
     def build_mermaid_flow(self):
         # build the text of the mermaid diagram
         return FlowBuilder.build(self.kwargs['pk'])
-
 
     def get_context_data(self, **kwargs):
         # setting the parent combo box
@@ -148,6 +148,7 @@ def copy_execution_flow(request):
     # create the new execution flow
     new_execution_flow.pk = None
     new_execution_flow.name = new_name
+    new_execution_flow.status = 'VALID'
     new_execution_flow.save()
     # copy the tasks of the original execution flow
     copy_tasks(orig_id, new_execution_flow, ParentType.execution_flow)
@@ -327,14 +328,17 @@ def validate_execution_flow(request, pk):
     # the rules of validation
     #    1. in front of every IF-ELSE an EXTERNAL command must exist
     error = validate_one_floor(pk, ParentType.execution_flow)
-    # if error was found then add it to the messages
-    valid = True
-    if error is not None:
-        valid = False
     # alter the valid field of the execution flow
     obj = ExecutionFlow.objects.get(pk=pk)
-    obj.valid = valid
-    obj.save()
+    # if error was found then set the flow to INDALID
+    if obj.status != 'FROZEN':
+        status = 'VALID'
+        if error is not None:
+            valid = 'INVALID'
+        # alter the valid field of the execution flow
+        obj = ExecutionFlow.objects.get(pk=pk)
+        obj.status = status
+        obj.save()
     return error
 
 def validate_one_floor(parent_id, parent_type):

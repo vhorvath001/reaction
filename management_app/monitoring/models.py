@@ -8,7 +8,7 @@ from admin_system.models import ParentModel
 
 # ################################## Event ##################################
 class Event(ParentModel):
-	identifier = models.CharField(max_length = 40)
+	identifier = models.CharField(max_length = 40, unique=True)
 	log_level = models.CharField(choices = ParentModel.LOG_LEVELS, max_length = 40, blank = True, null = True)
 	initiated_by = models.CharField(choices = ParentModel.INITIATORS, max_length = 40, default='BY_LOG')
 	status = models.CharField(choices = ParentModel.EVENT_STATUSES, max_length = 40)

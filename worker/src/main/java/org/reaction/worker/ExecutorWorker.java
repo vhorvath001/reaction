@@ -75,6 +75,7 @@ public class ExecutorWorker {
 						              (String)result.get("extractedValue"));
 			}
 			catch (Throwable t) {
+				LOGGER.error("Error occurred!", t);
 				// sending back the error message
 				restClient.sendResult(eventLifeId, false, t.getMessage(), null);
 			}

@@ -218,9 +218,13 @@ public class ExecutionFlowManagerController extends ParentController {
 		// set to CONFIRMED
 		event.setStatus(EventStatusEnum.CONFIRMED);
 		eventService.save(event);
-		
-		adding an CONFIRMED event life just for the history???
-		
+		// save an event life record with CONFIRMED
+		EventLife eventLife = EventLife.builder()
+				   .date(Calendar.getInstance())
+				   .event(event)
+				   .eventStatus(EventStatusEnum.CONFIRMED)
+				   .order(-2).build();
+		eventLifeService.save(eventLife);
 		// call the exec flow machine
 		executionFlowMachineService.startIt(event);
 	}	

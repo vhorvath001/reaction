@@ -2,7 +2,7 @@ import logging
 from admin_execution_flow.models import ExecutionFlow
 from django.shortcuts import render
 from django.db.models import Q
-from admin_execution_flow.mermaid import FlowNodes, FlowBuilder
+from admin_execution_flow.mermaid import FlowBuilder
 from executor.service_clients import *
 
 

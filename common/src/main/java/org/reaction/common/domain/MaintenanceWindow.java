@@ -6,10 +6,8 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -94,6 +92,10 @@ public class MaintenanceWindow {
 			checkOverflow = true;
 			LocalDateTime yesterday = now.minusDays(1);
 			periods = maintenanceWindow.get(yesterday.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US));
+		} 
+		// the window is open for the whole day
+		else if (periods.contains("00:00-24:00")) {
+			return true;
 		}
 		
 		// if now is Tuesday 01:00 and there maintenance window is 'Tuesday:19:00-23:00' and 'Monday:22:00-03:00'

@@ -4,7 +4,7 @@ from admin_execution_flow.models import ExecutionFlow
 
 # ################################## ScheduledExecutionFlow ##################################
 class ScheduledExecutionFlow(ParentModel):
-    name = models.CharField(max_length=200)
+    name = models.CharField(max_length=200, unique=True)
     reason = models.CharField(max_length=4000, blank = True, null = True)
     cron_expression = models.CharField(max_length=150)
     execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE)

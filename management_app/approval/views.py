@@ -143,4 +143,6 @@ def reject(request, pk):
     event.status = 'REJECTED'
     event.successful = False
     event.save()
+    # save an event life record with REJECTED
+    EventLife.objects.create(date = datetime.now(), event = event, ordr = -2, status = 'REJECTED')
     return HttpResponseRedirect(reverse_lazy('approval_list'))

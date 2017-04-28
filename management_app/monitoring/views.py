@@ -10,6 +10,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 import json
+from admin_execution_flow.mermaid import FlowBuilder
+from array import array
 
 
 logger = logging.getLogger('root')
@@ -70,7 +72,7 @@ class MonitoringList(FilteredListView):
         for event in events:
             execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
             hosts[event.id] = set(
-                Task.objects.filter(execution_flow=execution_flow).values_list('host', flat=True)
+                Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True)
             )
         return hosts
     
@@ -135,7 +137,15 @@ class MonitoringDetailsView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super(MonitoringDetailsView, self).get_context_data(**kwargs)
-        context['event'] = Event.objects.get(id=self.kwargs['pk'])
+        event = Event.objects.get(id=self.kwargs['pk'])
+        context['event'] = event
+        # building the text for mermaid flow
+        execution_flow_id = event.error_detector.execution_flow.id if event.error_detector is not None else event.execution_flow.id
+        mermaid_flow = FlowBuilder.build(execution_flow_id)
+        context['mermaid_flow'] = mermaid_flow
+        # adding the task ids to highlight the executed tasks in the mermaid flow
+        event_life_ids = set( EventLife.objects.filter(event=event).exclude(task__isnull=True).values_list('task__id', flat=True) )
+        context['event_life_ids'] = '[' + ','.join(str(v) for v in event_life_ids) + ']'
         return context
 
 

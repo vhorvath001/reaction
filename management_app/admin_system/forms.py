@@ -35,7 +35,7 @@ class SystemForm(forms.ModelForm):
         if len(self.data.get('maint_w_wednesday')) > 0:
             maintenance_window['Wed'] = self.split_and_strip(self.data.get('maint_w_wednesday'))
         if len(self.data.get('maint_w_thursday')) > 0:
-            maintenance_window['Thu'] = self.split_and_strip(self.data.get('maint_w_Thursday'))
+            maintenance_window['Thu'] = self.split_and_strip(self.data.get('maint_w_thursday'))
         if len(self.data.get('maint_w_friday')) > 0:
             maintenance_window['Fri'] = self.split_and_strip(self.data.get('maint_w_friday'))
         if len(self.data.get('maint_w_saturday')) > 0:
@@ -45,4 +45,7 @@ class SystemForm(forms.ModelForm):
         return json.dumps(maintenance_window)
 
     def split_and_strip(self, s):
-        return [x.strip() for x in s.split(',')]
+        if s is not None:
+            return [x.strip() for x in s.split(',')]
+        else:
+            return s

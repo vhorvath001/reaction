@@ -9,6 +9,7 @@ class RecursiveField(serializers.Serializer):
 
 class SystemSerializer(serializers.ModelSerializer):
     children = RecursiveField(many = True, read_only = True)
+    log_header_pattern = serializers.CharField(trim_whitespace=False)
 
     class Meta:
         model = models.Systm
