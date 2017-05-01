@@ -49,6 +49,10 @@ public class ExecutorWorkerTest {
 		String eventLifeId = "11";
 		String commandText = "ls -l";
 		String outputPattern = ".* [a-zA-Z0-9]* (?<VALUE_TO_BE_EXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*";
+		String osUser = "vikhor";
+		boolean successful = true;
+		String output = "2009-12-12 DEBUG 12 - valami 768576857858757";
+		String extractedValue = "12";
 		
 		// creating the expectations in mocks
 		//    for mockedRestClient
@@ -57,25 +61,64 @@ public class ExecutorWorkerTest {
 		command.put("eventLifeId", eventLifeId);
 		command.put("command", commandText);
 		command.put("outputPattern", outputPattern);
+		command.put("osUser", osUser);
 		commands.add(command);		
 		Mockito.when(mockedRestClient.getCommands()).thenReturn(commands);
 		//    for mockedOSCommanExecutor
-		Mockito.doNothing().when(mockedOSCommanExecutor).execute(commandText, eventLifeId);
-		Mockito.when(mockedOSCommanExecutor.isSuccessful()).thenReturn(true);
-		Mockito.when(mockedOSCommanExecutor.getOutput()).thenReturn("output");
+		Map<String, Object> result = new HashMap<>();
+		result.put("successful", successful);
+		result.put("output", output);
+		result.put("extractedValue", extractedValue);
+		Mockito.when(mockedOSCommanExecutor.execute(commandText, osUser, outputPattern)).thenReturn(result);
 
 		// calling the method to be tested
 		instance.execute();
 		
 		// checking & verifying
 		Mockito.verify(mockedRestClient, Mockito.times(1)).getCommands();
-		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult(eventLifeId, true, "output");
-		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute(commandText, outputPattern);
-		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).isSuccessful();
-		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).getOutput();
+		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult(eventLifeId, successful, output, extractedValue);
+		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute(commandText, osUser, outputPattern);
 		Mockito.verifyNoMoreInteractions(mockedOSCommanExecutor, mockedRestClient);
 	}
 	
+
+	@Test
+	public void testExecute_unsuccessful() throws InterruptedException, IOException {
+		String eventLifeId = "11";
+		String commandText = "ls -l";
+		String outputPattern = ".* [a-zA-Z0-9]* (?<VALUE_TO_BE_EXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*";
+		String osUser = "vikhor";
+		boolean successful = false;
+		String output = "2009-12-12 DEBUG 12 - valami 768576857858757";
+		String extractedValue = "12";
+		String exceptionText = "valami";
+		
+		// creating the expectations in mocks
+		//    for mockedRestClient
+		List<Map<String, String>> commands = new ArrayList<>();
+		Map<String, String> command = new HashMap<>();
+		command.put("eventLifeId", eventLifeId);
+		command.put("command", commandText);
+		command.put("outputPattern", outputPattern);
+		command.put("osUser", osUser);
+		commands.add(command);		
+		Mockito.when(mockedRestClient.getCommands()).thenReturn(commands);
+		//    for mockedOSCommanExecutor
+		Map<String, Object> result = new HashMap<>();
+		result.put("successful", successful);
+		result.put("output", output);
+		result.put("extractedValue", extractedValue);
+		Mockito.when(mockedOSCommanExecutor.execute(commandText, osUser, outputPattern)).thenThrow(new RuntimeException(exceptionText));
+
+		// calling the method to be tested
+		instance.execute();
+		
+		// checking & verifying
+		Mockito.verify(mockedRestClient, Mockito.times(1)).getCommands();
+		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult(eventLifeId, successful, exceptionText, null);
+		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute(commandText, osUser, outputPattern);
+		Mockito.verifyNoMoreInteractions(mockedOSCommanExecutor, mockedRestClient);
+	}
 	
 	@After
 	public void clearMocks() {

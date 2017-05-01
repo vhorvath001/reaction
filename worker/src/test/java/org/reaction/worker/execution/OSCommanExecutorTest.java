@@ -2,10 +2,12 @@ package org.reaction.worker.execution;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Map;
 
 import org.junit.After;
 import org.junit.Before;
@@ -51,8 +53,8 @@ public class OSCommanExecutorTest {
 	public void testExecute_successful() throws IOException, InterruptedException {
 		String commandText = "ls -l";
 		String outputPattern = ".* [a-zA-Z0-9]* - (?<VALUETOBEEXTRACTED>[ A-Z]*) - [a-zA-Z0-9]* .*";
-		String executeOSCommand = "/bin/sh";
 		String output = "almafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++";
+		String osUser = "vikhor";
 		
 		// creating the expectations in mocks
 		//    for mockedRuntime
@@ -60,22 +62,22 @@ public class OSCommanExecutorTest {
 		Mockito.when(mockedProcess.exitValue()).thenReturn(0);
 		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream(output.getBytes("UTF-8")));
 		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream("".getBytes("UTF-8")));
-		String[] cmd = new String[]{executeOSCommand , commandText};
-		String[] env = {"PATH=/bin:/usr/bin/"};
-		Mockito.when(mockedRuntime.exec(cmd, env)).thenReturn(mockedProcess);
+		String[] cmd = new String[]{"sudo", "-u", osUser, "sh", "-c", commandText};
+		Mockito.when(mockedRuntime.exec(cmd)).thenReturn(mockedProcess);
 		
 		// calling the method to be tested
-		instance.execute(commandText, outputPattern);
+		Map<String,Object> result = instance.execute(commandText, osUser, outputPattern);
 
 		// checking & verifying
-		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd, env);
+		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd);
 		Mockito.verify(mockedProcess, Mockito.times(1)).waitFor();
 		Mockito.verify(mockedProcess, Mockito.times(1)).exitValue();
 		Mockito.verify(mockedProcess, Mockito.times(1)).getInputStream();
 		Mockito.verify(mockedProcess, Mockito.times(1)).getErrorStream();
 
-		assertEquals("ITISWHAT I NEED", instance.getOutput());
-		assertTrue(instance.isSuccessful());
+		assertEquals(output, result.get("output"));
+		assertEquals("ITISWHAT I NEED", result.get("extractedValue"));
+		assertTrue((Boolean)result.get("successful"));
 		Mockito.verifyNoMoreInteractions(mockedRuntime, mockedProcess);
 	}
 	
@@ -84,8 +86,8 @@ public class OSCommanExecutorTest {
 	public void testExecute_successful_emptyOutputPattern() throws IOException, InterruptedException {
 		String commandText = "ls -l";
 		String outputPattern = null;
-		String executeOSCommand = "/bin/sh";
-		String output = "almafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++";
+		String output = "aaaa\nalmafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++";
+		String osUser = "vikhor";
 		
 		// creating the expectations in mocks
 		//    for mockedRuntime
@@ -93,22 +95,22 @@ public class OSCommanExecutorTest {
 		Mockito.when(mockedProcess.exitValue()).thenReturn(0);
 		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream(output.getBytes("UTF-8")));
 		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream("".getBytes("UTF-8")));
-		String[] cmd = new String[]{executeOSCommand , commandText};
-		String[] env = {"PATH=/bin:/usr/bin/"};
-		Mockito.when(mockedRuntime.exec(cmd, env)).thenReturn(mockedProcess);
+		String[] cmd = new String[]{"sudo", "-u", osUser, "sh", "-c", commandText};
+		Mockito.when(mockedRuntime.exec(cmd)).thenReturn(mockedProcess);
 		
 		// calling the method to be tested
-		instance.execute(commandText, outputPattern);
-		
+		Map<String,Object> result = instance.execute(commandText, osUser, outputPattern);
+
 		// checking & verifying
-		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd, env);
+		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd);
 		Mockito.verify(mockedProcess, Mockito.times(1)).waitFor();
 		Mockito.verify(mockedProcess, Mockito.times(1)).exitValue();
 		Mockito.verify(mockedProcess, Mockito.times(1)).getInputStream();
 		Mockito.verify(mockedProcess, Mockito.times(1)).getErrorStream();
 
-		assertEquals("almafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++", instance.getOutput());
-		assertTrue(instance.isSuccessful());
+		assertEquals(output, result.get("output"));
+		assertEquals("almafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++", result.get("extractedValue"));
+		assertTrue((Boolean)result.get("successful"));
 		Mockito.verifyNoMoreInteractions(mockedRuntime, mockedProcess);
 	}
 
@@ -116,31 +118,31 @@ public class OSCommanExecutorTest {
 	@Test
 	public void testExecute_unsuccessful() throws IOException, InterruptedException {
 		String commandText = "ls -l";
-		String outputPattern = null;
-		String executeOSCommand = "/bin/sh";
-		String error = "Error occurred! blahblah";
+		String outputPattern = ".* [a-zA-Z0-9]* - (?<VALUETOBEEXTRACTED>[ A-Z]*) - [a-zA-Z0-9]* .*";
+		String output = "almafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++";
+		String osUser = "vikhor";
 		
 		// creating the expectations in mocks
 		//    for mockedRuntime
 		Mockito.when(mockedProcess.waitFor()).thenReturn(1);
 		Mockito.when(mockedProcess.exitValue()).thenReturn(0);
 		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream("".getBytes("UTF-8")));
-		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream(error.getBytes("UTF-8")));
-		String[] cmd = new String[]{executeOSCommand , commandText};
-		String[] env = {"PATH=/bin:/usr/bin/"};
-		Mockito.when(mockedRuntime.exec(cmd, env)).thenReturn(mockedProcess);
+		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream(output.getBytes("UTF-8")));
+		String[] cmd = new String[]{"sudo", "-u", osUser, "sh", "-c", commandText};
+		Mockito.when(mockedRuntime.exec(cmd)).thenReturn(mockedProcess);
 		
 		// calling the method to be tested
-		instance.execute(commandText, outputPattern);
+		Map<String,Object> result = instance.execute(commandText, osUser, outputPattern);
 
 		// checking & verifying
-		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd, env);
+		Mockito.verify(mockedRuntime, Mockito.times(1)).exec(cmd);
 		Mockito.verify(mockedProcess, Mockito.times(1)).waitFor();
 		Mockito.verify(mockedProcess, Mockito.times(1)).getInputStream();
 		Mockito.verify(mockedProcess, Mockito.times(1)).getErrorStream();
-		
-		assertEquals(error, instance.getOutput());
-		assertFalse(instance.isSuccessful());
+
+		assertEquals(output, result.get("output"));
+		assertNull(result.get("extractedValue"));
+		assertFalse((Boolean)result.get("successful"));
 		Mockito.verifyNoMoreInteractions(mockedRuntime, mockedProcess);
 	}
 
