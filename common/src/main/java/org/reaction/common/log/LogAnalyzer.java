@@ -136,7 +136,7 @@ public class LogAnalyzer {
 			// setting the value to a property of LogAnalyser
 			extractedValues.keySet().stream().forEach(k -> setValue(k, extractedValues.get(k)));
 			LOGGER.trace("return true. extractedValues = '{}'", extractedValues);
-			return true;
+			return extractedValues.keySet().size() > 0;
 		}
 		LOGGER.trace("return false");
 		return false;

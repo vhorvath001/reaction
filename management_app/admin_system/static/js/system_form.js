@@ -249,7 +249,7 @@ $( function() {
         while (matcher = pattern.exec(new_log_header_text)) {
             var start = matcher.index;
             var end = pattern.lastIndex;
-el            new_log_header_text = new_log_header_text.substr(0, start) + '<kbd>' + new_log_header_text.substr(start, end-start) + '</kbd>' + new_log_header_text.substr(end);
+            new_log_header_text = new_log_header_text.substr(0, start) + '<kbd>' + new_log_header_text.substr(start, end-start) + '</kbd>' + new_log_header_text.substr(end);
         }
 
         return new_log_header_text;
