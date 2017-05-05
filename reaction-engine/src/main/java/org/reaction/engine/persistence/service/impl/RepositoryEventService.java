@@ -42,9 +42,9 @@ public class RepositoryEventService implements EventService {
 
 	@Override
 	@Transactional
-	public Event getLatestFinishedEventByExecutionFlow(ExecutionFlow executionFlow) {
+	public Event getLatestStartedEventByExecutionFlow(ExecutionFlow executionFlow) {
 		ExecutionFlowEntity executionFlowEntity = executionFlowToEntityConverter.convert(executionFlow);
-		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestFinishedEventEntityByExecutionFlow(executionFlowEntity);
+		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestStartedEventEntityByExecutionFlow(executionFlowEntity);
 		if (latestEventEntities.size() == 0) {
 			return null;
 		} else {
@@ -55,9 +55,9 @@ public class RepositoryEventService implements EventService {
 
 	@Override
 	@Transactional
-	public Event getLatestEventByExecutionFlow(ExecutionFlow executionFlow) {
+	public Event getLatestWaitingEventByExecutionFlow(ExecutionFlow executionFlow) {
 		ExecutionFlowEntity executionFlowEntity = executionFlowToEntityConverter.convert(executionFlow);
-		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestEventEntityByExecutionFlow(executionFlowEntity);
+		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestWaitingEventEntityByExecutionFlow(executionFlowEntity);
 		if (latestEventEntities.size() == 0) {
 			return null;
 		} else {

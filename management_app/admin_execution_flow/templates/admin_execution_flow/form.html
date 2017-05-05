@@ -104,34 +104,30 @@
             if ("{{object.status}}" != "FROZEN") {
                 $('[id^=execution_flow_node_] > .label').css('cursor', 'pointer');
                 $('[id=execution_flow_start] > .label').css('cursor', 'pointer');
-            }
-            $('[id^=execution_flow_] > .label').hover(
-                function() {
-                    if (isHoverActive)
-                        $( this ).css('color', 'red');
-                }, function() {
-                    if (isHoverActive)
-                        $( this ).css('color', '');
-                }
-            );
-            // handling the left and right click
-            $('[id^=execution_flow_node_] > .label').mousedown(function(event) {
-                switch (event.which) {
-                    case 1:
-                        $( event.currentTarget ).css('color', 'red');
-                        isHoverActive = false;
-                        if ("{{object.status}}" != "FROZEN") {
+                $('[id^=execution_flow_] > .label').hover(
+                    function() {
+                        if (isHoverActive)
+                            $( this ).css('color', 'red');
+                    }, function() {
+                        if (isHoverActive)
+                            $( this ).css('color', '');
+                    }
+                );
+                // handling the left and right click
+                $('[id^=execution_flow_node_] > .label').mousedown(function(event) {
+                    switch (event.which) {
+                        case 1:
+                            $( event.currentTarget ).css('color', 'red');
+                            isHoverActive = false;
                             open_details_dialog(event.currentTarget.parentElement.id.substr(20));
-                        }
-                        break;
-                }
-            });
-            $('[id=execution_flow_start] > .label').mousedown(function(event) {
-                switch (event.which) {
-                    case 1:
-                        $( event.currentTarget ).css('color', 'red');
-                        isHoverActive = false;
-                        if ("{{object.status}}" != "FROZEN") {
+                            break;
+                    }
+                });
+                $('[id=execution_flow_start] > .label').mousedown(function(event) {
+                    switch (event.which) {
+                        case 1:
+                            $( event.currentTarget ).css('color', 'red');
+                            isHoverActive = false;
                             // when clicking on the 'Start' node then an EXTERNAL task can be inserted only. In order to do that the following things have to be initialized.
                             $("#s_insert_new_task_type").val("EXTERNAL");
                             task = {id:-1};
@@ -140,10 +136,10 @@
                             $("#s_insert_if_else_type").val("");
                             // opening the dialog
                             insertTask();
-                        }
-                        break;
-                }
-            });
+                            break;
+                    }
+                });
+            }
 
 
 			// ---------------------- handling the change event on the 's_insert_new_task_type' dropdown ----------------------
@@ -422,20 +418,22 @@
                     </div>
                 </div>
             </div>
-            {% if object.status != 'FROZEN' %}
+
             <div class="form-group">
                 <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed :</label>
+                {% if object.status != 'FROZEN' %}
                 No
                 <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
                     {{ form.confirmation_needed }}
                     <div class="slider"></div>
                 </label>
                 Yes
+                {% else %}
+                    {{ object.confirmation_needed }}
+                {% endif %}
                 {{ form.confirmation_needed.errors }}
             </div>
-            {% else %}
-                <br >
-            {% endif %}
+
 
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{% url 'admin_execution_flow_list' %}" class="btn btn-primary">Cancel</a>

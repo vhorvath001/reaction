@@ -13,7 +13,7 @@ public interface SystmEntityRepository extends JpaRepository<SystmEntity, Long> 
 	
 	@Query(value = "SELECT DISTINCT ese.systmEntity " +
 	               "FROM ErrorDetectorEntity ese " +
-			       "WHERE ese.systmEntity.host = :host AND " +
+			       "WHERE (ese.systmEntity.host = :host OR ese.systmEntity.host is null OR ese.systmEntity.host = '') AND " +
 	               "ese.activated = true")
 	public List<SystmEntity> findActivatedByHost(@Param("host") String host);
 	

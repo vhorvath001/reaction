@@ -62,9 +62,9 @@ public class DefaultEventMachineServiceTest {
 		Calendar endDate = Calendar.getInstance();
 		endDate.add(Calendar.HOUR_OF_DAY, -2);
 		Event latestFinishedEvent = Event.builder().endDate(endDate).build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Event latestEvent = Event.builder().build();
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
 		//    for mockedExecutionFlowMachineService
 		doNothing().when(mockedExecutionFlowMachineService).startIt(event);
 
@@ -73,8 +73,8 @@ public class DefaultEventMachineServiceTest {
 
 		// check & verify
 		verify(mockedExecutionFlowMachineService, times(1)).startIt(event);
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
 	}
@@ -92,9 +92,9 @@ public class DefaultEventMachineServiceTest {
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().endDate(null).build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Event latestEvent = Event.builder().build();
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
 		//    for mockedExecutionFlowMachineService
 		doNothing().when(mockedExecutionFlowMachineService).startIt(event);
 
@@ -103,8 +103,8 @@ public class DefaultEventMachineServiceTest {
 
 		// check & verify
 		verify(mockedExecutionFlowMachineService, times(1)).startIt(event);
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
 	}
@@ -125,16 +125,16 @@ public class DefaultEventMachineServiceTest {
 		Calendar endDate = Calendar.getInstance();
 		endDate.add(Calendar.HOUR_OF_DAY, -1);
 		Event latestFinishedEvent = Event.builder().endDate(endDate).build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Event latestEvent = Event.builder().build();
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
 
 		// call the method to be tested
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedEventLifeService, mockedErrorHandler);
 	}
@@ -152,8 +152,8 @@ public class DefaultEventMachineServiceTest {
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(null);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(null);
 		Event savedEvent = Event.builder().id(11l).build();
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
 		//    for mockedEventLifeService
@@ -164,8 +164,8 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService, times(1)).save(captorEvent.capture());
 		assertNotNull(captorEvent.getValue().getFirstEventArrived());
@@ -199,13 +199,13 @@ public class DefaultEventMachineServiceTest {
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -30);
 		Event latestEvent = Event.builder().firstEventArrived(firstEventArrived)
 				                           .errorDetector(errorDetector)
 				                           .id(14l).build();
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
@@ -219,8 +219,8 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
@@ -253,13 +253,13 @@ public class DefaultEventMachineServiceTest {
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().id(12l).build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -30);
 		Event latestEvent = Event.builder().firstEventArrived(firstEventArrived)
 				                           .errorDetector(errorDetector)
 				                           .id(14l).build();
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
 		Event savedEvent = Event.builder().id(11l).build();
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
 		//    for mockedEventLifeService
@@ -273,8 +273,8 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService, times(1)).save(captorEvent.capture());
 		assertNull(captorEvent.getValue().getId());
@@ -309,13 +309,13 @@ public class DefaultEventMachineServiceTest {
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().id(12l).build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -30);
 		Event latestEvent = Event.builder().firstEventArrived(firstEventArrived)
 				                           .errorDetector(errorDetector)
 				                           .id(14l).build();
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
@@ -327,8 +327,8 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
@@ -358,13 +358,13 @@ public class DefaultEventMachineServiceTest {
 		// creating the expectations in mocks
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().id(12l).build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -90);
 		Event latestEvent = Event.builder().firstEventArrived(firstEventArrived)
 				                           .errorDetector(errorDetector)
 				                           .id(14l).build();
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
 		Event savedEvent = Event.builder().id(11l).build();
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
 		//    for mockedEventLifeService
@@ -377,8 +377,8 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService, times(1)).save(captorEvent.capture());
 		assertNull(captorEvent.getValue().getId());
@@ -416,13 +416,13 @@ public class DefaultEventMachineServiceTest {
 		Calendar endDate = Calendar.getInstance();
 		endDate.add(Calendar.MINUTE, -40);
 		Event latestFinishedEvent = Event.builder().endDate(endDate).build();
-		when(mockedEventService.getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -30);
 		Event latestEvent = Event.builder().firstEventArrived(firstEventArrived)
 				                           .errorDetector(errorDetector)
 				                           .id(14l).build();
-		when(mockedEventService.getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
+		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow())).thenReturn(latestEvent);
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
@@ -434,8 +434,8 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestFinishedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-		verify(mockedEventService, times(1)).getLatestEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService, times(1)).save(captorEvent.capture());
 		assertEquals(EventStatusEnum.IGNORED, captorEvent.getValue().getStatus());

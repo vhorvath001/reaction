@@ -15,6 +15,7 @@ import org.apache.commons.io.monitor.FileAlterationMonitor;
 import org.apache.commons.io.monitor.FileAlterationObserver;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.Systm;
+import org.reaction.common.log.LogAnalyzer;
 import org.reaction.worker.call.RestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -163,6 +164,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 			if (isHeaderExist) {
 				logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
 			}
+			LOGGER.trace("isHeaderExist = {}, logLevel = {}, multilineErrorSupported = {}", isHeaderExist, logLevel, multilineErrorSupported);
 			
 			if ((!multilineErrorSupported && isHeaderExist) || (multilineErrorSupported && logLevel != null)) {
 				LOGGER.debug("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());

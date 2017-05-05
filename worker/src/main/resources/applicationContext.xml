@@ -33,7 +33,7 @@
 		<property name="logAnalyzer" ref="logAnalyzer"/>
 	</bean>
 
-	<bean id="logAnalyzer" class="org.reaction.worker.log.LogAnalyzer" scope="prototype">
+	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype">
 	</bean>
 
 	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="singleton"/>

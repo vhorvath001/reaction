@@ -13,5 +13,7 @@ urlpatterns = [
 
     url(r'^admin/system/(?P<pk>[0-9]+)/delete$',                         views.delete_system,                   name = 'admin_system_delete'),
 
-    url(r'^admin/system/tree$',                                          views.SystemTreeList.as_view(),        name = 'admin_system_tree')
+    url(r'^admin/system/tree$',                                          views.SystemTreeList.as_view(),        name = 'admin_system_tree'),
+    
+    url(r'^admin/system/log_header_pattern/(?P<pk>[0-9]+)/(?P<logentry>.*)$',                       views.check_header_pattern,           name = 'admin_system_check_header_pattern'),
 ]

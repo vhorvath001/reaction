@@ -21,7 +21,7 @@
                 {{ form.name.errors }}
             </div>
             <div class="form-group">
-                <label for="{{ form.message_pattern.id_for_label }}">Message pattern :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                <label for="{{ form.message_pattern.id_for_label }}">Message pattern :</label> <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please be aware that the following characters have to be escaped (if they are not part of the regular expression)!&#10;. $ ^ { [ ( | ) * + ? \&#10;For example: 'filter :{}' -> 'filter :\{\},'"></span>
                 {{ form.message_pattern }}
                 {{ form.message_pattern.errors }}
             </div>

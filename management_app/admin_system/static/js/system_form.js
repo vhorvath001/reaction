@@ -15,8 +15,18 @@ $( function() {
         });
     });
 
-    // ---------------------- jQuery for configuring the log header pattern dialog ----------------------
-    $("#log_header_pattern_dialog").dialog({
+    $(document).ready(function() {
+        $('#i_check_pattern').keyup(function() {
+            if ($(this).val().length == 0) {
+                $('#b_check_pattern').attr('disabled', 'disabled');
+            } else {
+                $('#b_check_pattern').removeAttr('disabled');
+            }
+        });
+    });
+
+    // ---------------------- jQuery for configuring the dialog to build the log header pattern ----------------------
+    $("#build_log_header_pattern_dialog").dialog({
         autoOpen: false,
         height: 560,
         width: 900,
@@ -25,14 +35,32 @@ $( function() {
             "Ok": function() {
                 if ( $("#i_log_header").text().length > 0) {
                     $("#id_log_header_pattern").val( $("#i_log_header").text() );
-                    $("#log_header_pattern_dialog").dialog("close");
+                    $("#build_log_header_pattern_dialog").dialog("close");
                 } else {
                     alert("The log header pattern input field cannot be empty!");
                 }
             },
             Cancel: function() {
-                $("#log_header_pattern_dialog").dialog("close");
+                $("#build_log_header_pattern_dialog").dialog("close");
             }
+        }
+    });
+
+    // ---------------------- jQuery for configuring the dialog to check the log header pattern ----------------------
+    $("#check_log_header_pattern_dialog").dialog({
+        autoOpen: false,
+        height: 300,
+        width: 900,
+        modal: true
+    });
+
+    // ---------------------- click event on the 'Check' button ----------------------
+    $("#b_check_pattern").on("click", function(e) {
+        if (systemId != null) {
+            call_check_header_pattern(systemId, $("#i_check_pattern").val());
+        }
+        else {
+            alert("Please save the system first!");
         }
     });
 
@@ -158,10 +186,16 @@ $( function() {
         }
     }
 
-    // ---------------------- jQuery for opening the log header dialog ----------------------
-    $("#button_open_log_header_pattern").click(function(e) {
+    // ---------------------- jQuery for opening the dialog to build the log header pattern ----------------------
+    $("#b_open_build_pattern").click(function(e) {
         // opening the dialog
-        $("#log_header_pattern_dialog").dialog("open");
+        $("#build_log_header_pattern_dialog").dialog("open");
+    });
+
+    // ---------------------- jQuery for opening the dialog to check the log header pattern ----------------------
+    $("#b_open_check_pattern").click(function(e) {
+        // opening the dialog
+        $("#check_log_header_pattern_dialog").dialog("open");
     });
 
     // ---------------------- jQuery for handling the buttons on the 2nd accordion ----------------------
@@ -170,7 +204,7 @@ $( function() {
         var targetId = e.target.id;
         var i = document.getElementById("i_log_header");
         var p = getPositions( i );
-        // disable the button after clicking execpt the UNKNOWN
+        // disable the button after clicking except the UNKNOWN
         if (targetId != 'b_p_unknown') {
             $("#"+targetId).attr("disabled", true);
         }
@@ -181,31 +215,51 @@ $( function() {
     });
 
     function getLogHeaderPatternType(log_header_text, start, end, targetId) {
-        if (targetId != 'b_p_date') {
-            //return log_header_text.substr(0, start) + '<kbd>' + '[~' + targetId.substr(4).toUpperCase() + ']' + '</kbd>' + log_header_text.substr(end);
-            return buildHtml(start, end, log_header_text, targetId);
-        } else {
+        if (targetId == 'b_p_date') {
             if ( !$("#i_date_pattern").val() ) {
                 alert("The date format textbox cannot be empty!");
                 $("#"+targetId).attr("disabled", false);
                 return log_header_text;
-            } else {
-                // DATE:dd-MMM-yyyy HH:mm:ss
-                return buildHtml(start, end, log_header_text, targetId);
+            }
+        } if (targetId == 'b_p_unknown') {
+            if ( !$("#i_unknown_acc_chars").val() ) {
+                alert("The accepted characters textbox cannot be empty!");
+                return log_header_text;
             }
         }
+        return buildHtml(start, end, log_header_text, targetId);
     }
 
     function buildHtml(start, end, log_header_text, targetId) {
         var date_pattern = $("#i_date_pattern").val();
-        if (targetId != 'b_p_date') {
-            var new_log_header_text = log_header_text.substr(0, start) + '[~' + targetId.substr(4).toUpperCase() + ']' + log_header_text.substr(end);
-        } else {
+        var accepted_chars = $("#i_unknown_acc_chars").val();
+
+        if (targetId == 'b_p_date') {
             var new_log_header_text = log_header_text.substr(0, start) + '[~' + targetId.substr(4).toUpperCase() + ':' + date_pattern + ']' + log_header_text.substr(end);
+        } else if (targetId == 'b_p_unknown') {
+            var new_log_header_text = log_header_text.substr(0, start) + '[~' + targetId.substr(4).toUpperCase() + ':' + accepted_chars + ']' + log_header_text.substr(end);
+        } else {
+            var new_log_header_text = log_header_text.substr(0, start) + '[~' + targetId.substr(4).toUpperCase() + ']' + log_header_text.substr(end);
         }
-        new_log_header_text = new_log_header_text.replace(/\[~UNKNOWN\]/g, '<kbd>[~UNKNOWN]</kbd>')
-                                                 .replace(/\[~LOGLEVEL\]/g, '<kbd>[~LOGLEVEL]</kbd>')
+        // adding the <kbd> to highlight
+        //new_log_header_text = new_log_header_text.replace(/\[~UNKNOWN:[^\]]*\]/g, replaceIfNotPrecededBy('<kbd>', '<kbd>[~UNKNOWN:' + accepted_chars + ']</kbd>'))
+        new_log_header_text = new_log_header_text.replace(/\[~LOGLEVEL\]/g, '<kbd>[~LOGLEVEL]</kbd>')
                                                  .replace(/\[~DATE:[^\]]*\]/i, '<kbd>' + '[~DATE:' + date_pattern + ']' + '</kbd>');
+        var pattern = /\[~UNKNOWN:[^\]]*\]/g;
+        while (matcher = pattern.exec(new_log_header_text)) {
+            var start = matcher.index;
+            var end = pattern.lastIndex;
+el            new_log_header_text = new_log_header_text.substr(0, start) + '<kbd>' + new_log_header_text.substr(start, end-start) + '</kbd>' + new_log_header_text.substr(end);
+        }
+
         return new_log_header_text;
     }
- });
+
+    // http://stackoverflow.com/questions/18884262/regular-expression-match-string-not-preceded-by-another-string-javascript
+    var replaceIfNotPrecededBy = function(notPrecededBy, replacement) {
+        return function(match) {
+            return match.slice(0, notPrecededBy.length) === notPrecededBy ? match : replacement;
+        }
+    };
+
+});

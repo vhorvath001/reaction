@@ -14,7 +14,10 @@
 
     <!-- only for hidden the div of the dialog -->
     <style>
-        #log_header_pattern_dialog {
+        #build_log_header_pattern_dialog {
+            display: none;
+        }
+        #check_log_header_pattern_dialog {
             display: none;
         }
         #accordion-resizer {
@@ -23,6 +26,54 @@
             height: 400px;
         }
     </style>
+
+    <script>
+        var systemId = {% if object.pk is None%}null{% else %}{{object.pk}}{% endif %};
+
+        function call_check_header_pattern(systemId, logEntry) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+			// calling the REST service to fill the textfields for the task
+			var url = '{% url "admin_system_check_header_pattern" pk="972563956385638462754839" logentry="fjnd84hgghg34hg9384gh344j34sdf34l8bn85cx4h6h" %}';
+			$.ajax({
+			    type: 'GET',
+				url: url = url.replace('972563956385638462754839', systemId).replace('fjnd84hgghg34hg9384gh344j34sdf34l8bn85cx4h6h', logEntry),
+				timeout: 10000,
+				accepts: {
+					text: "application/json"
+				},
+                success: function (_result, text) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    var result = JSON.parse(_result);
+                    if (result.found) {
+                        var html = "<b style='color:green'>The following values were found:</b><br>";
+                        html += "<table><tr><td>DATE:</td><td>"+result.date+"</td></tr><tr><td>LOG LEVEL:</td><td>"+result.logLevel+"</td></tr><tr><td>UNKNOWN:</td><td>"+result.unknown+"</td></tr></table>";
+                        $("#d_check_log_header_pattern_status").html(html);
+                    } else {
+                        $("#d_check_log_header_pattern_status").html("<b style='color:red'>Nothing was found...</b>");
+                    }
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+			});
+        }
+
+        function handleError(request, status, error) {
+            // hiding the loading DIV
+            $("#loadingDiv").hide();
+            // displaying the error
+            var errorText = error;
+            if (request.readyState == 0) {
+                error = error.concat('\nNetwork error occured!');
+            } else if (request.status >= 400 && request.status < 500) {
+                error = error.concat('\n' + request.responseText);
+            }
+            alert("Warning! " + error);
+        }
+
+    </script>
 
 
     <div class="container">
@@ -70,8 +121,11 @@
                         {{ form.log_header_pattern }}
                         {{ form.log_header_pattern.errors }}
                     </div>
-                    <div class="col-md-2">
-                        <button id="button_open_log_header_pattern" type="button" class="btn btn-info">Building the pattern</button>
+                    <div class="col-md-1">
+                        <button id="b_open_build_pattern" type="button" class="btn btn-info">Build</button>
+                    </div>
+                    <div class="col-md-1">
+                        <button id="b_open_check_pattern" type="button" class="btn btn-info">Check</button>
                     </div>
                 </div>
             </div>
@@ -154,7 +208,7 @@
 
 
     <!-- the div element for displaying the dialog to specify the log header patter -->
-    <div id="log_header_pattern_dialog" title="Log header pattern dialog">
+    <div id="build_log_header_pattern_dialog" title="Log header pattern dialog">
         <div id="accordion-resizer">
         <div id="accordion_log_header_pattern">
             <h3>Select the log header!</h3>
@@ -200,13 +254,33 @@
                     <tr>
                         <td style="width: 55px;white-space: nowrap ;">This is an</td>
                         <td> <button id="b_p_unknown" type="button" class="btn btn-success">UNKNOWN</button></td>
-                        <td/>
+                        <td style="width: 98%;" class=".form-inline">
+                            <label >Accepted characters:</label>
+                            <span id="icon_question_acc_chars" class="glyphicon glyphicon-question-sign" title="Please specify the characters that are string can contains! For example:&#10;a-zA-Z : any alphabetical upper/lower case characters&#10;0-9 : any number&#10;^a-zA-Z0-9: NOT letter or number&#10;Regular expression can be used but specify only character that has to be in the text (ie. without '*' - match zero or more times, '+', etc.)!&#10;The '.' (matches anything) and similar metacharacters can be used too. If you need the '.' as a character"></span>
+                            <input id="i_unknown_acc_chars" type="text" style="width: 58%;"/>
+                        </td>
                     </tr>
                 </table>
                 <button id="b_to_first_accord" type="button" class="btn btn-info" style="margin-top: 20px;">Reset & Go back</button>
             </div>
         </div>
         </div>
+    </div>
+
+    <!-- the div element for displaying the dialog to check the log header patter -->
+    <div id="check_log_header_pattern_dialog" title="Check the pattern">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label>Please specify the log entry to check the pattern!</label>
+                <input id="i_check_pattern" type="text" style="width: 100%;"/>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <input id="b_check_pattern" type="submit" value="Check" class="btn btn-info pull-right" disabled="disabled">
+        </div>
+        <div class="col-md-12" id="d_check_log_header_pattern_status">
+        </div>
+
     </div>
 
 

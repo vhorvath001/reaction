@@ -37,6 +37,12 @@ public class RepositorySystmService implements SystmService {
 	public List<Systm> getSystmByHost(String host) {
 		// searching for the systm records in the DB by host
 		List<Systm> systms = converter.convertToList( systmEntityRepository.findActivatedByHost(host) );
+		//    the host in the SQL resultset can be the one that we need or it can be null (as it is inherited from a parent) ->
+		//    a) fillIfNull(...) is needed: fill the null values from the parent (or from the parent of their parent, etc.)
+		fillIfNull(systms);
+		LOGGER.trace("The systems after the filling are: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+		//    b) check on the systms if the filled host is equal to the parameter host
+		systms = systms.stream().filter(s -> s.getHost().equals(host)).collect(Collectors.toList());
 		LOGGER.trace("The following systms were found: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		// there is a hierarchy in Systm => the LOG_FILE SystemTypeEnum Systm DOs have to be sent back but it is possible that 2 or more LOG_FILE Systms inherit 
 		//      the host (or other properties) value from a GROUP or APPLICATION Systm
@@ -48,8 +54,6 @@ public class RepositorySystmService implements SystmService {
 		logFiles.addAll(
 				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
 		);
-		// fill the null values from the parent (or from the parent of their parent, etc.)
-		fillIfNull(logFiles);
 		return logFiles;
 	}
 	
@@ -60,6 +64,13 @@ public class RepositorySystmService implements SystmService {
 		return systmEntityRepository.getOne(systmId);
 	}
 	
+	
+	@Override
+	@Transactional
+	public Systm getSystm(Long systmId) {
+		return converter.convert(systmEntityRepository.getOne(systmId));
+	}
+
 	
 	private List<Systm> dig(List<Systm> systms) {
 		LOGGER.trace("The method 'dig' is called for the following systms: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
@@ -91,16 +102,16 @@ public class RepositorySystmService implements SystmService {
 	// the children systems have to inherit properties from their parent (or from the parent of their parent, etc.) if one of their properties is null
 	private void fillIfNull(List<Systm> systms) {
 		systms.stream().forEach( systm -> {
-			if (systm.getHost() == null) {
+			if (systm.getHost() == null || systm.getHost().length() == 0) {
 				systm.setHost(getHostFromParentSystm(systm.getParent()));
 			}
-			if (systm.getLogHeaderPattern() == null) {
+			if (systm.getLogHeaderPattern() == null || systm.getLogHeaderPattern().length() == 0) {
 				systm.setLogHeaderPattern(getLogHeaderPatternFromParentSystm(systm.getParent()));
 			}
 			if (systm.getLogLevel() == null) {
 				systm.setLogLevel(getLogLevelFromParentSystm(systm.getParent()));
 			}
-			if (systm.getLogPath() == null) {
+			if (systm.getLogPath() == null || systm.getLogPath().length() == 0) {
 				systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
 			}
 			if (systm.getMaintenanceWindow() == null) {

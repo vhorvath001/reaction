@@ -1,0 +1,17 @@
+<configuration debug="false" scan="true" scanPeriod="5 seconds">
+
+	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%d{HH:mm:ss.SSS} %-5level [%logger{85}:%line] - %msg %n</pattern>
+		</encoder>
+	</appender>
+
+	<logger name="org.reaction" level="TRACE"/>
+	
+	<logger name="org.springframework" level="INFO"/>
+	
+	<root level="TRACE">
+		<appender-ref ref="STDOUT" />
+	</root>
+
+</configuration>

@@ -9,6 +9,9 @@ from rest_framework.response import Response
 from .forms import SystemForm
 import logging
 import json
+from rest_framework.decorators import api_view
+from admin_system.service_clients import *
+from rest_framework import status
 
 
 # Create your views here.
@@ -141,3 +144,10 @@ class SystemTreeList(APIView):
         queryset = Systm.objects.filter(parent=None).order_by('name')
         serializer = SystemSerializer(queryset, many=True)
         return Response(serializer.data)
+    
+    
+@api_view(['GET'])
+def check_header_pattern(request, pk, logentry):
+    logger.debug('check_header_pattern / GET is called - pk={}, logentry={}, request={}'.format(pk, logentry, request.data))
+    content = call_check_pattern(pk, logentry)
+    return Response(content, status=status.HTTP_200_OK)

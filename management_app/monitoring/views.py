@@ -11,7 +11,6 @@ from rest_framework.response import Response
 from rest_framework import status
 import json
 from admin_execution_flow.mermaid import FlowBuilder
-from array import array
 
 
 logger = logging.getLogger('root')

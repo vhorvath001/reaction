@@ -1,6 +1,7 @@
 from .models import ExecutionFlow, Task
 from django.db.models.functions import Coalesce
 from enum import Enum
+import html
 
 class FlowNodes:
 
@@ -23,12 +24,21 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_if_else(id, operation, value, order):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'.format(id, order, operation, value)
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'\
+            .format(id,
+                    order,
+                    operation,
+                    html.escape(html.escape(value)))
 
     @staticmethod
     def clickandtooltip_external(id, command, host, order, os_user, output_pattern):
         return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
-            .format(id, order, host, command, '' if os_user is None else os_user, '' if output_pattern is None else output_pattern)
+            .format(id,
+                    order,
+                    html.escape(html.escape(host)),
+                    html.escape(html.escape(command)),
+                    '' if os_user is None else os_user,
+                    '' if output_pattern is None else html.escape(html.escape(output_pattern)))
 
 
 class FlowBuilder:

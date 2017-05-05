@@ -14,15 +14,14 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 	
 	@Query(value = "SELECT ee " +
 	               "FROM EventEntity ee " +
-			       "WHERE ee.successful = true AND " +
+			       "WHERE ee.status in ('STARTED','FINISHED') AND " +
 	               "ee.endDate in " +
 			       "(SELECT MAX(ee.endDate) " +
                    "FROM EventEntity ee LEFT JOIN ee.errorDetectorEntity ese " +
 			       "WHERE ese.executionFlowEntity = :executionFlowEntity AND " +
-                   "ee.successful is not null AND " +
-			       "ee.endDate is not null) " +
+                   "ee.status in ('STARTED','FINISHED')) " +
                    "ORDER BY ee.id")
-	public List<EventEntity> findLatestFinishedEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
+	public List<EventEntity> findLatestStartedEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
 	
 	
 	@Query(value = "SELECT ee " +
@@ -34,7 +33,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
                    "ee.status = 'WAITING_FOR_OTHERS' AND " +
                    "ee.firstEventArrived is not null) " +
                    "ORDER BY ee.id")
-	public List<EventEntity> findLatestEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
+	public List<EventEntity> findLatestWaitingEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
 
 	@Query(value =  "SELECT e.* " +
 		            "FROM event e " +

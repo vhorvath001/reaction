@@ -9,9 +9,9 @@ public interface EventService {
 
 	public Event save(Event event);
 	
-	public Event getLatestFinishedEventByExecutionFlow(ExecutionFlow executionFlow);
+	public Event getLatestStartedEventByExecutionFlow(ExecutionFlow executionFlow);
 	
-	public Event getLatestEventByExecutionFlow(ExecutionFlow executionFlow);
+	public Event getLatestWaitingEventByExecutionFlow(ExecutionFlow executionFlow);
 	
 	public Event getEvent(Long id);
 	

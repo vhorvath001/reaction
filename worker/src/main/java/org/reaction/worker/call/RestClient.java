@@ -79,11 +79,15 @@ public class RestClient {
 		// calling the REST
 		String url = engineEndpoint + "/" + "worker/command/result";
 		LOGGER.debug("Calling the POST REST service on '{}'. The request is '{}'.", url, requestEntity);
-		restTemplate.exchange(url, 
-				              HttpMethod.POST, 
-				              requestEntity, 
-				              String.class);
-		LOGGER.debug("REST is called.");
+		ResponseEntity<String> response = restTemplate.exchange(url, 
+				              									HttpMethod.POST,
+				              									requestEntity,
+				              									String.class);
+		if (response.getStatusCode().is2xxSuccessful()) {
+			LOGGER.debug("REST is called.");
+		} else {
+			LOGGER.error("REST is called but not getting back with 2XX status! response: {}", response);
+		}
 	}
 
 
@@ -98,11 +102,15 @@ public class RestClient {
 		// calling the REST
 		String url = engineEndpoint + "/" + "worker/event";
 		LOGGER.debug("Calling the POST REST service on '{}'. The request is '{}'.", url, requestEntity);
-		restTemplate.exchange(url, 
-				              HttpMethod.POST, 
-				              requestEntity, 
-				              String.class);
-		LOGGER.debug("REST is called.");
+		ResponseEntity<String> response = restTemplate.exchange(url, 
+				              									HttpMethod.POST,
+				              									requestEntity,
+				              									String.class);
+		if (response.getStatusCode().is2xxSuccessful()) {
+			LOGGER.debug("REST is called.");
+		} else {
+			LOGGER.error("REST is called but not getting back with 2XX status! response: {}", response);
+		}
 	}
 
 	

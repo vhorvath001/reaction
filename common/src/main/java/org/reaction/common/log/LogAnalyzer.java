@@ -1,4 +1,5 @@
-package org.reaction.worker.log;
+package org.reaction.common.log;
+
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -13,8 +14,9 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.reaction.common.contants.LogHeaderPatternTypeEnum;
 import org.reaction.common.domain.Systm;
-import org.reaction.worker.constants.LogHeaderPatternTypeEnum;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,16 +24,13 @@ import org.slf4j.LoggerFactory;
 public class LogAnalyzer {
 
 	
-	private static final String BRACKET_PATTERN = "\\[\\~[^\\[\\~\\]]*\\]";
+	private static final String BRACKET_PATTERN = "\\[\\~(?:[^\\[\\~\\]]|(?<=\\\\)\\])*(?<!\\\\)\\]";
 	private static final Logger LOGGER = LoggerFactory.getLogger(LogAnalyzer.class);
 	
 	// -> SystemEntity
 	private String logLevel = null;
 	private LocalDateTime dateTime = null;
-	private String component = null;
-	private String errorCode = null;
 	private String message = null;
-	private String clazz = null;
 	private List<String> unknown = null;
 	
 	private Systm systm = null;
@@ -43,17 +42,19 @@ public class LogAnalyzer {
 		// <23-Jun-2014 15:10:34 o'clock BST> <Error> <oracle.soa.adapter> <BEA-000000> <JCABinding=>  CaseDataBamUtil:LPCaseWorkflowTasksDO_BamAdapter [ writetoBAM_ptt::write
 		// ...
 		// >
-		// <[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> <[~LOGLEVEL]> <[~COMPONENT]> <[~ERROR-CODE]> <[~MESSAGE]
+		// <[~DATE:dd-MMM-yyyy HH:mm:ss] o'clock BST> <[~LOGLEVEL]> <[~UNKNOWN:a-z\.]> <[~UNKNOWN:A-Z\-0-9]> <[~UNKNOWN:A-Za-z]
 		// 1.1. find a good enough candidate -> replace the [~...] to .* and match the new pattern
-		//   I have to escape the reg expr special characters -> as I replace to .* (replaceAll(BRACKET_PATTERN, ".*")) so before the replace I will escape the . and * characters because in the escape method I wont escape the ' and *
+		//    I have to escape the reg expr special characters -> as I replace to .* (replaceAll(BRACKET_PATTERN, ".*")) so before the replace I will escape the . and 
+		//            * characters because in the escape method I wont escape the ' and *
+// TODO alter the one below!
 		String logHeaderRegExpr = escapeSpecChars(logHeaderPattern
 				.replaceAll("[\\.\\*]", "\\\\$0")
 				.replaceAll(BRACKET_PATTERN, ".*")
 				);
-		LOGGER.debug("Processing the following line:\n\t{}\nThe reg expression of the header is '{}'.", line, logHeaderRegExpr);
+		LOGGER.debug("Processing the following line:\n\t{}\nThe reg expression of the header is \n\t{}\nThe log header pattern is\n\t{}", line, logHeaderRegExpr, logHeaderPattern);
 		Pattern pattern = Pattern.compile( logHeaderRegExpr + ".*" );
 		if (pattern.matcher(line).matches()) {
-			LOGGER.trace("I have found the header in the line!");
+			LOGGER.trace("I might have found the header in the line...");
 			// 1.2 finding the markers in the pattern and extracting the values from the line 
 			pattern = Pattern.compile(BRACKET_PATTERN);
 			Matcher matcher = pattern.matcher(logHeaderPattern);
@@ -65,7 +66,7 @@ public class LogAnalyzer {
 			if (!matcher.find()) {
 				go = false;
 			}
-			Map<String, String> extractedValues = new HashMap<>();
+			Map<String, Object> extractedValues = new HashMap<>();
 			LOGGER.trace("go = {}", go);
 			String builtRegExp = escapeExternalChars(logHeaderPattern);
 			List<String> orderOfKeys = new ArrayList<>();
@@ -81,7 +82,7 @@ public class LogAnalyzer {
 				LOGGER.trace("trailingInd = '{}', startingChars = '{}', startingInd = '{}', key = '{}'", trailingInd, startingChars, startingInd, key);
 				boolean likelyRealKey = false;
 				for (LogHeaderPatternTypeEnum e : Arrays.asList(LogHeaderPatternTypeEnum.values())) {
-					if (key.equals(e.name()) || key.startsWith(LogHeaderPatternTypeEnum.DATE.name()+":")) {
+					if (key.equals(e.name()) || key.startsWith(LogHeaderPatternTypeEnum.DATE.name()+":") || key.startsWith(LogHeaderPatternTypeEnum.UNKNOWN.name()+":")) {
 						likelyRealKey = true;
 						break;
 					}
@@ -89,8 +90,8 @@ public class LogAnalyzer {
 				LOGGER.trace("likelyRealKey = {}", likelyRealKey);
 				if (likelyRealKey) {
 					// a reg exp will be created from the log header pattern, for example:
-					//		log header pattern:		[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])
-					//		built reg exp:			([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2},[0-9]{3}) ([A-Za-z]*)  \\[([a-zA-Z ]*)\\] \\(([a-zA-Z\\:\\-0-9 ]*)\\)(.*)
+					//		log header pattern:		[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:a-zA-z: \-0-9])
+					//		built reg exp:			^([0-9][0-9][0-9][0-9]\-[a-zA-Z0-9][a-zA-Z0-9]\-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9],[0-9][0-9][0-9]) ([a-zA-Z]+)  \[([a-z]+)\] \(([a-zA-z: \-0-9]+)\) 
 					//		sample log line:		2017-03-01 16:01:58,027 INFO  [stdout] (Hibernate Search: collectionsloader-3)         this_.DICT_ENTRY_ID as DICT9_27_0_
 					// see the main method
 					
@@ -108,12 +109,23 @@ public class LogAnalyzer {
 			}
 			
 			// extract the values with the build reg exp
+			LOGGER.trace("The values will be extracted from the line.\n\tline: {}\n\tbuiltRegExp: {}", line, builtRegExp);
 			pattern = Pattern.compile( builtRegExp );
 			matcher = pattern.matcher(line);
 			if (matcher.find()) {
+				LOGGER.trace("found");
 				for(int i=0; i < orderOfKeys.size(); i++) {
 					try {
-						extractedValues.put(orderOfKeys.get(i), matcher.group(i+1));
+						if (orderOfKeys.get(i).startsWith(LogHeaderPatternTypeEnum.UNKNOWN.toString())) {
+							List<String> uknownList = (List<String>) extractedValues.get( LogHeaderPatternTypeEnum.UNKNOWN.toString() );
+							if (uknownList == null) {
+								uknownList = new ArrayList<>();
+								extractedValues.put( LogHeaderPatternTypeEnum.UNKNOWN.toString() , uknownList);
+							}
+							uknownList.add(matcher.group(i+1));
+						} else {
+							extractedValues.put(orderOfKeys.get(i), matcher.group(i+1));
+						}
 					} catch(IndexOutOfBoundsException e) {
 						LOGGER.info("The line below is rejected as it doesn't contain the log header.\n  line: {}\n  log header:{}", line, logHeaderPattern);
 						return false;
@@ -132,12 +144,12 @@ public class LogAnalyzer {
 
 
 	// We have the following log header pattern:
-	//			..* [~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]].*[~COMPONENT]:
+	//			[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:\\]a-zA-z: \\-0-9])
 	// all the chars that are outside the pattern groups (a pattern group is eg. '[~DATE:yyyy-MM-dd HH:mm:ss,SSS]' or '[~COMPONENT]' ) have to be escaped, like
-	//			'.'  and  '*'  etc.
+	//			'  ['  and  '] ('  etc.
 	private String escapeExternalChars(String logHeaderPattern) {
 		// first find the start and end positions of the pattern groups
-		String regExp ="([\\[][~][A-Z]+[:]?[^\\]]*[\\]])";
+		String regExp ="([\\[][~][A-Z]+[:]?(?:[^\\[\\~\\]]|(?<=\\\\)\\])*[\\]])";
 		Pattern pattern = Pattern.compile( regExp );
 		Matcher matcher = pattern.matcher(logHeaderPattern);
 		Set<Integer> positions = new HashSet<>();
@@ -164,7 +176,7 @@ public class LogAnalyzer {
 			}
 		};
 		
-		return newLogHeaderPattern.toString();
+		return newLogHeaderPattern.length() != 0 ? "^" + newLogHeaderPattern.toString() : newLogHeaderPattern.toString();
 	}
 
 
@@ -184,8 +196,13 @@ public class LogAnalyzer {
 					getRegExpOfOneDateFormatChar( (char)c )
 			));
 			return dateFormatRegExp.toString();
-		} else {
+		} if (key.startsWith(LogHeaderPatternTypeEnum.UNKNOWN.name() + ":")) {
+			String acceptedChars = key.replace(LogHeaderPatternTypeEnum.UNKNOWN.name() + ":", "");
+			return "[" + acceptedChars + "]+";
+		} if (key.equals(LogHeaderPatternTypeEnum.LOGLEVEL.name())) {
 			return LogHeaderPatternTypeEnum.valueOf(key).getRegExp();
+		} else {
+			throw new ReactionRuntimeException("Unknown log header pattern type! " + key);
 		}
 	}
 
@@ -223,27 +240,12 @@ public class LogAnalyzer {
 
 	
 	
-	private void setValue(String key, String value) {
+	private void setValue(String key, Object value) {
 		if (key.equals(LogHeaderPatternTypeEnum.LOGLEVEL.name())) {
-			this.logLevel = value;
-		}
-		else if (key.equals(LogHeaderPatternTypeEnum.COMPONENT.name())) {
-			this.component = value;
-		}
-		else if (key.equals(LogHeaderPatternTypeEnum.ERRORCODE.name())) {
-			this.errorCode = value;
-		}
-		else if (key.equals(LogHeaderPatternTypeEnum.MESSAGE.name())) {
-			this.message = value;
-		}
-		else if (key.equals(LogHeaderPatternTypeEnum.CLASS.name())) {
-			this.clazz = value;
+			this.logLevel = (String) value;
 		}
 		else if (key.equals(LogHeaderPatternTypeEnum.UNKNOWN.name())) {
-			if (unknown == null) {
-				unknown = new ArrayList<>();
-			}
-			unknown.add(value);
+			this.unknown = (List<String>) value;
 		}
 		else if (key.startsWith(LogHeaderPatternTypeEnum.DATE.name() + ":")) {
 			// getting the date format and parse the date
@@ -251,7 +253,7 @@ public class LogAnalyzer {
 			String dateFormatText = key.replace(LogHeaderPatternTypeEnum.DATE.name() + ":", "");
 			try {
 				DateTimeFormatter formatter = DateTimeFormatter.ofPattern(dateFormatText);
-				dateTime = LocalDateTime.parse(value, formatter);
+				dateTime = LocalDateTime.parse((String)value, formatter);
 			} catch(IllegalArgumentException iae) {
 				LOGGER.warn("The dateformate string ({}) in DATE is not valid! The value won't be taken into account.", dateFormatText);
 				LOGGER.warn("The exception is", iae);
@@ -278,20 +280,8 @@ public class LogAnalyzer {
 		return logLevel;
 	}
 
-	public String getComponent() {
-		return component;
-	}
-
-	public String getErrorCode() {
-		return errorCode;
-	}
-
 	public String getMessage() {
 		return message;
-	}
-
-	public String getClazz() {
-		return clazz;
 	}
 
 	public List<String> getUnknown() {
