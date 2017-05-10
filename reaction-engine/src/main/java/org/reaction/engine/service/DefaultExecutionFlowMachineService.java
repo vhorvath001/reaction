@@ -59,8 +59,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
 				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
 				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
-				if (!event.getExecutionFlow().getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
-					ExecutionFlow executionFlow = event.getExecutionFlow();
+				ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
+				if (!executionFlow.getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
 					executionFlow.setStatus(ExecutionFlowStatusEnum.FROZEN);
 					executionFlowService.save(executionFlow);
 				}
@@ -70,7 +70,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				Event savedEvent = eventService.save(event);
 				LOGGER.debug("The Even is updated: \n{}", savedEvent);
 				// querying the first task in the executionFlow
-				ExecutionFlow executionFlow = event.getErrorDetector() == null ? event.getExecutionFlow() : event.getErrorDetector().getExecutionFlow();
 				SuperCommand command = taskService.getTopByExecutionFlowEntityOrderByOrderAsc( executionFlow );
 				LOGGER.debug("The following Command has been found with getTopByExecutionFlowEntityOrderByOrderAsc: \n{}", command);
 				if (command != null) {
@@ -174,7 +173,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	//  1. check if the execution flow is still valid (it was scheduled but meanwhile somebody broke the flow)
 	private void doFinalCheck(Event event) throws ReactionExecutionFlowException {
 		// reload the execution flow
-		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(event.getExecutionFlow().getId());
+		ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
+		executionFlow = executionFlowService.getExecutionFlow(executionFlow.getId());
 		if (ExecutionFlowStatusEnum.INVALID.equals(executionFlow.getStatus())) {
 			throw new ReactionRuntimeException("The execution flow (" + executionFlow.getName() + ") is not valid, it cannot be started!");
 		}

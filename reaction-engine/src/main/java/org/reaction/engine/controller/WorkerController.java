@@ -1,4 +1,4 @@
-package org.reaction.engine.collector.controller;
+package org.reaction.engine.controller;
 
 
 import java.util.Calendar;
@@ -155,6 +155,9 @@ public class WorkerController extends ParentController {
 			} else {
 				LOGGER.warn("The command WASN'T executed successfully so I terminated the executionFlow.");
 				// TODO notify somebody??
+				
+				// TODO if the EXTERNAL command is not successful then the error handling of the execution flow (stored for the entity) has to be executed
+				
 			}
 		} catch(Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);

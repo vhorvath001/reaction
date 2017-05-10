@@ -11,6 +11,8 @@ from rest_framework.response import Response
 from rest_framework import status
 import json
 from admin_execution_flow.mermaid import FlowBuilder
+import csv
+from django.http import HttpResponse
 
 
 logger = logging.getLogger('root')
@@ -19,7 +21,21 @@ logger = logging.getLogger('root')
 class MonitoringList(FilteredListView):
     paginate_by = 17
     template_name = 'monitoring/list.html'
-    
+
+    def dispatch(self, request, *args, **kwargs):
+         if self.request.GET.get('submit') == 'Filter!':
+             return super(MonitoringList, self).dispatch(request,*args, **kwargs)
+         elif self.request.GET.get('submit') == 'Export to CVS':
+             # Create the HttpResponse object with the appropriate CSV header.
+             response = HttpResponse(content_type='text/csv')
+             response['Content-Disposition'] = 'attachment; filename="reaction-events-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')+'.csv"'
+             writer = csv.writer(response)
+             events = self.get_queryset()
+             self.build_cvs(writer, events, request.GET.get('include_event_life') == 'yes')
+             return response
+         else:
+             return super(MonitoringList, self).dispatch(request, *args, **kwargs)
+
     def get_queryset(self):
         # build the filter
         filter = self.build_filter()
@@ -61,6 +77,41 @@ class MonitoringList(FilteredListView):
         context['filter_initiated_by'] = self.request.GET.getlist('filter_initiated_by')
         return context
     
+    def build_cvs(self, writer, events, include):
+        # build the header (1st row in CSV)
+        event_header = ['Identifier', 'Start date', 'End_date', 'Log level', 'Status', 'Initiated by', 'First event arrived', 'Counter of multiple events', 'Execution flow - name', 'Execution flow - conf. needed', 'Execution flow - status', 'Error detector - name', 'System - name', 'System - log path', 'System - type', 'System - log level', 'Hosts']
+        event_life_header = ['EL date', 'EL task - name', 'EL task - type', 'EL status', 'EL task - host', 'EL task - OS user', 'EL task - command', 'EL task - output pattern', 'EL task - IF operation', 'EL task - IF value', 'EL extracted value', 'EL external command successful']
+        if include :
+            event_header.extend(event_life_header)
+        writer.writerow(event_header)
+        # build the event (and event life) rows
+        for event in events:
+            # build the event row
+            execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
+            error_detector_name = '' if event.error_detector is None else event.error_detector.name
+            systm_name = '' if event.systm is None else event.systm.name
+            systm_log_path = '' if event.systm is None else event.systm.log_path
+            systm_type = '' if event.systm is None else event.systm.type
+            systm_log_level = '' if event.systm is None else event.systm.log_level
+            hosts = set( Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True) )
+            event_row = [event.identifier, event.start_date, event.end_date, event.log_level, event.status, event.initiated_by, event.first_event_arrived, event.multiple_events_counter,  execution_flow.name, execution_flow.confirmation_needed, execution_flow.status, error_detector_name, systm_name, systm_log_path, systm_type, systm_log_level, ','.join(hosts)]
+            if include:
+                # query the event_life
+                event_life_records = EventLife.objects.filter(event=event).order_by('date')
+                for event_life in event_life_records:
+                    task_name = '' if event_life.task is None else event_life.task.name
+                    task_internal_task = '' if event_life.task is None else event_life.task.internal_task
+                    task_host = '' if event_life.task is None else event_life.task.host
+                    task_os_user = '' if event_life.task is None else event_life.task.os_user
+                    task_command = '' if event_life.task is None else event_life.task.command
+                    task_output_pattern = '' if event_life.task is None else event_life.task.output_pattern
+                    task_if_operation = '' if event_life.task is None else event_life.task.if_operation
+                    task_if_value = '' if event_life.task is None else event_life.task.if_value
+                    event_life_row = [event_life.date, task_name, task_internal_task, event_life.status, task_host, task_os_user, task_command, task_output_pattern, task_if_operation, task_if_value, event_life.extracted_value, event_life.ext_command_successful]
+                    writer.writerow(event_row + event_life_row)
+            else:
+                writer.writerow(event_row)
+        
     def build_hosts(self):
         events = self.kwargs['events']
         hosts = {}

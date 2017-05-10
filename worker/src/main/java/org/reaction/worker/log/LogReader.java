@@ -35,6 +35,12 @@ public class LogReader implements Runnable, FileAlterationListener {
 	@Value("${application.reader.multiline_error_supported}")
 	private boolean multilineErrorSupported;
 	
+	@Value("${application.reader.file_system_check_interval}")
+	private Integer fileSystemCheckInterval;
+
+	@Value("${application.reader.log_charset}")
+	private String logCharset;
+
 	
 	@Override
 	public void run() {
@@ -62,7 +68,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 	        }
 	    });
 
-		monitor = new FileAlterationMonitor(100);
+		monitor = new FileAlterationMonitor(fileSystemCheckInterval);
 
 		fao.addListener(this);
 		monitor.addObserver(fao);
@@ -168,7 +174,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 			
 			if ((!multilineErrorSupported && isHeaderExist) || (multilineErrorSupported && logLevel != null)) {
 				LOGGER.debug("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
-				if (logLevel.isHigerOrEqual(systm.getLogLevel())) {
+				if (logLevel != null && logLevel.isHigerOrEqual(systm.getLogLevel())) {
 					// send it to the engine
 					restClient.reportEvent(line, logLevel, systm.getId());
 				}
@@ -182,8 +188,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 		//       open the file
 		try (FileInputStream is = new FileInputStream(file) ) {
 			//is.getChannel().lock();
-			// TODO using US ASCII -> make it configurable? or use the 'file -i /local/vikhor/container/nevisidm/wildfly-8.2.1.Final/standalone/log/server.log' command to find out automatically?
-			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, "US-ASCII")) ){
+			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, logCharset)) ){
 				//       go to the previous position
 				reader.skip(previousPos);
 				

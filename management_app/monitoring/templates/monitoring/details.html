@@ -235,7 +235,9 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ event_life.date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td>{{ event_life.ordr }}</td>
-                <td title="{{ event_life.task|default_if_none:'' }}">{{ event_life.task.name|default_if_none:""|truncatechars:30 }} [{{event_life.task.internal_task}}]</td>
+                <td title="{{ event_life.task|default_if_none:'' }}">
+                    {{ event_life.task.name|default_if_none:""|truncatechars:30 }} {% if event_life.task %}[{% endif %}{{event_life.task.internal_task}}{% if event_life.task %}]{% endif %}
+                </td>
                 <td >
                     {{ event_life.output|default_if_none:""|truncatechars:80 }}
                     {% if event_life.output %}<a href="#" style="float: right;" title="Show the full output" onclick="showFull({{event_life.id}},'output');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}

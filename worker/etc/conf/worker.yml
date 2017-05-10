@@ -8,13 +8,43 @@ application:
     reader:
         sleeping: 300
         multiline_error_supported: true
+        file_system_check_interval: 100
+        log_charset: US-ASCII
+        call:
+            queue-capacity: 200
     executor:
         sleeping: 10
         execute_os_command: cmd /c
-                            
-                            
-# multiline_error_supported
-#         it is possible that the header doesn't exist at the beginning of each lines, eg.
+
+
+# network.localhost_name
+#     the name of the machine; it is important that it has to match with the name of the system specified in the admin GUI (system -> host)
+#     ie. it can be anything but highly recommended to use the real name of the host
+#
+#
+#
+# rest_call.engine_endpoint
+#     the endpoint of the engine that is used by the REST client
+#
+#
+#
+# rest_call.url_read_timeout
+#     the read timeout in millisec that is used by the REST client
+#
+#
+#
+# rest_call.url_connection_timeout
+#     the connection timeout in millisec that is used by the REST client
+#
+#
+#
+# application.reader.sleeping
+#     the reader waits for the specified number of seconds until it tries to get the system list again
+#
+#
+#
+# application.reader.multiline_error_supported
+#     it is possible that the header doesn't exist at the beginning of each lines, eg.
 #
 #              2017-02-14 16:34:00,203 default task-2  ch.adnovum.nevisidm.vasco.VascoWrapper   ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessable on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH
 #                  java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path
@@ -22,11 +52,37 @@ application:
 #                    ...
 #              2017-02-14 16:34:01,298 INFO  [stdout] (default task-2) 16:34:01,298 ERROR [VascoWrapper] current java.library.path=${LD_LIBRARY_PATH}:/usr/java/packages/lib/amd64:/usr/lib64:/lib64:/lib:/usr/lib
 #
-#   values: - true  : the above scenario will be supported; disadvantage: if more than one applicaton uses the same log file with different heaeder pattern then they cannot be differentiated
-#           - false : won't be supported
+#     values: - true  : the above scenario will be supported; disadvantage: if more than one applicaton uses the same log file with different heaeder pattern then they cannot be differentiated
+#             - false : won't be supported
 #
 #
-# execute_os_command
-#			the specified text will be inserted in the front when executing the operationg system command
-#			eg. cmd /c dir    -> only the command 'dir' is specified for the task
-#			This tag is not used for Linux
+#
+# application.reader.file_system_check_interval
+#     The amount of time in miliseconds to wait between checks of the file system when monitoring the log file to check if it changed
+#
+#
+#
+# application.reader.log_charset
+#     The charset of the log file, eg.US-ASCII
+#     it can be checked with the command 'file -i <filepath>'
+#
+#
+#
+# application.reader.call.queue-capacity
+#     Capacity of the queue when retry is needed
+#     When the engine back-end is offline the events that have to be reported mustn't be lost -> the reportEvent REST call is retried until
+#         - the back-end is online again
+#         - the event is too old (expired) -> it can configured
+#         - the number of events is higher than the capacity of the queue
+#
+#
+#
+# application.executor.sleeping
+#     the executor waits for the specified number of seconds until it tries to get the commands to get executed
+#
+#
+#
+# application.executor.execute_os_command
+#     the specified text will be inserted in the front when executing the operationg system command
+#     eg. cmd /c dir    -> only the command 'dir' is specified for the task
+#     This tag is not used for Linux

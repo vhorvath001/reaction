@@ -25,10 +25,10 @@
         <h2>Approval details</h2>
         Please see below the details of the event
 
-        <a href="{% url 'approval_reject' pk=event.id %}" class="pull-right" title="Reject it." style="padding: 10px">
+        <a onclick="openOperationDialog('Reject')" class="pull-right" title="Reject it." style="padding: 10px">
             <span class="glyphicon glyphicon-remove" style="font-size: 40px"/>
         </a>
-        <a href="{% url 'approval_approve' pk=event.id %}" class="pull-right" title="Approve it!" style="padding: 10px">
+        <a onclick="openOperationDialog('Approve')" class="pull-right" title="Approve it!" style="padding: 10px">
             <span class="glyphicon glyphicon-ok" style="font-size: 40px"/>
         </a>
 
@@ -125,10 +125,71 @@
             // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
             $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
 
+            // ---------------------- jQuery for configuring the operation (approve / reject) dialog ----------------------
+            $("#operation_dialog").dialog({
+                autoOpen: false,
+                height: 270,
+                width: 700,
+                modal: true,
+
+                buttons:[
+                    {id: 'b_cancel',
+                     text: 'Cancel',
+                     click: function() {
+                        $("#operation_dialog").dialog("close");
+                     }
+                    }
+                ]
+
+            })
+            .parent()
+            .find('.ui-dialog-buttonset')
+            .prepend('<a href="{% url 'approval_reject' pk=event.id reason='43659387ghfu478gj438hf874hf64j3498r' %}" onclick="replaceUrl()" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_reject">Reject</a>')
+            .prepend('<a href="{% url 'approval_approve' pk=event.id %}" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_approve">Approve</a>');
+
         });
 
+
+        function openOperationDialog(operation) {
+            $("#operation_dialog").dialog("option", "height", 270);
+            // opening the dialog
+            $( "#operation_dialog" ).dialog( "open" );
+            $( "#operation_dialog" ).removeClass("hide");
+            // hide the reason DIV at rejection
+            $("#d_reason").show();
+            if (operation == 'Approve') {
+                $("#d_reason").hide();
+                $("#operation_dialog").dialog("option", "height", 200);
+                $("#b_reject").hide();
+                $("#b_approve").show();
+            } else {
+                $("#b_reject").show();
+                $("#b_approve").hide();
+            }
+            $("#l_replace_it").text(operation.toLowerCase());
+        }
+
+
+        function replaceUrl() {
+            var href = $("#b_reject").attr('href');
+            href = href.replace('43659387ghfu478gj438hf874hf64j3498r', $("#i_reason").val());
+            $("#b_reject").attr("href", href);
+            return true;
+        }
     </script>
 
+
+    <div id="operation_dialog" title="Approve or reject the flow!" class="hide">
+        <div class="form-group">
+            <span>Are you sure you want to </span>
+            <label id="l_replace_it"></label>
+            <span> it?</span>
+        </div>
+        <div class="form-group" id="d_reason">
+            <label >Reason of rejection:</label>
+            <textarea id="i_reason" class="form-control"></textarea>
+        </div>
+    </div>
 
 <!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
 

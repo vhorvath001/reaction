@@ -16,9 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
 
 
 public class ReaderWorker {
@@ -122,15 +119,7 @@ public class ReaderWorker {
 	
 
 	private List<Systm> getSystm() {
-		try {
-			return restClient.getSystms();
-		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-			LOGGER.error("Warning! The server cannot be called!", e);
-			return null;
-		} catch(Exception e) {
-			LOGGER.error("Unknown error!", e);
-			return null;
-		}
+		return restClient.getSystms();
 	}
 
 	

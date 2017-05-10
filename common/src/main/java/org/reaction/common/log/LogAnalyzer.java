@@ -46,7 +46,6 @@ public class LogAnalyzer {
 		// 1.1. find a good enough candidate -> replace the [~...] to .* and match the new pattern
 		//    I have to escape the reg expr special characters -> as I replace to .* (replaceAll(BRACKET_PATTERN, ".*")) so before the replace I will escape the . and 
 		//            * characters because in the escape method I wont escape the ' and *
-// TODO alter the one below!
 		String logHeaderRegExpr = escapeSpecChars(logHeaderPattern
 				.replaceAll("[\\.\\*]", "\\\\$0")
 				.replaceAll(BRACKET_PATTERN, ".*")
@@ -135,7 +134,7 @@ public class LogAnalyzer {
 			
 			// setting the value to a property of LogAnalyser
 			extractedValues.keySet().stream().forEach(k -> setValue(k, extractedValues.get(k)));
-			LOGGER.trace("return true. extractedValues = '{}'", extractedValues);
+			LOGGER.trace("return {}. extractedValues = '{}'", extractedValues.keySet().size() > 0, extractedValues);
 			return extractedValues.keySet().size() > 0;
 		}
 		LOGGER.trace("return false");

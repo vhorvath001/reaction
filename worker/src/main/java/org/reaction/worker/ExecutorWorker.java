@@ -2,7 +2,6 @@ package org.reaction.worker;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -13,9 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
 
 
 public class ExecutorWorker {
@@ -85,15 +81,7 @@ public class ExecutorWorker {
 	
 
 	private List<Map<String, String>> getCommands() {
-		try {
-			return restClient.getCommands();
-		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-			LOGGER.error("Warning! The server cannot be called!", e);
-			return new ArrayList<>();
-		} catch(Exception e) {
-			LOGGER.error("Unknown error!", e);
-			return new ArrayList<>();
-		}
+		return restClient.getCommands();
 	}
 
 	

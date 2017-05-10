@@ -12,6 +12,7 @@ from django.shortcuts import redirect
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from django.db.models import Q
 
 
 logger = logging.getLogger('root')
@@ -43,7 +44,7 @@ class SchedulerUpdateCreateView:
         context = super(SchedulerUpdateCreateView, self).get_context_data(**kwargs)
         # setting the execution flow id and name to the dropdown
         choices = []
-        for ef in ExecutionFlow.objects.filter(valid=True).order_by('name'):
+        for ef in ExecutionFlow.objects.filter(~Q(status='INVALID')).order_by('name'):
             choices.append((ef.id, ef.name))
             context['form'].fields['execution_flow'].choices = choices
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SchedulerUpdate' else 'create'

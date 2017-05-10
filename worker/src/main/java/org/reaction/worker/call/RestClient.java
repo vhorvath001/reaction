@@ -1,5 +1,6 @@
 package org.reaction.worker.call;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -16,6 +17,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 public class RestClient {
@@ -34,36 +38,52 @@ public class RestClient {
 	
 	
 	public List<Map<String, String>> getCommands() {
-		// building the request
-		HttpEntity<?> requestEntity = buildRequestEntity(null);
-		
-		// calling the REST
-		String url = engineEndpoint + "/" + "worker/command/" + host;
-		LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-		ResponseEntity<List<Map<String, String>>> responseEntity = restTemplate.exchange(url, 
-																					     HttpMethod.POST, 
-																					     requestEntity, 
-																					     new ParameterizedTypeReference<List<Map<String, String>>>() {} );
-		LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
-		
-		return responseEntity.getBody();
+		try {
+			// building the request
+			HttpEntity<?> requestEntity = buildRequestEntity(null);
+			
+			// calling the REST
+			String url = engineEndpoint + "/" + "worker/command/" + host;
+			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
+			ResponseEntity<List<Map<String, String>>> responseEntity = restTemplate.exchange(url, 
+																						     HttpMethod.POST, 
+																						     requestEntity, 
+																						     new ParameterizedTypeReference<List<Map<String, String>>>() {} );
+			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
+			
+			return responseEntity.getBody();
+		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
+			LOGGER.error("Warning! The server cannot be called!", e);
+			return new ArrayList<>();
+		} catch(Exception e) {
+			LOGGER.error("Unknown error!", e);
+			return new ArrayList<>();
+		}
 	}
 
 	
 	public List<Systm> getSystms() {
-		// building the request
-		HttpEntity<?> requestEntity = buildRequestEntity(null);
-		
-		// calling the REST
-		String url = engineEndpoint + "/" + "worker/system/" + host;
-		LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-		ResponseEntity<List<Systm>> responseEntity = restTemplate.exchange(url, 
-																		   HttpMethod.GET, 
-																		   requestEntity, 
-																		   new ParameterizedTypeReference<List<Systm>>() {});
-		LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
-		
-		return responseEntity.getBody();
+		try {
+			// building the request
+			HttpEntity<?> requestEntity = buildRequestEntity(null);
+			
+			// calling the REST
+			String url = engineEndpoint + "/" + "worker/system/" + host;
+			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
+			ResponseEntity<List<Systm>> responseEntity = restTemplate.exchange(url, 
+																			   HttpMethod.GET, 
+																			   requestEntity, 
+																			   new ParameterizedTypeReference<List<Systm>>() {});
+			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
+			
+			return responseEntity.getBody();
+		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
+			LOGGER.error("Warning! The server cannot be called!", e);
+			return null;
+		} catch(Exception e) {
+			LOGGER.error("Unknown error!", e);
+			return null;
+		}
 	}
 
 

@@ -1,4 +1,4 @@
-package org.reaction.engine.collector.controller;
+package org.reaction.engine.controller;
 
 public class ParentController {
 

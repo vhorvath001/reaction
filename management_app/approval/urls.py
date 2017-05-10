@@ -5,5 +5,5 @@ urlpatterns = [
 	url(r'^approval$',                             views.ApprovalListView.as_view(),        name = 'approval_list'),
 	url(r'^approval/(?P<pk>[0-9]+)/details$',      views.details,                           name = 'approval_details'),
 	url(r'^approval/(?P<pk>[0-9]+)/approve$',      views.approve,                           name = 'approval_approve'),
-	url(r'^approval/(?P<pk>[0-9]+)/reject$',       views.reject,                            name = 'approval_reject'),
+	url(r'^approval/(?P<pk>[0-9]+)/(?P<reason>.+)/reject$',       views.reject,                            name = 'approval_reject'),
 ]

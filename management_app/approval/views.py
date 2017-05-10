@@ -9,6 +9,8 @@ from admin_execution_flow.mermaid import FlowNodes, FlowBuilder
 from django.http import HttpResponseRedirect
 from django.core.urlresolvers import reverse_lazy
 from approval.service_clients import *
+from django.db import transaction
+
 
 logger = logging.getLogger('root')
 
@@ -62,7 +64,7 @@ class ApprovalListView(FilteredListView):
         for event in events:
             execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
             hosts[event.id] = set(
-                Task.objects.filter(execution_flow=execution_flow).values_list('host', flat=True)
+                Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True)
             )
         return hosts
     
@@ -136,12 +138,14 @@ def approve(request, pk):
     return HttpResponseRedirect(reverse_lazy('approval_list'))
 
 
-def reject(request, pk):
+@transaction.atomic
+def reject(request, pk, reason):
     logger.debug('Reject the event id={},{}'.format(pk, request))
     # set the status of the event to REJECTED
     event = Event.objects.get(pk=pk)
     event.status = 'REJECTED'
+    event.reason = reason
     event.save()
     # save an event life record with REJECTED
-    EventLife.objects.create(date = datetime.now(), event = event, ordr = -2, status = 'REJECTED')
+    EventLife.objects.create(date = datetime.datetime.now(), event = event, ordr = -2, status = 'REJECTED')
     return HttpResponseRedirect(reverse_lazy('approval_list'))

@@ -44,5 +44,7 @@ public class DefaultErrorHandler implements ErrorHandler {
 		eventLife.addToHistory();
 		EventLife savedEventLife = eventLifeService.save( eventLife );
 		LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
+		
+		// TODO the error handling of the execution flow (stored for the entity) has to be executed
 	}
 }

@@ -115,12 +115,6 @@
                 <td title="{{ event.systm|default_if_none:"" }}">{{ event.systm.name|truncatechars:40 }}</td>
                 <td>{{ hosts|hash:event.id|join:", " }}</td>
                 <td><a href="{% url 'approval_details' pk=event.id %}">Details</a></td>
-                <td>
-                    <a href="{% url 'approval_approve' pk=event.id %}" title="Approve it!"> <span class="glyphicon glyphicon-ok"/> </a>
-                </td>
-                <td>
-                    <a href="{% url 'approval_reject' pk=event.id %}" title="Reject it."> <span class="glyphicon glyphicon-remove"/> </a>
-                </td>
             </tr>
         {% endfor %}
             <tr>

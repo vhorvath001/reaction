@@ -14,7 +14,7 @@ import org.springframework.web.WebApplicationInitializer;
 
 
 @Configuration
-@ComponentScan(basePackages = {"org.reaction.engine.collector.controller", 
+@ComponentScan(basePackages = {"org.reaction.engine.controller", 
 		                       "org.reaction.engine.persistence.service",
 		                       "org.reaction.engine.persistence.converter",
 		                       "org.reaction.engine.service",
