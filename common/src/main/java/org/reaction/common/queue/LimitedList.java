@@ -1,15 +1,15 @@
-package org.reaction.worker.execution;
+package org.reaction.common.queue;
 
 import java.util.LinkedList;
 
 
-public class LimitedQueue<E> extends LinkedList<E> {
+public class LimitedList<E> extends LinkedList<E> {
 
 	private static final long serialVersionUID = 8066840506161190137L;
 
 	private int limit;
 
-    public LimitedQueue(int limit) {
+    public LimitedList(int limit) {
         this.limit = limit;
     }
 

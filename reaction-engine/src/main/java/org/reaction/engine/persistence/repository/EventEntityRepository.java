@@ -50,5 +50,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 		            "FOR UPDATE",
 	 nativeQuery = true)
 	public List<EventEntity> getScheduledEventsNotBeingExecuted();
+	
+	public EventEntity findByIdentifier(String identifier);
 
 }

@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ThreadFactory;
 
 import org.apache.commons.io.monitor.FileAlterationListener;
@@ -16,7 +17,7 @@ import org.apache.commons.io.monitor.FileAlterationObserver;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.Systm;
 import org.reaction.common.log.LogAnalyzer;
-import org.reaction.worker.call.RestClient;
+import org.reaction.worker.call.RetryRestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +26,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
 
-	private RestClient restClient = null;
+	private RetryRestClient retryRestClient = null;
 	private Systm systm = null;
 	private long previousPos = 0;
 
@@ -100,8 +101,8 @@ public class LogReader implements Runnable, FileAlterationListener {
 	}
 
 	
-	public void setRestClient(RestClient restClient) {
-		this.restClient = restClient;
+	public void setRetryRestClient(RetryRestClient retryRestClient) {
+		this.retryRestClient = retryRestClient;
 	}
 
 
@@ -175,8 +176,9 @@ public class LogReader implements Runnable, FileAlterationListener {
 			if ((!multilineErrorSupported && isHeaderExist) || (multilineErrorSupported && logLevel != null)) {
 				LOGGER.debug("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
 				if (logLevel != null && logLevel.isHigerOrEqual(systm.getLogLevel())) {
+					String uuid = UUID.randomUUID().toString();
 					// send it to the engine
-					restClient.reportEvent(line, logLevel, systm.getId());
+					retryRestClient.reportEvent(line, logLevel, systm.getId(), uuid);
 				}
 			}
 		}

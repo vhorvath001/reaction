@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.function.Consumer;
 
 import org.reaction.common.contants.LogLevelEnum;
 import org.slf4j.Logger;
@@ -19,20 +20,24 @@ public class RetryRestClient extends RestClient {
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(RetryRestClient.class);
 	
-	@Value("${application.reader.call.queue-capacity}")
-	private int queueCapacity;
-	@Value("${?????????}") // in sec!!!!!!!!!!
-	private int validInterval;
-	@Value("${?????????}") // in millisec!!!!!!!!!!
-	private int sleeping;
+	@Value("${application.reader.call.queue_capacity}")
+	private int queueCapacityReader;
+	@Value("${application.executor.call.queue_capacity}")
+	private int queueCapacityExecutor;
+	@Value("${application.reader.call.validity_interval}") // in sec!!!!!!!!!!
+	private int validIntervalReader;
+	@Value("${application.executor.call.validity_interval}") // in sec!!!!!!!!!!
+	private int validIntervalExecutor;
+	@Value("${application.reader.call.sleeping}") // in millisec!!!!!!!!!!
+	private int sleepingReader;
+	@Value("${application.executor.call.sleeping}") // in millisec!!!!!!!!!!
+	private int sleepingExecutor;
 
 	private volatile boolean isLoopWorking = false;
 	private Queue<Map<String,Object>> queue = new LinkedBlockingQueue<>();
 	
 	
 	@Override
-	// retry until 
-	//    - there is entry in the queue
 	public void sendResult(String eventLifeId, Boolean successful, String output, String extractedValue) {
 		Map<String, Object> rec = new HashMap<>();
 		rec.put("eventLifeId", eventLifeId);
@@ -41,23 +46,51 @@ public class RetryRestClient extends RestClient {
 		rec.put("successful", successful);
 		rec.put("date", Calendar.getInstance());
 		
-		if (addToQueue(rec)) {
-			sendIt();
+		Consumer<Map<String, Object>> sender = (r) -> {
+			super.sendResult((String)r.get("eventLifeId"), 
+			         		 (Boolean)r.get("successful"),
+			         		 (String)r.get("output"),
+			         		 (String)r.get("extractedValue"));				
+		};
+		
+		if (addToQueue(rec, queueCapacityExecutor)) {
+			sendIt(sender, sleepingExecutor, validIntervalExecutor);
 		}
 	}
 	
 	
 	@Override
-	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId) {
-		try {
-			super.reportEvent(message, logLevel, systmId);
-		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-			
+	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId, String uuid) {
+		Map<String, Object> rec = new HashMap<>();
+		rec.put("message", message);
+		rec.put("logLevel", logLevel);
+		rec.put("systmId", systmId);
+		rec.put("uuid", uuid);
+		rec.put("date", Calendar.getInstance());
+		
+		Consumer<Map<String, Object>> sender = (r) -> {
+			super.reportEvent((String)r.get("message"), 
+			         		  (LogLevelEnum)r.get("logLevel"),
+			         		  (Long)r.get("systmId"),
+			         		  (String)r.get("uuid"));
+		};
+		
+		if (addToQueue(rec, queueCapacityReader)) {
+			sendIt(sender, sleepingReader, validIntervalReader);
 		}
 	}
 
 	
-	private void sendIt() {
+	// 1. if not sending has occurred yet then start a thread 
+	//     try to resend until 
+	//         - there is an entry in the queue
+	//     an entry will be removed from the queue if
+	//         - it was sent successfully
+	//         - too old : [date in the entry] - [current date] > [validInterval of reader or executor]
+	//     the entry won't be put to the queue if it hits the capacity (see in addToQueue)
+	//     at network error the thread will wait (-> sleeping)
+	// 2. if the thread runs already then this method won!t do anything as all has to be done is to put the entry to the queue
+	private void sendIt(Consumer<Map<String, Object>> sender, int sleeping, int validInterval) {
 		if (isLoopWorking) {
 			return;
 		}
@@ -73,13 +106,9 @@ public class RetryRestClient extends RestClient {
 						// check if it is not too old
 						Calendar date = (Calendar)rec.get("date");
 						if ((Calendar.getInstance().getTimeInMillis() - date.getTimeInMillis()) / 1000 < validInterval) {
-							super.sendResult((String)rec.get("eventLifeId"), 
-									         (Boolean)rec.get("successful"), 
-									         (String)rec.get("output"), 
-									         (String)rec.get("extractedValue"));
+							sender.accept(rec);
 						} else {
-							LOGGER.warn("The following result of command execution is too old so no need to send it back anymore!\n\teventLifeId={}\n\toutput={}\n\textractedValue={}\n\tsuccessful={}", 
-									(String)rec.get("eventLifeId"), (String)rec.get("output"), (String)rec.get("extractedValue"), (Boolean)rec.get("successful"));
+							LOGGER.warn("The following result of command execution is too old so no need to send it back anymore!\n\t{}", rec);
 						}
 						// if the call was successful then remove it from the queue
 						queue.poll();
@@ -87,7 +116,7 @@ public class RetryRestClient extends RestClient {
 						retry = false;
 					}
 				} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-					LOGGER.error("Warning! The server cannot be called!", e);
+					LOGGER.error("Warning! The server cannot be called! {} - {}", e.getMostSpecificCause().getClass().getName(), e.getMessage());
 					// waiting
 					try { Thread.sleep(sleeping); }    catch (Exception e1) { }
 				}
@@ -99,14 +128,16 @@ public class RetryRestClient extends RestClient {
 
 	
 	// the queue has to be a FIFO
-	private boolean addToQueue(Map<String, Object> rec) {
+	private boolean addToQueue(Map<String, Object> rec, int queueCapacity) {
 		if (queue.size() < queueCapacity) {
 			queue.add(rec);
 			return true;
 		} else {
+			LOGGER.warn("The following record is not added to the queue (ie. it won't be sent) as it hits the limit ({}) of the queue!\n\t{}", queueCapacity, rec);
 			return false;
 		}
 			
 	}
 	
+
 }

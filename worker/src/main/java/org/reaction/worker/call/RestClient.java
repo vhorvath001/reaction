@@ -111,12 +111,13 @@ public class RestClient {
 	}
 
 
-	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId) {
+	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId, String uuid) {
 		// building the request
 		Map<String, Object> eventMap = new HashMap<>();
 		eventMap.put("message", message);
 		eventMap.put("systmId", systmId);
 		eventMap.put("logLevel", logLevel.toString());
+		eventMap.put("uuid", uuid);
 		HttpEntity<?> requestEntity = buildRequestEntity(eventMap);
 		
 		// calling the REST

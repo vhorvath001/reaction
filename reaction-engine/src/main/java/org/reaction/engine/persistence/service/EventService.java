@@ -18,5 +18,7 @@ public interface EventService {
 	public boolean isScheduledEventExecuted(Event e);
 	
 	public List<Event> getScheduledEventsNotBeingExecuted();
+
+	public Event getEventByIdentifier(String identifier);
 	
 }

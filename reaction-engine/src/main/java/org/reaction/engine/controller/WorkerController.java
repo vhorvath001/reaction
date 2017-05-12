@@ -2,10 +2,10 @@ package org.reaction.engine.controller;
 
 
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.reaction.common.contants.EventInitiatorEnum;
@@ -19,9 +19,11 @@ import org.reaction.common.domain.Systm;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.common.queue.LimitedSet;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
 import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
@@ -43,11 +45,16 @@ public class WorkerController extends ParentController {
 
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkerController.class);
-			
+	
+	// max 4000 identifiers can be in the cache
+	private volatile List<String> identifierCache = Collections.synchronizedList(new LimitedSet<String>(4000));
+	
 	@Autowired
 	private ErrorDetectorService errorDetectorService;
 	@Autowired
 	private EventLifeService eventLifeService;
+	@Autowired
+	private EventService eventService;
 	@Autowired
 	private CommandsToBeExecutedService commandsToBeExecutedService;
 	@Autowired
@@ -70,18 +77,24 @@ public class WorkerController extends ParentController {
 			throw new ReactionRuntimeException("The 'systmId' cannot be found in the request!");
 		}
 		LogLevelEnum logLevel = LogLevelEnum.convert(eventMap.get("logLevel"));
+		String uuid = eventMap.get("uuid");
 		
 		Event event = Event.builder()
 				           .logLevel(logLevel )
-				           .identifier(UUID.randomUUID().toString())
 				           .systmId(systmId)
 				           .initiatedBy(EventInitiatorEnum.BY_LOG)
+				           .identifier(uuid)
 				           .message(message).build();
 		LOGGER.debug("I built the following Event: \n{}", event);
 		ErrorDetector errorDetector = errorDetectorService.search(event);
 		// process the event -> start a executionFlow or ignore the event
 		if (errorDetector != null) {
 			LOGGER.debug("I have found the following ErrorDetector for the event: \n{}", errorDetector);
+			
+			if (isInCache(uuid)) {
+				return;
+			}
+			
 			event.setErrorDetector(errorDetector);
 			eventMachineService.processEvent(event);
 		} else {
@@ -177,5 +190,29 @@ public class WorkerController extends ParentController {
 		List<Systm> systms = systmService.getSystmByHost(host);
 		LOGGER.debug("Systm records to be sent back: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		return systms;
+	}
+
+	
+	// check if the event was already sent in by the worker (ie. there was a timeout exception while the worker sent in an event to be reported 
+	//     -> due to the exception the client will send the event again but the engine already started to process it => 2 events in the engine instead of one!!)
+	// TODO add an index to the identifier column of the EVENT table!!!	
+	private boolean isInCache(String uuid) {
+		synchronized (identifierCache) {
+			boolean in = false;
+			if (identifierCache.contains(uuid)) {
+				LOGGER.warn("An event with the same identifier {} was already arrived to the controller! This one will be ignored.", uuid);
+				in = true;
+			} else {
+				// TODO investigate: perhaps I don't need the eventService.getEventByIdentifier(...) call as checking the identifierCache is enough
+				Event existingEvent = eventService.getEventByIdentifier(uuid);
+				if (existingEvent != null) {
+					LOGGER.warn("An event with the same identifier {} was already processed! This one will be ignored. The event to be found is {}", uuid, existingEvent);
+					in = true;
+				}
+			}
+			// adding to the cache
+			identifierCache.add(uuid);
+			return in;
+		}
 	}
 }

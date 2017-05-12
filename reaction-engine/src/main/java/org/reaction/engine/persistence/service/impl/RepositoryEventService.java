@@ -93,4 +93,12 @@ public class RepositoryEventService implements EventService {
 		return eventToDomainConverter.convertToList(scheduledEventEntities);
 	}
 	
+
+	@Override
+	@Transactional
+	public Event getEventByIdentifier(String identifier) {
+		EventEntity eventEntity = eventEntityRepository.findByIdentifier(identifier);
+		return eventToDomainConverter.convert(eventEntity);
+	}
+
 }

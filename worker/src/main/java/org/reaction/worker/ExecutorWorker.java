@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.reaction.worker.call.RestClient;
+import org.reaction.worker.call.RetryRestClient;
 import org.reaction.worker.execution.OSCommanExecutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +25,7 @@ public class ExecutorWorker {
 	
 	private OSCommanExecutor osCommandExecutor = null;
 	private RestClient restClient = null;
+	private RetryRestClient retryRestClient = null;
 	private volatile boolean shouldRun = true;
 
 	@Value("${application.executor.sleeping}")
@@ -59,21 +61,21 @@ public class ExecutorWorker {
 		commands.stream().forEach(c -> {
 			// 2.1 calling the OS command
 			String eventLifeId = c.get("eventLifeId");
-			String command = c.get("command");
-			String osUser = c.get("osUser");
-			String outputPattern = c.get("outputPattern");
+			Map<String,Object> result = null;
 			try {
-				Map<String,Object> result = osCommandExecutor.execute(command, osUser, outputPattern);
-				// sending back the result
-				restClient.sendResult(eventLifeId, 
-						              (Boolean)result.get("successful"), 
-						              (String)result.get("output"), 
-						              (String)result.get("extractedValue"));
+				result = osCommandExecutor.execute(c.get("command"), c.get("osUser"), c.get("outputPattern"));
 			}
 			catch (Throwable t) {
 				LOGGER.error("Error occurred!", t);
 				// sending back the error message
-				restClient.sendResult(eventLifeId, false, t.getMessage(), null);
+				retryRestClient.sendResult(eventLifeId, false, t.getMessage(), null);
+			}
+			if (result != null) {
+				// sending back the result
+				retryRestClient.sendResult(eventLifeId, 
+			   			                   (Boolean)result.get("successful"),
+			   			                   (String)result.get("output"),
+			   			                   (String)result.get("extractedValue"));
 			}
 		});
 
@@ -105,5 +107,8 @@ public class ExecutorWorker {
 		this.restClient = restClient;
 	}
 
+	public void setRetryRestClient(RetryRestClient retryRestClient) {
+		this.retryRestClient = retryRestClient;
+	}
 
 }

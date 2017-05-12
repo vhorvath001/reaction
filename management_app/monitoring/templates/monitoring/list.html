@@ -33,7 +33,7 @@
 
             <form method="get" action="{% url 'monitoring_list' %}">
             <tr style="background-color: #ddd">
-                <td colspan="9">
+                <td colspan="7">
                     Events started
                     <select id="s_filter_date" name="by_date" class="form-control-static">
                         <option value="NULL" {% if by_date == 'NULL' %}selected="true"{% endif %} ></option>
@@ -47,7 +47,7 @@
                     </select>
                     <span id="sp_date_period" class="hide"><input id="dtp_start_date" name="start_date" value="{{start_date}}" type="text"> and <input id="dtp_end_date" name="end_date" value="{{end_date}}" type="text"></span>
                 </td>
-                <td colspan="3">
+                <td colspan="5">
                     <span class="pull-right">
                         <input type="checkbox" name="include_event_life" value="yes">Include event life records
                         <button type="submit" name="submit" value="Export to CVS" class="btn btn-warning" title="Export the filtered events to CVS"><span class="glyphicon glyphicon-floppy-disk"></span>Export</button>

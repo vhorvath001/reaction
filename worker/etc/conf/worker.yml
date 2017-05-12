@@ -2,8 +2,8 @@ network:
     localhost_name: localhost
 rest_call:
     engine_endpoint: http://localhost:8070/reaction-engine-0.1
-    url_read_timeout: 10000
-    url_connection_timeout: 5000
+    url_read_timeout: 5000
+    url_connection_timeout: 1000
 application:
     reader:
         sleeping: 300
@@ -11,12 +11,16 @@ application:
         file_system_check_interval: 100
         log_charset: US-ASCII
         call:
-            queue-capacity: 200
+            queue_capacity: 2
+            validity_interval: 60
+            sleeping: 5000
     executor:
         sleeping: 10
         execute_os_command: cmd /c
-
-
+        call:
+            queue_capacity: 400
+            validity_interval: 3600
+            sleeping: 5000
 # network.localhost_name
 #     the name of the machine; it is important that it has to match with the name of the system specified in the admin GUI (system -> host)
 #     ie. it can be anything but highly recommended to use the real name of the host
@@ -30,11 +34,13 @@ application:
 #
 # rest_call.url_read_timeout
 #     the read timeout in millisec that is used by the REST client
+#     The read timeout is the timeout on waiting to read data. Specifically, if the server fails to send a byte <timeout> seconds after the last byte, a read timeout error will be raised.
 #
 #
 #
 # rest_call.url_connection_timeout
 #     the connection timeout in millisec that is used by the REST client
+#     The connection timeout is the timeout in making the initial connection; i.e. completing the TCP connection handshake.
 #
 #
 #
@@ -68,7 +74,7 @@ application:
 #
 #
 #
-# application.reader.call.queue-capacity
+# application.reader.call.queue_capacity
 #     Capacity of the queue when retry is needed
 #     When the engine back-end is offline the events that have to be reported mustn't be lost -> the reportEvent REST call is retried until
 #         - the back-end is online again
@@ -77,8 +83,14 @@ application:
 #
 #
 #
-# application.executor.sleeping
-#     the executor waits for the specified number of seconds until it tries to get the commands to get executed
+# application.reader.call.validity_interval
+#     how long will an possible incident (event) be valid if the engine is offline (in sec)
+#     ie. there is an OutOfMemoryException in the log so the server has to be restarted but the reaction engine is offline -> it is not a valid scenario that the server will be restarted 2 days later because the event is valid forever
+#
+#
+#
+# application.reader.call.sleeping
+#     if the reaction engine is offline the reader tries to resend the possible incident, the sleeping time can be set how much time to wait between two calls (in millisec)
 #
 #
 #
@@ -86,3 +98,23 @@ application:
 #     the specified text will be inserted in the front when executing the operationg system command
 #     eg. cmd /c dir    -> only the command 'dir' is specified for the task
 #     This tag is not used for Linux
+#
+#
+#
+# application.executor.call.queue_capacity
+#     Capacity of the queue when retry is needed
+#     When the engine back-end is offline the result of the executed command mustn't be lost -> the REST is retried until
+#         - the back-end is online again
+#         - the event is too old (expired) -> it can configured
+#         - the number of events is higher than the capacity of the queue
+#
+#
+#
+# application.executor.call.validity_interval
+#     after the execution of a command the result (successful, output, etc.) has to be sent back to the reaction engine; if the engine is offline then the result will be resent but it needs a validity interval (in sec)
+#     similar to application.reader.call.validity_interval
+#
+#
+#
+# application.executor.sleeping
+#     the executor waits for the specified number of seconds until it tries to send the result of the executed command

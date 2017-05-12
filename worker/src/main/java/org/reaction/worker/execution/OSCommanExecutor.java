@@ -10,6 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.reaction.common.queue.LimitedList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,7 +51,7 @@ public class OSCommanExecutor {
 		String line = null;
 
 		// Only store the last 30 lines in the output!
-		LimitedQueue<String> limitedQueue = new LimitedQueue<>(30);
+		LimitedList<String> limitedQueue = new LimitedList<>(30);
 		while ((line = stdInput.readLine()) != null) {
 			limitedQueue.add(line);
 			if (successful) {
