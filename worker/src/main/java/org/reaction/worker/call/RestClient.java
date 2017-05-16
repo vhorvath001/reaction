@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -62,7 +62,7 @@ public class RestClient {
 	}
 
 	
-	public List<Systm> getSystms() {
+	public List<SystmWithErrorDetectorPattern> getSystms() {
 		try {
 			// building the request
 			HttpEntity<?> requestEntity = buildRequestEntity(null);
@@ -70,10 +70,10 @@ public class RestClient {
 			// calling the REST
 			String url = engineEndpoint + "/" + "worker/system/" + host;
 			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-			ResponseEntity<List<Systm>> responseEntity = restTemplate.exchange(url, 
+			ResponseEntity<List<SystmWithErrorDetectorPattern>> responseEntity = restTemplate.exchange(url, 
 																			   HttpMethod.GET, 
 																			   requestEntity, 
-																			   new ParameterizedTypeReference<List<Systm>>() {});
+																			   new ParameterizedTypeReference<List<SystmWithErrorDetectorPattern>>() {});
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
 			
 			return responseEntity.getBody();

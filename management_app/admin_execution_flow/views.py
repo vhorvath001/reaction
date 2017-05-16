@@ -19,7 +19,7 @@ from rest_framework.decorators import api_view
 from django.db.models import Q
 from django.db import transaction
 import uuid
-from .forms import WorfklowForm
+from .forms import ExecutionFlowForm
 from common.view_utils import FilteredListView
 from django.views.decorators.http import require_http_methods
 
@@ -69,7 +69,7 @@ class ExecutionFlowList(FilteredListView):
 
 class ExecutionFlowUpdateCreateView:
     model = ExecutionFlow
-    form_class = WorfklowForm
+    form_class = ExecutionFlowForm
     template_name = 'admin_execution_flow/form.html'
 
     def get_success_url(self):

@@ -15,6 +15,7 @@ class ExecutionFlow(ParentModel):
 	confirmation_needed = models.BooleanField(default=False)
 	execution_time = models.IntegerField(blank = True, null = True)
 	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40, blank = True, null = True)
+	access_group = models.CharField(max_length=1000, blank = True, null = True)
 	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'

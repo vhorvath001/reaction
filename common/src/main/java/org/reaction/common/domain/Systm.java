@@ -19,14 +19,14 @@ import lombok.NoArgsConstructor;
 public class Systm {
 
 
-	private Long id;
-	private String name;
-	private String host;
-	private String logPath;
-	private String logHeaderPattern;
+	protected Long id;
+	protected String name;
+	protected String host;
+	protected String logPath;
+	protected String logHeaderPattern;
 	private String description;
-	private SystemTypeEnum type;
-	private LogLevelEnum logLevel;
+	protected SystemTypeEnum type;
+	protected LogLevelEnum logLevel;
 	private MaintenanceWindow maintenanceWindow;
 	private Systm parent;
 	

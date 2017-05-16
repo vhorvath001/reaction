@@ -6,7 +6,7 @@ rest_call:
     url_connection_timeout: 1000
 application:
     reader:
-        sleeping: 300
+        sleeping: 30
         multiline_error_supported: true
         file_system_check_interval: 100
         log_charset: US-ASCII

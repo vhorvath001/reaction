@@ -3,14 +3,14 @@ from django import forms
 from .models import ExecutionFlow
 
 
-class WorfklowForm(forms.ModelForm):
+class ExecutionFlowForm(forms.ModelForm):
 
 	class Meta:
 		model = ExecutionFlow
-		fields = ['name', 'time_between_exec', 'multiple_events_cnt', 'multiple_events_timefr', 'confirmation_needed', 'execution_time']
+		fields = ['name', 'time_between_exec', 'multiple_events_cnt', 'multiple_events_timefr', 'confirmation_needed', 'execution_time', 'access_group']
 
 	def __init__(self, *args, **kwargs):
-		super(WorfklowForm, self).__init__(*args, **kwargs)
+		super(ExecutionFlowForm, self).__init__(*args, **kwargs)
 		self.fields['name'].widget.attrs['class'] = 'form-control'
 		self.fields['time_between_exec'].widget.attrs['class'] = 'form-control'
 		self.fields['time_between_exec'].widget.attrs['style'] = 'width: 150px;'
@@ -22,3 +22,6 @@ class WorfklowForm(forms.ModelForm):
 		self.fields['confirmation_needed'].widget.attrs['style'] = 'width: 50px;'
 		self.fields['execution_time'].widget.attrs['class'] = 'form-control'
 		self.fields['execution_time'].widget.attrs['style'] = 'width: 150px;'
+		self.fields['access_group'].widget.attrs['class'] = 'js-example-basic-multiple'
+		self.fields['access_group'].widget.attrs['style'] = 'width: 100%;'
+		self.fields['access_group'].widget.attrs['multiple'] = 'multiple'

@@ -8,14 +8,16 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadFactory;
+import java.util.regex.Pattern;
 
 import org.apache.commons.io.monitor.FileAlterationListener;
 import org.apache.commons.io.monitor.FileAlterationMonitor;
 import org.apache.commons.io.monitor.FileAlterationObserver;
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.log.LogAnalyzer;
 import org.reaction.worker.call.RetryRestClient;
 import org.slf4j.Logger;
@@ -27,7 +29,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
 
 	private RetryRestClient retryRestClient = null;
-	private Systm systm = null;
+	private volatile SystmWithErrorDetectorPattern systm = null;
 	private long previousPos = 0;
 
 	private FileAlterationMonitor monitor;
@@ -95,7 +97,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 		}
 	}
 
-	public LogReader setSystm(Systm systm) {
+	public LogReader setSystm(SystmWithErrorDetectorPattern systm) {
 		this.systm = systm;
 		return this;
 	}
@@ -159,32 +161,6 @@ public class LogReader implements Runnable, FileAlterationListener {
 	public void onStop(FileAlterationObserver observer) { }
 	
 	
-	private void processLines(List<String> lines) {
-		if (lines.size() == 0) {
-			return;
-		}
-		// searching for the header in readLines, getting the log level and sending the log message if level >= systm.logLevel
-		LogLevelEnum logLevel = null;
-		logAnalyzer.setSystm(systm);
-		for(String line : lines) {
-			boolean isHeaderExist = logAnalyzer.process(line);
-			if (isHeaderExist) {
-				logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
-			}
-			LOGGER.trace("isHeaderExist = {}, logLevel = {}, multilineErrorSupported = {}", isHeaderExist, logLevel, multilineErrorSupported);
-			
-			if ((!multilineErrorSupported && isHeaderExist) || (multilineErrorSupported && logLevel != null)) {
-				LOGGER.debug("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
-				if (logLevel != null && logLevel.isHigerOrEqual(systm.getLogLevel())) {
-					String uuid = UUID.randomUUID().toString();
-					// send it to the engine
-					retryRestClient.reportEvent(line, logLevel, systm.getId(), uuid);
-				}
-			}
-		}
-	}
-
-	
 	private void readLogFile(File file) {
 		// if the file is changed then
 		//       open the file
@@ -216,6 +192,38 @@ public class LogReader implements Runnable, FileAlterationListener {
 			}
 		} catch(IOException ioe) {
 			LOGGER.error("Problem occured while handling the file " + file.getName(), ioe);
+		}
+	}
+
+	
+	private void processLines(List<String> lines) {
+		if (lines.size() == 0) {
+			return;
+		}
+		// searching for the header in readLines, getting the log level and sending the log message if level >= systm.logLevel
+		LogLevelEnum logLevel = null;
+		logAnalyzer.setSystm(systm);
+		for(String line : lines) {
+			boolean isHeaderExist = logAnalyzer.process(line);
+			if (isHeaderExist) {
+				logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
+			}
+			LOGGER.trace("isHeaderExist = {}, logLevel = {}, multilineErrorSupported = {}", isHeaderExist, logLevel, multilineErrorSupported);
+			
+			if ((!multilineErrorSupported && isHeaderExist) || (multilineErrorSupported && logLevel != null)) {
+				LOGGER.debug("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
+				if (logLevel != null && logLevel.isHigerOrEqual(systm.getLogLevel())) {
+					String uuid = UUID.randomUUID().toString();
+					// before reporting the event check if the line matches one of the Error Detector patterns that relates to the system 
+					for(Map<Long,String> rec : systm.getPattern()) {
+						String patternText = rec.values().iterator().next();
+						if (Pattern.compile(patternText).matcher(line).find()) {
+							// send it to the engine
+							retryRestClient.reportEvent(line, logLevel, systm.getId(), uuid);
+						}
+					}
+				}
+			}
 		}
 	}
 

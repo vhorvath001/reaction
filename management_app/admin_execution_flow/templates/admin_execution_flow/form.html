@@ -10,9 +10,11 @@
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
 	<link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
+    <link rel="stylesheet" href="{% static 'select2/select2.min.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
 	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+    <script src="{% static 'select2/select2.full.min.js' %}"></script>
 
     <!-- only for hidden the div of the dialog -->
     <style>
@@ -141,15 +143,31 @@
                 });
             }
 
-
-			// ---------------------- handling the change event on the 's_insert_new_task_type' dropdown ----------------------
-			$("#s_insert_new_task_type").change(function() {
-				if ($(this).val() == "IF_ELSE") {
-					$("#s_insert_if_else_type").removeClass("hide");
-				} else {
-					$("#s_insert_if_else_type").addClass("hide");
-				}
-			});
+            // ---------------------- adding the select2 to support access group ----------------------
+            // the filtered_initiated_by contains the previously chosen initiated_by entries
+            var access_group = [{% for f in access_group %}'{{f}}',{% endfor %}];
+            // all the access_groups that have to be displayed
+            var access_groups = [{
+                id: 'DBA',
+                text: "DBA"
+            }, {
+                id: 'MW',
+                text: "Middleware"
+            }, {
+                id: 'UNIX',
+                text: "UNIX"
+            }];
+            // building the select2 drop down
+            $('#id_access_group').select2({
+                closeOnSelect: false,
+                data: access_groups,
+                dropdownAutoWidth : true,
+                placeholder: "Click..."
+            });
+            // adding the previously chosen entries
+            if (access_group.length > 0) {
+                $('#id_access_group').val(access_group).trigger('change');
+            }
 
 		});
 
@@ -417,6 +435,17 @@
                         {{ form.execution_time.errors }}
                     </div>
                 </div>
+            </div>
+            <div class="form-group">
+                {% if object.status != 'FROZEN' %}
+                    <label for="{{ form.access_group.id_for_label }}">Access group :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                    <!--<select value="{{form.access_group}}" name="access_group" id="s2_access_group" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>-->
+                    {{ form.access_group }}
+                    {{ form.access_group.errors }}
+                {% else %}
+                    <label >Access group :</label>
+                    {{ form.access_group }}
+                {% endif %}
             </div>
 
             <div class="form-group">

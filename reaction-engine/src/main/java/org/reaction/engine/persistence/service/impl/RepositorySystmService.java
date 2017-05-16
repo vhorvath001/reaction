@@ -37,12 +37,12 @@ public class RepositorySystmService implements SystmService {
 	public List<Systm> getSystmByHost(String host) {
 		// searching for the systm records in the DB by host
 		List<Systm> systms = converter.convertToList( systmEntityRepository.findActivatedByHost(host) );
-		//    the host in the SQL resultset can be the one that we need or it can be null (as it is inherited from a parent) ->
-		//    a) fillIfNull(...) is needed: fill the null values from the parent (or from the parent of their parent, etc.)
-		fillIfNull(systms);
-		LOGGER.trace("The systems after the filling are: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
-		//    b) check on the systms if the filled host is equal to the parameter host
-		systms = systms.stream().filter(s -> s.getHost().equals(host)).collect(Collectors.toList());
+//    the host in the SQL resultset can be the one that we need or it can be null (as it is inherited from a parent) ->
+//    a) fillIfNull(...) is needed: fill the null values from the parent (or from the parent of their parent, etc.)
+//fillIfNull(systms);
+//LOGGER.trace("The systems after the filling are: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+//    b) check on the systms if the filled host is equal to the parameter host
+//systms = systms.stream().filter(s -> s.getHost().equals(host)).collect(Collectors.toList());
 		LOGGER.trace("The following systms were found: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		// there is a hierarchy in Systm => the LOG_FILE SystemTypeEnum Systm DOs have to be sent back but it is possible that 2 or more LOG_FILE Systms inherit 
 		//      the host (or other properties) value from a GROUP or APPLICATION Systm
@@ -54,6 +54,7 @@ public class RepositorySystmService implements SystmService {
 		logFiles.addAll(
 				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
 		);
+		fillIfNull(logFiles);
 		return logFiles;
 	}
 	
@@ -155,4 +156,6 @@ public class RepositorySystmService implements SystmService {
 		}
 		return parent.getMaintenanceWindow() == null ? getMaintenanceWindowFromParentSystm(parent.getParent()) : parent.getMaintenanceWindow();
 	}
+
+
 }

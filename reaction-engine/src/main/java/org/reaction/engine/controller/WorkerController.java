@@ -1,6 +1,7 @@
 package org.reaction.engine.controller;
 
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
@@ -17,6 +18,7 @@ import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.Systm;
 import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.queue.LimitedSet;
@@ -77,7 +79,7 @@ public class WorkerController extends ParentController {
 			throw new ReactionRuntimeException("The 'systmId' cannot be found in the request!");
 		}
 		LogLevelEnum logLevel = LogLevelEnum.convert(eventMap.get("logLevel"));
-		String uuid = eventMap.get("uuid");
+		String uuid = eventMap.get("uuid").toString();
 		
 		Event event = Event.builder()
 				           .logLevel(logLevel )
@@ -183,16 +185,45 @@ public class WorkerController extends ParentController {
 	}
 	
 	
-	// it is called by the worker every 1-10 mins to refresh its cache 
+	// it is called by the worker every X sec to refresh its cache 
 	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET)
-	public @ResponseBody List<Systm> refreshSystem(@PathVariable String host) {
+	public @ResponseBody List<SystmWithErrorDetectorPattern> refreshSystem(@PathVariable String host) {
 		LOGGER.info("The host '{}' wants to refresh its system cache.", host);
 		List<Systm> systms = systmService.getSystmByHost(host);
-		LOGGER.debug("Systm records to be sent back: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
-		return systms;
+		// get the pattern of the error detectors of the systems or their parents or ...
+		List<SystmWithErrorDetectorPattern> systmWithPatternList = new ArrayList<>();
+		for(Systm systm : systms) {
+			// collect all the systm ids
+			List<Long> ids = new ArrayList<>();
+			getAllIdsinSystemHierarchy(systm, ids);
+			LOGGER.trace("getAllIdsinSystemHierarchy: {}", ids);
+			// get the patterns from the error detectors
+			List<ErrorDetector> errorDetectors = errorDetectorService.getErrorDetectorsBySystemdIds(ids);
+			LOGGER.trace("errorDetectors: {}", errorDetectors);
+			List<Map<Long,String>> patterns = new ArrayList<>();
+			for(ErrorDetector errorDetector : errorDetectors) {
+				Map<Long, String> rec = new HashMap<>();
+				rec.put(errorDetector.getId(), errorDetector.getMessagePattern());
+				patterns.add(rec);
+			}
+			LOGGER.trace("patterns: {}", patterns);
+			// create the SystmWithPattern
+			systmWithPatternList.add(new SystmWithErrorDetectorPattern(systm.getId(), systm.getName(), systm.getHost(), systm.getLogPath(), systm.getLogHeaderPattern(), systm.getDescription(), 
+					systm.getType(), systm.getLogLevel(), null, null, patterns));
+		}
+		LOGGER.debug("Systm records to be sent back: \n{}", systmWithPatternList.stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));
+		return systmWithPatternList;
 	}
 
 	
+	private void getAllIdsinSystemHierarchy(Systm systm, List<Long> ids) {
+		ids.add(systm.getId());
+		if (systm.getParent() != null) {
+			getAllIdsinSystemHierarchy(systm.getParent(), ids);
+		}
+	}
+
+
 	// check if the event was already sent in by the worker (ie. there was a timeout exception while the worker sent in an event to be reported 
 	//     -> due to the exception the client will send the event again but the engine already started to process it => 2 events in the engine instead of one!!)
 	// TODO add an index to the identifier column of the EVENT table!!!	
@@ -215,4 +246,5 @@ public class WorkerController extends ParentController {
 			return in;
 		}
 	}
+	
 }
