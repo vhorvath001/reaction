@@ -74,6 +74,9 @@
                 <th class="data_table_header">
                     Hosts
                 </th>
+                <th class="data_table_header">
+                    Access groups
+                </th>
 
                 <th colspan="3"/>
             </tr>
@@ -92,6 +95,9 @@
                 <td>
                     <input type="text" value="{{filter_hosts}}" name="filter_hosts" style="width: 100%;"/>
                 </td>
+                <td>
+                    <input type="text" value="{{filter_access_group}}" name="filter_access_group" style="width: 100%;"/>
+                </td>
                 <td colspan="3" style="width: 110px;">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
                 </td>
@@ -105,6 +111,7 @@
                     {{ execution_flow.status }}
                 </td>
                 <td>{{ hosts|hash:execution_flow.id|join:", " }}</td>
+                <td>{{ execution_flow.access_group|default_if_none:"" }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">{% if execution_flow.status == 'FROZEN' %}View{% else %}Edit{% endif %}</a></td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a> </td>
                 <td style="width: 60px;"> <a href="#" title="Copy the execution flow" onclick="copyExecutionFlow('{{execution_flow.name}}', {{execution_flow.id}})"><span class="glyphicon glyphicon-plus"></span></a> </td>

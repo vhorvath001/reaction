@@ -34,19 +34,22 @@ class ExecutionFlowList(FilteredListView):
     def get_queryset(self):
         # building the filter
         filter = self.build_filter()
-        #     remove the hosts related filter and build it correctly later
+        #     remove the hosts & access groups related filter and build it correctly later
         filter.pop('hosts__contains', None)
+        filter.pop('access_groups__contains', None)
         # building the order
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
         # execute the query result and add it to kwargs for the build_host
         execution_flows = ExecutionFlow.objects.filter(**filter).order_by(*order)
-        self.kwargs['execution_flows'] = self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts') )
+        #self.kwargs['execution_flows'] = self.filter_by_access_groups ( self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts') ), self.request.GET.get('filter_access_groups') )
+        self.kwargs['execution_flows'] = self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts'))
         return self.kwargs['execution_flows']
 
     def get_context_data(self, **kwargs):
         context = super(ExecutionFlowList, self).get_context_data(**kwargs)
         context['hosts'] = self.build_hosts()
+        # context['access_groups'] = self.build_access_groups()
         return context
 
     def build_hosts(self):
@@ -56,6 +59,13 @@ class ExecutionFlowList(FilteredListView):
             hosts[execution_flow.id] =  set( Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True) )
         return hosts
     
+    def build_access_groups(self):
+        execution_flows = self.kwargs['execution_flows']
+        access_groups = {}
+        for execution_flow in execution_flows:
+            access_groups[execution_flow.id] =  set( Task.objects.filter(execution_flow=execution_flow).values_list('access_group', flat=True) )
+        return access_groups
+
     # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
     def filter_by_hosts(self, execution_flows, filter_hosts):
         if filter_hosts is None or not filter_hosts:
@@ -63,6 +73,17 @@ class ExecutionFlowList(FilteredListView):
         filtered_execution_flows = []
         for execution_flow in execution_flows:
             if Task.objects.filter(execution_flow=execution_flow, host__contains=filter_hosts).exists():
+                filtered_execution_flows.append(execution_flow)
+        return filtered_execution_flows
+
+
+    # the user can filter by access_group -> loop through the execution flows, check if it has a task with the specific access_group and if it doesn't have then remove it
+    def filter_by_access_groups(self, execution_flows, filter_access_groups):
+        if filter_access_groups is None or not filter_access_groups:
+            return execution_flows
+        filtered_execution_flows = []
+        for execution_flow in execution_flows:
+            if Task.objects.filter(execution_flow=execution_flow, access_group__contains=filter_access_groups).exists():
                 filtered_execution_flows.append(execution_flow)
         return filtered_execution_flows
 

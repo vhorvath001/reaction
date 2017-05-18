@@ -32,3 +32,20 @@ DATABASES = {
 
 # Endpoint URL of the reaction engine REST
 REACTION_ENGINE_REST_URL = 'http://localhost:8070/reaction-engine-0.1'
+
+
+# The list of the access groups
+ACCESS_GROUPS = {
+    'Middleware': 'Middleware',
+    'DBA': 'DBA',
+    'UNIX': 'UNIX',
+    'Microsoft Technologies': 'Microsoft Technologies'
+}
+
+
+# The user and access group assignment list
+USER_ACCESS_GROUP_ASSIGNMENT = {
+    'viktor.horvath': ['Middleware'],
+    'steve.megson': ['DBA'],
+    'daniel.sumner': ['DBA', 'Middleware']
+}
