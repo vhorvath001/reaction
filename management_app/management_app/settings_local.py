@@ -17,7 +17,7 @@ DATABASES = {
     #     'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
     # }
     'default': {
-        'NAME': 'reactionStore',
+        'NAME': 'reactionstore',
         'ENGINE': 'django.db.backends.mysql',
         'USER': 'reaction',
         'PASSWORD': 'reaction',
