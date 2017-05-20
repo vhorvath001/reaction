@@ -23,6 +23,7 @@ public class MaintenanceWindow {
 
 	
 	private Map<String,List<String>> maintenanceWindow = null;
+	private String maintenanceWindowText = null;
 	private Clock clock;
 	
 	
@@ -30,6 +31,7 @@ public class MaintenanceWindow {
 	}
 	
 	public MaintenanceWindow(String maintenanceWindowJson, Clock clock) {
+		this.maintenanceWindowText = maintenanceWindowJson;
 		if (maintenanceWindowJson != null && maintenanceWindowJson.length() > 0) {
 			ObjectMapper mapper = new ObjectMapper();
 			try {
@@ -223,6 +225,8 @@ public class MaintenanceWindow {
 		return maintenanceWindow == null ? null : maintenanceWindow.toString();
 	}
 
+	public String getMaintenanceWindowText() {
+		return maintenanceWindowText;
+	}
 
-	
 }

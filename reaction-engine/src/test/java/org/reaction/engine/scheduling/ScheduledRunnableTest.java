@@ -28,6 +28,7 @@ import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledEventService;
+import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.reaction.engine.utils.ErrorHandler;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,7 +47,7 @@ public class ScheduledRunnableTest {
 	@Autowired
 	private ScheduledRunnable instance;
 	@MockBean
-	private ScheduledEventService mockedScheduledEventService;
+	private ScheduledExecutionFlowService mockedScheduledExecutionFlowService;
 	@MockBean
 	private EventService mockedEventService;
 	@MockBean
@@ -60,12 +61,20 @@ public class ScheduledRunnableTest {
 	@Test
 	public void testRun_successful_byScheduler() throws ReactionExecutionFlowException {
 		// cron expression : every Monday at 22:00
-		ScheduledExecutionFlow scheduledExecutionFlow = ScheduledExecutionFlow.builder().cronExpression("0 0 22 ? * MON").build();
+		ScheduledExecutionFlow scheduledExecutionFlow = ScheduledExecutionFlow.builder().id(0l)
+																						.cronExpression("0 0 22 ? * MON")
+																						.scheduledAlready(false).build();
 		ExecutionFlow executionFlow = ExecutionFlow.builder().build();
 		Event event = Event.builder().scheduledExecutionFlow(scheduledExecutionFlow)
                                      .executionFlow(executionFlow)
                                      .initiatedBy(EventInitiatorEnum.BY_SCHEDULER).build();
-		instance.scheduledEvent.setEvent(event);
+		instance.setEvent(event);
+		
+		// creating the expectations in mocks
+		//    for mockedScheduledExecutionFlowService
+		when(mockedScheduledExecutionFlowService.getScheduledExecutionFlow(event.getScheduledExecutionFlow().getId())).thenReturn(scheduledExecutionFlow);
+		
+		.isScheduledEventExecuted(...)
 		
 		when(mockedScheduledEventService.isTaskExecuted(instance.scheduledEvent)).thenReturn(false);
 		when(mockedScheduledEventService.save(instance.scheduledEvent)).thenReturn(null);
