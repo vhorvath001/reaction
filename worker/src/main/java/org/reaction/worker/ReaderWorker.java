@@ -112,12 +112,10 @@ public class ReaderWorker {
 				
 				LOGGER.info("The observed systms are \n{}", storage.getObservedSystems().values().stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));
 			} else {
-				// updating the pattern of the error detectors of the system if the pattern was changed
-				if (!updateErrorDetectorPatterns(systms)) {
-					LOGGER.info("No system was changed since the last refresh, no need to do anything...");
-				}
+				LOGGER.info("No system observation has to be restarted...");
 			}
-			
+			// updating the pattern of the error detectors of the system if the pattern was changed
+			updateErrorDetectorPatterns(systms);			
 		} else {
 			LOGGER.info("No systm list got back from the server.");
 		}
@@ -135,6 +133,7 @@ public class ReaderWorker {
 				storage.getObservedSystem(s).setPattern(patterns);
 				storage.getLogReader(s.getId()).setSystm(s);
 				modified = true;
+				break;
 			}
 			Comparator<Map<Long,String>> comparator = (o,t) -> o.keySet().iterator().next().compareTo(t.keySet().iterator().next());
 			// sort the list by the id
