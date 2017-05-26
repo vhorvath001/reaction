@@ -13,6 +13,7 @@ class ScheduledExecutionFlow(ParentModel):
 
     class Meta:
         db_table = 'SCHEDULED_EXECUTION_FLOW'
+        default_permissions = ()
 
 
     def __str__(self):

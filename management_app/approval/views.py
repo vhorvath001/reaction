@@ -10,14 +10,21 @@ from django.http import HttpResponseRedirect
 from django.core.urlresolvers import reverse_lazy
 from approval.service_clients import *
 from django.db import transaction
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
 
 logger = logging.getLogger('root')
 
 
-class ApprovalListView(FilteredListView):
+class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredListView):
     paginate_by = 17
     template_name = 'approval/list.html'
+    permission_required = 'auth.can_use_approval'
+    
+    
+    access_group filtering !!!! list and detaild
+    
     
     def get_queryset(self):
         # build the filter
@@ -95,7 +102,9 @@ class ApprovalListView(FilteredListView):
             start_date = datetime.datetime.now() - datetime.timedelta(minutes=30)
         elif by_date == 'LAST_1HOUR':
             start_date = datetime.datetime.now() - datetime.timedelta(hours=1)
-        elif by_date == 'LAST_1DAY':
+        elif by_date == 'LAST_3HOURS':
+            start_date = datetime.datetime.now() - datetime.timedelta(hours=3)
+        elif by_date == 'LAST_24HOURS':
             start_date = datetime.datetime.now() - datetime.timedelta(days=1)
         elif by_date == 'LAST_3DAYS':
             start_date = datetime.datetime.now() - datetime.timedelta(days=3)
@@ -119,6 +128,8 @@ class ApprovalListView(FilteredListView):
             filter[field+'__in'] = arr
 
 
+@login_required
+@permission_required('auth.can_use_approval')
 def details(request, pk):
     logger.debug('Getting the details for approval. request={}'.format(request))
     # adding the event details
@@ -131,6 +142,8 @@ def details(request, pk):
     return render(request, 'approval/details.html', context)
 
 
+@login_required
+@permission_required('auth.can_use_approval')
 def approve(request, pk):
     logger.debug('Approve the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
@@ -138,6 +151,8 @@ def approve(request, pk):
     return HttpResponseRedirect(reverse_lazy('approval_list'))
 
 
+@login_required
+@permission_required('auth.can_use_approval')
 @transaction.atomic
 def reject(request, pk, reason):
     logger.debug('Reject the event id={},{}'.format(pk, request))

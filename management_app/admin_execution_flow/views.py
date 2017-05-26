@@ -22,14 +22,17 @@ import uuid
 from .forms import ExecutionFlowForm
 from common.view_utils import FilteredListView
 from django.views.decorators.http import require_http_methods
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
 
 logger = logging.getLogger('root')
 
 
-class ExecutionFlowList(FilteredListView):
+class ExecutionFlowList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListView):
     paginate_by = 10
     template_name = 'admin_execution_flow/list.html'
+    permission_required = 'auth.can_use_admin_execution_flow'
 
     def get_queryset(self):
         # building the filter
@@ -49,7 +52,6 @@ class ExecutionFlowList(FilteredListView):
     def get_context_data(self, **kwargs):
         context = super(ExecutionFlowList, self).get_context_data(**kwargs)
         context['hosts'] = self.build_hosts()
-        # context['access_groups'] = self.build_access_groups()
         return context
 
     def build_hosts(self):
@@ -59,13 +61,6 @@ class ExecutionFlowList(FilteredListView):
             hosts[execution_flow.id] =  set( Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True) )
         return hosts
     
-    def build_access_groups(self):
-        execution_flows = self.kwargs['execution_flows']
-        access_groups = {}
-        for execution_flow in execution_flows:
-            access_groups[execution_flow.id] =  set( Task.objects.filter(execution_flow=execution_flow).values_list('access_group', flat=True) )
-        return access_groups
-
     # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
     def filter_by_hosts(self, execution_flows, filter_hosts):
         if filter_hosts is None or not filter_hosts:
@@ -88,10 +83,11 @@ class ExecutionFlowList(FilteredListView):
         return filtered_execution_flows
 
 
-class ExecutionFlowUpdateCreateView:
+class ExecutionFlowUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     model = ExecutionFlow
     form_class = ExecutionFlowForm
     template_name = 'admin_execution_flow/form.html'
+    permission_required = 'auth.can_use_admin_execution_flow'
 
     def get_success_url(self):
         return reverse_lazy('admin_execution_flow_list')
@@ -130,6 +126,8 @@ class ExecutionFlowCreate(ExecutionFlowUpdateCreateView, CreateView):
     pass
 
 
+@login_required
+@permission_required('auth.can_use_admin_execution_flow')
 def delete_execution_flow(request, pk):
     logger.debug('delete_execution_flow is called - pk={}'.format(pk))
     ExecutionFlow.objects.filter(id=pk).delete()
@@ -144,6 +142,8 @@ def deactivate_error_detectors(execution_flow):
     return error_detectors
 
 
+@login_required
+@permission_required('auth.can_use_admin_execution_flow')
 def unfreeze_execution_flow(request, pk):
     execution_flow = get_object_or_404(ExecutionFlow, pk=pk)
     # remove the Event and the relating entities
@@ -158,6 +158,8 @@ def unfreeze_execution_flow(request, pk):
     return HttpResponseRedirect(reverse_lazy('admin_execution_flow_update', kwargs={'pk': pk}))
 
 
+@login_required
+@permission_required('auth.can_use_admin_execution_flow')
 @transaction.atomic
 @require_http_methods(['POST'])
 def copy_execution_flow(request):
@@ -179,7 +181,9 @@ def copy_execution_flow(request):
 # -------------------------------------------------- for REST --------------------------------------------------
 
 
-class ExecutionFlowTask(APIView):
+class ExecutionFlowTask(LoginRequiredMixin, PermissionRequiredMixin, APIView):
+    permission_required = 'auth.can_use_admin_execution_flow'
+    
     def get(self, request, pk, format=None, ):
         logger.debug('Getting a task of the execution flow - pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
@@ -213,6 +217,8 @@ class ExecutionFlowTask(APIView):
         return Response(status=status.HTTP_200_OK)
 
 
+@login_required
+@permission_required('auth.can_use_admin_execution_flow')
 @api_view(['GET'])
 def get_tasks_of_execution_flow(request, pk):
     logger.debug('Getting all the tasks of an execution_flow / GET is called - execution flow id={}, request={}'.format(pk, request.data))
@@ -224,6 +230,8 @@ def get_tasks_of_execution_flow(request, pk):
     return Response(tasks, status=status.HTTP_200_OK)
 
 
+@login_required
+@permission_required('auth.can_use_admin_execution_flow')
 @api_view(['POST'])
 @transaction.atomic
 def insert_task(request):
@@ -231,6 +239,8 @@ def insert_task(request):
     return insert_or_move_task(request, None)
 
 
+@login_required
+@permission_required('auth.can_use_admin_execution_flow')
 @api_view(['PUT'])
 @transaction.atomic
 def move_task(request, pk):

@@ -25,6 +25,7 @@ class Event(ParentModel):
 
 	class Meta:
 		db_table = 'EVENT'
+		default_permissions = ()
 
 
 # ################################## EventLife ##################################
@@ -42,6 +43,7 @@ class EventLife(ParentModel):
 
 	class Meta:
 		db_table = 'EVENT_LIFE'
+		default_permissions = ()
 		
 		
 # ################################## CommandsToBeExecuted ##################################
@@ -51,3 +53,4 @@ class CommandsToBeExecuted(ParentModel):
 
 	class Meta:
 		db_table = 'COMMANDS_TO_BE_EXECUTED'
+		default_permissions = ()

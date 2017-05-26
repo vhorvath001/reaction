@@ -1,6 +1,5 @@
 from django.db import models
 from admin_system.models import ParentModel, Systm
-import admin_errordetector.models
 
 # https://docs.djangoproject.com/en/1.9/topics/db/models/#automatic-primary-key-fields
 # https://docs.djangoproject.com/en/1.9/ref/models/fields/#field-types
@@ -19,6 +18,7 @@ class ExecutionFlow(ParentModel):
 	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
+		default_permissions = ()
 		
 	def __str__(self):
 		return "Name: {}\nConfirmation needed: {}\nExecution Time: {}\nStatus: {}".format(self.name,
@@ -45,6 +45,7 @@ class Task(ParentModel):
 
 	class Meta:
 		db_table = 'TASK'
+		default_permissions = ()
 		unique_together = ('name', 'execution_flow')
 		unique_together = ('name', 'primary_task')
 		unique_together = ('name', 'secondary_task')

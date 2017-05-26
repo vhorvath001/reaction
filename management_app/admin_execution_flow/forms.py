@@ -29,7 +29,7 @@ class ExecutionFlowForm(forms.ModelForm):
     def clean(self):
            cleaned_data = super(ExecutionFlowForm, self).clean()
            if cleaned_data.get('access_group'):
-               access_group = set(  [x.strip() for x in cleaned_data.get('access_group').split(',') if x]  )
+               access_group = set(  [x.strip() for x in cleaned_data.get('access_group').sort().split(',') if x]  )
                cleaned_data['access_group'] = ','.join(access_group)
            else:
                 cleaned_data['access_group'] = None

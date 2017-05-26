@@ -27,8 +27,9 @@ SECRET_KEY = 'km7xub+#9fonyx+w_jw*058mpmcy1gy!wsbup()m$+=*+t96*g'
 
 INSTALLED_APPS = [
     'django.contrib.staticfiles',
-    'django.contrib.admin',
     'django.contrib.auth',
+    'common',
+    'django.contrib.admin',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
@@ -40,11 +41,12 @@ INSTALLED_APPS = [
     'monitoring',
     'executor',
     'approval',
-    'common',
+    'debug_toolbar',
 ]
 
 MIDDLEWARE_CLASSES = [
     'django.middleware.security.SecurityMiddleware',
+    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -150,6 +152,13 @@ LOGGING = {
     }
 }
 
+
+# Redirect to home URL after login (Default redirects to /accounts/profile/)
+LOGIN_REDIRECT_URL = '/'
+
+
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 # Loading the environment specific variables
 # try:

@@ -12,14 +12,17 @@ import json
 from rest_framework.decorators import api_view
 from admin_system.service_clients import *
 from rest_framework import status
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
 
 # Create your views here.
 logger = logging.getLogger('root')
 
-class SystemList(ListView):
+class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     paginate_by = 10
     template_name = 'admin_system/list.html'
+    permission_required = 'auth.can_use_admin_system'
 
     def get_queryset(self):
         filter = self.build_filter()
@@ -74,10 +77,11 @@ class SystemList(ListView):
         return context
 
 
-class SystemUpdateCreateView:
+class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     model = Systm
     form_class = SystemForm
     template_name = 'admin_system/form.html'
+    permission_required = 'auth.can_use_admin_system'
 
     def get_success_url(self):
         if self.object.parent is None:
@@ -131,14 +135,17 @@ class SystemCreate(SystemUpdateCreateView, CreateView):
         return HttpResponseRedirect(self.get_success_url())
 
 
+@login_required
+@permission_required('auth.can_use_admin_system')
 def delete_system(request, pk):
     logger.debug('delete_system is called - %s' % __name__)
     Systm.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_system_list'))
 
 
-class SystemTreeList(APIView):
-
+class SystemTreeList(LoginRequiredMixin, PermissionRequiredMixin, APIView):
+    permission_required = 'auth.can_use_admin_system'
+    
     def get(self, request, format=None):
         logger.debug('System tree list is called.')
         queryset = Systm.objects.filter(parent=None).order_by('name')
@@ -146,6 +153,8 @@ class SystemTreeList(APIView):
         return Response(serializer.data)
     
     
+@login_required
+@permission_required('auth.can_use_admin_system')
 @api_view(['GET'])
 def check_header_pattern(request, pk, logentry):
     logger.debug('check_header_pattern / GET is called - pk={}, logentry={}, request={}'.format(pk, logentry, request.data))

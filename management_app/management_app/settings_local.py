@@ -7,7 +7,7 @@ globals().update(vars(sys.modules[modname]))
 DEBUG = True
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
 ALLOWED_HOSTS = []
-
+INTERNAL_IPS='127.0.0.1'
 
 # Database
 # https://docs.djangoproject.com/en/1.9/ref/settings/#databases

@@ -5,7 +5,7 @@ from django.db import models
 
 
 class ParentModel(models.Model):
-
+	
 	LOG_LEVELS = (
 		('TRACE', 'TRACE'),
 		('DEBUG', 'DEBUG'),
@@ -79,6 +79,7 @@ class Systm(ParentModel):
 
 	class Meta:
 		db_table = 'SYSTM'
-
+		default_permissions = ()
+	
 	def __str__(self):
 		return "%s [%s]" % (self.name, self.type)

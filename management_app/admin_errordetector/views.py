@@ -8,16 +8,19 @@ from .forms import ErrorDetectorForm
 from common.view_utils import FilteredListView
 import logging
 from django.db.models import Q
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
 
 # Create your views here.
 logger = logging.getLogger('root')
 
 
-class ErrorDetectorList(FilteredListView):
+class ErrorDetectorList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListView):
     # Get an instance of a logger
     paginate_by = 10
     template_name = 'admin_errordetector/list.html'
+    permission_required = 'auth.can_use_admin_errordetector'
 
     def get_queryset(self):
         filter = self.build_filter()
@@ -26,10 +29,11 @@ class ErrorDetectorList(FilteredListView):
         return ErrorDetector.objects.filter(**filter).order_by(*order)
 
 
-class ErrorDetectorUpdateCreateView:
+class ErrorDetectorUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     model = ErrorDetector
     form_class = ErrorDetectorForm
     template_name = 'admin_errordetector/form.html'
+    permission_required = 'auth.can_use_admin_errordetector'
 
     def get_success_url(self):
         return reverse_lazy('admin_errordetector_list')
@@ -56,6 +60,8 @@ class ErrorDetectorCreate(ErrorDetectorUpdateCreateView, CreateView):
     pass
 
 
+@login_required
+@permission_required('auth.can_use_admin_errordetector')
 def delete_errordetector(request, pk):
     logger.debug('delete_errordetector is called - request={}; pk={}'.format(request,pk))
     ErrorDetector.objects.filter(id = pk).delete()

@@ -61,6 +61,12 @@ public class RepositorySystmService implements SystmService {
 	}
 	
 	
+	@Override
+	public Systm getSystm(Long systmId) {
+		return converter.convert(systmEntityRepository.getOne(systmId));
+	}
+
+	
 	private List<Systm> dig(List<Systm> notLogFiles) {
 		LOGGER.trace("The method 'dig' is called for the following NOT log file systms: \n{}", notLogFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		List<Systm> children = new ArrayList<>();

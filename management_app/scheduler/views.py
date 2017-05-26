@@ -13,14 +13,23 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.db.models import Q
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
 
 logger = logging.getLogger('root')
 
 
-class SchedulerList(FilteredListView):
+class SchedulerList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListView):
+    
+    
+    access_group filtering !!!! list and detaild
+
+    
+    
     paginate_by = 10
     template_name = 'scheduler/list.html'
+    permission_required = 'auth.can_use_scheduler'
 
     def get_queryset(self):
         # build the filter
@@ -31,10 +40,11 @@ class SchedulerList(FilteredListView):
         return ScheduledExecutionFlow.objects.filter(**filter).order_by(*order)
 
 
-class SchedulerUpdateCreateView:
+class SchedulerUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     model = ScheduledExecutionFlow
     form_class = SchedulerForm
     template_name = 'scheduler/form.html'
+    permission_required = 'auth.can_use_scheduler'
 
     def get_success_url(self):
         return reverse_lazy('scheduler_list')
@@ -68,12 +78,16 @@ class SchedulerCreate(SchedulerUpdateCreateView, CreateView):
     pass
 
 
+@login_required
+@permission_required('auth.can_use_scheduler')
 def delete_scheduler(request, pk):
     logger.debug('delete_scheduler is called - request={}; pk={}'.format(request,pk))
     ScheduledExecutionFlow.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('scheduler_list'))
 
 
+@login_required
+@permission_required('auth.can_use_scheduler')
 def start_scheduling(request, pk):
     logger.debug('start_scheduling is called - request={}; pk={}'.format(request, pk))
     # call the REST of reaction engine
@@ -81,6 +95,8 @@ def start_scheduling(request, pk):
     return redirect('scheduler_list')
 
 
+@login_required
+@permission_required('auth.can_use_scheduler')
 def stop_scheduling(request, pk):
     logger.debug('stop_scheduling is called - request={}; pk={}'.format(request, pk))
     # call the REST of reaction engine
@@ -88,6 +104,8 @@ def stop_scheduling(request, pk):
     return redirect('scheduler_list')
 
 
+@login_required
+@permission_required('auth.can_use_scheduler')
 @api_view(['GET'])
 def get_next_run(request, cron):
     logger.debug('Getting the next run date of a cron expression - request={}; cron={}'.format(request, cron))

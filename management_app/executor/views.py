@@ -4,12 +4,20 @@ from django.shortcuts import render
 from django.db.models import Q
 from admin_execution_flow.mermaid import FlowBuilder
 from executor.service_clients import *
+from django.contrib.auth.decorators import login_required, permission_required
 
 
 logger = logging.getLogger('root')
 
 
+@login_required
+@permission_required('auth.can_use_executor')
 def index(request):
+    
+    
+    access_group  filtering !!!!
+    
+    
     logger.debug('Starting or viewing the flow / {} is called'.format(request.method))
     # building the execution flow list
     execution_flows = ExecutionFlow.objects.filter(Q(status='VALID') | Q(status='FROZEN')).order_by('name')

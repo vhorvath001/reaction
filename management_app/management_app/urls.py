@@ -16,20 +16,35 @@ Including another URLconf
 from django.conf.urls import include, url
 from django.contrib import admin
 from django.conf.urls import handler500
+from monitoring import views
+from django.conf import settings
+
 
 # for custom error handling
 handler500 = 'common.view_utils.custom_500'
 
 urlpatterns = [
-    url(r'^reaction/',      include('admin_system.urls')),
-    url(r'^reaction/',      include('admin_errordetector.urls')),
-    url(r'^reaction/',      include('admin_execution_flow.urls')),
-    url(r'^reaction/',      include('monitoring.urls')),
-    url(r'^reaction/',      include('scheduler.urls')),
-    url(r'^reaction/',      include('executor.urls')),
-    url(r'^reaction/',      include('approval.urls')),
+    url(r'^',      include('admin_system.urls')),
+    url(r'^',      include('admin_errordetector.urls')),
+    url(r'^',      include('admin_execution_flow.urls')),
+    url(r'^',      include('monitoring.urls')),
+    url(r'^',      include('scheduler.urls')),
+    url(r'^',      include('executor.urls')),
+    url(r'^',      include('approval.urls')),
 
     url(r'^admin/',         admin.site.urls),
+    
+    url(r'^accounts/',      include('django.contrib.auth.urls')),
 
     url(r'^api-auth/',      include('rest_framework.urls', namespace='rest_framework')),
+    
+    # it is for displaying the monitoring page as the home page
+    url(r'^$', views.MonitoringList.as_view()),
+    
 ]
+
+if settings.DEBUG:
+    import debug_toolbar
+    urlpatterns = [
+        url(r'^__debug__/', include(debug_toolbar.urls)),
+    ] + urlpatterns

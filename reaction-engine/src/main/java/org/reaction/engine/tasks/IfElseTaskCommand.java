@@ -65,7 +65,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	
 	private boolean evaluate(String value) {
 		if (value == null || value.length() == 0) {
-			throw new ReactionRuntimeException("The response value in Task entity is null or empty (it might mean that the external command didn't respond with a value for the if-else task)!");
+			throw new ReactionRuntimeException("The response value in Task entity is null or empty (it might mean that the previous external command didn't respond with a value for the current if-else task)! Please check the output of the previous task!");
 		}
 		// converting the values to their type
 		Object convertedValue = convert(value);

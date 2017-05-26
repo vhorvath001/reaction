@@ -17,6 +17,7 @@ class ErrorDetector(ParentModel):
 
     class Meta:
         db_table = 'ERROR_DETECTOR'
+        default_permissions = ()
 
     def __str__(self):
         return "Name: {}\nMessage pattern: {}\nActivated: {}".format(self.name, self.message_pattern, self.activated)
