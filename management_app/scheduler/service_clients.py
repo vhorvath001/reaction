@@ -1,11 +1,6 @@
 import requests
-import json
 from django.conf import settings # import the settings file
 import logging
-import urllib.parse
-
-from django.forms.models import model_to_dict
-import json
 
 logger = logging.getLogger('root')
 

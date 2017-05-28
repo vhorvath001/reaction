@@ -12,6 +12,7 @@ from approval.service_clients import *
 from django.db import transaction
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from common.utils import *
 
 
 logger = logging.getLogger('root')
@@ -21,10 +22,6 @@ class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredList
     paginate_by = 17
     template_name = 'approval/list.html'
     permission_required = 'auth.can_use_approval'
-    
-    
-    access_group filtering !!!! list and detaild
-    
     
     def get_queryset(self):
         # build the filter
@@ -40,8 +37,13 @@ class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredList
         logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         # querying only the confirmation_needed events
         filter['status__exact'] = 'CONFIRMATION_NEEDED'
+        # build the access_groups filter
+        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, True)
         # execute the query result and add it to kwargs for the build_host
-        events = Event.objects.filter(**filter).order_by(*order)
+        events = Event.objects.select_related('error_detector__execution_flow')\
+                              .select_related('execution_flow') \
+                              .filter(access_groups_conditions, **filter)\
+                              .order_by(*order)
         self.kwargs['events'] = self.filter_by_hosts(events, self.request.GET.get('filter_hosts'))
         return self.kwargs['events']
 

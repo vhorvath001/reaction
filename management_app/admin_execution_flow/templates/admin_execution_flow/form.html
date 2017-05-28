@@ -147,16 +147,7 @@
             // the filtered_initiated_by contains the previously chosen initiated_by entries
             var access_group = [{% for f in access_group %}'{{f}}',{% endfor %}];
             // all the access_groups that have to be displayed
-            var access_groups = [{
-                id: 'DBA',
-                text: "DBA"
-            }, {
-                id: 'MW',
-                text: "Middleware"
-            }, {
-                id: 'UNIX',
-                text: "UNIX"
-            }];
+            var access_groups = {% autoescape off %} {{access_groups}} {% endautoescape %};
             // building the select2 drop down
             $('#id_access_group').select2({
                 closeOnSelect: false,
@@ -392,6 +383,7 @@
 
         <form method="post">
             {% csrf_token %}
+            {{ form.errors }}
 			{{ form.non_field_errors }}
 
             <div class="form-group">
@@ -402,6 +394,7 @@
                 {% else %}
                     <label >Name :</label>
                     {{ object.name }}
+                    <input type="hidden" name="name" value="{{object.name}}" >
                 {% endif %}
             </div>
             <div class="row">

@@ -5,6 +5,7 @@ from django.db.models import Q
 from admin_execution_flow.mermaid import FlowBuilder
 from executor.service_clients import *
 from django.contrib.auth.decorators import login_required, permission_required
+from common.utils import *
 
 
 logger = logging.getLogger('root')
@@ -13,14 +14,11 @@ logger = logging.getLogger('root')
 @login_required
 @permission_required('auth.can_use_executor')
 def index(request):
-    
-    
-    access_group  filtering !!!!
-    
-    
     logger.debug('Starting or viewing the flow / {} is called'.format(request.method))
+    # build the access_groups filter
+    access_groups_conditions = build_filter_access_groups(request.user.profile.access_groups, False)
     # building the execution flow list
-    execution_flows = ExecutionFlow.objects.filter(Q(status='VALID') | Q(status='FROZEN')).order_by('name')
+    execution_flows = ExecutionFlow.objects.filter(access_groups_conditions, Q(status='VALID') | Q(status='FROZEN')).order_by('name')
     context = { 'execution_flows': execution_flows }
     if request.method == 'POST':
         # the execution flow drop down was changed or clicking on the 'Do it!'

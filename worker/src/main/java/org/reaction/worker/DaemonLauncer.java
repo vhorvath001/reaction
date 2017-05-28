@@ -48,7 +48,7 @@ public class DaemonLauncer implements Daemon {
 	    	if (WORKER_TYPE.equals("reader")) {
 	    		READER.stop();
 	    	} else {
-	    		READER.stop();
+	    		EXECUTOR.stop();
 	    	}
 	    	getThread().join(2000);
         } catch(InterruptedException e){

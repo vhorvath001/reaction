@@ -1,6 +1,6 @@
 @ECHO OFF
 
-SET NAME=reaction-worker-executor-daemon
+SET NAME=reaction2-worker-executor-daemon3
 SET DESC="Reaction Executor Daemon service"
 
 SET BASE_FOLDER="c:/work/reaction/git/reaction/worker/etc"
@@ -21,13 +21,13 @@ REM The fully qualified name of the class to execute
 SET CLASS=org.reaction.worker.DaemonLauncer
 
 REM Log path
-SET LOG_PATH=%BASE_FOLDER%\logs
+SET LOG_PATH=%BASE_FOLDER%/logs
 REM System.out writes to this file...
 SET LOG_OUT=%LOG_PATH%/%NAME%.out
 REM System.err writes to this file...
 SET LOG_ERROR=%LOG_PATH%/%NAME%.err
 
-SET JVM_OPTIONS=-Dapp.home=%LIB_PATH%\..
+SET JVM_OPTIONS=-Dapp.home=%LIB_PATH%/..
 
 REM Service startup mode can be either auto or manual
 SET STARTUP_MODE=manual

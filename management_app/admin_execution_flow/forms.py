@@ -27,10 +27,10 @@ class ExecutionFlowForm(forms.ModelForm):
         self.fields['access_group'].widget.attrs['multiple'] = 'multiple'
         
     def clean(self):
-           cleaned_data = super(ExecutionFlowForm, self).clean()
-           if cleaned_data.get('access_group'):
-               access_group = set(  [x.strip() for x in cleaned_data.get('access_group').sort().split(',') if x]  )
-               cleaned_data['access_group'] = ','.join(access_group)
-           else:
-                cleaned_data['access_group'] = None
-           return cleaned_data
+        cleaned_data = super(ExecutionFlowForm, self).clean()
+        if cleaned_data.get('access_group'):
+           access_group = sorted( list( set( [x.strip() for x in cleaned_data.get('access_group').split(',') if x] ) ) )
+           cleaned_data['access_group'] = ','.join( access_group)
+        else:
+            cleaned_data['access_group'] = None
+        return cleaned_data

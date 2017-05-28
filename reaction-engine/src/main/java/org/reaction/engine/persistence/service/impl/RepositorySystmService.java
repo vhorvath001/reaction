@@ -155,5 +155,4 @@ public class RepositorySystmService implements SystmService {
 		return parent.getMaintenanceWindow() == null ? getMaintenanceWindowFromParentSystm(parent.getParent()) : parent.getMaintenanceWindow();
 	}
 
-
 }

@@ -15,18 +15,13 @@ from rest_framework.response import Response
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from common.utils import *
 
 
 logger = logging.getLogger('root')
 
 
 class SchedulerList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListView):
-    
-    
-    access_group filtering !!!! list and detaild
-
-    
-    
     paginate_by = 10
     template_name = 'scheduler/list.html'
     permission_required = 'auth.can_use_scheduler'
@@ -52,9 +47,11 @@ class SchedulerUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     def get_context_data(self, **kwargs):
         # setting the parent combo box
         context = super(SchedulerUpdateCreateView, self).get_context_data(**kwargs)
+        # build the access_groups filter
+        access_groups_conditions = build_filter_access_groups(request.user.profile.access_groups, False)
         # setting the execution flow id and name to the dropdown
         choices = []
-        for ef in ExecutionFlow.objects.filter(~Q(status='INVALID')).order_by('name'):
+        for ef in ExecutionFlow.objects.filter(access_groups_conditions, ~Q(status='INVALID')).order_by('name'):
             choices.append((ef.id, ef.name))
             context['form'].fields['execution_flow'].choices = choices
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SchedulerUpdate' else 'create'

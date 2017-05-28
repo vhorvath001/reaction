@@ -15,9 +15,6 @@ import csv
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.db.models import Q
-from functools import reduce
-from operator import or_
 from common.utils import *
 
 logger = logging.getLogger('root')
@@ -57,8 +54,8 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         # build the order
         order = ['-start_date' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
-        # add the access_groups to the filter
-        access_groups_conditions = self.build_filter_access_groups(filter, self.request.user.profile.access_groups)
+        # build the access_groups filter
+        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, True)
         # execute the query result (to make the query fast I prefetch the models(systm, ...) ie. there won't be SELECTs like SELECT * FROM error_detector WHERE id=... )
         events = Event.objects.select_related('error_detector__execution_flow')\
                               .select_related('execution_flow') \
@@ -174,25 +171,6 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             start_date = datetime.datetime.now() - datetime.timedelta(days=7)
         filter['start_date__range'] = (start_date, end_date)
     
-    def build_filter_access_groups(self, filter, access_groups):
-        if access_groups is None:
-            return []
-        argument_list = []
-        for access_group in split_and_strip(access_groups):
-            argument_list.append( Q( **{'execution_flow__access_group__startswith': access_group+','} ) )
-            argument_list.append( Q( **{'execution_flow__access_group__icontains': ','+access_group + ','} ) )
-            argument_list.append( Q( **{'execution_flow__access_group__endswith': ','+access_group} ) )
-            argument_list.append( Q( **{'execution_flow__access_group__exact': access_group} ) )
-            # (`EVENT`.`execution_flow_id` IS NOT NULL AND `EXECUTION_FLOW`.`access_group` IS NULL)
-            argument_list.append( Q( **{'execution_flow__isnull': False} ) & Q( **{'execution_flow__access_group__isnull': True} ) )
-            argument_list.append( Q( **{'error_detector__execution_flow__access_group__startswith': access_group + ','} ) )
-            argument_list.append( Q( **{'error_detector__execution_flow__access_group__icontains': ',' + access_group + ','} ) )
-            argument_list.append( Q( **{'error_detector__execution_flow__access_group__endswith': ',' + access_group} ) )
-            argument_list.append( Q( **{'error_detector__execution_flow__access_group__exact': access_group} ) )
-            # (`EVENT`.`error_detector_id` IS NOT NULL AND T4.`access_group` IS NULL)
-            argument_list.append( Q( **{'error_detector__isnull': False} ) & Q( **{'error_detector__execution_flow__access_group__isnull': True} ) )
-        return reduce(or_, argument_list)
-    
     def check_date(self, datetime_text):
         # sample: 2017.03.16 14:59:01
         try:
@@ -213,12 +191,6 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
     template_name = 'monitoring/details.html'
     permission_required = 'auth.can_use_monitoring'
 
-
-
-    access_group  filtering !!!! list and detail
-
-    
-    
     def get_queryset(self):
         event_id = self.kwargs.get('pk')
         logger.debug('get_queryset - {}|  event_id :{}'.format(__name__, event_id))

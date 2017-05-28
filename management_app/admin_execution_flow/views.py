@@ -3,14 +3,11 @@ from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from admin_errordetector.models import ErrorDetector
 from monitoring.models import Event
-from .models import ExecutionFlow
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.parsers import JSONParser
 import logging
 from .mermaid import FlowNodes, FlowBuilder, ParentType
 from .models import ExecutionFlow, Task
-from django.db.models.functions import Coalesce
 from .serializers import TaskSerializer
 from rest_framework import status
 from django.shortcuts import get_object_or_404
@@ -24,6 +21,7 @@ from common.view_utils import FilteredListView
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.conf import settings
 
 
 logger = logging.getLogger('root')
@@ -45,7 +43,6 @@ class ExecutionFlowList(LoginRequiredMixin, PermissionRequiredMixin, FilteredLis
         logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
         # execute the query result and add it to kwargs for the build_host
         execution_flows = ExecutionFlow.objects.filter(**filter).order_by(*order)
-        #self.kwargs['execution_flows'] = self.filter_by_access_groups ( self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts') ), self.request.GET.get('filter_access_groups') )
         self.kwargs['execution_flows'] = self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts'))
         return self.kwargs['execution_flows']
 
@@ -97,6 +94,7 @@ class ExecutionFlowUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin)
         context = super(ExecutionFlowUpdateCreateView, self).get_context_data(**kwargs)
         context['mermaid_flow'] = self.build_mermaid_flow()
         context['form_operation'] = 'update' if self.__class__.__name__ == 'ExecutionFlowUpdate' else 'create'
+        context['access_groups'] = '[' + ','.join("{id:'"+str(v)+"',text:'"+str(v)+"'}" for v in settings.ACCESS_GROUPS) + ']';
         return context
 
     def build_mermaid_flow(self):
