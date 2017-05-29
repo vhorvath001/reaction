@@ -248,11 +248,11 @@
 
         function getExecutionFlowId() {
             var str = document.documentURI;
-            var matches = str.match('admin/execution_flow/([0-9]+)/update$');
+            var matches = str.match('administration/execution_flow/([0-9]+)/update$');
             if (matches) {
                 return matches[1];
             } else {
-                alert('There is a problem with the URL to be called! The pattern is "admin/execution_flow/([0-9]+)/update$"');
+                alert('There is a problem with the URL to be called! The pattern is "administration/execution_flow/([0-9]+)/update$"');
             }
         }
 
@@ -588,6 +588,7 @@
                     <select id="s_insert_new_task_type" class="form-control-static">
                         <option value="EXTERNAL">External</option>
                         <option value="IF_ELSE">If-Else</option>
+                        <option value="EMAIL_SENDING">Email sending</option>
                     </select> task &nbsp;
                     <select id="s_insert_if_else_type" class="hide form-control-static">
                         <option value="WITH_TRUE_AND_FALSE" title="Creating a new IF-ELSE task with empty TRUE and FALSE branches">with empty TRUE and FALSE branches</option>

@@ -12,7 +12,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-import org.reaction.common.contants.InternalTaskEnum;
+import org.reaction.common.contants.TaskEnum;
 import org.reaction.common.contants.OperationEnum;
 
 import lombok.AllArgsConstructor;
@@ -50,7 +50,7 @@ public class TaskEntity {
 	
 	@Column(name = "INTERNAL_TASK")
 	@Enumerated(EnumType.STRING)
-	private InternalTaskEnum internalTask;
+	private TaskEnum internalTask;
 	
 	@Column(name = "SLEEPING_TIME")
 	private Long sleepingTime;
@@ -64,6 +64,15 @@ public class TaskEntity {
 
 	@Column(name = "OUTPUT_PATTERN")
 	private String outputPattern;
+	
+	@Column(name = "MAIL_RECIPIENTS")
+	private String mailRecipients;
+
+	@Column(name = "MAIL_SUBJECT")
+	private String mailSubject;
+
+	@Column(name = "MAIL_CONTENT")
+	private String mailContent;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EXECUTION_FLOW_ID")

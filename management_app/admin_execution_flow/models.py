@@ -39,6 +39,9 @@ class Task(ParentModel):
 	if_operation = models.CharField(choices=ParentModel.OPERATIONS, max_length = 40, blank = True, null = True)
 	if_value = models.CharField(max_length=100, blank = True, null = True)
 	output_pattern = models.CharField(max_length=300, blank = True, null = True)
+	mail_recipients = models.CharField(max_length=1000, blank = True, null = True)
+	mail_subject = models.CharField(max_length=300, blank = True, null = True)
+	mail_content = models.CharField(max_length=10000, blank=True, null=True)
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE, blank = True, null = True)
 	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task', blank = True, null = True)
 	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task', blank = True, null = True)
@@ -51,11 +54,14 @@ class Task(ParentModel):
 		unique_together = ('name', 'secondary_task')
 
 	def __str__(self):
-		return "Name: {}\nOrder: {}\nType: {}\nCommand: {}\nHost: {}\nOS user: {}\nIf condition: {}"\
+		return "Name: {}\nOrder: {}\nType: {}\nCommand: {}\nHost: {}\nOS user: {}\nIf condition: {}\nMail recipients: {}\nMail subject {}\nMail content: {}"\
 			.format(self.name,
 		            self.ordr,
 		            self.internal_task,
 		            ("" if self.command is None else self.command),
 		            ("" if self.host is None else self.host),
 		            ("" if self.os_user is None else self.os_user),
-		            ("" if self.if_operation is None else self.if_operation)+" "+("" if self.if_value==None else self.if_value))
+		            ("" if self.if_operation is None else self.if_operation)+" "+("" if self.if_value==None else self.if_value),
+		            ("" if self.mail_recipients is None else self.mail_recipients),
+		            ("" if self.mail_subject is None else self.mail_subject),
+		            ("" if self.mail_content is None else self.mail_content))

@@ -1,13 +1,14 @@
 package org.reaction.common.contants;
 
-public enum InternalTaskEnum {
+public enum TaskEnum {
 
 	IF_ELSE("If-else internal task"),
-	EXTERNAL("External task");
+	EXTERNAL("External task"),
+	EMAIL_SENDING("Email sending task");
 	
 	private String desc;
 	
-	private InternalTaskEnum(String desc) {
+	private TaskEnum(String desc) {
 		this.desc = desc;
 	}
 	

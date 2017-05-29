@@ -34,6 +34,9 @@
 	<bean id="ifElseTaskCommand" class="org.reaction.engine.tasks.IfElseTaskCommand" scope="prototype">
 		<constructor-arg name="internalIfElseTask" value="" />
 	</bean>
+	<bean id="emailSendingTaskCommand" class="org.reaction.engine.tasks.EmailSendingTaskCommand" scope="prototype">
+		<constructor-arg name="emailSendingTask" value="" />
+	</bean>
 	
 	<!-- ************** others ************** -->
 	<bean id="defaultErrorHandler" class="org.reaction.engine.utils.DefaultErrorHandler" scope="singleton"/>

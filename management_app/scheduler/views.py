@@ -31,8 +31,10 @@ class SchedulerList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVie
         filter = self.build_filter()
         # build the order
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
+        # build the access_groups filter
+        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, False, 'execution_flow__')
         logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
-        return ScheduledExecutionFlow.objects.filter(**filter).order_by(*order)
+        return ScheduledExecutionFlow.objects.filter(access_groups_conditions, **filter).order_by(*order)
 
 
 class SchedulerUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
@@ -48,7 +50,7 @@ class SchedulerUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
         # setting the parent combo box
         context = super(SchedulerUpdateCreateView, self).get_context_data(**kwargs)
         # build the access_groups filter
-        access_groups_conditions = build_filter_access_groups(request.user.profile.access_groups, False)
+        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, False, '')
         # setting the execution flow id and name to the dropdown
         choices = []
         for ef in ExecutionFlow.objects.filter(access_groups_conditions, ~Q(status='INVALID')).order_by('name'):

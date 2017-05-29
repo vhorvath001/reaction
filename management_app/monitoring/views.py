@@ -55,7 +55,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         order = ['-start_date' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         # build the access_groups filter
-        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, True)
+        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, True, 'execution_flow__')
         # execute the query result (to make the query fast I prefetch the models(systm, ...) ie. there won't be SELECTs like SELECT * FROM error_detector WHERE id=... )
         events = Event.objects.select_related('error_detector__execution_flow')\
                               .select_related('execution_flow') \

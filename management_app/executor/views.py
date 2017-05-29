@@ -16,7 +16,7 @@ logger = logging.getLogger('root')
 def index(request):
     logger.debug('Starting or viewing the flow / {} is called'.format(request.method))
     # build the access_groups filter
-    access_groups_conditions = build_filter_access_groups(request.user.profile.access_groups, False)
+    access_groups_conditions = build_filter_access_groups(request.user.profile.access_groups, False, '')
     # building the execution flow list
     execution_flows = ExecutionFlow.objects.filter(access_groups_conditions, Q(status='VALID') | Q(status='FROZEN')).order_by('name')
     context = { 'execution_flows': execution_flows }

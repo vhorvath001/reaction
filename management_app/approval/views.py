@@ -38,7 +38,7 @@ class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredList
         # querying only the confirmation_needed events
         filter['status__exact'] = 'CONFIRMATION_NEEDED'
         # build the access_groups filter
-        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, True)
+        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, True, 'execution_flow__')
         # execute the query result and add it to kwargs for the build_host
         events = Event.objects.select_related('error_detector__execution_flow')\
                               .select_related('execution_flow') \

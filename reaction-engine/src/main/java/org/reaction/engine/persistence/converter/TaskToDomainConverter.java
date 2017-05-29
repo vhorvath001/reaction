@@ -1,13 +1,18 @@
 package org.reaction.engine.persistence.converter;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.SuperCommand;
+import org.reaction.common.domain.task.EmailSendingTask;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
+import org.reaction.common.domain.task.SuperTask;
 import org.reaction.engine.persistence.model.TaskEntity;
 import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.tasks.EmailSendingTaskCommand;
 import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.reaction.engine.tasks.IfElseTaskCommand;
 import org.reaction.engine.tasks.SuperNextCommand;
@@ -40,11 +45,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 										.osUser(t.getOsUser())
                 										.host(t.getHost())
                 										.outputPattern(t.getOutputPattern()).build();
-				externalTask.setId(t.getId());
-				externalTask.setOrder(t.getOrder());
-				externalTask.setExecutionFlow(executionFlow);
-				externalTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());
-                externalTask.setSecondaryTaskId(t.getSecondaryTaskEntity() == null ? null : t.getSecondaryTaskEntity().getId());
+				setBasicProperties(externalTask, t, executionFlow);
 				command = (ExternalTaskCommand) context.getBean("externalTaskCommand", externalTask);
 				break;
 			case IF_ELSE:
@@ -55,15 +56,31 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 					               						  .ifValue(t.getIfValue())
                 					               						  .firstCommandInIf(ifBranchCommands == null || ifBranchCommands.size() == 0 ? null : ifBranchCommands.get(0))
                 					               						  .firstCommandInElse(elseBranchCommands == null || elseBranchCommands.size() == 0 ? null : elseBranchCommands.get(0)).build();
-                internalIfElseTask.setId(t.getId());
-                internalIfElseTask.setOrder(t.getOrder());
-                internalIfElseTask.setExecutionFlow(executionFlow);
-                internalIfElseTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());
-                internalIfElseTask.setSecondaryTaskId(t.getSecondaryTaskEntity() == null ? null : t.getSecondaryTaskEntity().getId());
+                setBasicProperties(internalIfElseTask, t, executionFlow);
 				command = (IfElseTaskCommand) context.getBean("ifElseTaskCommand", internalIfElseTask);
+				break;
+			case EMAIL_SENDING:
+				List<String> recipients = Arrays.asList(t.getMailRecipients().split(",")).stream()
+																						 .map(r -> r.trim())
+																						 .collect(Collectors.toList());
+				EmailSendingTask emailSendingTask = EmailSendingTask.builder()
+																	.recipients(recipients)
+																	.subject(t.getMailSubject())
+																	.content(t.getMailSubject()).build();
+                setBasicProperties(emailSendingTask, t, executionFlow);
+				command = (EmailSendingTaskCommand) context.getBean("emailSendingTaskCommand", emailSendingTask);
 				break;
 		}
 		return command;
+	}
+
+
+	private void setBasicProperties(SuperTask superTask, TaskEntity t, ExecutionFlow executionFlow) {
+		superTask.setId(t.getId());
+		superTask.setOrder(t.getOrder());
+		superTask.setExecutionFlow(executionFlow);
+		superTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());
+		superTask.setSecondaryTaskId(t.getSecondaryTaskEntity() == null ? null : t.getSecondaryTaskEntity().getId());
 	}
 
 
