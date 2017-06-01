@@ -4,10 +4,11 @@ from .models import ExecutionFlow
 
 
 class ExecutionFlowForm(forms.ModelForm):
+    error_mail_sending_recipients = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 3}) )
 
     class Meta:
         model = ExecutionFlow
-        fields = ['name', 'time_between_exec', 'multiple_events_cnt', 'multiple_events_timefr', 'confirmation_needed', 'execution_time', 'access_group']
+        fields = ['name', 'time_between_exec', 'multiple_events_cnt', 'multiple_events_timefr', 'confirmation_needed', 'execution_time', 'access_group', 'error_mail_sending_active', 'error_mail_sending_recipients']
 
     def __init__(self, *args, **kwargs):
         super(ExecutionFlowForm, self).__init__(*args, **kwargs)
@@ -25,6 +26,7 @@ class ExecutionFlowForm(forms.ModelForm):
         self.fields['access_group'].widget.attrs['class'] = 'js-example-basic-multiple'
         self.fields['access_group'].widget.attrs['style'] = 'width: 100%;'
         self.fields['access_group'].widget.attrs['multiple'] = 'multiple'
+        self.fields['error_mail_sending_recipients'].widget.attrs['style'] = 'width: 60%; vertical-align: text-top;'
         
     def clean(self):
         cleaned_data = super(ExecutionFlowForm, self).clean()

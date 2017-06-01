@@ -18,6 +18,7 @@ dependencies {
     compile 'org.springframework.boot:spring-boot-starter-web'
     compile 'org.springframework.boot:spring-boot-starter-data-jpa'
     compile 'org.springframework.boot:spring-boot-starter-mail'
+    compile 'org.springframework.boot:spring-boot-starter-thymeleaf'
     compile 'org.springframework.boot:spring-boot-starter-integration'
     // https://docs.spring.io/spring-boot/docs/current/reference/html/production-ready-endpoints.html
     compile 'org.springframework.boot:spring-boot-starter-actuator'

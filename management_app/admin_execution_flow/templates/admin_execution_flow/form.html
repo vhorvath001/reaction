@@ -33,6 +33,12 @@
             margin-bottom:8px;
             margin-top:8px;
         }
+        textarea:disabled {
+            background:#dddddd;
+        }
+        .disabled_label {
+            color:#ccc;
+        }
     </style>
 
 	<script>
@@ -160,7 +166,22 @@
                 $('#id_access_group').val(access_group).trigger('change');
             }
 
+            // ---------------------- enable/disable error handling recipients textarea ----------------------
+            disable_error_mail_sending($("#id_error_mail_sending_active"));
+            $('#id_error_mail_sending_active').on('change', function() {
+                disable_error_mail_sending($(this));
+            });
 		});
+
+        function disable_error_mail_sending(obj) {
+            if (obj.is(':checked')) {
+                $("#id_error_mail_sending_recipients").removeAttr("disabled");
+                $("#id_label_error_mail_sending_recipients").removeClass("disabled_label");
+            } else {
+                $("#id_error_mail_sending_recipients").attr('disabled', true);
+                $("#id_label_error_mail_sending_recipients").addClass("disabled_label");
+            }
+        }
 
         function dummyFunc(nodeId) { }
 
@@ -186,34 +207,31 @@
                     $( "#execution_flow_task_details_dialog" ).removeClass("hide");
                     // based on the task type the info of the other task type has to be hidden and fill the textboxes
                     $("#i_name").val(task.name);
+                    // hiding / showing the necessary fields
+                    $("#tr_command").toggle(task.internal_task == "EXTERNAL");
+                    $("#tr_os_user").toggle(task.internal_task == "EXTERNAL");
+                    $("#tr_host").toggle(task.internal_task == "EXTERNAL");
+                    $("#tr_output_pattern").toggle(task.internal_task == "EXTERNAL");
+                    $("#tr_if").toggle(task.internal_task == "IF_ELSE");
+                    $("#tr_mail_recipients").toggle(task.internal_task == "EMAIL_SENDING");
+                    $("#tr_mail_subject").toggle(task.internal_task == "EMAIL_SENDING");
+                    $("#tr_mail_content").toggle(task.internal_task == "EMAIL_SENDING");
+                    // setting the textfields
                     if (task.internal_task == "IF_ELSE") {
-                        // hiding / showing the necessary fields
-                        $("#tr_command").hide();
-                        $("#tr_os_user").hide();
-                        $("#tr_host").hide();
-                        $("#tr_output_pattern").hide();
-                        $("#tr_if").show();
-                        // setting the textfields
                         $("#s_if_operation").val(task.if_operation);
                         $("#i_if_value").val(task.if_value);
-                        // showing the warning message that belongs to IF-ELSE
-                        $(".del_ifelse_warning").removeClass("hide");
                     } else if (task.internal_task == "EXTERNAL") {
-                        // hiding / showing the necessary fields
-                        $("#tr_if").hide();
-                        $("#tr_command").show();
-                        $("#tr_os_user").show();
-                        $("#tr_host").show();
-                        $("#tr_output_pattern").show();
-                        // setting the textfields
                         $("#i_command").val(task.command);
                         $("#i_os_user").val(task.os_user);
                         $("#i_host").val(task.host);
                         $("#i_output_pattern").val(task.output_pattern);
-                        // hiding the warning message that belongs to IF-ELSE
-                        $(".del_ifelse_warning").addClass("hide");
+                    } else if (task.internal_task == "EMAIL_SENDING") {
+                        $("#i_mail_recipients").val(task.mail_recipients);
+                        $("#i_mail_subject").val(task.mail_subject);
+                        $("#i_mail_content").val(task.mail_content);
                     }
-
+                    // showing the warning message that belongs to IF-ELSE
+                    $(".del_ifelse_warning").removeClass("hide");
                     // populating the tasks drop-down
                     var url = '{% url "admin_execution_flow_tasks" pk="972563956385638462754838" %}';
                     var execution_flowId = getExecutionFlowId();
@@ -269,23 +287,30 @@
                 task['command'] = $("#i_command").val();
                 task['os_user'] = $("#i_os_user").val();
                 task['output_pattern'] = $("#i_output_pattern").val();
+            } else if (task.internal_task == "EMAIL_SENDING") {
+                task['mail_recipients'] = $("#i_mail_recipients").val();
+                task['mail_subject'] = $("#i_mail_subject").val();
+                task['mail_content'] = $("#i_mail_content").val();
             }
-
             doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}', task);
         }
 
         function saveNewTask() {
+            var taskType = $("#s_insert_new_task_type").val();
             // building the task to be saved
             var data = {
                 newTask : {
                     name : $("#i_new_name").val(),
-                    internal_task : $("#s_insert_new_task_type").val(),
-                    if_operation : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#s_new_if_operation").val(),
-                    if_value : $("#s_insert_new_task_type").val() == "EXTERNAL" ? null : $("#i_new_if_value").val(),
-                    host : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null  : $("#i_new_host").val(),
-                    command : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_command").val(),
-                    os_user : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_os_user").val(),
-                    output_pattern : $("#s_insert_new_task_type").val() == "IF_ELSE" ? null : $("#i_new_output_pattern").val(),
+                    internal_task : taskType,
+                    if_operation : taskType == "IF_ELSE" ? $("#s_new_if_operation").val() : null,
+                    if_value : taskType == "IF_ELSE" ? $("#i_new_if_value").val() : null,
+                    host : taskType == "EXTERNAL" ? $("#i_new_host").val() : null,
+                    command : taskType == "EXTERNAL" ? $("#i_new_command").val() : null,
+                    os_user : taskType == "EXTERNAL" ? $("#i_new_os_user").val() : null,
+                    output_pattern : taskType == "EXTERNAL" ? $("#i_new_output_pattern").val() : null,
+                    mail_recipients : taskType == "EMAIL_SENDING" ? $("#i_new_mail_recipients").val() : null,
+                    mail_subject : taskType == "EMAIL_SENDING" ? $("#i_new_mail_subject").val() : null,
+                    mail_content : taskType == "EMAIL_SENDING" ? $("#i_new_mail_content").val() : null,
                 }
             };
             data.if_else_type = $("#s_insert_if_else_type").val();
@@ -317,25 +342,33 @@
             $( "#execution_flow_task_insert_dialog" ).removeClass("hide");
             // as per the chosen task type the data of the other task type has to be hidden
             $( "#sp_new_task_display" ).html( $("#s_insert_new_task_type").val() );
-            if ($("#s_insert_new_task_type").val() == "IF_ELSE") {
-                // hiding / showing the necessary fields
-                $("#tr_new_command").hide();
-                $("#tr_new_os_user").hide();
-                $("#tr_new_host").hide();
-                $("#tr_new_output_pattern").hide();
-                $("#tr_new_if").show();
-            } else if ($("#s_insert_new_task_type").val() == "EXTERNAL") {
-                // hiding / showing the necessary fields
-                $("#tr_new_if").hide();
-                $("#tr_new_command").show();
-                $("#tr_new_os_user").show();
-                $("#tr_new_host").show();
-                $("#tr_new_output_pattern").show();
-            }
+            // hiding / showing the necessary fields
+            var taskType = $("#s_insert_new_task_type").val();
+            $("#tr_new_command").toggle(taskType == "EXTERNAL");
+            $("#tr_new_os_user").toggle(taskType == "EXTERNAL");
+            $("#tr_new_host").toggle(taskType == "EXTERNAL");
+            $("#tr_new_output_pattern").toggle(taskType == "EXTERNAL");
+            $("#tr_new_if").toggle(taskType == "IF_ELSE");
+            $("#tr_new_mail_recipients").toggle(taskType == "EMAIL_SENDING");
+            $("#tr_new_mail_subject").toggle(taskType == "EMAIL_SENDING");
+            $("#tr_new_mail_content").toggle(taskType == "EMAIL_SENDING");
         }
 
 
+        function csrfSafeMethod(method) {
+            // these HTTP methods do not require CSRF protection
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
         function doAnOperationAndRefreshPage(operation, reverseUrl, data) {
+            // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+            var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                        xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                    }
+                }
+            });
             // displaying the loading DIV
             $("#loadingDiv").show();
             // calling the REST service
@@ -430,15 +463,9 @@
                 </div>
             </div>
             <div class="form-group">
-                {% if object.status != 'FROZEN' %}
-                    <label for="{{ form.access_group.id_for_label }}">Access group :</label> <span class="glyphicon glyphicon-asterisk"></span>
-                    <!--<select value="{{form.access_group}}" name="access_group" id="s2_access_group" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>-->
-                    {{ form.access_group }}
-                    {{ form.access_group.errors }}
-                {% else %}
-                    <label >Access group :</label>
-                    {{ form.access_group }}
-                {% endif %}
+                <label for="{{ form.access_group.id_for_label }}">Access group :</label>
+                {{ form.access_group }}
+                {{ form.access_group.errors }}
             </div>
 
             <div class="form-group">
@@ -454,6 +481,22 @@
                     {{ object.confirmation_needed }}
                 {% endif %}
                 {{ form.confirmation_needed.errors }}
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="{{ form.error_mail_sending_active.id_for_label }}">If error occurs </label>
+                    </div>
+                </div>
+                <div class="col-md-10">
+                    <div class="form-group" style="vertical-align: text-top;">
+                        {{ form.error_mail_sending_active }}
+                        <label id="id_label_error_mail_sending_recipients" for="{{ form.error_mail_sending_recipients.id_for_label }}">then send mail to the following email adresses</label>
+                        <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma."></span>
+                        {{ form.error_mail_sending_recipients }}
+                        {{ form.error_mail_sending_recipients.errors }}
+                    </div>
+                </div>
             </div>
 
 
@@ -537,7 +580,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_output_pattern">
-                <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: ?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span> </label>
+                <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_output_pattern" class="form-control">
                 </div>
@@ -553,6 +596,24 @@
                         <option value="LESS_THAN">&lt;</option>
                     </select>
                     <input type="text" id="i_if_value" class="form-control" style="width: 90%; display:inline;"> </td>
+                </div>
+            </div>
+            <div class="form-group" id="tr_mail_recipients">
+                <label class="control-label col-md-2">Recipients: <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma."></span></label>
+                <div class="col-md-10">
+                    <input type="text" id="i_mail_recipients" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_mail_subject">
+                <label class="control-label col-md-2">Subject:</label>
+                <div class="col-md-10">
+                    <input type="text" id="i_mail_subject" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_mail_content">
+                <label class="control-label col-md-2">Content:</label>
+                <div class="col-md-10">
+                    <textarea type="text" id="i_mail_content" class="form-control"></textarea>
                 </div>
             </div>
             <div class="form-group">
@@ -639,7 +700,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_output_pattern">
-                <label class="control-label col-md-3">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: ?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span></label>
+                <label class="control-label col-md-3">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span></label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_output_pattern" class="form-control">
                 </div>
@@ -657,13 +718,31 @@
                     <input type="text" id="i_new_if_value" class="form-control" style="width: 90%; display:inline;">
                 </div>
             </div>
+            <div class="form-group" id="tr_new_mail_recipients">
+                <label class="control-label col-md-3">Recipients: <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma."></span> </label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_mail_recipients" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_mail_subject">
+                <label class="control-label col-md-3">Subject:</label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_mail_subject" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_mail_content">
+                <label class="control-label col-md-3">Content:</label>
+                <div class="col-md-9">
+                    <textarea type="text" id="i_new_mail_content" class="form-control"></textarea>
+                </div>
+            </div>
         </div>
     </div>
 
 <!-- TOOLTIP for date pattern: the table is for displaying when defining the log header pattern -->
 <div id="t_command"  style="width: 800px;display:none">
     The command will be executed by the root user (or with the user that is started the executer -> see in manage_executor.sh) by default.<br>
-    If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:<br><br>
+    If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:<br><br>
     sudo -u [user] bash -c "[command]"
 </div>
 

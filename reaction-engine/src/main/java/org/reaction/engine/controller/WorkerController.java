@@ -6,8 +6,11 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import javax.mail.internet.MimeMessage;
 
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
@@ -16,12 +19,14 @@ import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
+import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.Systm;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.queue.LimitedSet;
+import org.reaction.engine.mail.ErrorMailBuilder;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
 import org.reaction.engine.persistence.service.EventLifeService;
@@ -33,12 +38,14 @@ import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.thymeleaf.context.Context;
 
 
 @Controller
@@ -65,6 +72,8 @@ public class WorkerController extends ParentController {
 	private EventMachineService eventMachineService;
 	@Autowired
 	private ErrorHandler errorHandler;
+    @Autowired
+    public JavaMailSender emailSender;
 	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = "application/json")
@@ -169,10 +178,7 @@ public class WorkerController extends ParentController {
 				eventLife.getTask().next(null);
 			} else {
 				LOGGER.warn("The command WASN'T executed successfully so I terminated the executionFlow.");
-				// TODO notify somebody??
-				
-				// TODO if the EXTERNAL command is not successful then the error handling of the execution flow (stored for the entity) has to be executed
-				
+				sendErrorMail(eventLife);
 			}
 		} catch(Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);
@@ -226,7 +232,7 @@ public class WorkerController extends ParentController {
 
 	// check if the event was already sent in by the worker (ie. there was a timeout exception while the worker sent in an event to be reported 
 	//     -> due to the exception the client will send the event again but the engine already started to process it => 2 events in the engine instead of one!!)
-	// TODO add an index to the identifier column of the EVENT table!!!	
+	// 		added an index to the identifier column of the EVENT table	
 	private boolean isInCache(String uuid) {
 		synchronized (identifierCache) {
 			boolean in = false;
@@ -244,6 +250,41 @@ public class WorkerController extends ParentController {
 			// adding to the cache
 			identifierCache.add(uuid);
 			return in;
+		}
+	}
+	
+	
+	private void sendErrorMail(EventLife eventLife) {
+		// if sending mail at error is set then send the mail
+		ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
+		if (executionFlow.getErrorMailSendingActive()) {
+			if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
+				String subject = "Unknown error occured when executing the executin flow '" + executionFlow.getName() + "'!";
+				String from = "Reaction-admin@NOREPLY.com";
+				String[] recipients = null;
+				try {
+					recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+					// setting the values for the template
+			        final Context context = new Context(Locale.UK);
+			        context.setVariable("event", eventLife.getEvent());
+			        context.setVariable("task", eventLife.getTask());
+			        context.setVariable("eventLife", eventLife.getTask());
+			        // building the message
+					MimeMessage mimeMessage = ErrorMailBuilder.INSTANCE.subject(subject)
+					                                                   .mimeMessage( this.emailSender.createMimeMessage() )
+					                                                   .from(from)
+					                                                   .context(context)
+					                                                   .emailTemplate("externalErrorMailTemplate")
+					                                                   .to(recipients).build();
+					// send it
+			        this.emailSender.send(mimeMessage);
+				} catch(Exception e) {
+					LOGGER.error("While sending the following mail an exception occurred!\n\tSubject:{}\n\tTo:{}\n\tEvent:{}", subject, recipients, eventLife.getEvent());
+					LOGGER.error("",e);
+				}
+			} else {
+				LOGGER.warn("An email should be sent in case of error but no recipients are specified for the execution flow '{}'", executionFlow.getName());
+			}
 		}
 	}
 	

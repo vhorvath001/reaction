@@ -15,6 +15,8 @@ class ExecutionFlow(ParentModel):
 	execution_time = models.IntegerField(blank = True, null = True)
 	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40, blank = True, null = True)
 	access_group = models.CharField(max_length=1000, blank = True, null = True)
+	error_mail_sending_active = models.BooleanField(default=False)
+	error_mail_sending_recipients = models.CharField(max_length=1000, blank = True, null = True)
 	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
@@ -29,7 +31,7 @@ class ExecutionFlow(ParentModel):
 
 # ################################## Task ##################################
 class Task(ParentModel):
-	name = models.CharField(max_length=40)
+	name = models.CharField(max_length=100)
 	ordr = models.IntegerField(default=1)
 	command = models.CharField(max_length=400, blank = True, null = True)
 	os_user = models.CharField(max_length=200, blank=True, null=True)

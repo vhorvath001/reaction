@@ -261,7 +261,10 @@ def insert_or_move_task(request, pk):
                            host=request.data.get('newTask').get('host'),
                            command=request.data.get('newTask').get('command'),
                            os_user=request.data.get('newTask').get('os_user'),
-                           output_pattern=request.data.get('newTask').get('output_pattern'))
+                           output_pattern=request.data.get('newTask').get('output_pattern'),
+                           mail_recipients=request.data.get('newTask').get('mail_recipients'),
+                           mail_subject=request.data.get('newTask').get('mail_subject'),
+                           mail_content=request.data.get('newTask').get('mail_content'))
     else:
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='Unrecognizable operation: {}!'.format(request.data['OPERATION']))
     if not request.data['task_destination'].startswith('START'):

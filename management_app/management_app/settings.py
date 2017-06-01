@@ -153,6 +153,10 @@ LOGGING = {
 }
 
 
+# for JQuery POST I have to get the csrf token and I enable it to strore it in the session (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+CSRF_USE_SESSIONS = True
+
+
 # Redirect to home URL after login (Default redirects to /accounts/profile/)
 LOGIN_REDIRECT_URL = '/'
 

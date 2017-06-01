@@ -1,5 +1,7 @@
 package org.reaction.common.domain;
 
+import java.util.List;
+
 import org.reaction.common.contants.ExecutionFlowStatusEnum;
 
 import lombok.Builder;
@@ -18,5 +20,8 @@ public class ExecutionFlow {
 	private Boolean confirmationNeeded;
 	private Integer executionTime;
 	private ExecutionFlowStatusEnum status;
+	private String accessGroup;
+	private Boolean errorMailSendingActive;
+	private List<String> errorMailSendingRecipients;
 	
 }

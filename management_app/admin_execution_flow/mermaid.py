@@ -2,6 +2,7 @@ from .models import ExecutionFlow, Task
 from django.db.models.functions import Coalesce
 from enum import Enum
 import html
+import textwrap
 
 class FlowNodes:
 
@@ -16,11 +17,15 @@ class FlowNodes:
     @staticmethod
     def node_if_else(id, name):
         # execution_flow_node_4{Is it OK?}
-        return '  execution_flow_node_{0}{{{1}}}'.format(id, name)
+        return '  execution_flow_node_{0}{{{1}}}'.format(id, FlowNodes.wrap(name))
 
     @staticmethod
     def node_external(id, name):
-        return '  execution_flow_node_{0}({1})'.format(id, name)
+        return '  execution_flow_node_{0}({1})'.format(id, FlowNodes.wrap(name))
+
+    @staticmethod
+    def node_sending_email(id, name):
+        return '  execution_flow_node_{0}(({1}))'.format(id, FlowNodes.wrap(name))
 
     @staticmethod
     def clickandtooltip_if_else(id, operation, value, order):
@@ -39,6 +44,18 @@ class FlowNodes:
                     html.escape(html.escape(command)),
                     '' if os_user is None else os_user,
                     '' if output_pattern is None else html.escape(html.escape(output_pattern)))
+
+    @staticmethod
+    def clickandtooltip_sending_mail(id, recipients, subject):
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Recipients:</td><td>{}</td></tr> <tr><td>Subject:</td><td>{}</td></tr> </table>"' \
+            .format(id,
+                    recipients,
+                    subject)
+
+    @staticmethod
+    def wrap(name):
+        aa = '<br>'.join( textwrap.wrap(name, width=26) )
+        return aa
 
 
 class FlowBuilder:
@@ -73,6 +90,9 @@ class FlowBuilder:
             elif task_for_one_floor.internal_task == 'IF_ELSE':
                 current_node = FlowNodes.node_if_else(task_for_one_floor.id, task_for_one_floor.name)
                 click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_operation, task_for_one_floor.if_value, task_for_one_floor.ordr)
+            elif task_for_one_floor.internal_task == 'EMAIL_SENDING':
+                current_node = FlowNodes.node_sending_email(task_for_one_floor.id, task_for_one_floor.name)
+                click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_sending_mail(task_for_one_floor.id, task_for_one_floor.mail_recipients, task_for_one_floor.mail_subject)
             # adding the prev node + arrow + current node
             if prev_task_type == 'IF_ELSE':
                 # if the previous task an IF-ELSE was then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node
@@ -107,8 +127,8 @@ class FlowBuilder:
             prev_node = current_node
             prev_task_type = task_for_one_floor.internal_task
             arrow_type = FlowBuilder.get_arrow(ParentType.execution_flow)
-        # the last node has to be added if the last task on this floor is EXTERNAL (if it is IF-ELSE then we have to go deeper so nodes on the lower level have to be added)
-        if prev_task_type == 'EXTERNAL':
+        # the last node has to be added if the last task on this floor is not IF_ELSE (if it is IF-ELSE then we have to go deeper so nodes on the lower level have to be added)
+        if prev_task_type != 'IF_ELSE':
             last_nodes.append(prev_node + " " + FlowBuilder.get_arrow(ParentType.execution_flow))
         return {'diagramText': diagram_text,
                 'clickAndTooltipText': click_and_tooltip_text,
