@@ -41,8 +41,7 @@
 	<!-- ************** others ************** -->
 	<bean id="defaultErrorHandler" class="org.reaction.engine.utils.DefaultErrorHandler" scope="singleton"/>
 	<bean id="scheduledRunnable" class="org.reaction.engine.scheduling.ScheduledRunnable" scope="prototype"/>
-	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype">
-	</bean>
+	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype"/>
 	
 	<!-- ************** scheduling ************** -->
 	<!-- Spring pofile is used : set the -Dspring.profiles.active=... -->

@@ -1,8 +1,5 @@
 package org.reaction.engine.tasks;
 
-import java.util.Calendar;
-
-import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.EmailSendingTask;
 import org.reaction.common.domain.task.SuperTask;
@@ -33,14 +30,14 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
 	@Override
 	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
 		LOGGER.debug("Executing an email sending command. eventLife: {}", eventLife);
-
+		// building the message to be sent
 		SimpleMailMessage message = new SimpleMailMessage(); 
         message.setTo( emailSendingTask.getRecipients().toArray(new String[0]) ); 
         message.setSubject(emailSendingTask.getSubject()); 
         message.setText(emailSendingTask.getContent());
-        
+        // send the message
         emailSender.send(message);
-        
+        // call the next command in the flow
 		next(null);
 	}
 

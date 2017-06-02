@@ -77,6 +77,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 
 	private void setBasicProperties(SuperTask superTask, TaskEntity t, ExecutionFlow executionFlow) {
 		superTask.setId(t.getId());
+		superTask.setName(t.getName());
 		superTask.setOrder(t.getOrder());
 		superTask.setExecutionFlow(executionFlow);
 		superTask.setPrimaryTaskId(t.getPrimaryTaskEntity() == null ? null : t.getPrimaryTaskEntity().getId());

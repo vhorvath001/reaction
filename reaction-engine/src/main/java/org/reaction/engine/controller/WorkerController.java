@@ -27,10 +27,12 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.queue.LimitedSet;
 import org.reaction.engine.mail.ErrorMailBuilder;
+import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
@@ -38,6 +40,7 @@ import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,11 +48,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 import org.thymeleaf.context.Context;
 
 
-@Controller
-@RequestMapping("/worker")
+@RestController
+@RequestMapping(value = "/worker", produces = MediaType.APPLICATION_JSON_VALUE)
 public class WorkerController extends ParentController {
 
 	
@@ -72,11 +76,13 @@ public class WorkerController extends ParentController {
 	private EventMachineService eventMachineService;
 	@Autowired
 	private ErrorHandler errorHandler;
+	@Autowired
+	private ReactionMailSender mailSender;
     @Autowired
-    public JavaMailSender emailSender;
+    private ExecutionFlowService executionFlowService;
 	
 	
-	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
 		LOGGER.info("An event has just arrived: \n{}", eventMap);
 		// searching for an ErrorDetector record -> checking if the error is registered in the database and action (executionFlow) should be taken
@@ -116,7 +122,7 @@ public class WorkerController extends ParentController {
 	
 	// the worker polls this endpoint to check if there is a command to be executed (the server doesn't send request to the worker 
 	//    i.e. no server has to be set up in the worker)
-	@RequestMapping(value = "/command/{host}", method = RequestMethod.POST)
+	@RequestMapping(value = "/command/{host}", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<Map<String,String>> checkCommand(@PathVariable String host) {
 		LOGGER.info("A request has just come from the host {} to check if there is any command to be executed.", host);
 		// querying and updating (executed=true) the CommandsToBeExecuted for the specific host
@@ -151,7 +157,7 @@ public class WorkerController extends ParentController {
 	
 	// the external tasks are executed asynchronously -> the worker can send back the result of the external task via this endpoint
 	// TODO using PUT instead of POST!!!! this call has to be made to be idempotent!!!!
-	@RequestMapping(value = "/command/result", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/command/result", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionExecutionFlowException {
 		LOGGER.info("A command result has arrived! \n{}", commandResult);
 		EventLife eventLife = null;
@@ -178,7 +184,18 @@ public class WorkerController extends ParentController {
 				eventLife.getTask().next(null);
 			} else {
 				LOGGER.warn("The command WASN'T executed successfully so I terminated the executionFlow.");
-				sendErrorMail(eventLife);
+				// setting the values for the template
+		        final Context context = new Context(Locale.UK);
+		        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
+		        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
+		        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
+		        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : "");
+		        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : "");
+		        context.setVariable("eventLife_output", eventLife.getOutput());
+		        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
+		        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
+		        // sending the mail
+				mailSender.sendMail("Unknown error occured when executing the executin flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 			}
 		} catch(Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);
@@ -192,7 +209,7 @@ public class WorkerController extends ParentController {
 	
 	
 	// it is called by the worker every X sec to refresh its cache 
-	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET)
+	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<SystmWithErrorDetectorPattern> refreshSystem(@PathVariable String host) {
 		LOGGER.info("The host '{}' wants to refresh its system cache.", host);
 		List<Systm> systms = systmService.getSystmByHost(host);
@@ -253,39 +270,5 @@ public class WorkerController extends ParentController {
 		}
 	}
 	
-	
-	private void sendErrorMail(EventLife eventLife) {
-		// if sending mail at error is set then send the mail
-		ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
-		if (executionFlow.getErrorMailSendingActive()) {
-			if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
-				String subject = "Unknown error occured when executing the executin flow '" + executionFlow.getName() + "'!";
-				String from = "Reaction-admin@NOREPLY.com";
-				String[] recipients = null;
-				try {
-					recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
-					// setting the values for the template
-			        final Context context = new Context(Locale.UK);
-			        context.setVariable("event", eventLife.getEvent());
-			        context.setVariable("task", eventLife.getTask());
-			        context.setVariable("eventLife", eventLife.getTask());
-			        // building the message
-					MimeMessage mimeMessage = ErrorMailBuilder.INSTANCE.subject(subject)
-					                                                   .mimeMessage( this.emailSender.createMimeMessage() )
-					                                                   .from(from)
-					                                                   .context(context)
-					                                                   .emailTemplate("externalErrorMailTemplate")
-					                                                   .to(recipients).build();
-					// send it
-			        this.emailSender.send(mimeMessage);
-				} catch(Exception e) {
-					LOGGER.error("While sending the following mail an exception occurred!\n\tSubject:{}\n\tTo:{}\n\tEvent:{}", subject, recipients, eventLife.getEvent());
-					LOGGER.error("",e);
-				}
-			} else {
-				LOGGER.warn("An email should be sent in case of error but no recipients are specified for the execution flow '{}'", executionFlow.getName());
-			}
-		}
-	}
 	
 }

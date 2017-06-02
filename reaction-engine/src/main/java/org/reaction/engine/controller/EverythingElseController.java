@@ -12,15 +12,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.support.CronSequenceGenerator;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
-@RequestMapping("/utils")
+@RestController
+@RequestMapping(value = "/utils", produces = MediaType.APPLICATION_JSON_VALUE)
 public class EverythingElseController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EverythingElseController.class);
@@ -31,7 +33,7 @@ public class EverythingElseController {
 	private SystmService systmService; 
 	
 	// I have to send the cron in the request body as I cannot encode the / character (getting back 400 Bad Request) -> http://stackoverflow.com/questions/4069002/receive-an-http-400-error-if-2f-is-part-of-the-get-url-in-jboss
-	@RequestMapping(value = "/cron/nextrun", method = RequestMethod.GET)
+	@RequestMapping(value = "/cron/nextrun", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody String getNextRun(@RequestBody Map<String,String> cron) {
 		LOGGER.info("A request arrived to get the next run date of the following cron expression. cron={}", cron);
 		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(cron.get("cron"));
@@ -43,7 +45,7 @@ public class EverythingElseController {
 	
 	// on the system admin GUI the user can check if the built log header pattern is correct -> specifying a log entry and check if the pattern matches
 	// I have to send the log entry in the request body as it can be long
-	@RequestMapping(value = "/logheaderpattern/check", method = RequestMethod.GET)
+	@RequestMapping(value = "/logheaderpattern/check", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody Map<String, Object> checkLogHeaderPattern(@RequestBody Map<String,String> request) {
 		Map<String, Object> result = new HashMap<>();
 		LOGGER.info("A request arrived to check the log header pattern. request={}", request);

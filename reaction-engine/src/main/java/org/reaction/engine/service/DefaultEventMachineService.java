@@ -2,6 +2,8 @@ package org.reaction.engine.service;
 
 import java.util.Calendar;
 
+import javax.transaction.Transactional;
+
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
@@ -49,6 +51,7 @@ public class DefaultEventMachineService implements EventMachineService {
 	 *        		 the event mustn't be lost so store the incoming event with WAITING_FOR_OTHERS status and counter=1
 	 */
 	@Override
+	@Transactional
 	public void processEvent(final Event event) throws ReactionExecutionFlowException {
 		LOGGER.debug("Starting the processEvent method. \n{}", event);
 		

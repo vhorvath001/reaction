@@ -13,5 +13,6 @@ public abstract class SuperTask {
 	private ExecutionFlow executionFlow;
 	private Long primaryTaskId;
 	private Long secondaryTaskId;
+	private String name;
 	
 }

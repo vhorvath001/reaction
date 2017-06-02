@@ -25,15 +25,17 @@ import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.support.CronSequenceGenerator;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
-@RequestMapping("/executionflow")
+@RestController
+@RequestMapping(value = "/executionflow", produces = MediaType.APPLICATION_JSON_VALUE)
 public class ExecutionFlowManagerController extends ParentController {
 	
 	
@@ -55,7 +57,7 @@ public class ExecutionFlowManagerController extends ParentController {
 	private ErrorHandler errorHandler;
 	
 	
-	@RequestMapping(value = "/start/manual", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/start/manual", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	// the request can arrive from the Executor: start it right now or schedule it once
 	public @ResponseBody String startExecutionFlowManually(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
@@ -86,9 +88,9 @@ public class ExecutionFlowManagerController extends ParentController {
 			
 			try {
 				// start the executionFlow
-				executionFlowMachineService.startIt(event);
+				event = executionFlowMachineService.startIt(event);
 			} catch(Throwable t) {
-				LOGGER.error("Error happened when processing the event!", t);
+				LOGGER.error("Error happened when started the execution flow!", t);
 				errorHandler.handleError(event, t);
 			}
 		}
@@ -120,7 +122,7 @@ public class ExecutionFlowManagerController extends ParentController {
 	}
 	
 	
-	@RequestMapping(value = "/start/scheduled", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/start/scheduled", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	// the request can arrive from the Scheduler: regular scheduling
 	public void scheduleExecutionFlow(@RequestBody Map<String,String> request) {
@@ -163,7 +165,7 @@ public class ExecutionFlowManagerController extends ParentController {
 	}
 	
 
-	@RequestMapping(value = "/stop/scheduled", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/stop/scheduled", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	// the request can arrive from the Scheduler
 	public void stopSchedulingExecutionFlow(@RequestBody Map<String,String> request) {
@@ -185,7 +187,7 @@ public class ExecutionFlowManagerController extends ParentController {
 	}
 
 	
-	@RequestMapping(value = "/start/eventlife", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/start/eventlife", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void restartEventLife(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
 		LOGGER.info("A request arrived to restart a failed event life. eventLifeId={}", request);
 		
@@ -203,7 +205,7 @@ public class ExecutionFlowManagerController extends ParentController {
 	}	
 
 
-	@RequestMapping(value = "/approve", method = RequestMethod.POST, consumes = "application/json")
+	@RequestMapping(value = "/approve", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	public void approve(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
 		LOGGER.info("The following event is approved: {}", request);

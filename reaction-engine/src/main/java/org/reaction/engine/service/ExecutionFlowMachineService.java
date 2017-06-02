@@ -6,7 +6,7 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 
 public interface ExecutionFlowMachineService {
 
-	public void startIt(Event event) throws ReactionExecutionFlowException;
+	public Event startIt(Event event) throws ReactionExecutionFlowException;
 	
 	public void restartEventLife(EventLife eventLife) throws ReactionExecutionFlowException;
 	

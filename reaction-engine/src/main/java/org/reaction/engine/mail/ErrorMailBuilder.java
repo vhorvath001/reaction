@@ -1,24 +1,17 @@
 package org.reaction.engine.mail;
 
-import java.util.Locale;
-
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
 
-import org.reaction.common.domain.Event;
-import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.ExecutionFlow;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-import org.thymeleaf.spring4.SpringTemplateEngine;
 
 @Service
 public class ErrorMailBuilder {
 
-	public static ErrorMailBuilder INSTANCE = new ErrorMailBuilder();
-	
 	private String subject;
 	private MimeMessage mimeMessage;
 	private String[] to;
@@ -27,9 +20,7 @@ public class ErrorMailBuilder {
 	private Context context;
 
 	@Autowired
-	private SpringTemplateEngine templateEngine;
-
-
+	private TemplateEngine templateEngine;
 	
 	
 	private ErrorMailBuilder() {
@@ -37,14 +28,13 @@ public class ErrorMailBuilder {
 	
 	
     public MimeMessage build() throws MessagingException {
-
-        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage,true, "UTF-8");
-        message.setSubject(subject);
-        message.setTo(to);
-        message.setFrom(from);
+        final MimeMessageHelper messageHelper = new MimeMessageHelper(mimeMessage, false, "UTF-8");
+        messageHelper.setSubject(subject);
+        messageHelper.setTo(to);
+        messageHelper.setFrom(from);
 
         final String htmlContent = this.templateEngine.process(emailTemplate, context);
-        message.setText(htmlContent, true);
+        messageHelper.setText(htmlContent, true);
 
         return mimeMessage;
     }

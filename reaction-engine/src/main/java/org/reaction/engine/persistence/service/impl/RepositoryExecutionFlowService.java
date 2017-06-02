@@ -2,6 +2,7 @@ package org.reaction.engine.persistence.service.impl;
 
 import javax.transaction.Transactional;
 
+import org.reaction.common.contants.ExecutionFlowStatusEnum;
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
@@ -25,8 +26,6 @@ public class RepositoryExecutionFlowService implements ExecutionFlowService {
 	private ExecutionFlowEntityRepository executionFlowEntityRepository;
 	@Autowired
 	private ExecutionFlowToDomainConverter<ExecutionFlowEntity, ExecutionFlow> executionFlowToDomainConverter;
-	@Autowired
-	private ExecutionFlowToEntityConverter<ExecutionFlow, ExecutionFlowEntity> executionFlowToEntityConverter;
 	
 	
 	@Override
@@ -45,15 +44,16 @@ public class RepositoryExecutionFlowService implements ExecutionFlowService {
 
 	@Override
 	@Transactional
-	public ExecutionFlow getExecutionFlow(Long executionFlowId) throws ReactionExecutionFlowException {
+	public ExecutionFlow getExecutionFlow(Long executionFlowId) {
 		ExecutionFlowEntity entity = executionFlowEntityRepository.getOne(executionFlowId);
 		return executionFlowToDomainConverter.convert(entity);
 	}
 
 
 	@Override
-	public void save(ExecutionFlow executionFlow) {
-		ExecutionFlowEntity entity = executionFlowToEntityConverter.convert(executionFlow);
+	public void changeStatus(ExecutionFlow executionFlow, ExecutionFlowStatusEnum status) {
+		ExecutionFlowEntity entity = executionFlowEntityRepository.getOne(executionFlow.getId());
+		entity.setStatus(status);
 		executionFlowEntityRepository.save(entity);
 	}
 	

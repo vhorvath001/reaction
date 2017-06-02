@@ -1,22 +1,25 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 	<body>
-		<h2>Error occurred when executing the execution flow 'th:text="${executionFlow.name}"'!</h2>
+		<h2>Error occurred when executed the execution flow '<span th:text="${executionFlow_name}"></span>'!</h2>
 		
 		<div style="font-weight: bold;">Event identifier:</div>
-		<div>th:text="${event.identifier}</div>
+		<div><span th:text="${event_identifier}"></span></div>
 		
-		<div style="font-weight: bold;">Executed task name:</div>
-		<div>th:text="${task.name}</div>
+		<div style="font-weight: bold;">The name of the executed task:</div>
+		<div><span th:text="${task_name}"></span></div>
+
+		<div style="font-weight: bold;">The type of the executed task:</div>
+		<div><span th:text="${task_type}"></span></div>
 
 		<div style="font-weight: bold;">The host where the error occurred:</div>
-		<div>th:text="${task.host}</div>
+		<div><span th:text="${task_host}"></span></div>
 
 		<div style="font-weight: bold;">The command that caused the error:</div>
-		<div>th:text="${task.command}</div>
+		<div><span th:text="${task_command}"></span></div>
 		
-		<div style="font-weight: bold;">The output of the external command:</div>
-		<div>th:text="${eventLife.output}</div>
+		<div style="font-weight: bold;">The output of the command:</div>
+		<div><span th:text="${eventLife_output}"></span></div>
 		
 	</body>
 </html>

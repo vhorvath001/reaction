@@ -10,7 +10,7 @@ public abstract class SuperCommand implements Command {
 	protected EventLife eventLife;
 	
 	
-	public final void execute(EventLife eventLife) throws ReactionExecutionFlowException {
+	public void execute(EventLife eventLife) throws ReactionExecutionFlowException {
 		// storing the eventLifeId
 		setEventLife(eventLife);
 		// calling the _execute

@@ -46,8 +46,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	//    1. if confirmation needed then ...
 	//    2. if maintenance window is set and it is outside this window then it has to be scheduled
 	@Override
-	@Transactional
-	public void startIt(Event event) throws ReactionExecutionFlowException {
+	public Event startIt(Event event) throws ReactionExecutionFlowException {
+		Event savedEvent = null;
 		Calendar now = Calendar.getInstance();
 		// if confirmation is needed to start the execution flow then it mustn't be started
 		//     ONLY if the initiator is the LOG (scheduled and manual execution will be started immediately even if the confirmation needed flag is true)
@@ -62,12 +62,12 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
 				if (!executionFlow.getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
 					executionFlow.setStatus(ExecutionFlowStatusEnum.FROZEN);
-					executionFlowService.save(executionFlow);
+					executionFlowService.changeStatus(executionFlow, ExecutionFlowStatusEnum.FROZEN);
 				}
 				// storing an EventEntity
 				event.setStartDate(now);
 				event.setStatus(EventStatusEnum.STARTED);
-				Event savedEvent = eventService.save(event);
+				savedEvent = eventService.save(event);
 				LOGGER.debug("The Even is updated: \n{}", savedEvent);
 				// querying the first task in the executionFlow
 				SuperCommand command = taskService.getTopByExecutionFlowEntityOrderByOrderAsc( executionFlow );
@@ -104,7 +104,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				event.setStatus(EventStatusEnum.SCHEDULED);
 				event.setStarted(false);
 				event.setStartDate(next);
-				Event savedEvent = eventService.save(event);
+				savedEvent = eventService.save(event);
 				LOGGER.debug("The event below is going to run on {}\n{}", Constants.getDateFormat().format(next.getTime()), savedEvent);
 				EventLife eventLife = EventLife.builder()
 						                       .date(now)
@@ -123,7 +123,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			// save a eventLife
 			event.setStatus(EventStatusEnum.CONFIRMATION_NEEDED);
 			event.setStartDate(Calendar.getInstance());
-			Event savedEvent = eventService.save(event);
+			savedEvent = eventService.save(event);
 			EventLife eventLife = EventLife.builder()
 										   .date(now)
 										   .event(savedEvent)
@@ -131,6 +131,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 										   .order(-2).build();
 			eventLifeService.save(eventLife);
 		}
+		return savedEvent;
 	}
 
 
