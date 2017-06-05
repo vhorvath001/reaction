@@ -40,7 +40,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	private Scheduler scheduler;
 	@Autowired
 	private ExecutionFlowService executionFlowService;
-
 	
 	// Before starting the execution flow the following checks have to be performed:
 	//    1. if confirmation needed then ...
