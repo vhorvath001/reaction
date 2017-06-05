@@ -115,7 +115,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 	        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
 	        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
 	        // sending the mail
-			mailSender.sendMail("Unknown error occured when executing the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
+			mailSender.sendMail("Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 			// altering the event
 			Event event = eventLife.getEvent();
 			event.setStatus(EventStatusEnum.FAILED);

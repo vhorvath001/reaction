@@ -52,7 +52,7 @@ public class DefaultErrorHandler implements ErrorHandler {
         context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
         context.setVariable("event_identifier", _event.getIdentifier());
         // sending the mail
-		mailSender.sendMail("Unknown error occured when executing the executin flow!", _event, context, "unknownErrorMailTemplate");
+		mailSender.sendMail("Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");
 
 		// if the event hasn't been saved yet then save it
 		Event event = eventService.getEventByIdentifier(_event.getIdentifier());

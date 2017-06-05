@@ -130,6 +130,10 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 										   .eventStatus(EventStatusEnum.CONFIRMATION_NEEDED)
 										   .order(-2).build();
 			eventLifeService.save(eventLife);
+			// send mail - to the users who has can_use_approval permission and has access (i.e. are in the access group that the flow has) to the 
+			//   execution flow
+			//           - to all the users who has can_use_approval permission if the access group property of the flow is empty
+			???
 		}
 		return savedEvent;
 	}

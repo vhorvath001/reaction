@@ -195,7 +195,7 @@ public class WorkerController extends ParentController {
 		        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
 		        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
 		        // sending the mail
-				mailSender.sendMail("Unknown error occured when executing the executin flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
+				mailSender.sendMail("Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 			}
 		} catch(Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);
