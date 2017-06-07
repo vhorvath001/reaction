@@ -74,10 +74,6 @@ public class EventEntity {
 	@Column(name = "MULTIPLE_EVENTS_COUNTER")
 	private Integer multipleEventsCounter;
 
-	// when the scheduled event starts there is a SELECT...FOR UPDATE query (in ScheduledRunnable) to check if the event is already started (in other node of the cluster) 
-	@Column(name = "STARTED")
-	private Boolean started;
-
 	// set a reason why the executionFlow is started manually
 	// no meaning for INITIATED_BY_LOG events
 	@Column(name = "REASON")

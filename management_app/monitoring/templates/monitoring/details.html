@@ -142,7 +142,16 @@
 
     <div class="container-fluid">
         <h2>Monitoring details</h2>
-        <p>Please see below the life and the details of the event</p>
+        Please see below the life and the details of the event
+
+        {% if event.status in 'CONFIRMED, SCHEDULED, WAITING_FOR_OTHERS, STARTED'|slice:',' %}
+        <a href="{% url 'monitoring_cancel' pk=event.id %}" onclick="return confirm('Are you sure to stop the flow?')" class="pull-right" title="Cancel the flow! (please be aware the currently running task won't be stopped...)" style="padding: 10px">
+            <span class="glyphicon glyphicon-thumbs-down" style="font-size: 40px"/>
+        </a>
+        {% else %}
+        <br><br>
+        {% endif %}
+
 
         <table class="table table-condensed table-striped">
             <tr>

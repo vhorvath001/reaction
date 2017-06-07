@@ -2,19 +2,15 @@ package org.reaction.engine.utils;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.io.UnsupportedEncodingException;
 import java.util.Calendar;
 import java.util.Locale;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
 import javax.transaction.Transactional;
 
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.engine.mail.ErrorMailBuilder;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
@@ -22,9 +18,6 @@ import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.thymeleaf.context.Context;
 
 public class DefaultErrorHandler implements ErrorHandler {
@@ -52,7 +45,8 @@ public class DefaultErrorHandler implements ErrorHandler {
         context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
         context.setVariable("event_identifier", _event.getIdentifier());
         // sending the mail
-		mailSender.sendMail("Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");
+        String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+		mailSender.sendMail(recipients, "Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");
 
 		// if the event hasn't been saved yet then save it
 		Event event = eventService.getEventByIdentifier(_event.getIdentifier());

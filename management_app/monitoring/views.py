@@ -16,6 +16,9 @@ from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from common.utils import *
+from django.db import transaction
+from scheduler.models import ScheduledExecutionFlow
+
 
 logger = logging.getLogger('root')
 
@@ -150,27 +153,43 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         # set the start date
         if by_date is None:
             return
-        elif by_date == 'BETWEEN':
-            start_date = self.check_date(start_date_text)
-            end_date = self.check_date(end_date_text)
+        elif by_date.startswith('STARTED_'):
+            if by_date == 'STARTED_BETWEEN':
+                start_date = self.check_date(start_date_text)
+                end_date = self.check_date(end_date_text)
+            elif by_date == 'STARTED_LAST_5MINS':
+                start_date = datetime.datetime.now() - datetime.timedelta(minutes=5)
+            elif by_date == 'STARTED_LAST_30MINS':
+                start_date = datetime.datetime.now() - datetime.timedelta(minutes=30)
+            elif by_date == 'STARTED_LAST_1HOUR':
+                start_date = datetime.datetime.now() - datetime.timedelta(hours=1)
+            elif by_date == 'STARTED_LAST_3HOURS':
+                start_date = datetime.datetime.now() - datetime.timedelta(hours=3)
+            elif by_date == 'STARTED_LAST_24HOURS':
+                start_date = datetime.datetime.now() - datetime.timedelta(days=1)
+            elif by_date == 'STARTED_LAST_3DAYS':
+                start_date = datetime.datetime.now() - datetime.timedelta(days=3)
+            elif by_date == 'STARTED_LAST_7DAYS':
+                start_date = datetime.datetime.now() - datetime.timedelta(days=7)
+            filter['start_date__range'] = (start_date, end_date)
         elif by_date == 'NULL':
             return
-        elif by_date == 'LAST_5MINS':
-            start_date = datetime.datetime.now() - datetime.timedelta(minutes=5)
-        elif by_date == 'LAST_30MINS':
-            start_date = datetime.datetime.now() - datetime.timedelta(minutes=30)
-        elif by_date == 'LAST_1HOUR':
-            start_date = datetime.datetime.now() - datetime.timedelta(hours=1)
-        elif by_date == 'LAST_3HOURS':
-            start_date = datetime.datetime.now() - datetime.timedelta(hours=3)
-        elif by_date == 'LAST_24HOURS':
-            start_date = datetime.datetime.now() - datetime.timedelta(days=1)
-        elif by_date == 'LAST_3DAYS':
-            start_date = datetime.datetime.now() - datetime.timedelta(days=3)
-        elif by_date == 'LAST_7DAYS':
-            start_date = datetime.datetime.now() - datetime.timedelta(days=7)
-        filter['start_date__range'] = (start_date, end_date)
-    
+        elif by_date.startswith('IN_STARTED_MORE'):
+            if by_date == 'IN_STARTED_MORE_THAN_2HOURS':
+                start_date = datetime.datetime.now() - datetime.timedelta(hours=2)
+            if by_date == 'IN_STARTED_MORE_THAN_6HOURS':
+                start_date = datetime.datetime.now() - datetime.timedelta(hours=6)
+            if by_date == 'IN_STARTED_MORE_THAN_24HOURS':
+                start_date = datetime.datetime.now() - datetime.timedelta(hours=24)
+            if by_date == 'IN_STARTED_MORE_THAN_2DAYS':
+                start_date = datetime.datetime.now() - datetime.timedelta(days=2)
+            if by_date == 'IN_STARTED_MORE_THAN_4DAYS':
+                start_date = datetime.datetime.now() - datetime.timedelta(days=4)
+            if by_date == 'IN_STARTED_MORE_THAN_10DAYS':
+                start_date = datetime.datetime.now() - datetime.timedelta(days=10)
+            filter['start_date__lt'] = start_date
+            filter['status'] = 'STARTED'
+
     def check_date(self, datetime_text):
         # sample: 2017.03.16 14:59:01
         try:
@@ -216,6 +235,30 @@ def restart_eventlife(request, pk):
     call_restart_eventlife(pk)
     event_life = get_object_or_404(EventLife, id=pk)
     return redirect('monitoring_details', pk = event_life.event.id)
+
+
+@login_required
+@permission_required('auth.can_use_monitoring')
+@transaction.atomic
+def cancel_event(request, pk):
+    # check if the status of the event is still in CONFIRMED, SCHEDULED, WAITING_FOR_OTHERS, STARTED
+    event = get_object_or_404(Event, id=pk)
+    if event.status in ('CONFIRMED', 'SCHEDULED', 'WAITING_FOR_OTHERS', 'STARTED'):
+        # change the status of the event to CANCELLED
+        event.status = 'CANCELLED'
+        event.save()
+        # create an event life record for the CANCEL operation
+        event_life = EventLife(date = datetime.datetime.now(),
+                               event = event,
+                               ordr = 9999,
+                               status = 'CANCELLED')
+        event_life.save()
+        # disable the scheduled exec flow if there is any
+        scheduled_execution_flow = event.scheduled_execution_flow
+        if scheduled_execution_flow:
+            scheduled_execution_flow.scheduled_already = False;
+            scheduled_execution_flow.save()
+    return redirect('monitoring_details', pk = pk)
 
 
 # get the full text of the output / extracted value / error message (based on the what parameter) of the event life

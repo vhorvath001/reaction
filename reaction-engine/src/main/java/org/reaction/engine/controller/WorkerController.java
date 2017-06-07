@@ -10,8 +10,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.mail.internet.MimeMessage;
-
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.LogLevelEnum;
@@ -26,7 +24,6 @@ import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.queue.LimitedSet;
-import org.reaction.engine.mail.ErrorMailBuilder;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
@@ -41,8 +38,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -184,18 +179,29 @@ public class WorkerController extends ParentController {
 				eventLife.getTask().next(null);
 			} else {
 				LOGGER.warn("The command WASN'T executed successfully so I terminated the executionFlow.");
-				// setting the values for the template
-		        final Context context = new Context(Locale.UK);
-		        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
-		        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
-		        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
-		        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : "");
-		        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : "");
-		        context.setVariable("eventLife_output", eventLife.getOutput());
-		        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
-		        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
-		        // sending the mail
-				mailSender.sendMail("Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
+				// altering the event
+				Event event = eventService.getEvent(eventLife.getEvent().getId());
+				if (!event.getStatus().equals(EventStatusEnum.CANCELLED)) {
+					event.setStatus(EventStatusEnum.FAILED);
+					event.setEndDate(Calendar.getInstance());
+					Event savedEvent = eventService.save(event);
+					LOGGER.debug("The following Even is saved: \n{}", savedEvent);
+					// setting the values for the template
+			        final Context context = new Context(Locale.UK);
+			        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
+			        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
+			        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
+			        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : "");
+			        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : "");
+			        context.setVariable("eventLife_output", eventLife.getOutput());
+			        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
+			        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
+			        // sending the mail
+			        String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+					mailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
+				} else {
+					LOGGER.info("The event was cancelled so no mail will be sent. event identifier = {}", event.getIdentifier());					
+				}
 			}
 		} catch(Throwable t) {
 			LOGGER.error("Error happened when processing the event!", t);

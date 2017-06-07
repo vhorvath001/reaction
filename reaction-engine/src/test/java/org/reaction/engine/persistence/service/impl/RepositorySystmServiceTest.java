@@ -55,7 +55,7 @@ public class RepositorySystmServiceTest {
 		
 		// creating the expectations in mocks
 		//    for mockedSystmEntityRepository
-		when(mockedSystmEntityRepository.findActivatedByHost(host)).thenReturn( Collections.singletonList(soaServersSystem) );
+		when(mockedSystmEntityRepository.findByHost(host)).thenReturn( Collections.singletonList(soaServersSystem) );
 		
 		List<SystmEntity> children = new ArrayList<>();
 		children.add(soaServer1System);
@@ -80,7 +80,7 @@ public class RepositorySystmServiceTest {
 		assertEquals("{ \"Sun\": [\"00:00-24:00\"] }", systms.get(0).getMaintenanceWindow().getMaintenanceWindowText());
 		assertEquals("{ \"Sun\": [\"00:00-24:00\"] }", systms.get(1).getMaintenanceWindow().getMaintenanceWindowText());
 		
-		verify(mockedSystmEntityRepository, times(1)).findActivatedByHost(host);
+		verify(mockedSystmEntityRepository, times(1)).findByHost(host);
 		verify(mockedSystmEntityRepository, times(1)).findByParent(any());
 		verifyNoMoreInteractions(mockedSystmEntityRepository);
 	}
@@ -92,7 +92,7 @@ public class RepositorySystmServiceTest {
 		
 		// creating the expectations in mocks
 		//    for mockedSystmEntityRepository
-		when(mockedSystmEntityRepository.findActivatedByHost(host)).thenReturn( Collections.singletonList(soaServer1System) );
+		when(mockedSystmEntityRepository.findByHost(host)).thenReturn( Collections.singletonList(soaServer1System) );
 		
 		// call the method to be tested
 		List<Systm> systms = instance.getSystmByHost(host );
@@ -106,7 +106,7 @@ public class RepositorySystmServiceTest {
 		assertEquals("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])", systms.get(0).getLogHeaderPattern());
 		assertEquals("{ \"Sun\": [\"00:00-24:00\"] }", systms.get(0).getMaintenanceWindow().getMaintenanceWindowText());
 
-		verify(mockedSystmEntityRepository, times(1)).findActivatedByHost(host);
+		verify(mockedSystmEntityRepository, times(1)).findByHost(host);
 		verifyNoMoreInteractions(mockedSystmEntityRepository);
 	}
 	

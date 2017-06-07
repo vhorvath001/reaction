@@ -34,17 +34,23 @@
             <form method="get" action="{% url 'monitoring_list' %}">
             <tr style="background-color: #ddd">
                 <td colspan="7">
-                    Events started
+                    Events
                     <select id="s_filter_date" name="by_date" class="form-control-static">
                         <option value="NULL" {% if by_date == 'NULL' %}selected="true"{% endif %} ></option>
-                        <option value="LAST_5MINS" {% if by_date == 'LAST_5MINS' %}selected="true"{% endif %} >in the last 5 mins</option>
-                        <option value="LAST_30MINS" {% if by_date == 'LAST_30MINS' %}selected="true"{% endif %} >in the last 30 mins</option>
-                        <option value="LAST_1HOUR" {% if by_date == 'LAST_1HOUR' %}selected="true"{% endif %} >in the last one hour</option>
-                        <option value="LAST_3HOURS" {% if by_date == 'LAST_3HOURS' %}selected="true"{% endif %} >in the last 3 hours</option>
-                        <option value="LAST_24HOURS" {% if by_date == 'LAST_24HOURS' %}selected="true"{% endif %} >in the last 24 hours</option>
-                        <option value="LAST_3DAYS" {% if by_date == 'LAST_3DAYS' %}selected="true"{% endif %} >in the last 3 days</option>
-                        <option value="LAST_7DAYS" {% if by_date == 'LAST_7DAYS' %}selected="true"{% endif %} >in the last 7 days</option>
-                        <option value="BETWEEN" {% if by_date == 'BETWEEN' %}selected="true"{% endif %} >between</option>
+                        <option value="STARTED_LAST_5MINS" {% if by_date == 'STARTED_LAST_5MINS' %}selected="true"{% endif %} >started in the last 5 mins</option>
+                        <option value="STARTED_LAST_30MINS" {% if by_date == 'STARTED_LAST_30MINS' %}selected="true"{% endif %} >started in the last 30 mins</option>
+                        <option value="STARTED_LAST_1HOUR" {% if by_date == 'STARTED_LAST_1HOUR' %}selected="true"{% endif %} >started in the last one hour</option>
+                        <option value="STARTED_LAST_3HOURS" {% if by_date == 'STARTED_LAST_3HOURS' %}selected="true"{% endif %} >started in the last 3 hours</option>
+                        <option value="STARTED_LAST_24HOURS" {% if by_date == 'STARTED_LAST_24HOURS' %}selected="true"{% endif %} >started in the last 24 hours</option>
+                        <option value="STARTED_LAST_3DAYS" {% if by_date == 'STARTED_LAST_3DAYS' %}selected="true"{% endif %} >started in the last 3 days</option>
+                        <option value="STARTED_LAST_7DAYS" {% if by_date == 'STARTED_LAST_7DAYS' %}selected="true"{% endif %} >started in the last 7 days</option>
+                        <option value="STARTED_BETWEEN" {% if by_date == 'STARTED_BETWEEN' %}selected="true"{% endif %} >started between</option>
+                        <option value="IN_STARTED_MORE_THAN_2HOURS" {% if by_date == 'IN_STARTED_MORE_THAN_2HOURS' %}selected="true"{% endif %} >in STARTED status but started more than 2 hours ago</option>
+                        <option value="IN_STARTED_MORE_THAN_6HOURS" {% if by_date == 'IN_STARTED_MORE_THAN_6HOURS' %}selected="true"{% endif %} >in STARTED status but started more than 6 hours ago</option>
+                        <option value="IN_STARTED_MORE_THAN_24HOURS" {% if by_date == 'IN_STARTED_MORE_THAN_24HOURS' %}selected="true"{% endif %} >in STARTED status but started more than 24 hours ago</option>
+                        <option value="IN_STARTED_MORE_THAN_2DAYS" {% if by_date == 'IN_STARTED_MORE_THAN_2DAYS' %}selected="true"{% endif %} >in STARTED status but started more than 2 days ago</option>
+                        <option value="IN_STARTED_MORE_THAN_4DAYS" {% if by_date == 'IN_STARTED_MORE_THAN_4DAYS' %}selected="true"{% endif %} >in STARTED status but started more than 4 days ago</option>
+                        <option value="IN_STARTED_MORE_THAN_10DAYS" {% if by_date == 'IN_STARTED_MORE_THAN_10DAYS' %}selected="true"{% endif %} >in STARTED status but started more than 10 days ago</option>
                     </select>
                     <span id="sp_date_period" class="hide"><input id="dtp_start_date" name="start_date" value="{{start_date}}" type="text"> and <input id="dtp_end_date" name="end_date" value="{{end_date}}" type="text"></span>
                 </td>
@@ -142,7 +148,7 @@
                 <td style="width: 145px;">{{ event.end_date|date:'Y-m-d H:i'|default_if_none:"" }}</td>
                 <td>{{ event.identifier }}</td>
                 <td>{{ event.log_level|default_if_none:"" }}</td>
-                <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% endif %}>
+                <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% elif event.status == 'CANCELLED' %}style="color:brown"{% elif event.status == 'SCHEDULED' %}style="color:blue"{% elif event.status == 'CANCELLED' %}style="color:darkgrey"{% elif event.status == 'STARTED' %}style="color:blueviolet"{% elif event.status == 'REJECTED' %}style="color:SteelBlue"{% endif %}>
                     {{ event.status }}
                 </td>
                 <td>{{ event.initiated_by }}</td>
@@ -194,13 +200,13 @@
 
 
         $(document).ready(function () {
-            if ($("#s_filter_date").val() == "BETWEEN") {
+            if ($("#s_filter_date").val() == "STARTED_BETWEEN") {
                 $("#sp_date_period").removeClass("hide");
             }
 
             // ---------------------- handling the change event on the 's_insert_new_task_type' dropdown ----------------------
             $("#s_filter_date").change(function() {
-                if ($(this).val() == "BETWEEN") {
+                if ($(this).val() == "STARTED_BETWEEN") {
                     $("#sp_date_period").removeClass("hide");
                 } else {
                     $("#sp_date_period").addClass("hide");
@@ -239,11 +245,23 @@
             var filtered_statuses = [{% for f in filter_status %}'{{f}}',{% endfor %}];
             // all the statuses that have to be displayed
             var statuses = [{
+                id: 'CANCELLED',
+                text: "CANCELLED"
+            }, {
                 id: 'CONFIRMATION_NEEDED',
                 text: "CONFIRMATION_NEEDED"
             }, {
                 id: 'CONFIRMED',
                 text: "CONFIRMED"
+            }, {
+                id: 'FAILED',
+                text: "FAILED"
+            }, {
+                id: 'FINISHED',
+                text: "FINISHED"
+            }, {
+                id: 'IGNORED',
+                text: "IGNORED"
             }, {
                 id: 'REJECTED',
                 text: "REJECTED"
@@ -251,20 +269,11 @@
                 id: 'SCHEDULED',
                 text: "SCHEDULED"
             }, {
-                id: 'IGNORED',
-                text: "IGNORED"
-            }, {
-                id: 'WAITING_FOR_OTHERS',
-                text: "WAITING_FOR_OTHERS"
-            }, {
                 id: 'STARTED',
                 text: "STARTED"
             }, {
-                id: 'FINISHED',
-                text: "FINISHED"
-            }, {
-                id: 'FAILED',
-                text: "FAILED"
+                id: 'WAITING_FOR_OTHERS',
+                text: "WAITING_FOR_OTHERS"
             }, {
             }];
             // building the select2 drop down

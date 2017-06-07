@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +15,6 @@ import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.SystemTypeEnum;
-import org.reaction.common.domain.MaintenanceWindow;
-import org.reaction.common.domain.Systm;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.log.LogReader;

@@ -217,6 +217,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 					// before reporting the event check if the line matches one of the Error Detector patterns that relates to the system 
 					for(Map<Long,String> rec : systm.getPattern()) {
 						String patternText = rec.values().iterator().next();
+						LOGGER.trace("patternText: {}\nline: {}", patternText, line);
 						if (Pattern.compile(patternText).matcher(line).find()) {
 							// send it to the engine
 							retryRestClient.reportEvent(line, logLevel, systm.getId(), uuid);

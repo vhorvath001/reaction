@@ -74,7 +74,7 @@ public class ReaderWorker {
 					                                                                              !storage.getObservedSystem(s).getLogHeaderPattern().equals(s.getLogHeaderPattern()) ||
 					                                                                              !storage.getObservedSystem(s).getLogLevel().equals(s.getLogLevel()))
 															                        .collect(Collectors.toList());
-			LOGGER.debug("I removed those systems from the list that didn't change since the last refresh ie. no need to stop their thread and start a new one. The remaining systems are\n{}", 
+			LOGGER.debug("I removed those systems from the list that didn't change since the last refresh ie. no need to stop their thread and start a new one. The remaining systems are (that has to be processed, eg. start/stop them, etc.)\n{}", 
 					systmsToBeObserved.stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));
 			
 			if (systmsToBeObserved.size() > 0) {

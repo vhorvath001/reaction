@@ -42,7 +42,10 @@ public class ScheduledRunnable implements Runnable {
 	@Transactional
 	@Override
 	public void run() {
-		LOGGER.info("Starting the scheduled event! {}", event);
+		LOGGER.info("Starting the scheduled event!");
+		// refreshing the event
+		event = eventService.getEvent(event.getId());
+		LOGGER.info("{}", event);
 		try {
 			// check if the scheduled execution flow was descheduled then the scheduled event mustn't be started
 			if (event.getScheduledExecutionFlow() != null) {
@@ -58,17 +61,13 @@ public class ScheduledRunnable implements Runnable {
 			
 			// using SELECT .. FOR UPDATE to check if this task hasn't been executed yet (important in clustered environment)
 			if (eventService.isScheduledEventExecuted(event)) {
-				LOGGER.warn("The scheduled event (id={} has been already executed (likely by another node in the cluster)!", event.getId());
+				LOGGER.warn("The scheduled event has been already executed (likely by another node in the cluster) or cancelled!\n{}", event);
 				return;
 			}
 			
 			// ok, so the followings have to be done:
 			//   1. create a next scheduledEvent (and event) and schedule it with the next date
 			//   2. start the current scheduledEvent (event)
-			
-			// updating the isStarted of ScheduledTask to true
-			event.setStarted(true);
-			eventService.save(event);
 			
 			// there will be a next event if it comes from the scheduler and not scheduled by the maintenance window
 			if (event.getInitiatedBy().equals( EventInitiatorEnum.BY_SCHEDULER )) {
@@ -83,7 +82,6 @@ public class ScheduledRunnable implements Runnable {
 									   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 									   .status(EventStatusEnum.SCHEDULED)
 									   .startDate(next)
-									   .started(false)
 									   .executionFlow(event.getExecutionFlow())
 									   .scheduledExecutionFlow(event.getScheduledExecutionFlow()).build();
 				Event savedNextEvent = eventService.save(nextEvent);
@@ -95,9 +93,6 @@ public class ScheduledRunnable implements Runnable {
 		} catch (Throwable t) {
 			LOGGER.error("Error occured when starting the scheduled event!", t);
 			LOGGER.info("{}", event);
-			// set the 'started' to true otherwise it will be scheduled again
-			event.setStarted(true);
-			eventService.save(event);
 			// handle the error
 			errorHandler.handleError(event, t);
 			// altering the scheduled execution flow: not scheduled anymore and set the error message

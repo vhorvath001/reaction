@@ -79,7 +79,7 @@ public class RepositoryEventService implements EventService {
 	public boolean isScheduledEventExecuted(Event e) {
 		List<EventEntity> scheduledEventEntities = eventEntityRepository.getScheduledEventNotBeingExecuted(e.getId());
 		if (scheduledEventEntities.size() > 1) {
-			throw new ReactionRuntimeException("There are more than one record for a scheduled event (id="+e.getId()+") where is_started = 'false'!");
+			throw new ReactionRuntimeException("There are more than one record for a scheduled event (id="+e.getId()+") !");
 		} else {
 			return scheduledEventEntities.size() == 0;
 		}

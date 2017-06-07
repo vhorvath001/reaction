@@ -69,6 +69,13 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	}
 	
 	
+	@Override
+	@Transactional
+	public ErrorDetector getErrorDetectorById(Long id) {
+		return errorDetectorToDomainConverter.convert( errorDetectorEntityRepository.findOne(id) );
+	}
+
+	
 	// the worker sends back a low level Systm (LOG_FILE) but we need all the all the Systms that belong to this specific systm
 	// so query all the systms from LOG_FILE (what exists in event.systmId) to APPLICATION
 	private List<Long> getSystmsFromLowToTop(Event event) {

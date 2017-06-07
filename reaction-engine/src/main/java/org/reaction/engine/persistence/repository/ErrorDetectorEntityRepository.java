@@ -14,13 +14,13 @@ public interface ErrorDetectorEntityRepository extends JpaRepository<ErrorDetect
 	// TODO refreshing the cache when the DB is modified
 	@Query(value = "SELECT ese " +
                    "FROM ErrorDetectorEntity ese LEFT JOIN ese.systmEntity se " +
-                   "WHERE se.id in :systmIds")
+                   "WHERE ese.activated = true AND se.id in :systmIds")
 	public List<ErrorDetectorEntity> findBySystmIds(@Param("systmIds") List<Long> systmIds);
 	
 	
-	@Query(value = "SELECT ese " +
-            	   "FROM ErrorDetectorEntity ese LEFT JOIN ese.systmEntity se " +
-				   "WHERE se.name = :system AND ese.name = :errorName")
-	public ErrorDetectorEntity findByNameAndSystem(@Param("errorName") String errorName, @Param("system") String system);
+//	@Query(value = "SELECT ese " +
+//            	   "FROM ErrorDetectorEntity ese LEFT JOIN ese.systmEntity se " +
+//				   "WHERE se.name = :system AND ese.name = :errorName")
+//	public ErrorDetectorEntity findByNameAndSystem(@Param("errorName") String errorName, @Param("system") String system);
 	
 }

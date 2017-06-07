@@ -27,7 +27,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.support.CronSequenceGenerator;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -109,7 +108,6 @@ public class ExecutionFlowManagerController extends ParentController {
 							   .initiatedBy(EventInitiatorEnum.MANUALLY)
 							   .status(EventStatusEnum.SCHEDULED)
 							   .startDate(startDate)
-							   .started(false)
 							   .executionFlow(executionFlow)
 							   .reason(reason).build();
 			Event savedEvent = eventService.save(event);
@@ -154,7 +152,6 @@ public class ExecutionFlowManagerController extends ParentController {
 						   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 						   .status(EventStatusEnum.SCHEDULED)
 						   .startDate(next)
-						   .started(false)
 						   .executionFlow(scheduledExecutionFlow.getExecutionFlow())
 						   .scheduledExecutionFlow(scheduledExecutionFlow).build();
 		Event savedEvent = eventService.save(event);

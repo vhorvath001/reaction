@@ -45,6 +45,12 @@ public abstract class SuperNextCommand extends SuperCommand {
 	// the taskId is null at any other case
 	public void next(final Long taskId) throws ReactionExecutionFlowException {
 		SuperCommand command = null;
+		// check if the event wasn't cancelled in the meantime
+		Event event = eventService.getEvent(eventLife.getEvent().getId());
+		if (event.getStatus().equals(EventStatusEnum.CANCELLED)) {
+			LOGGER.info("The event was cancelled so the next task won't be executed! event identifier = {}", event.getIdentifier());
+			return;
+		}
 		// searching for the next task to be executed
 		if (taskId == null) {
 			boolean stopCycles = false;
@@ -88,7 +94,6 @@ public abstract class SuperNextCommand extends SuperCommand {
 			command.execute( savedNewEventLife );
 		} else {
 			// setting the endDate and successful properties of EventEntity
-			Event event = eventLife.getEvent();
 			event.setEndDate(Calendar.getInstance());
 			event.setStatus(EventStatusEnum.FINISHED);
 			eventService.save(event);
@@ -115,7 +120,8 @@ public abstract class SuperNextCommand extends SuperCommand {
 	        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
 	        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
 	        // sending the mail
-			mailSender.sendMail("Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
+	        String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+			mailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 			// altering the event
 			Event event = eventLife.getEvent();
 			event.setStatus(EventStatusEnum.FAILED);

@@ -3,15 +3,17 @@ package org.reaction.engine.mail;
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-@Service
 public class ErrorMailBuilder {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(ErrorMailBuilder.class);
+	
 	private String subject;
 	private MimeMessage mimeMessage;
 	private String[] to;
@@ -23,11 +25,8 @@ public class ErrorMailBuilder {
 	private TemplateEngine templateEngine;
 	
 	
-	private ErrorMailBuilder() {
-	}
-	
-	
     public MimeMessage build() throws MessagingException {
+    	LOGGER.debug("Building a mail to send\n\tto: {}\n\tfrom: {}\n\twith the subject: {}", to, from, subject);
         final MimeMessageHelper messageHelper = new MimeMessageHelper(mimeMessage, false, "UTF-8");
         messageHelper.setSubject(subject);
         messageHelper.setTo(to);

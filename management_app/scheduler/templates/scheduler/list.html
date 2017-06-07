@@ -69,7 +69,7 @@
                 <td title="{{scheduled_execution_flow.reason}}">{{ scheduled_execution_flow.reason|truncatechars:40 }}</td>
                 <td>{{ scheduled_execution_flow.cron_expression }}</td>
                 <td title="{{scheduled_execution_flow.execution_flow}}">{{ scheduled_execution_flow.execution_flow.name|truncatechars:40 }}</td>
-                <td>{{ scheduled_execution_flow.scheduled_already }}</td>
+                <td {% if scheduled_execution_flow.scheduled_already %}style="color:green"{% else %}style="color:red"{% endif %}>{{ scheduled_execution_flow.scheduled_already }}</td>
                 <td title="{{ scheduled_execution_flow.error_at_last_run|default_if_none:""|truncatechars:600 }}">{{ scheduled_execution_flow.error_at_last_run|default_if_none:""|truncatechars:30 }}</td>
                 <td style="width: 60px;">
                     <a href="{% url 'scheduler_update' pk=scheduled_execution_flow.id %}">Edit</a>

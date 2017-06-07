@@ -38,7 +38,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 	@Query(value =  "SELECT e.* " +
 		            "FROM event e " +
 		            "WHERE e.id = :id AND " +
-		            "e.started = 'false' " +
+		            "e.status = 'SCHEDULED' " +
 		            "FOR UPDATE",
             nativeQuery = true)
 	public List<EventEntity> getScheduledEventNotBeingExecuted(@Param("id") Long id);
@@ -46,7 +46,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 
 	@Query(value =  "SELECT e.* " +
 		            "FROM event e " +
-		            "WHERE e.started = 'false' " +
+		            "WHERE e.status = 'SCHEDULED' " +
 		            "FOR UPDATE",
 	 nativeQuery = true)
 	public List<EventEntity> getScheduledEventsNotBeingExecuted();

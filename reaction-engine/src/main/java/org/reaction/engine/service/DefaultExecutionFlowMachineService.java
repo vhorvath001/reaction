@@ -1,6 +1,11 @@
 package org.reaction.engine.service;
 
+import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 import javax.transaction.Transactional;
 
@@ -8,12 +13,15 @@ import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.ExecutionFlowStatusEnum;
+import org.reaction.common.contants.PermissionEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.engine.auth.AuthQuery;
+import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
@@ -23,6 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
 
 @Service
 public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineService {
@@ -40,6 +49,11 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	private Scheduler scheduler;
 	@Autowired
 	private ExecutionFlowService executionFlowService;
+	@Autowired
+	private AuthQuery authQuery;
+	@Autowired
+	private ReactionMailSender mailSender;
+	
 	
 	// Before starting the execution flow the following checks have to be performed:
 	//    1. if confirmation needed then ...
@@ -48,6 +62,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	public Event startIt(Event event) throws ReactionExecutionFlowException {
 		Event savedEvent = null;
 		Calendar now = Calendar.getInstance();
+		ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
 		// if confirmation is needed to start the execution flow then it mustn't be started
 		//     ONLY if the initiator is the LOG (scheduled and manual execution will be started immediately even if the confirmation needed flag is true)
 		//     if the event was just confirmed then it must go through
@@ -58,7 +73,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
 				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
 				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
-				ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
 				if (!executionFlow.getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
 					executionFlow.setStatus(ExecutionFlowStatusEnum.FROZEN);
 					executionFlowService.changeStatus(executionFlow, ExecutionFlowStatusEnum.FROZEN);
@@ -101,7 +115,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
 				// storing the event and eventLife
 				event.setStatus(EventStatusEnum.SCHEDULED);
-				event.setStarted(false);
 				event.setStartDate(next);
 				savedEvent = eventService.save(event);
 				LOGGER.debug("The event below is going to run on {}\n{}", Constants.getDateFormat().format(next.getTime()), savedEvent);
@@ -129,12 +142,33 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 										   .eventStatus(EventStatusEnum.CONFIRMATION_NEEDED)
 										   .order(-2).build();
 			eventLifeService.save(eventLife);
-			// send mail - to the users who has can_use_approval permission and has access (i.e. are in the access group that the flow has) to the 
-			//   execution flow
-			//           - to all the users who has can_use_approval permission if the access group property of the flow is empty
-			???
+			// send mail to the users who can approve or reject
+			sendMailAboutConfirmation(executionFlow, eventLife);
 		}
 		return savedEvent;
+	}
+
+
+	private void sendMailAboutConfirmation(ExecutionFlow executionFlow, EventLife eventLife) {
+		// send mail - to the users who has can_use_approval permission and has access (i.e. are in the access group that the flow has) to the 
+		//   execution flow
+		//           - to all the users who has can_use_approval permission if the access group property of the flow is empty
+		try {
+			List<String> permissions = Collections.singletonList(PermissionEnum.CAN_USE_APPROVAL.getCodename());
+			List<String> accessGroups = executionFlow.getAccessGroup() == null ? null :
+					                    Arrays.asList(executionFlow.getAccessGroup().split(",")).stream()
+					                                                                            .map(r -> r.trim())
+					                                                                            .collect(Collectors.toList());
+			List<String> emailAddresses = authQuery.getEmailsByPermissionsAndAccesGroups(permissions, accessGroups);
+			// setting the values for the template
+	        final Context context = new Context(Locale.UK);
+	        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
+	        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
+	        // sending the mail
+			mailSender.sendMail(emailAddresses.toArray(new String[0]), "Confirmation needed for the flow '" + executionFlow.getName() + "'", eventLife.getEvent(), context, "confirmationNeededMailTemplate");
+		} catch(Exception e) {
+			LOGGER.warn("Warning! No mail can be sent to the users to confirm the event!", e);
+		}
 	}
 
 

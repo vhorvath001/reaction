@@ -27,7 +27,7 @@ public class ReschedulerAtStartupListener {
     @EventListener({ContextRefreshedEvent.class})
     void contextRefreshedEvent() {
         // rescheduling all the scheduled tasks that haven't started yet
-    	// TODO in cluster environment the tasks will be scheduled on all the nodes BUT likely it is not a big problem as the SELECT .. FOR UPDATE query will filter them in ScheduledRunnable
+    	// in cluster environment the tasks will be scheduled on all the nodes BUT likely it is not a big problem as the SELECT .. FOR UPDATE query will filter them in ScheduledRunnable
     	List<Event> events = eventService.getScheduledEventsNotBeingExecuted();
 		LOGGER.info("{} scheduled event(s) will be rescheduled.", events.size());
     	

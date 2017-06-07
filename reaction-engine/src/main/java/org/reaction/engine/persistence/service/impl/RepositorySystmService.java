@@ -36,7 +36,7 @@ public class RepositorySystmService implements SystmService {
 	@Transactional
 	public List<Systm> getSystmByHost(String host) {
 		// searching for the systm records in the DB by host
-		List<Systm> systms = converter.convertToList( systmEntityRepository.findActivatedByHost(host) );
+		List<Systm> systms = converter.convertToList( systmEntityRepository.findByHost(host) );
 		LOGGER.trace("The following systms were found: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		// there is a hierarchy in Systm => the LOG_FILE SystemTypeEnum Systm DOs have to be sent back but it is possible that 2 or more LOG_FILE Systms inherit 
 		//      the host (or other properties) value from a GROUP or APPLICATION Systm
@@ -111,8 +111,6 @@ public class RepositorySystmService implements SystmService {
 			if (systm.getLogPath() == null || systm.getLogPath().length() == 0) {
 				systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
 			}
-			System.out.println(systm.getMaintenanceWindow());
-			Object oo = systm.getMaintenanceWindow();
 			if (systm.getMaintenanceWindow().toString() == null) {
 				systm.setMaintenanceWindow(getMaintenanceWindowFromParentSystm(systm.getParent()));
 			}

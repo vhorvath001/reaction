@@ -14,6 +14,7 @@ public enum EventStatusEnum {
 	INTERNAL_ERROR,
 	FAILED,
 	FAILED_AND_RESTARTED,
-	FINISHED;
+	FINISHED,
+	CANCELLED;
 	
 }

@@ -35,7 +35,7 @@ REACTION_ENGINE_REST_URL = 'http://localhost:8070/reaction-engine-0.1'
 
 
 # The list of the access groups
-# The name of the group MUSTN'T contain comma (,)!!!
+# The name of the group MUSTN'T contain comma (,) and don't use space in front of or at the end of the group name!!!
 ACCESS_GROUPS = [
     'Middleware',
     'DBA',

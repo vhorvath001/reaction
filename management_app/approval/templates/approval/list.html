@@ -196,33 +196,6 @@
             // building the select2 drop down
             buildSelect2(filtered_log_levels, log_levels, 'log_level');
 
-            // ---------------------- adding the select2 to support status ----------------------
-            // the filtered_statuses contains the previously chosen statuses
-            var filtered_statuses = [{% for f in filter_status %}'{{f}}',{% endfor %}];
-            // all the statuses that have to be displayed
-            var statuses = [{
-                id: 'SCHEDULED',
-                text: "SCHEDULED"
-            }, {
-                id: 'IGNORED',
-                text: "IGNORED"
-            }, {
-                id: 'WAITING_FOR_OTHERS',
-                text: "WAITING_FOR_OTHERS"
-            }, {
-                id: 'STARTED',
-                text: "STARTED"
-            }, {
-                id: 'FINISHED',
-                text: "FINISHED"
-            }, {
-                id: 'FAILED',
-                text: "FAILED"
-            }, {
-            }];
-            // building the select2 drop down
-            buildSelect2(filtered_statuses, statuses, 'status');
-
             // ---------------------- adding the select2 to support initiated_by ----------------------
             // the filtered_initiated_by contains the previously chosen initiated_by entries
             var filtered_initiated_by = [{% for f in filter_initiated_by %}'{{f}}',{% endfor %}];
