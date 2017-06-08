@@ -10,10 +10,8 @@ urlpatterns = [
 
     url(r'^scheduler/(?P<pk>[0-9]+)/delete$',             views.delete_scheduler,                 name='scheduler_delete'),
     
-    url(r'^scheduler/(?P<pk>[0-9]+)/start$',               views.start_scheduling,                name='scheduler_start'),
-
-    url(r'^scheduler/(?P<pk>[0-9]+)/stop$',                views.stop_scheduling,                 name='scheduler_stop'),
+    url(r'^scheduler/(?P<pk>[0-9]+)/start$',              views.start_scheduling,                 name='scheduler_start'),
     
     # for REST service
-    url(r'^scheduler/(?P<cron>.+)/getNextRun$',          views.get_next_run,                    name='scheduler_get_next_run'),
+    url(r'^scheduler/(?P<cron>.+)/getNextRun$',           views.get_next_run,                     name='scheduler_get_next_run'),
 ]

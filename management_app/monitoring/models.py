@@ -17,7 +17,7 @@ class Event(ParentModel):
 	end_date = models.DateTimeField(blank = True, null = True)
 	first_event_arrived = models.DateTimeField(blank = True, null = True)
 	multiple_events_counter = models.IntegerField(blank = True, null = True)
-	reason = models.CharField(max_length=4000, blank=True, null=True)
+	reason = models.TextField(blank=True, null=True)
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True)
 	error_detector = models.ForeignKey("admin_errordetector.ErrorDetector", on_delete=models.DO_NOTHING, blank=True, null=True)
 	systm = models.ForeignKey(Systm, on_delete=models.DO_NOTHING, blank = True, null = True)
@@ -38,6 +38,7 @@ class EventLife(ParentModel):
 	status = models.CharField(choices = ParentModel.EVENT_STATUSES, max_length = 40)
 	history = models.CharField(max_length=2000, blank = True, null = True)
 	error_message = models.TextField(blank = True, null = True)
+	by_whom = models.CharField(max_length=200, blank = True, null = True)
 	event = models.ForeignKey(Event, on_delete = models.CASCADE)
 	task = models.ForeignKey(Task, on_delete = models.DO_NOTHING, blank = True, null = True)
 

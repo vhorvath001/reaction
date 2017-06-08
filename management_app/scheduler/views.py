@@ -96,15 +96,6 @@ def start_scheduling(request, pk):
 
 @login_required
 @permission_required('auth.can_use_scheduler')
-def stop_scheduling(request, pk):
-    logger.debug('stop_scheduling is called - request={}; pk={}'.format(request, pk))
-    # call the REST of reaction engine
-    call_stop_scheduling(pk)
-    return redirect('scheduler_list')
-
-
-@login_required
-@permission_required('auth.can_use_scheduler')
 @api_view(['GET'])
 def get_next_run(request, cron):
     logger.debug('Getting the next run date of a cron expression - request={}; cron={}'.format(request, cron))

@@ -236,6 +236,7 @@
                 <th class="data_table_header">Extracted output value</th>
                 <th class="data_table_header">External command successful</th>
                 <th class="data_table_header">Status</th>
+                <th class="data_table_header">By whom</th>
                 <th class="data_table_header">Error message</th>
                 <th/>
             </tr>
@@ -256,10 +257,10 @@
                     {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
                 <td {% if event_life.ext_command_successful == True %}style="color:green"{% else %}style="color:red"{% endif %}>{{ event_life.ext_command_successful|default_if_none:"" }}</td>
-                <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' %}style="color:red"
-                    {% elif event_life.status == 'FINISHED' %}style="color:green"{% endif %}>
+                <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' %}style="color:red"{% elif event_life.status == 'FINISHED' %}style="color:green"{% endif %}>
                     {{ event_life.status }}
                 </td>
+                <td>{{ event_life.by_whom|default_if_none:"" }}</td>
                 <td>
                     {{ event_life.error_message|default_if_none:""|truncatechars:50 }}
                     {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}

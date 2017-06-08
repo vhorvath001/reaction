@@ -37,14 +37,14 @@
                     Events
                     <select id="s_filter_date" name="by_date" class="form-control-static">
                         <option value="NULL" {% if by_date == 'NULL' %}selected="true"{% endif %} ></option>
-                        <option value="STARTED_LAST_5MINS" {% if by_date == 'STARTED_LAST_5MINS' %}selected="true"{% endif %} >started in the last 5 mins</option>
-                        <option value="STARTED_LAST_30MINS" {% if by_date == 'STARTED_LAST_30MINS' %}selected="true"{% endif %} >started in the last 30 mins</option>
-                        <option value="STARTED_LAST_1HOUR" {% if by_date == 'STARTED_LAST_1HOUR' %}selected="true"{% endif %} >started in the last one hour</option>
-                        <option value="STARTED_LAST_3HOURS" {% if by_date == 'STARTED_LAST_3HOURS' %}selected="true"{% endif %} >started in the last 3 hours</option>
-                        <option value="STARTED_LAST_24HOURS" {% if by_date == 'STARTED_LAST_24HOURS' %}selected="true"{% endif %} >started in the last 24 hours</option>
-                        <option value="STARTED_LAST_3DAYS" {% if by_date == 'STARTED_LAST_3DAYS' %}selected="true"{% endif %} >started in the last 3 days</option>
-                        <option value="STARTED_LAST_7DAYS" {% if by_date == 'STARTED_LAST_7DAYS' %}selected="true"{% endif %} >started in the last 7 days</option>
-                        <option value="STARTED_BETWEEN" {% if by_date == 'STARTED_BETWEEN' %}selected="true"{% endif %} >started between</option>
+                        <option value="STARTED_LAST_5MINS" {% if by_date == 'STARTED_LAST_5MINS' %}selected="true"{% endif %} >operated in the last 5 mins</option>
+                        <option value="STARTED_LAST_30MINS" {% if by_date == 'STARTED_LAST_30MINS' %}selected="true"{% endif %} >operated in the last 30 mins</option>
+                        <option value="STARTED_LAST_1HOUR" {% if by_date == 'STARTED_LAST_1HOUR' %}selected="true"{% endif %} >operated in the last one hour</option>
+                        <option value="STARTED_LAST_3HOURS" {% if by_date == 'STARTED_LAST_3HOURS' %}selected="true"{% endif %} >operated in the last 3 hours</option>
+                        <option value="STARTED_LAST_24HOURS" {% if by_date == 'STARTED_LAST_24HOURS' %}selected="true"{% endif %} >operated in the last 24 hours</option>
+                        <option value="STARTED_LAST_3DAYS" {% if by_date == 'STARTED_LAST_3DAYS' %}selected="true"{% endif %} >operated in the last 3 days</option>
+                        <option value="STARTED_LAST_7DAYS" {% if by_date == 'STARTED_LAST_7DAYS' %}selected="true"{% endif %} >operated in the last 7 days</option>
+                        <option value="STARTED_BETWEEN" {% if by_date == 'STARTED_BETWEEN' %}selected="true"{% endif %} >operated between</option>
                         <option value="IN_STARTED_MORE_THAN_2HOURS" {% if by_date == 'IN_STARTED_MORE_THAN_2HOURS' %}selected="true"{% endif %} >in STARTED status but started more than 2 hours ago</option>
                         <option value="IN_STARTED_MORE_THAN_6HOURS" {% if by_date == 'IN_STARTED_MORE_THAN_6HOURS' %}selected="true"{% endif %} >in STARTED status but started more than 6 hours ago</option>
                         <option value="IN_STARTED_MORE_THAN_24HOURS" {% if by_date == 'IN_STARTED_MORE_THAN_24HOURS' %}selected="true"{% endif %} >in STARTED status but started more than 24 hours ago</option>
@@ -62,8 +62,16 @@
                 </td>
             </tr>
             <tr style="background-color: #ddd">
-                    <td></td>
-                    <td></td>
+                    <td colspan="2">
+                        <select id="s_future_event" name="nr_future_events" class="form-control-static">
+                            <option value="NULL" {% if nr_future_events == 'NULL' %}selected="true"{% endif %} ></option>
+                            <option value="0" {% if nr_future_events == '0' %}selected="true"{% endif %} >Don't include any closest future event</option>
+                            <option value="2" {% if nr_future_events == '2' %}selected="true"{% endif %} >Include the 2 closest future events</option>
+                            <option value="4" {% if nr_future_events == '4' %}selected="true"{% endif %} >Include the 4 closest future events</option>
+                            <option value="8" {% if nr_future_events == '8' %}selected="true"{% endif %} >Include the 8 closest future events</option>
+                            <option value="12" {% if nr_future_events == '12' %}selected="true"{% endif %} >Include the 12 closest future events</option>
+                        </select>
+                    </td>
                     <td>
                         <input type="text" value="{{filter_identifier}}" name="filter_identifier" class="form-control" style="width: 100%;"/>
                     </td>
@@ -148,7 +156,7 @@
                 <td style="width: 145px;">{{ event.end_date|date:'Y-m-d H:i'|default_if_none:"" }}</td>
                 <td>{{ event.identifier }}</td>
                 <td>{{ event.log_level|default_if_none:"" }}</td>
-                <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% elif event.status == 'CANCELLED' %}style="color:brown"{% elif event.status == 'SCHEDULED' %}style="color:blue"{% elif event.status == 'CANCELLED' %}style="color:darkgrey"{% elif event.status == 'STARTED' %}style="color:blueviolet"{% elif event.status == 'REJECTED' %}style="color:SteelBlue"{% endif %}>
+                <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% elif event.status == 'CANCELLED' %}style="color:brown"{% elif event.status == 'SCHEDULED' %}style="color:blue"{% elif event.status == 'STARTED' %}style="color:gray"{% elif event.status == 'REJECTED' %}style="color:brown"{% endif %}>
                     {{ event.status }}
                 </td>
                 <td>{{ event.initiated_by }}</td>

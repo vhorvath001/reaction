@@ -98,7 +98,7 @@ public class ScheduledRunnable implements Runnable {
 			// altering the scheduled execution flow: not scheduled anymore and set the error message
 			if (event.getScheduledExecutionFlow() != null) {
 				ScheduledExecutionFlow scheduledExecutionFlow = event.getScheduledExecutionFlow();
-				LOGGER.warn("Due to the error the scheduled execution flow (scheduled execution flow id="+scheduledExecutionFlow.getId()+") will be stopped!");
+				LOGGER.warn("Due to an error the scheduled execution flow (scheduled execution flow id={}) will be stopped!", scheduledExecutionFlow.getId());
 				scheduledExecutionFlow.setScheduledAlready(false);
 				scheduledExecutionFlow.setErrorAtLastRun(t.getMessage());
 				scheduledExecutionFlowService.save(scheduledExecutionFlow);

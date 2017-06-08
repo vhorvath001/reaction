@@ -63,6 +63,9 @@ public class EventLifeEntity {
 	@Column(name = "ERROR_MESSAGE")
 	private String errorMessage;
 	
+	@Column(name = "BY_WHOM")
+	private String byWhom;
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EVENT_ID")
 	private EventEntity eventEntity;
@@ -70,5 +73,7 @@ public class EventLifeEntity {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "TASK_ID")
 	private TaskEntity taskEntity;
+	
+	
 
 }

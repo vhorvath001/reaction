@@ -149,7 +149,7 @@ def details(request, pk):
 def approve(request, pk):
     logger.debug('Approve the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
-    call_approve_event(pk)
+    call_approve_event(pk, request.user.username)
     return HttpResponseRedirect(reverse_lazy('approval_list'))
 
 
@@ -164,5 +164,9 @@ def reject(request, pk, reason):
     event.reason = reason
     event.save()
     # save an event life record with REJECTED
-    EventLife.objects.create(date = datetime.datetime.now(), event = event, ordr = -2, status = 'REJECTED')
+    EventLife.objects.create(date = datetime.datetime.now(),
+                             event = event,
+                             ordr = -2,
+                             status = 'REJECTED',
+                             by_whom = request.user.username)
     return HttpResponseRedirect(reverse_lazy('approval_list'))

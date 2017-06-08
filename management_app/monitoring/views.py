@@ -66,7 +66,8 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
                               .filter(access_groups_conditions, **filter)\
                               .order_by(*order)
         # ... and add it to kwargs for the build_host
-        self.kwargs['events'] = self.filter_by_hosts(events, self.request.GET.get('filter_hosts'))
+        events = self.filter_by_hosts(events, self.request.GET.get('filter_hosts'))
+        self.kwargs['events'] = self.filter_closest_future_events(events, self.request.GET.get('nr_future_events'))
         return self.kwargs['events']
 
     def get_context_data(self, **kwargs):
@@ -81,6 +82,8 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             context['order'] = '-start_date'
         if 'by_date' in self.request.GET:
             context['by_date'] = self.request.GET.get('by_date')
+        if 'nr_future_events' in self.request.GET:
+            context['nr_future_events'] = self.request.GET.get('nr_future_events')
         if 'start_date' in self.request.GET and self.request.GET.get('by_date') == 'BETWEEN':
             context['start_date'] = self.request.GET.get('start_date')
         if 'end_date' in self.request.GET and self.request.GET.get('by_date') == 'BETWEEN':
@@ -190,6 +193,20 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             filter['start_date__lt'] = start_date
             filter['status'] = 'STARTED'
 
+    def filter_closest_future_events(self, events, nr_future_events):
+        if nr_future_events:
+            if nr_future_events == 'NULL':
+                return events
+            else:
+                # get all the future events and sort them by start_date
+                now = datetime.datetime.now()
+                future_events = sorted([e for e in events if e.start_date > now], key = lambda x: x.start_date)
+                not_future_events = [e for e in events if e.start_date <= now]
+                # add the closest N events to the events list that doesn't contain any future events
+                return future_events[:int(nr_future_events)] + not_future_events
+        else:
+            return events
+    
     def check_date(self, datetime_text):
         # sample: 2017.03.16 14:59:01
         try:
@@ -232,7 +249,7 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
 @login_required
 @permission_required('auth.can_use_monitoring')
 def restart_eventlife(request, pk):
-    call_restart_eventlife(pk)
+    call_restart_eventlife(pk, request.user.username)
     event_life = get_object_or_404(EventLife, id=pk)
     return redirect('monitoring_details', pk = event_life.event.id)
 
@@ -248,11 +265,11 @@ def cancel_event(request, pk):
         event.status = 'CANCELLED'
         event.save()
         # create an event life record for the CANCEL operation
-        event_life = EventLife(date = datetime.datetime.now(),
-                               event = event,
-                               ordr = 9999,
-                               status = 'CANCELLED')
-        event_life.save()
+        EventLife.objects.create(date = datetime.datetime.now(),
+                                 event = event,
+                                 ordr = 9999,
+                                 by_whom = request.user.username,
+                                 status = 'CANCELLED')
         # disable the scheduled exec flow if there is any
         scheduled_execution_flow = event.scheduled_execution_flow
         if scheduled_execution_flow:

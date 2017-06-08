@@ -28,6 +28,7 @@ public class EventLife {
 	private EventStatusEnum eventStatus;
 	private String history;
 	private String errorMessage;
+	private String byWhom;
 	private Event event;
 	private SuperCommand task;
 

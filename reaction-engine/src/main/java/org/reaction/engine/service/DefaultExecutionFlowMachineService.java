@@ -149,32 +149,9 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	}
 
 
-	private void sendMailAboutConfirmation(ExecutionFlow executionFlow, EventLife eventLife) {
-		// send mail - to the users who has can_use_approval permission and has access (i.e. are in the access group that the flow has) to the 
-		//   execution flow
-		//           - to all the users who has can_use_approval permission if the access group property of the flow is empty
-		try {
-			List<String> permissions = Collections.singletonList(PermissionEnum.CAN_USE_APPROVAL.getCodename());
-			List<String> accessGroups = executionFlow.getAccessGroup() == null ? null :
-					                    Arrays.asList(executionFlow.getAccessGroup().split(",")).stream()
-					                                                                            .map(r -> r.trim())
-					                                                                            .collect(Collectors.toList());
-			List<String> emailAddresses = authQuery.getEmailsByPermissionsAndAccesGroups(permissions, accessGroups);
-			// setting the values for the template
-	        final Context context = new Context(Locale.UK);
-	        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
-	        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
-	        // sending the mail
-			mailSender.sendMail(emailAddresses.toArray(new String[0]), "Confirmation needed for the flow '" + executionFlow.getName() + "'", eventLife.getEvent(), context, "confirmationNeededMailTemplate");
-		} catch(Exception e) {
-			LOGGER.warn("Warning! No mail can be sent to the users to confirm the event!", e);
-		}
-	}
-
-
 	@Override
 	@Transactional
-	public void restartEventLife(EventLife eventLife) throws ReactionExecutionFlowException {
+	public void restartEventLife(EventLife eventLife, String user) throws ReactionExecutionFlowException {
 		// set & save the event 
 		Event event = eventLife.getEvent();
 		event.setEndDate(null);
@@ -184,6 +161,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		// set & save the failed event life
 		eventLife.setDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FAILED_AND_RESTARTED);
+		eventLife.setByWhom(user);
 		eventLife.addToHistory();
 		eventLifeService.save(eventLife);
 		
@@ -217,5 +195,29 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			throw new ReactionRuntimeException("The execution flow (" + executionFlow.getName() + ") is not valid, it cannot be started!");
 		}
 	}
+
+
+	private void sendMailAboutConfirmation(ExecutionFlow executionFlow, EventLife eventLife) {
+		// send mail - to the users who has can_use_approval permission and has access (i.e. are in the access group that the flow has) to the 
+		//   execution flow
+		//           - to all the users who has can_use_approval permission if the access group property of the flow is empty
+		try {
+			List<String> permissions = Collections.singletonList(PermissionEnum.CAN_USE_APPROVAL.getCodename());
+			List<String> accessGroups = executionFlow.getAccessGroup() == null ? null :
+					                    Arrays.asList(executionFlow.getAccessGroup().split(",")).stream()
+					                                                                            .map(r -> r.trim())
+					                                                                            .collect(Collectors.toList());
+			List<String> emailAddresses = authQuery.getEmailsByPermissionsAndAccesGroups(permissions, accessGroups);
+			// setting the values for the template
+	        final Context context = new Context(Locale.UK);
+	        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
+	        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
+	        // sending the mail
+			mailSender.sendMail(emailAddresses.toArray(new String[0]), "Confirmation needed for the flow '" + executionFlow.getName() + "'", eventLife.getEvent(), context, "confirmationNeededMailTemplate");
+		} catch(Exception e) {
+			LOGGER.warn("Warning! No mail can be sent to the users to confirm the event!", e);
+		}
+	}
+
 
 }

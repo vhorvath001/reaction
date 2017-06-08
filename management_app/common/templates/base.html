@@ -28,7 +28,7 @@
     		</div>
     		<ul class="nav navbar-nav">
 				{% if perms.auth.can_use_monitoring %}
-      			<li><a href="{% url 'monitoring_list' %}">Monitoring</a></li>
+      			<li><a href="{% url 'monitoring_list'%}?by_date=STARTED_LAST_3HOURS&nr_future_events=4">Monitoring</a></li>
 				{% endif %}
 				{% if perms.auth.can_use_admin_errordetector or perms.auth.can_use_admin_execution_flow or perms.auth.can_use_admin_system %}
       			<li class="dropdown">

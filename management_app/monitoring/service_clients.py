@@ -7,11 +7,12 @@ import logging
 logger = logging.getLogger('root')
 
 
-def call_restart_eventlife(pk):
+def call_restart_eventlife(pk, user):
     # TODO load balancing ???
     # TODO put the URL to config file
     url = settings.REACTION_ENGINE_REST_URL + '/executionflow/start/eventlife'
-    payload = {'eventLifeId': pk}
+    payload = {'eventLifeId': pk,
+               'byWhom': user}
     
     logger.debug('Sending a POST request to {}, the payload is {}.'.format(url, payload));
     resp = requests.post(url, json = payload, timeout = 20 )

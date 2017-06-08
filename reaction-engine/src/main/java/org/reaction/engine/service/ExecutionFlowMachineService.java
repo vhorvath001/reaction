@@ -8,6 +8,6 @@ public interface ExecutionFlowMachineService {
 
 	public Event startIt(Event event) throws ReactionExecutionFlowException;
 	
-	public void restartEventLife(EventLife eventLife) throws ReactionExecutionFlowException;
+	public void restartEventLife(EventLife eventLife, String user) throws ReactionExecutionFlowException;
 	
 }

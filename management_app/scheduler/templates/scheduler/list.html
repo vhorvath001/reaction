@@ -80,8 +80,6 @@
                 <td>
                     {% if scheduled_execution_flow.scheduled_already == False %}
                         <a href="{% url 'scheduler_start' pk=scheduled_execution_flow.id %}" onclick="return confirm('Are you sure to start the scheduling of the execution flow?')" title="Schedule it!"> <span class="glyphicon glyphicon-plus-sign"></span> </a>
-                    {% else %}
-                        <a href="{% url 'scheduler_stop' pk=scheduled_execution_flow.id %}" onclick="return confirm('Are you sure to stop the scheduling of the execution flow?')" title="Stop the scheduling!"> <span class="glyphicon glyphicon-minus-sign"></span> </a>
                     {% endif %}
                 </td>
         </a>
