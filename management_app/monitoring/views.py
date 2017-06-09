@@ -152,7 +152,6 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         return filtered_events
     
     def build_filter_date(self, filter,by_date, start_date_text, end_date_text):
-        end_date = datetime.datetime.now()
         # set the start date
         if by_date is None:
             return
@@ -160,21 +159,23 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             if by_date == 'STARTED_BETWEEN':
                 start_date = self.check_date(start_date_text)
                 end_date = self.check_date(end_date_text)
-            elif by_date == 'STARTED_LAST_5MINS':
-                start_date = datetime.datetime.now() - datetime.timedelta(minutes=5)
-            elif by_date == 'STARTED_LAST_30MINS':
-                start_date = datetime.datetime.now() - datetime.timedelta(minutes=30)
-            elif by_date == 'STARTED_LAST_1HOUR':
-                start_date = datetime.datetime.now() - datetime.timedelta(hours=1)
-            elif by_date == 'STARTED_LAST_3HOURS':
-                start_date = datetime.datetime.now() - datetime.timedelta(hours=3)
-            elif by_date == 'STARTED_LAST_24HOURS':
-                start_date = datetime.datetime.now() - datetime.timedelta(days=1)
-            elif by_date == 'STARTED_LAST_3DAYS':
-                start_date = datetime.datetime.now() - datetime.timedelta(days=3)
-            elif by_date == 'STARTED_LAST_7DAYS':
-                start_date = datetime.datetime.now() - datetime.timedelta(days=7)
-            filter['start_date__range'] = (start_date, end_date)
+                filter['start_date__range'] = (start_date, end_date)
+            else:
+                if by_date == 'STARTED_LAST_5MINS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(minutes=5)
+                elif by_date == 'STARTED_LAST_30MINS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(minutes=30)
+                elif by_date == 'STARTED_LAST_1HOUR':
+                    start_date = datetime.datetime.now() - datetime.timedelta(hours=1)
+                elif by_date == 'STARTED_LAST_3HOURS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(hours=3)
+                elif by_date == 'STARTED_LAST_24HOURS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(days=1)
+                elif by_date == 'STARTED_LAST_3DAYS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(days=3)
+                elif by_date == 'STARTED_LAST_7DAYS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(days=7)
+                filter['start_date__gt'] = start_date
         elif by_date == 'NULL':
             return
         elif by_date.startswith('IN_STARTED_MORE'):

@@ -4,7 +4,8 @@ import admin_errordetector.models
 from admin_execution_flow.models import ExecutionFlow, Task
 from scheduler.models import ScheduledExecutionFlow
 from admin_system.models import ParentModel
-
+import datetime
+from datetime import timezone
 
 # ################################## Event ##################################
 class Event(ParentModel):
@@ -26,8 +27,13 @@ class Event(ParentModel):
 	class Meta:
 		db_table = 'EVENT'
 		default_permissions = ()
-
-
+	
+	@property
+	def is_in_future(self):
+		?????? having problems with the timezone...
+		return datetime.datetime.now() < self.start_date
+	
+	
 # ################################## EventLife ##################################
 class EventLife(ParentModel):
 	date = models.DateTimeField(blank = True, null = True)

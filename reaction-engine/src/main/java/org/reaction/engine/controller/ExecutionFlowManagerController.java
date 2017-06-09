@@ -1,7 +1,9 @@
 package org.reaction.engine.controller;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
 
@@ -98,7 +100,7 @@ public class ExecutionFlowManagerController extends ParentController {
 			// getting the start date (when to schedule the exec flow to) from the request (if it is empty then it has to be executed now)
 			Calendar startDate = Calendar.getInstance();
 			try {
-				startDate.setTime(new SimpleDateFormat("yyyy.MM.dd HH:mm:dd").parse(request.get("date")));
+				startDate.setTime(new SimpleDateFormat("yyyy.MM.dd HH:mm:ss").parse(request.get("date")));
 			} catch(Exception e) {
 				throw new ReactionRuntimeException("The request doesn't contain the start date or it is invalid!");
 			}

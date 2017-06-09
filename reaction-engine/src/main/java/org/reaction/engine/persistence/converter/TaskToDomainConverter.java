@@ -66,7 +66,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 				EmailSendingTask emailSendingTask = EmailSendingTask.builder()
 																	.recipients(recipients)
 																	.subject(t.getMailSubject())
-																	.content(t.getMailSubject()).build();
+																	.content(t.getMailContent()).build();
                 setBasicProperties(emailSendingTask, t, executionFlow);
 				command = (EmailSendingTaskCommand) context.getBean("emailSendingTaskCommand", emailSendingTask);
 				break;

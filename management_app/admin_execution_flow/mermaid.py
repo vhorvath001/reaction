@@ -46,11 +46,12 @@ class FlowNodes:
                     '' if output_pattern is None else html.escape(html.escape(output_pattern)))
 
     @staticmethod
-    def clickandtooltip_sending_mail(id, recipients, subject):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Recipients:</td><td>{}</td></tr> <tr><td>Subject:</td><td>{}</td></tr> </table>"' \
+    def clickandtooltip_sending_mail(id, recipients, subject, content):
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Recipients:</td><td>{}</td></tr> <tr><td>Subject:</td><td>{}</td></tr> <tr><td>Content:</td><td>{}</td></tr> </table>"' \
             .format(id,
                     recipients,
-                    subject)
+                    subject,
+                    content.replace('<','&lt;').replace('>','&gt;'))
 
     @staticmethod
     def wrap(name):
@@ -92,7 +93,7 @@ class FlowBuilder:
                 click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_operation, task_for_one_floor.if_value, task_for_one_floor.ordr)
             elif task_for_one_floor.internal_task == 'EMAIL_SENDING':
                 current_node = FlowNodes.node_sending_email(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_sending_mail(task_for_one_floor.id, task_for_one_floor.mail_recipients, task_for_one_floor.mail_subject)
+                click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_sending_mail(task_for_one_floor.id, task_for_one_floor.mail_recipients, task_for_one_floor.mail_subject, task_for_one_floor.mail_content)
             # adding the prev node + arrow + current node
             if prev_task_type == 'IF_ELSE':
                 # if the previous task an IF-ELSE was then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node

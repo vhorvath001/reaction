@@ -88,7 +88,7 @@
                 } else {
                     $("#sp_date").addClass("hide");
                 }
-                enableButton( 'it does not matter' );
+                enableButton( );
             });
             if ($("#s_when").val() == "LATER") {
                 $("#sp_date").removeClass("hide");
@@ -98,19 +98,20 @@
 
             // ---------------------- handling the keyup event on the Do it! button ----------------------
             $('#b_do_it').keyup(function() {
-                enableButton( $('#b_do_it').val() );
+                enableButton(  );
             });
-            enableButton( $(this).val() );
+            enableButton( );
         });
 
-        function enableButton(value) {
+        function enableButton( ) {
+            var chosenDate = $("#dtp_date").val();
             if ($("#s_execution_flow").val() == "") {
                 $("#b_do_it").attr("disabled","disabled");
             }
             else if ($("#s_when").val() == "NOW") {
                 $("#b_do_it").removeAttr("disabled");
             }
-            else if (value) {
+            else if (chosenDate) {
                 $("#b_do_it").removeAttr("disabled");
             }
             else {
