@@ -156,7 +156,7 @@
                 <td style="width: 145px;">{{ event.end_date|date:'Y-m-d H:i'|default_if_none:"" }}</td>
                 <td>{{ event.identifier }}</td>
                 <td>{{ event.log_level|default_if_none:"" }}</td>
-                <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% elif event.status == 'CANCELLED' %}style="color:brown"{% elif event.status == 'SCHEDULED' %}style="color:blue"{% elif event.status == 'STARTED' %}style="color:gray"{% elif event.status == 'REJECTED' %}style="color:brown"{% endif %}>
+                <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% elif event.status == 'CANCELLED' %}style="color:brown"{% elif event.status == 'STARTED' %}style="color:gray"{% elif event.status == 'REJECTED' %}style="color:brown"{% endif %}>
                     {{ event.status }}
                 </td>
                 <td>{{ event.initiated_by }}</td>

@@ -308,35 +308,35 @@ public class LogAnalyzer {
 //	}
 	
 
-	public static void main(String[] args) {
-
-//		String time = "14:35:59.99";
-//		String timeRegex = "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?:\\.([0-9]{1,3}))?";
-//		Pattern pattern = Pattern.compile(timeRegex);
-//		Matcher matcher = pattern.matcher(time);
-//		if (matcher.matches()) {
-//		    String hours = matcher.group(1);
-//		    String minutes = matcher.group(2);
-//		    String seconds = matcher.group(3);
-//		    String miliSeconds = matcher.group(4);
-//		    System.out.println(hours + ", " + minutes  + ", " + seconds + ", " + miliSeconds);
+//	public static void main(String[] args) {
+//
+////		String time = "14:35:59.99";
+////		String timeRegex = "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?:\\.([0-9]{1,3}))?";
+////		Pattern pattern = Pattern.compile(timeRegex);
+////		Matcher matcher = pattern.matcher(time);
+////		if (matcher.matches()) {
+////		    String hours = matcher.group(1);
+////		    String minutes = matcher.group(2);
+////		    String seconds = matcher.group(3);
+////		    String miliSeconds = matcher.group(4);
+////		    System.out.println(hours + ", " + minutes  + ", " + seconds + ", " + miliSeconds);
+////		}
+//		
+//		String reg = "([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2},[0-9]{3}) ([A-Za-z]*)  \\[([a-zA-Z ]*)\\] \\(([a-zA-Z\\:\\-0-9 ]*)\\)(.*)";
+//		String line = "2017-03-01 16:01:58,027 INFO  [stdout] (Hibernate Search: collectionsloader-3)         this_.DICT_ENTRY_ID as DICT9_27_0_";
+//		Pattern pattern = Pattern.compile( reg );
+//		Matcher matcher = pattern.matcher(line);
+//		if (matcher.find()) {
+//			System.out.println(matcher.group(1));
+//			System.out.println(matcher.group(2));
+//			System.out.println(matcher.group(3));
+//			System.out.println(matcher.group(4));
+//			System.out.println(matcher.group(5));
+//		} else {
+//			System.out.println("no finding");
 //		}
-		
-		String reg = "([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2},[0-9]{3}) ([A-Za-z]*)  \\[([a-zA-Z ]*)\\] \\(([a-zA-Z\\:\\-0-9 ]*)\\)(.*)";
-		String line = "2017-03-01 16:01:58,027 INFO  [stdout] (Hibernate Search: collectionsloader-3)         this_.DICT_ENTRY_ID as DICT9_27_0_";
-		Pattern pattern = Pattern.compile( reg );
-		Matcher matcher = pattern.matcher(line);
-		if (matcher.find()) {
-			System.out.println(matcher.group(1));
-			System.out.println(matcher.group(2));
-			System.out.println(matcher.group(3));
-			System.out.println(matcher.group(4));
-			System.out.println(matcher.group(5));
-		} else {
-			System.out.println("no finding");
-		}
-		
-		
-		System.out.println(new LogAnalyzer().escapeExternalChars("..* [~DATE:yyyy-MM-dd HH:mm:ss,SSS]. [[~LOGLEVEL]].*[~COMPONENT]:"));
-	}
+//		
+//		
+//		System.out.println(new LogAnalyzer().escapeExternalChars("..* [~DATE:yyyy-MM-dd HH:mm:ss,SSS]. [[~LOGLEVEL]].*[~COMPONENT]:"));
+//	}
 }

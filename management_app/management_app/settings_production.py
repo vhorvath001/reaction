@@ -34,3 +34,7 @@ DATABASES = {
 
 # Endpoint URL of the reaction engine REST
 REACTION_ENGINE_REST_URL = 'http://localhost:8070/reaction-engine-0.1'
+
+
+# set the timezone (e.g. Europe/London)
+TIME_ZONE = 'Europe/Budapest'

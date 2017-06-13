@@ -12,5 +12,7 @@ public interface SystmService {
 	public SystmEntity getSystmEntity(Long systmId);
 	
 	public Systm getSystm(Long systmId);
+
+	public Systm getSystmAndFillProperties(Long systmId);
 	
 }

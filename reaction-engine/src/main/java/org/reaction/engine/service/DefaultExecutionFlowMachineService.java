@@ -18,6 +18,7 @@ import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.SuperCommand;
+import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.auth.AuthQuery;
@@ -25,6 +26,7 @@ import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
+import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.slf4j.Logger;
@@ -50,14 +52,23 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	@Autowired
 	private ExecutionFlowService executionFlowService;
 	@Autowired
+	private SystmService systmService;
+	@Autowired
 	private AuthQuery authQuery;
 	@Autowired
 	private ReactionMailSender mailSender;
 	
 	
 	// Before starting the execution flow the following checks have to be performed:
-	//    1. if confirmation needed then ...
-	//    2. if maintenance window is set and it is outside this window then it has to be scheduled
+	//    if (confirmation is needed AND initiated by LOG) OR                              -> i.e. if start manually a confirmation-needed flow then it doesn't have to be approved but will be started immediately 
+	//       the status is CONFIRMED:                                                      -> i.e. the event has just been confirmed
+	//         if initiated by MANUALLY OR by the SCHEDULER OR 
+	//            it is in the maintenance window:
+	//                  start it
+	//         else:
+	//                  set the SCHEDULED status and schedule it
+	//    else: 
+	//             set the CONFIRMATION_NEEDED status
 	@Override
 	public Event startIt(Event event) throws ReactionExecutionFlowException {
 		Event savedEvent = null;
@@ -68,9 +79,13 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		//     if the event was just confirmed then it must go through
 		if ( (event.getStatus() != null && event.getStatus().equals(EventStatusEnum.CONFIRMED)) ||
 				(!isConfirmationNeeded(event) && !event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) {
-			// checking if it is started manually or by the scheduler or maintenance window is set for the system and if we are in this window
+			// ok, when the worker reports an event then it will send the id of a LOG_FILE and this system (LOG_FILE) has to be used
+			// the event.getErrorDetector().getSystem() can be an APPLICATION => not all the properties of the APPLCATION system can be determined (as there are some that are specified on the deeper level)
+			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
+			LOGGER.trace("system: {}", system);
+			// checking if it is started manually or by the scheduler or maintenance window is set for the system and if we are in this window			
 			if (event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) || 
-					event.getErrorDetector().getSystem().getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
+					system.getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
 				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
 				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
 				if (!executionFlow.getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
@@ -112,7 +127,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			// the executionFlow cannot be started now but schedule it to run in the next maintenance window
 			else {
 				LOGGER.info("The event has to be scheduled as it is not in the maintenance window\n{}.", event);
-				Calendar next = event.getErrorDetector().getSystem().getMaintenanceWindow().nextInMaintenanceWindow();
+				Calendar next = system.getMaintenanceWindow().nextInMaintenanceWindow();
 				// storing the event and eventLife
 				event.setStatus(EventStatusEnum.SCHEDULED);
 				event.setStartDate(next);

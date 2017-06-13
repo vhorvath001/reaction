@@ -84,9 +84,9 @@ public class WorkerController extends ParentController {
 		String message = eventMap.get("message");
 		Long systmId = null;
 		try {
-			systmId = Long.valueOf(eventMap.get("systmId"));
-		} catch(NumberFormatException nfe) {
-			throw new ReactionRuntimeException("The 'systmId' cannot be found in the request!");
+			systmId = Long.valueOf(eventMap.get("systmId").toString());
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The 'systmId' cannot be found in the request!", e);
 		}
 		LogLevelEnum logLevel = LogLevelEnum.convert(eventMap.get("logLevel"));
 		String uuid = eventMap.get("uuid").toString();

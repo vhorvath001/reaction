@@ -144,12 +144,11 @@
         <h2>Monitoring details</h2>
         Please see below the life and the details of the event
 
+        <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary pull-right" style="margin-top:15px">Back</a>
         {% if event.status in 'CONFIRMED, SCHEDULED, WAITING_FOR_OTHERS, STARTED'|slice:',' %}
         <a href="{% url 'monitoring_cancel' pk=event.id %}" onclick="return confirm('Are you sure to stop the flow?')" class="pull-right" title="Cancel the flow! (please be aware the currently running task won't be stopped...)" style="padding: 10px">
             <span class="glyphicon glyphicon-thumbs-down" style="font-size: 40px"/>
         </a>
-        {% else %}
-        <br><br>
         {% endif %}
 
 

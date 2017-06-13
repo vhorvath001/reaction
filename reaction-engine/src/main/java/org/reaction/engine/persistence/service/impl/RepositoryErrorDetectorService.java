@@ -1,6 +1,8 @@
 package org.reaction.engine.persistence.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -9,6 +11,7 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
+import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
@@ -45,6 +48,9 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 		LOGGER.trace("The systmIds after calling the method 'getSystmsFromLowToTop': {}\nThe event is {}", 
 				systmIds.stream().map(id -> id.toString()).collect(Collectors.joining(", ")), event);
 		List<ErrorDetector> errorDetectors = errorDetectorToDomainConverter.convertToList( errorDetectorEntityRepository.findBySystmIds(systmIds) );
+		// first that error detector has to be used that belongs to the deepest system (e.g. there is an APPLICATION and LOG_LEVEL system and 2 error detectors specified for them 
+		//  		-> first check the error detector that belongs to the LOG_LEVEL then...)
+		Collections.sort(errorDetectors, Comparator.comparing(ed -> systmIds.indexOf( ((ErrorDetector)ed).getSystem().getId() )));
 		// finding the errorDetector by regular expression
 		errorDetectors = errorDetectors.stream()
 								   .filter(errorDetector -> Pattern.compile(errorDetector.getMessagePattern()).matcher(event.getMessage()).find() )

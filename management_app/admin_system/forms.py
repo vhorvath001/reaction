@@ -1,6 +1,7 @@
 from django import forms
 import json
 from .models import Systm
+from common.utils import split_and_strip
 
 
 class SystemForm(forms.ModelForm):

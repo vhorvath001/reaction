@@ -67,6 +67,18 @@ public class RepositorySystmService implements SystmService {
 	}
 
 	
+	@Override
+	public Systm getSystmAndFillProperties(Long systmId) {
+		Systm systm = converter.convert(systmEntityRepository.getOne(systmId));
+		if (systm == null) {
+			return null;
+		} else {
+			fillIfNull(systm);
+			return systm;
+		}
+	}
+
+	
 	private List<Systm> dig(List<Systm> notLogFiles) {
 		LOGGER.trace("The method 'dig' is called for the following NOT log file systms: \n{}", notLogFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		List<Systm> children = new ArrayList<>();
@@ -98,26 +110,28 @@ public class RepositorySystmService implements SystmService {
 
 	// the children systems have to inherit properties from their parent (or from the parent of their parent, etc.) if one of their properties is null
 	private void fillIfNull(List<Systm> systms) {
-		systms.stream().forEach( systm -> {
-			if (systm.getHost() == null || systm.getHost().length() == 0) {
-				systm.setHost(getHostFromParentSystm(systm.getParent()));
-			}
-			if (systm.getLogHeaderPattern() == null || systm.getLogHeaderPattern().length() == 0) {
-				systm.setLogHeaderPattern(getLogHeaderPatternFromParentSystm(systm.getParent()));
-			}
-			if (systm.getLogLevel() == null) {
-				systm.setLogLevel(getLogLevelFromParentSystm(systm.getParent()));
-			}
-			if (systm.getLogPath() == null || systm.getLogPath().length() == 0) {
-				systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
-			}
-			if (systm.getMaintenanceWindow().toString() == null) {
-				systm.setMaintenanceWindow(getMaintenanceWindowFromParentSystm(systm.getParent()));
-			}
-		});
+		systms.stream().forEach( systm -> fillIfNull(systm) );
 	}
 
 
+	private void fillIfNull(Systm systm) {
+		if (systm.getHost() == null || systm.getHost().length() == 0) {
+			systm.setHost(getHostFromParentSystm(systm.getParent()));
+		}
+		if (systm.getLogHeaderPattern() == null || systm.getLogHeaderPattern().length() == 0) {
+			systm.setLogHeaderPattern(getLogHeaderPatternFromParentSystm(systm.getParent()));
+		}
+		if (systm.getLogLevel() == null) {
+			systm.setLogLevel(getLogLevelFromParentSystm(systm.getParent()));
+		}
+		if (systm.getLogPath() == null || systm.getLogPath().length() == 0) {
+			systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
+		}
+		if (systm.getMaintenanceWindow().toString() == null) {
+			systm.setMaintenanceWindow(getMaintenanceWindowFromParentSystm(systm.getParent()));
+		}
+	}
+	
 	private String getHostFromParentSystm(Systm parent) {
 		if (parent == null) {
 			throw new ReactionRuntimeException("The host value is not defined!");
@@ -148,7 +162,7 @@ public class RepositorySystmService implements SystmService {
 
 	private MaintenanceWindow getMaintenanceWindowFromParentSystm(Systm parent) {
 		if (parent == null) {
-			throw new ReactionRuntimeException("The MaintenanceWindow value is not defined!");
+			return null;
 		}
 		return parent.getMaintenanceWindow() == null ? getMaintenanceWindowFromParentSystm(parent.getParent()) : parent.getMaintenanceWindow();
 	}

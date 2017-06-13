@@ -42,3 +42,7 @@ ACCESS_GROUPS = [
     'UNIX',
     'Microsoft Technologies',
 ]
+
+
+# set the timezone (e.g. Europe/London)
+TIME_ZONE = 'Europe/Budapest'

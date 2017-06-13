@@ -200,7 +200,7 @@
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{% url 'admin_system_list' %}" class="btn btn-primary">Cancel</a>
+            <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
         </form>
         <!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
 
