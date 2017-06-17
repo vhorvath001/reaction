@@ -38,7 +38,7 @@
 			$.ajax({
 			    type: 'GET',
 				url: url = url.replace('972563956385638462754839', systemId).replace('fjnd84hgghg34hg9384gh344j34sdf34l8bn85cx4h6h', logEntry),
-				timeout: 10000,
+				timeout: 20000,
 				accepts: {
 					text: "application/json"
 				},
@@ -202,8 +202,6 @@
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
         </form>
-        <!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
-
     </div>
 
 

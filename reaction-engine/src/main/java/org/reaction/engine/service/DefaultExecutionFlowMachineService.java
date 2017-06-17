@@ -61,9 +61,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	
 	// Before starting the execution flow the following checks have to be performed:
 	//    if (confirmation is needed AND initiated by LOG) OR                              -> i.e. if start manually a confirmation-needed flow then it doesn't have to be approved but will be started immediately 
-	//       the status is CONFIRMED:                                                      -> i.e. the event has just been confirmed
-	//         if initiated by MANUALLY OR by the SCHEDULER OR 
-	//            it is in the maintenance window:
+	//       the status is CONFIRMED or CONFIRMED_AND_FORCED_START:                        -> i.e. the event has just been confirmed or confirmed and forced start
+	//         if status is CONFIRMED_AND_FORCED_START or initiated by MANUALLY or by the SCHEDULER or it is in the maintenance window:
 	//                  start it
 	//         else:
 	//                  set the SCHEDULED status and schedule it
@@ -76,15 +75,20 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
 		// if confirmation is needed to start the execution flow then it mustn't be started
 		//     ONLY if the initiator is the LOG (scheduled and manual execution will be started immediately even if the confirmation needed flag is true)
-		//     if the event was just confirmed then it must go through
-		if ( (event.getStatus() != null && event.getStatus().equals(EventStatusEnum.CONFIRMED)) ||
-				(!isConfirmationNeeded(event) && !event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) {
+		//          or if the event was just confirmed then it must go through
+		//          or if the status is SCHEDULED (not occurring the following: CONFIRMATION_NEEDED -> SCHEDULED -> CONFIRMATION_NEEDED -> ...)
+		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) || event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) || 
+				event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
+				(!isConfirmationNeeded(event) && 
+				 !event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) {
 			// ok, when the worker reports an event then it will send the id of a LOG_FILE and this system (LOG_FILE) has to be used
 			// the event.getErrorDetector().getSystem() can be an APPLICATION => not all the properties of the APPLCATION system can be determined (as there are some that are specified on the deeper level)
 			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
 			LOGGER.trace("system: {}", system);
-			// checking if it is started manually or by the scheduler or maintenance window is set for the system and if we are in this window			
-			if (event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) || 
+			// if status is CONFIRMED_AND_FORCED_START then start it
+			// if it is started manually or by the scheduler or maintenance window is set for the system and we are in this window then start it			
+			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || 
+					event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) || 
 					system.getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
 				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
 				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
@@ -156,6 +160,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 										   .event(savedEvent)
 										   .eventStatus(EventStatusEnum.CONFIRMATION_NEEDED)
 										   .order(-2).build();
+			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
 			// send mail to the users who can approve or reject
 			sendMailAboutConfirmation(executionFlow, eventLife);

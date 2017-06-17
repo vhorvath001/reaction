@@ -92,7 +92,11 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     def get_context_data(self, **kwargs):
         # setting the parent combo box
         context = super(SystemUpdateCreateView, self).get_context_data(**kwargs)
-        context['form'].fields['parent'].queryset = Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP'))
+        # setting the system id and name to the dropdown
+        choices = []
+        for ef in Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'):
+            choices.append((ef.id, ef.name))
+            context['form'].fields['parent'].choices = choices
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SystemUpdate' else 'create'
         if self.object is not None:
             self.set_maintenance_window_params(context, self.object.maintenance_window)

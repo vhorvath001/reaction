@@ -51,14 +51,13 @@ class Task(ParentModel):
 	class Meta:
 		db_table = 'TASK'
 		default_permissions = ()
-		unique_together = ('name', 'execution_flow')
-		unique_together = ('name', 'primary_task')
-		unique_together = ('name', 'secondary_task')
+		unique_together = (('name', 'execution_flow'),
+		                   ('name', 'primary_task'),
+		                   ('name', 'secondary_task'))
 
 	def __str__(self):
-		return "Name: {}\nOrder: {}\nType: {}\nCommand: {}\nHost: {}\nOS user: {}\nIf condition: {}\nMail recipients: {}\nMail subject {}\nMail content: {}"\
+		return "Name: {}\nType: {}\nCommand: {}\nHost: {}\nOS user: {}\nIf condition: {}\nMail recipients: {}\nMail subject {}\nMail content: {}"\
 			.format(self.name,
-		            self.ordr,
 		            self.internal_task,
 		            ("" if self.command is None else self.command),
 		            ("" if self.host is None else self.host),

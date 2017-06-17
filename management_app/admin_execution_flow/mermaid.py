@@ -29,17 +29,15 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_if_else(id, operation, value, order):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'\
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'\
             .format(id,
-                    order,
                     operation,
                     html.escape(html.escape(value)))
 
     @staticmethod
     def clickandtooltip_external(id, command, host, order, os_user, output_pattern):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Order:</td><td>{}</td></tr> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
             .format(id,
-                    order,
                     html.escape(html.escape(host)),
                     html.escape(html.escape(command)),
                     '' if os_user is None else os_user,

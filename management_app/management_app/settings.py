@@ -111,11 +111,7 @@ STATIC_URL = '/static/'
 
 # for REST framework
 REST_FRAMEWORK = {
-    # Use Django's standard `django.contrib.auth` permissions,
-    # or allow read-only access for unauthenticated users.
-    'DEFAULT_PERMISSION_CLASSES': [
-        #'rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly'
-    ]
+    'EXCEPTION_HANDLER' : 'common.rest_utils.custom_exception_handler'
 }
 
 

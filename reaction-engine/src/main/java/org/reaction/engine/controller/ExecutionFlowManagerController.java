@@ -192,6 +192,19 @@ public class ExecutionFlowManagerController extends ParentController {
 	@Transactional
 	public void approve(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
 		LOGGER.info("The following event is approved: {}", request);
+		_approve(request, EventStatusEnum.CONFIRMED);
+	}
+
+
+	@RequestMapping(value = "/approve_and_forced_start", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
+	@Transactional
+	public void approveAndForcedStart(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
+		LOGGER.info("The following event is approved and forced start: {}", request);
+		_approve(request, EventStatusEnum.CONFIRMED_AND_FORCED_START);
+	}
+
+	
+	private void _approve(Map<String, String> request, EventStatusEnum status) throws ReactionExecutionFlowException {
 		// getting the event 
 		Long eventId = null;
 		try {
@@ -207,15 +220,16 @@ public class ExecutionFlowManagerController extends ParentController {
 		}
 		Event event = eventService.getEvent(eventId);
 		// set to CONFIRMED
-		event.setStatus(EventStatusEnum.CONFIRMED);
+		event.setStatus(status);
 		eventService.save(event);
 		// save an event life record with CONFIRMED
 		EventLife eventLife = EventLife.builder()
 				   .date(Calendar.getInstance())
 				   .event(event)
-				   .eventStatus(EventStatusEnum.CONFIRMED)
+				   .eventStatus(status)
 				   .byWhom(user)
 				   .order(-2).build();
+		eventLife.addToHistory();
 		eventLifeService.save(eventLife);
 		// call the exec flow machine
 		executionFlowMachineService.startIt(event);

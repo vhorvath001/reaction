@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,6 +23,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class MaintenanceWindow {
 
+	
+	private static final Logger LOGGER = LoggerFactory.getLogger(MaintenanceWindow.class);
 	
 	private Map<String,List<String>> maintenanceWindow = null;
 	private String maintenanceWindowText = null;
@@ -36,6 +40,7 @@ public class MaintenanceWindow {
 			ObjectMapper mapper = new ObjectMapper();
 			try {
 				maintenanceWindow = mapper.readValue(maintenanceWindowJson, new TypeReference<Map<String,List<String>>>(){});
+				maintenanceWindow = maintenanceWindow.isEmpty() ? null : maintenanceWindow;
 			} catch (IOException e) {
 				throw new ReactionRuntimeException("The value in the maintenanceWindow column is not a valid JSON!", e);
 			}
@@ -78,8 +83,9 @@ public class MaintenanceWindow {
 		  "Sat": ["01:00-04:00", "20:00-04:00"] }
 	 */
 	public boolean isInMaintenanceWindow(Integer _executionTime) {
+		LOGGER.trace("maintenanceWindow: {}", maintenanceWindow);
 		int executionTime = _executionTime == null ? 0 : _executionTime;
-		if (maintenanceWindow == null || maintenanceWindow.isEmpty()) {
+		if (maintenanceWindow == null) {
 			return true;
 		}
 		LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), clock.getZone());
@@ -99,11 +105,13 @@ public class MaintenanceWindow {
 		else if (periods.contains("00:00-24:00")) {
 			return true;
 		}
+		LOGGER.trace("periods: {}", periods);
 		
 		// if now is Tuesday 01:00 and there maintenance window is 'Tuesday:19:00-23:00' and 'Monday:22:00-03:00'
 		//   then first will get the 'Tuesday:19:00-23:00' but it will retrieve false which is wrong => the previous day has to be checked too
 		//   (and at this sample it will be true)
 		boolean b = checkPeriods(now, periods, checkOverflow, executionTime);
+		LOGGER.trace("checkPeriods: {}", b);
 		if (periods == null) {
 			return false;
 		} else if (!checkOverflow && !b) {
@@ -111,7 +119,10 @@ public class MaintenanceWindow {
 			checkOverflow = true;
 			LocalDateTime yesterday = now.minusDays(1);
 			periods = maintenanceWindow.get(yesterday.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US));
-			return periods == null ? false : checkPeriods(now, periods, checkOverflow, executionTime);
+			LOGGER.trace("periods: {}", periods);
+			b = checkPeriods(now, periods, checkOverflow, executionTime);
+			LOGGER.trace("checkPeriods: {}", b);
+			return periods == null ? false : b;
 		} else {
 			return b;
 		}
@@ -223,6 +234,10 @@ public class MaintenanceWindow {
 	@Override
 	public String toString() {
 		return maintenanceWindow == null ? null : maintenanceWindow.toString();
+	}
+	
+	public boolean isEmpty() {
+		return maintenanceWindow == null;
 	}
 
 	public String getMaintenanceWindowText() {

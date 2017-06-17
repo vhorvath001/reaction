@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.Systm;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.log.LogAnalyzer;
 import org.reaction.engine.persistence.service.SystmService;
 import org.slf4j.Logger;
@@ -71,5 +72,21 @@ public class EverythingElseController {
 		}
 		LOGGER.debug("The result is {}", result);
 		return result;
+	}
+	
+	
+	@RequestMapping(value = "/maintenancewindow/next", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody String getNextInMaintenaceWindow(@RequestBody Map<String,String> request) {
+		LOGGER.info("A request arrived to get the next date in maintenance window. request={}", request);
+		Long systmId = null;
+		try {
+			systmId = Long.valueOf(request.get("systmId").toString());
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The 'systmId' cannot be found in the request!", e);
+		}
+		Systm system = systmService.getSystm(systmId);
+		String next = Constants.getDateFormat().format(system.getMaintenanceWindow().nextInMaintenanceWindow().getTime());
+		LOGGER.debug("The result is {}", next);
+		return next;
 	}
 }

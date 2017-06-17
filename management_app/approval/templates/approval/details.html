@@ -30,6 +30,11 @@
         <a onclick="openOperationDialog('Reject')" class="pull-right" title="Reject it." style="padding: 10px">
             <span class="glyphicon glyphicon-remove" style="font-size: 40px"/>
         </a>
+        {% if event.systm and not event.systm.is_maintenance_window_empty %}
+        <a onclick="openOperationDialog('Approve and force to start')" class="pull-right" title="Approve and force start it!&#10;Warning the flow will be started immediately regardless of the maintenance window! (i.e. if the current time is 10AM and the maintenance window is 20:00-23:30 then the flow will be executed now)&#10;This option appears only in that case if a system assigned to the event and it has maintenance window to be set! (or its parent has i.e. it will appear in that case too if the event's system doesn't have maintenance window but one of its parent has)" style="padding: 10px; color:red;">
+            <span class="glyphicon glyphicon-ok-sign" style="font-size: 40px"/>
+        </a>
+        {% endif %}
         <a onclick="openOperationDialog('Approve')" class="pull-right" title="Approve it!" style="padding: 10px">
             <span class="glyphicon glyphicon-ok" style="font-size: 40px"/>
         </a>
@@ -99,6 +104,12 @@
                     {{ event.systm.name|default_if_none:"" }}
                 </td>
             </tr>
+            <tr>
+                <td title="{{event.error_detector|default_if_none:''}}" colspan="6">
+                    <label>If the event has to be scheduled (due to its maintenance window) then it will be started on:</label>
+                    {{ next_in_maintenance_window|default_if_none:"" }}
+                </td>
+            </tr>
         </table>
 
         <b>The tasks of the flow that will be executed after the confirmation</b>
@@ -147,8 +158,8 @@
             .parent()
             .find('.ui-dialog-buttonset')
             .prepend('<a href="{% url 'approval_reject' pk=event.id reason='43659387ghfu478gj438hf874hf64j3498r' %}" onclick="replaceUrl()" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_reject">Reject</a>')
+            .prepend('<a href="{% url 'approval_approve_and_forced_start' pk=event.id %}" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_approve_and_forced_start">Approve and force to start</a>')
             .prepend('<a href="{% url 'approval_approve' pk=event.id %}" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_approve">Approve</a>');
-
         });
 
 
@@ -159,14 +170,22 @@
             $( "#operation_dialog" ).removeClass("hide");
             // hide the reason DIV at rejection
             $("#d_reason").show();
-            if (operation == 'Approve') {
+            if (operation == 'Approve and force to start') {
+                $("#d_reason").hide();
+                $("#operation_dialog").dialog("option", "height", 200);
+                $("#b_reject").hide();
+                $("#b_approve").hide();
+                $("#b_approve_and_forced_start").show();
+            } else if (operation == 'Approve') {
                 $("#d_reason").hide();
                 $("#operation_dialog").dialog("option", "height", 200);
                 $("#b_reject").hide();
                 $("#b_approve").show();
+                $("#b_approve_and_forced_start").hide();
             } else {
                 $("#b_reject").show();
                 $("#b_approve").hide();
+                $("#b_approve_and_forced_start").hide();
             }
             $("#l_replace_it").text(operation.toLowerCase());
         }
@@ -192,7 +211,5 @@
             <input type="text" id="i_reason" class="form-control" style="width: 100%"></textfield>
         </div>
     </div>
-
-<!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
 
 {% endblock %}

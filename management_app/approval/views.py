@@ -13,7 +13,8 @@ from django.db import transaction
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from common.utils import *
-
+import json
+import sys
 
 logger = logging.getLogger('root')
 
@@ -137,6 +138,15 @@ def details(request, pk):
     # adding the event details
     event = Event.objects.get(pk=pk)
     context = {'event': event}
+    # getting the date when the event will be executed if there is maintenance window on the system
+    system = get_maintenance_window_recursive(event.systm)
+    if system:
+        try :
+            next = call_get_next_in_maintenance_window(system)
+            context['next_in_maintenance_window'] = next
+        except Exception as e:
+            err = sys.exc_info()[0]
+            context['next_in_maintenance_window'] = 'The reaction engine cannot be called! ' + str(e)
     # building the text for mermaid flow
     execution_flow_id = event.error_detector.execution_flow.id if event.error_detector is not None else event.execution_flow.id
     mermaid_flow = FlowBuilder.build(execution_flow_id)
@@ -144,14 +154,29 @@ def details(request, pk):
     return render(request, 'approval/details.html', context)
 
 
+def get_maintenance_window_recursive(s):
+    if s:
+        return s if json.loads(s.maintenance_window) else get_maintenance_window_recursive(s.parent)
+    else:
+        return None
+
+
 @login_required
 @permission_required('auth.can_use_approval')
 def approve(request, pk):
     logger.debug('Approve the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
-    call_approve_event(pk, request.user.username)
+    call_approve(pk, request.user.username)
     return HttpResponseRedirect(reverse_lazy('approval_list'))
 
+
+@login_required
+@permission_required('auth.can_use_approval')
+def approve_and_forced_start(request, pk):
+    logger.debug('Approve and force start the event id={},{}'.format(pk,request))
+    # call the REST to start the execution flow
+    call_approve_and_forced_start(pk, request.user.username)
+    return HttpResponseRedirect(reverse_lazy('approval_list'))
 
 @login_required
 @permission_required('auth.can_use_approval')

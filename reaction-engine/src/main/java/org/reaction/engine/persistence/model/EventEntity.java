@@ -88,6 +88,8 @@ public class EventEntity {
 	@JoinColumn(name = "ERROR_DETECTOR_ID")
 	private ErrorDetectorEntity errorDetectorEntity;
 
+	// when an event is reported (in WorkerController) then the systmId of the Event domain is filled (not the Systm DO for performance reason) -> when saving the event
+	//     the converter will fill the SystmEntity
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "SYSTM_ID")
 	private SystmEntity systmEntity;

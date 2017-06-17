@@ -127,7 +127,7 @@ public class RepositorySystmService implements SystmService {
 		if (systm.getLogPath() == null || systm.getLogPath().length() == 0) {
 			systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
 		}
-		if (systm.getMaintenanceWindow().toString() == null) {
+		if (systm.getMaintenanceWindow().isEmpty()) {
 			systm.setMaintenanceWindow(getMaintenanceWindowFromParentSystm(systm.getParent()));
 		}
 	}
@@ -164,7 +164,7 @@ public class RepositorySystmService implements SystmService {
 		if (parent == null) {
 			return null;
 		}
-		return parent.getMaintenanceWindow() == null ? getMaintenanceWindowFromParentSystm(parent.getParent()) : parent.getMaintenanceWindow();
+		return parent.getMaintenanceWindow().isEmpty() ? getMaintenanceWindowFromParentSystm(parent.getParent()) : parent.getMaintenanceWindow();
 	}
 
 }

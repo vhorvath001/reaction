@@ -63,10 +63,10 @@
         {% for errorDetector in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td title="{{errorDetector.name}}">{{ errorDetector.name|truncatechars:100 }}</td>
-                <td title="{{errorDetector.message_pattern}}">{{ errorDetector.message_pattern|truncatechars:45 }}</td>
-                <td>{{ errorDetector.activated }}</td>
-                <td title="{{errorDetector.execution_flow}}">{{ errorDetector.execution_flow.name|truncatechars:45 }}</td>
-                <td title="{{errorDetector.systm}}">{{ errorDetector.systm.name|truncatechars:45 }}</td>
+                <td title="{{errorDetector.message_pattern}}">{{ errorDetector.message_pattern|truncatechars:90 }}</td>
+                <td {% if errorDetector.activated %}style="color:green"{% else %}style="color:red"{% endif %}>{{ errorDetector.activated }}</td>
+                <td title="{{errorDetector.execution_flow}}">{{ errorDetector.execution_flow.name|truncatechars:55 }}</td>
+                <td title="{{errorDetector.systm}}">{{ errorDetector.systm.name|truncatechars:55 }}</td>
                 <td><a href="{% url 'admin_errordetector_update' pk=errorDetector.id %}">Edit</a></td>
                 <td><a href="{% url 'admin_errordetector_delete' pk=errorDetector.id %}" onclick="return confirm('Are you sure to delete the error detector?')">Delete</a> </td>
             </tr>

@@ -9,11 +9,11 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
-	<link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
+    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
     <link rel="stylesheet" href="{% static 'select2/select2.min.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
-	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+    <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
     <script src="{% static 'select2/select2.full.min.js' %}"></script>
 
     <!-- only for hidden the div of the dialog -->
@@ -41,11 +41,12 @@
         }
     </style>
 
-	<script>
-	    var task;
-	    var isHoverActive = true;
+    <script>
+        var task;
+        var tasks;
+        var isHoverActive = true;
 
-		// ---------------------- mermaid initialization ----------------------
+        // ---------------------- mermaid initialization ----------------------
         var config = {
             startOnLoad: true,
             flowchart: {
@@ -56,12 +57,13 @@
 
 
         $(document).ready(function () {
-			mermaid.initialize(config);
-			mermaid.init();
+            mermaid.initialize(config);
+            mermaid.init();
 
             // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
-			$("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+            $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
 
+            // building the tooltip for the command
             $(function() {
                 $( '#icon_question_command' ).tooltip({
                     content: $('#t_command').html(),
@@ -80,7 +82,7 @@
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
-                height: 520,
+                height: 570,
                 width: 1020,
                 modal: true,
                 buttons: {
@@ -171,7 +173,30 @@
             $('#id_error_mail_sending_active').on('change', function() {
                 disable_error_mail_sending($(this));
             });
-		});
+            
+            // ---------------------- handling the change event on the 's_insert_new_task_type' dropdown ----------------------
+            $("#s_insert_new_task_type").change(function() {
+                if ($(this).val() == "IF_ELSE") {
+                    $("#s_insert_if_else_type").removeClass("hide");
+                } else {
+                    $("#s_insert_if_else_type").addClass("hide");
+                }
+            });            
+
+            // ---------------------- handling the change event on the 's_move_where' dropdown ----------------------
+            $("#s_move_where").change(function() {
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                $("#s_move_after_task").empty();
+                $("#s_move_after_task").append(options);
+            });
+
+            // ---------------------- handling the change event on the 's_insert_where' dropdown ----------------------
+            $("#s_insert_where").change(function() {
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                $("#s_insert_after_task").empty();
+                $("#s_insert_after_task").append(options);
+            });
+        });
 
         function disable_error_mail_sending(obj) {
             if (obj.is(':checked')) {
@@ -189,15 +214,15 @@
         function open_details_dialog(taskId) {
             // displaying the loading DIV
             $("#loadingDiv").show();
-			// calling the REST service to fill the textfields for the task
-			var url = '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}';
-			$.ajax({
-			    type: 'GET',
-				url: url = url.replace('972563956385638462754839', taskId),
-				timeout: 10000,
-				accepts: {
-					text: "application/json"
-				},
+            // calling the REST service to fill the textfields for the task
+            var url = '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}';
+            $.ajax({
+                type: 'GET',
+                url: url = url.replace('972563956385638462754839', taskId),
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
                 success: function (_task, text) {
                     task = _task;
                     // hiding the loading DIV
@@ -207,6 +232,13 @@
                     $( "#execution_flow_task_details_dialog" ).removeClass("hide");
                     // based on the task type the info of the other task type has to be hidden and fill the textboxes
                     $("#i_name").val(task.name);
+                    if (task.internal_task == 'EMAIL_SENDING') {
+                        $("#l_internal_task").html("Sending an email");
+                    } else if (task.internal_task == 'EXTERNAL') {
+                        $("#l_internal_task").html("Executing an external command");
+                    } else {
+                        $("#l_internal_task").html("Evaluating an IF-ELSE condition");
+                    }
                     // hiding / showing the necessary fields
                     $("#tr_command").toggle(task.internal_task == "EXTERNAL");
                     $("#tr_os_user").toggle(task.internal_task == "EXTERNAL");
@@ -238,18 +270,19 @@
                     $.ajax({
                         type: 'GET',
                         url: url = url.replace('972563956385638462754838', execution_flowId),
-                        timeout: 10000,
+                        timeout: 20000,
                         accepts: {
                             text: "application/json"
                         },
                         success: function (_tasks, text) {
-                            var options = '<option value="START_'+execution_flowId+'">Start [START]</option>';
-                            $.each(_tasks, function(nr, _task) {
-                                options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
-                            });
+                            //var options = '<option value="START_'+execution_flowId+'">Start [START]</option>';
+                            //$.each(_tasks, function(nr, _task) {
+                            //    options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
+                            //});
+                            tasks = _tasks;
+                            var options = buildTaskDropDown(execution_flowId, true);
                             $("#s_move_after_task").empty();
                             $("#s_move_after_task").append(options);
-                            $('#s_move_after_task option:first').attr('selected','selected');
                             $("#s_insert_after_task").empty();
                             $("#s_insert_after_task").append(options);
                         },
@@ -261,7 +294,22 @@
                 error: function (request, status, error) {
                     handleError(request, status, error);
                 }
-			});
+            });
+        }
+
+        function buildTaskDropDown(execution_flowId, all) {
+            if (all) {
+                var options = '<option value="START_'+execution_flowId+'">Start [START]</option>';
+            }
+            //$.each(tasks, function(nr, _task) {
+            var arrayLength = tasks.length;
+            for (var i = 0; i < arrayLength; i++) {
+                var _task = tasks[i];
+                if (all || _task.internal_task == 'IF_ELSE') {
+                    options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+ _task.internal_task+']' + '</option>';
+                }
+            }
+            return options;
         }
 
         function getExecutionFlowId() {
@@ -373,14 +421,14 @@
             $("#loadingDiv").show();
             // calling the REST service
             $.ajax({
-			    type: operation,
-				url: reverseUrl.replace('972563956385638462754839', task.id),
-				data: JSON.stringify(data),
-				timeout: 10000,
-				contentType: "application/json; charset=utf-8",
-				accepts: {
-					text: "application/json"
-				},
+                type: operation,
+                url: reverseUrl.replace('972563956385638462754839', task.id),
+                data: JSON.stringify(data),
+                timeout: 20000,
+                contentType: "application/json; charset=utf-8",
+                accepts: {
+                    text: "application/json"
+                },
                 success: function (_task, text) {
                     // closing the details dialog
                     $("#execution_flow_task_details_dialog").dialog("close");
@@ -403,13 +451,17 @@
             var errorText = error;
             if (request.readyState == 0) {
                 error = error.concat('\nNetwork error occured!');
-            } else if (request.status >= 400 && request.status < 500) {
-                error = error.concat('\n' + request.responseText);
+            } else if (request.status >= 400) {
+                var errorMessage = request.responseText;
+                try {
+                    errorMessage = JSON.parse(request.responseText).errorMessage;
+                } catch(e) { }
+                error = error.concat('\nError message: ' + errorMessage);
             }
             alert("Warning! " + error);
         }
 
-	</script>
+    </script>
 
     <div class="container">
         <h2>{% if form_operation == "update" %}Edit an existing execution_flow{% else %}Create a new execution_flow{% endif %}</h2>
@@ -417,7 +469,7 @@
         <form method="post">
             {% csrf_token %}
             {{ form.errors }}
-			{{ form.non_field_errors }}
+            {{ form.non_field_errors }}
 
             <div class="form-group">
                 {% if object.status != 'FROZEN' %}
@@ -537,7 +589,6 @@
                         </ul>
                     </div>
                 {% endif %}
-<!--<pre> {% filter force_escape %} {% debug %} {% endfilter %} </pre>-->
             {% endif %}
         {% endif %}
     </div>
@@ -555,6 +606,12 @@
     <!-------------------------------------------- the div element for displaying the details dialog of execution_flow task -------------------------------------------->
     <div id="execution_flow_task_details_dialog" title="ExecutionFlow task details" class="hide">
         <div class="form-horizontal">
+            <div class="form-group">
+                <label class="control-label col-md-2">Task type:</label>
+                <div class="col-md-10">
+                    <spam id="l_internal_task" class="col-md-10" style="padding-top: 7px; text-align: left;"/>
+                </div>
+            </div>
             <div class="form-group" id="tr_name">
                 <label class="control-label col-md-2">Name:<span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-10">
@@ -623,7 +680,7 @@
             <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
                 <span class="glyphicon glyphicon-remove-sign" style="padding-right: 10px;"></span>
                 <label>Delete the current task:&nbsp;</label> <label class="del_ifelse_warning hide">Warning! All the child elements will be removed!</label>
-                <input id="b_delete" type="button" value="Do it!" onclick="deleteTask();" class="btn btn-primary" />
+                <input id="b_delete" type="button" value="Delete" onclick="deleteTask();" class="btn btn-primary pull-right" />
             </div>
             <div>
                 <hr class="tight-hr">
@@ -638,7 +695,7 @@
                     </select> the following task
                     <select id="s_move_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;
-                <input id="b_move" type="button" value="Do it!" onclick="moveTask();" class="btn btn-primary" />
+                <input id="b_move" type="button" value="Move " onclick="moveTask();" class="btn btn-primary pull-right" />
             </div>
             <div>
                 <hr class="tight-hr">
@@ -663,7 +720,7 @@
                     </select> the following task
                     <select id="s_insert_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;
-                <input id="b_insert" type="button" value="Do it!" onclick="insertTask();" class="btn btn-primary" style="display:inline;"/> <br>
+                <input id="b_insert" type="button" value="Insert" onclick="insertTask();" class="btn btn-primary pull-right" style="display:inline;"/> <br>
             </div>
 
         </div>
