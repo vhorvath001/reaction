@@ -19,9 +19,9 @@ DATABASES = {
     'default': {
         'NAME': 'reactionstore',
         'ENGINE': 'django.db.backends.mysql',
-        'USER': 'reaction',
-        'PASSWORD': 'reaction',
-        'HOST': 'localhost',
+        'USER': 'root',
+        'PASSWORD': 'root',
+        'HOST': '127.0.0.1',
         'PORT': '3306',
         'OPTIONS': {
             'autocommit': False,

@@ -89,7 +89,7 @@ public class RetryRestClient extends RestClient {
 	//         - too old : [date in the entry] - [current date] > [validInterval of reader or executor]
 	//     the entry won't be put to the queue if it hits the capacity (see in addToQueue)
 	//     at network error the thread will wait (-> sleeping)
-	// 2. if the thread runs already then this method won!t do anything as all has to be done is to put the entry to the queue
+	// 2. if the thread runs already then this method won't do anything as all it has to be done is to put the entry to the queue
 	private void sendIt(Consumer<Map<String, Object>> sender, int sleeping, int validInterval) {
 		if (isLoopWorking) {
 			return;
@@ -136,8 +136,6 @@ public class RetryRestClient extends RestClient {
 			LOGGER.warn("The following record is not added to the queue (ie. it won't be sent) as it hits the limit ({}) of the queue!\n\t{}", queueCapacity, rec);
 			return false;
 		}
-			
 	}
 	
-
 }

@@ -17,9 +17,9 @@ public class ThreadPoolScheduler extends SuperScheduler {
 	
 	public void schedule(Event event) {
 		LOGGER.info("The following event will be scheduled: {}", event);
-		ScheduledRunnable task = getTask();
-		task.setEvent(event);
-		task.setDate(Calendar.getInstance().getTime());
-		threadPoolTaskScheduler.schedule(task, event.getStartDate().getTime());
+		ScheduledRunnable scheduledRunnable = getTask();
+		scheduledRunnable.setEvent(event);
+		scheduledRunnable.setDate(Calendar.getInstance().getTime());
+		threadPoolTaskScheduler.schedule(scheduledRunnable, event.getStartDate().getTime());
     }
 }

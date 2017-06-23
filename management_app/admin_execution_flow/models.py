@@ -31,7 +31,7 @@ class ExecutionFlow(ParentModel):
 
 # ################################## Task ##################################
 class Task(ParentModel):
-	name = models.CharField(max_length=100)
+	name = models.CharField(max_length=200)
 	ordr = models.IntegerField(default=1)
 	command = models.CharField(max_length=400, blank = True, null = True)
 	os_user = models.CharField(max_length=200, blank=True, null=True)

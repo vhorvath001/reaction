@@ -9,6 +9,7 @@
 	<bean id="executor" class="org.reaction.worker.ExecutorWorker" scope="prototype">
 		<property name="osCommandExecutor" ref="mockedOSCommanExecutor"/>
 		<property name="restClient" ref="mockedRestClient"/>
+		<property name="retryRestClient" ref="mockedRetryRestClient"/>
 	</bean>
 
     <bean id="mockedOSCommanExecutor" class="org.mockito.Mockito" factory-method="mock">
@@ -17,6 +18,10 @@
 
     <bean id="mockedRestClient" class="org.mockito.Mockito" factory-method="mock">
         <constructor-arg value="org.reaction.worker.call.RestClient"/>
+    </bean>
+    
+    <bean id="mockedRetryRestClient" class="org.mockito.Mockito" factory-method="mock">
+        <constructor-arg value="org.reaction.worker.call.RetryRestClient"/>
     </bean>
 
 	

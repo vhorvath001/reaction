@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %} {% if form_operation == "update" %}Edit an existing execution_flow{% else %}Create a new execution_flow{% endif %} {% endblock %}
+{% block title %} {% if form_operation == "update" %}Edit an existing execution flow{% else %}Create a new execution flow{% endif %} {% endblock %}
 
 {% block content %}
 
@@ -464,7 +464,7 @@
     </script>
 
     <div class="container">
-        <h2>{% if form_operation == "update" %}Edit an existing execution_flow{% else %}Create a new execution_flow{% endif %}</h2>
+        <h2>{% if form_operation == "update" %}Edit an existing execution flow{% else %}Create a new execution flow{% endif %}</h2>
 
         <form method="post">
             {% csrf_token %}
@@ -534,6 +534,7 @@
                 {% endif %}
                 {{ form.confirmation_needed.errors }}
             </div>
+            <br>
             <div class="row">
                 <div class="col-md-2">
                     <div class="form-group">
@@ -597,7 +598,7 @@
             {% if form_operation == 'update' %}
                 {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
             {% else %}
-                <b>The execution_flow can be built only in that case if the execution_flow is created already! Please save it first and edit it.</b>
+                <b>The execution flow can be started to build only if it is saved already! Please save it first and come back to edit it.</b>
             {% endif %}
         </div>
     </div>

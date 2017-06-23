@@ -34,6 +34,9 @@ public class ExecutorWorkerTest {
 	private OSCommanExecutor mockedOSCommanExecutor;
 	
 	@Autowired
+	@Qualifier("mockedRetryRestClient")
+	private RestClient mockedRetryRestClient;
+	@Autowired
 	@Qualifier("mockedRestClient")
 	private RestClient mockedRestClient;
 
@@ -76,9 +79,9 @@ public class ExecutorWorkerTest {
 		
 		// checking & verifying
 		Mockito.verify(mockedRestClient, Mockito.times(1)).getCommands();
-		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult(eventLifeId, successful, output, extractedValue);
+		Mockito.verify(mockedRetryRestClient, Mockito.times(1)).sendResult(eventLifeId, successful, output, extractedValue);
 		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute(commandText, osUser, outputPattern);
-		Mockito.verifyNoMoreInteractions(mockedOSCommanExecutor, mockedRestClient);
+		Mockito.verifyNoMoreInteractions(mockedOSCommanExecutor, mockedRetryRestClient);
 	}
 	
 
@@ -115,13 +118,15 @@ public class ExecutorWorkerTest {
 		
 		// checking & verifying
 		Mockito.verify(mockedRestClient, Mockito.times(1)).getCommands();
-		Mockito.verify(mockedRestClient, Mockito.times(1)).sendResult(eventLifeId, successful, exceptionText, null);
+		Mockito.verify(mockedRetryRestClient, Mockito.times(1)).sendResult(eventLifeId, successful, exceptionText, null);
 		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute(commandText, osUser, outputPattern);
-		Mockito.verifyNoMoreInteractions(mockedOSCommanExecutor, mockedRestClient);
+		Mockito.verifyNoMoreInteractions(mockedOSCommanExecutor, mockedRetryRestClient);
 	}
+	
 	
 	@After
 	public void clearMocks() {
+		Mockito.reset(mockedRetryRestClient);
 		Mockito.reset(mockedRestClient);
 		Mockito.reset(mockedOSCommanExecutor);
 	}

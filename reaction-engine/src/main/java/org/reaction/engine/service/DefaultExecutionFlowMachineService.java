@@ -77,18 +77,15 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		//     ONLY if the initiator is the LOG (scheduled and manual execution will be started immediately even if the confirmation needed flag is true)
 		//          or if the event was just confirmed then it must go through
 		//          or if the status is SCHEDULED (not occurring the following: CONFIRMATION_NEEDED -> SCHEDULED -> CONFIRMATION_NEEDED -> ...)
-		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) || event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) || 
-				event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
-				(!isConfirmationNeeded(event) && 
-				 !event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) {
+		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) || event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) || event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
+				(!isConfirmationNeeded(event) && !event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) {
 			// ok, when the worker reports an event then it will send the id of a LOG_FILE and this system (LOG_FILE) has to be used
 			// the event.getErrorDetector().getSystem() can be an APPLICATION => not all the properties of the APPLCATION system can be determined (as there are some that are specified on the deeper level)
 			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
 			LOGGER.trace("system: {}", system);
 			// if status is CONFIRMED_AND_FORCED_START then start it
 			// if it is started manually or by the scheduler or maintenance window is set for the system and we are in this window then start it			
-			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || 
-					event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) || 
+			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) ||
 					system.getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
 				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
 				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it

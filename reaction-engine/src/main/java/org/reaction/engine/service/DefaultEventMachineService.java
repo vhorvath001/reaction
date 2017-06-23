@@ -2,6 +2,7 @@ package org.reaction.engine.service;
 
 import java.util.Calendar;
 
+import javax.persistence.LockModeType;
 import javax.transaction.Transactional;
 
 import org.reaction.common.contants.Constants;
@@ -14,6 +15,7 @@ import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Service;
 
 
@@ -57,6 +59,7 @@ public class DefaultEventMachineService implements EventMachineService {
 		
 		try {
 			// get the latest finished event and latest event
+			// TODO SELECT ... FOR UPDATE when I check if the same flow is already running -> I put the @Lock(LockModeType.PESSIMISTIC_WRITE) annotation but check what SELECT really runs
 			Event latestStartedEvent = eventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 			LOGGER.trace("latestStartedEvent = {}", latestStartedEvent);
 			Event latestWaitingEvent = eventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
@@ -100,7 +103,7 @@ public class DefaultEventMachineService implements EventMachineService {
 						}
 						else {
 							// ignore the error
-							return ignoreEvent(event);
+							return ignoreEvent(event, latestStartedEvent);
 						}
 					}
 					// the executionFlow needs more events to be started
@@ -121,7 +124,7 @@ public class DefaultEventMachineService implements EventMachineService {
 							return Status.START_MULTIPLE;
 						}
 						else {
-							return ignoreEvent(event);
+							return ignoreEvent(event, latestStartedEvent);
 						}
 					} else {
 						return Status.END_OF_PROCESSING;
@@ -134,10 +137,10 @@ public class DefaultEventMachineService implements EventMachineService {
 	}
 
 
-	private Status ignoreEvent(final Event event) {
+	private Status ignoreEvent(final Event event, final Event latestStartedEvent) {
 		LOGGER.warn("The event will be ignored as the same worklow has been started already!");
 		event.setStatus(EventStatusEnum.IGNORED);
-		event.setReason("The event will be ignored as the same worklow has been started already!");
+		event.setReason("The event will be ignored as the same worklow has been started already! The identifier of the event started lately is " + latestStartedEvent.getIdentifier());
 		event.setStartDate(Calendar.getInstance());
 		event.setEndDate(event.getStartDate());
 		Event savedNewEvent = eventService.save(event);
@@ -160,15 +163,15 @@ public class DefaultEventMachineService implements EventMachineService {
 			if ( Calendar.getInstance().getTimeInMillis() - latestWaitingEvent.getFirstEventArrived().getTimeInMillis() < (latestWaitingEvent.getErrorDetector().getExecutionFlow().getMultipleEventsTimeframe() * 1000) ) {
 				LOGGER.debug("The event is in the given period.");
 				//    check if it is the n-times one
-				int counter = latestWaitingEvent.getMultipleEventsCounter() == null ? 0 : latestWaitingEvent.getMultipleEventsCounter(); //eventLifeService.getCountByEventAndEventStatus(latestEvent, EventStatusEnum.WAITING_FOR_OTHERS);				
+				int counterCurrent = latestWaitingEvent.getMultipleEventsCounter() == null ? 0 : latestWaitingEvent.getMultipleEventsCounter();				
 				int multipleEventsCnt = latestWaitingEvent.getErrorDetector().getExecutionFlow().getMultipleEventsCnt();
-				LOGGER.debug("The count of the eventLife records (without the current one) is {} and the count needed to start the executionFlow is {}.", counter, multipleEventsCnt);
-				if (counter == multipleEventsCnt - 1) {
+				LOGGER.debug("The count of the eventLife records (without the current one) is {} and the count needed to start the executionFlow is {}.", counterCurrent, multipleEventsCnt);
+				if (counterCurrent == multipleEventsCnt - 1) {
 					LOGGER.debug("The current one is the n-th event so the executionFlow has to start.");
 					// updating the counter of the event
-					saveEvent(latestWaitingEvent, ++multipleEventsCnt);
+					saveEvent(latestWaitingEvent, ++counterCurrent);
 					return true;
-				} else if (counter > multipleEventsCnt - 1) {
+				} else if (counterCurrent > multipleEventsCnt - 1) {
 					LOGGER.debug("The latest stored Event has all the necessary EventLife records to start the executionFlow (likely it has started already) so new Event and EventLife (with WAITING_FOR_OTHERS status) records have to be stored.");
 					// creating a new Event + EventLife record with WAITING_FOR_OTHERS status
 					saveEvent(event, 1);
@@ -176,7 +179,7 @@ public class DefaultEventMachineService implements EventMachineService {
 				} else {
 					LOGGER.debug("We don't have the necessary number of the EventLife records to start the executionFlow, inserting a new EventLife (with WAITING_FOR_OTHERS status) record.");
 					// updating the counter of the event
-					saveEvent(latestWaitingEvent, ++multipleEventsCnt);
+					saveEvent(latestWaitingEvent, ++counterCurrent);
 					return false;
 				}
 			} else {
@@ -194,7 +197,7 @@ public class DefaultEventMachineService implements EventMachineService {
 		// saving the event
 		event.setFirstEventArrived( Calendar.getInstance() );
 		event.setStatus(EventStatusEnum.WAITING_FOR_OTHERS);
-		event.setMultipleEventsCounter(counter);		
+		event.setMultipleEventsCounter(counter);
 		Event savedNewEvent = eventService.save(event);
 		LOGGER.debug("The following Event is saved: \n{}", savedNewEvent);
 		return savedNewEvent;
@@ -208,11 +211,17 @@ public class DefaultEventMachineService implements EventMachineService {
 			return true;
 		} else {
 			ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
-			int timeBetweenExecutions = executionFlow.getTimeBetweenExecutions() == null ? 0 : executionFlow.getTimeBetweenExecutions(); 
-			boolean b = latestStartedEvent.getEndDate().getTimeInMillis() + (timeBetweenExecutions * 1000) < Calendar.getInstance().getTimeInMillis();
-			LOGGER.trace("The endDate of the same sarted executionFlow is {}, the time needed between executions is {} sec and the value of the isSameExecutionFlowNotStarted is {}.", 
-					Constants.getDateFormat().format(latestStartedEvent.getEndDate().getTime()), timeBetweenExecutions, b);
-			return b;
+			int timeBetweenExecutions = executionFlow.getTimeBetweenExecutions() == null ? 0 : executionFlow.getTimeBetweenExecutions();
+			// if the type is STARTED (endDate is null) or endDate is null otherwise then false has to be retrieved
+			if (latestStartedEvent.getEndDate() == null) {
+				LOGGER.trace("The endDate of the latest started event is null so the same execution flow is started i.e. false has to be retrieved from isSameExecutionFlowNotStarted.");
+				return false;
+			} else {
+				boolean b = latestStartedEvent.getEndDate().getTimeInMillis() + (timeBetweenExecutions * 1000) < Calendar.getInstance().getTimeInMillis();
+				LOGGER.trace("The endDate of the same sarted executionFlow is {}, the time needed between executions is {} sec and the value of the isSameExecutionFlowNotStarted is {}.", 
+						Constants.getDateFormat().format(latestStartedEvent.getEndDate().getTime()), timeBetweenExecutions, b);
+				return b;
+			}
 		}
 	}
 

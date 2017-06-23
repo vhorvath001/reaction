@@ -12,21 +12,23 @@ import java.io.StringWriter;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
+import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 
 
 @RunWith(SpringRunner.class)
-//@SpringBootTest(classes=WebInitializer.class)
-//@ContextConfiguration(locations = { "classpath:applicationContext.xml" })
 public class DefaultErrorHandlerTest {
 
 	@Autowired
@@ -36,6 +38,10 @@ public class DefaultErrorHandlerTest {
 	private EventService mockedEventService;
 	@MockBean
 	private EventLifeService mockedEventLifeService;
+	@MockBean
+	private ReactionMailSender mockedReactionMailSender;
+	@MockBean
+	private ExecutionFlowService mockedExecutionFlowService;
 	
 	
 	@Test

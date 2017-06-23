@@ -3,16 +3,19 @@ package org.reaction.engine.persistence.repository;
 
 import java.util.List;
 
+import javax.persistence.LockModeType;
+
 import org.reaction.engine.persistence.model.EventEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 
 public interface EventEntityRepository extends JpaRepository<EventEntity, Long> {
 	
-	@Query(value = "SELECT ee " +
+	@Query(value = "SELECT DISTINCT ee " +
 	               "FROM EventEntity ee " +
 			       "WHERE ee.status in ('STARTED','FINISHED') AND " +
 	               "ee.endDate in " +
@@ -21,10 +24,11 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 			       "WHERE ese.executionFlowEntity = :executionFlowEntity AND " +
                    "ee.status in ('STARTED','FINISHED')) " +
                    "ORDER BY ee.id")
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	public List<EventEntity> findLatestStartedEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
 	
 	
-	@Query(value = "SELECT ee " +
+	@Query(value = "SELECT DISTINCT ee " +
                    "FROM EventEntity ee " +
                    "WHERE ee.firstEventArrived in " +
                    "(SELECT MAX(ee.firstEventArrived) " +
@@ -40,7 +44,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 		            "WHERE e.id = :id AND " +
 		            "e.status = 'SCHEDULED' " +
 		            "FOR UPDATE",
-            nativeQuery = true)
+           nativeQuery = true)
 	public List<EventEntity> getScheduledEventNotBeingExecuted(@Param("id") Long id);
 
 
@@ -48,7 +52,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 		            "FROM event e " +
 		            "WHERE e.status = 'SCHEDULED' " +
 		            "FOR UPDATE",
-	 nativeQuery = true)
+           nativeQuery = true)
 	public List<EventEntity> getScheduledEventsNotBeingExecuted();
 	
 	public EventEntity findByIdentifier(String identifier);

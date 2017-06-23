@@ -1,6 +1,7 @@
 package org.reaction.engine.persistence.service.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -50,16 +51,22 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 		List<ErrorDetector> errorDetectors = errorDetectorToDomainConverter.convertToList( errorDetectorEntityRepository.findBySystmIds(systmIds) );
 		// first that error detector has to be used that belongs to the deepest system (e.g. there is an APPLICATION and LOG_LEVEL system and 2 error detectors specified for them 
 		//  		-> first check the error detector that belongs to the LOG_LEVEL then...)
-		Collections.sort(errorDetectors, Comparator.comparing(ed -> systmIds.indexOf( ((ErrorDetector)ed).getSystem().getId() )));
+		Comparator<ErrorDetector> comparator = (ed1,ed2) -> (  (Integer)systmIds.indexOf(ed1.getSystem().getId())  ).compareTo(  (Integer)systmIds.indexOf( ed2.getSystem().getId())  );
+		errorDetectors.sort(comparator);
 		// finding the errorDetector by regular expression
 		errorDetectors = errorDetectors.stream()
 								   .filter(errorDetector -> Pattern.compile(errorDetector.getMessagePattern()).matcher(event.getMessage()).find() )
 								   .collect(Collectors.toList());
-		LOGGER.trace("The error detector found by regexp is:\n{}", 
-				errorDetectors.stream().map(ErrorDetector::toString).collect(Collectors.joining("\n")), event);
-		if (errorDetectors.size() > 1) {
-			throw new RuntimeException("More than one error detector record can handle the incoming event so not sure which one should be used!");
-		} else if (errorDetectors.size() == 0) {
+		// it is a problem if more matching error detectors exist for the same LOG_FILE system (the logic is not sure which one to start) so check it
+		//    however it is not a problem if there are more matching error detectors but for different systems (one for LOGFILE and there is another on for APPLICATION)
+		//    other scenario : 1 error detector for APPLICATION, 2 for GROUP and 0 for LOG_FILE => throw exception
+		final ErrorDetector first = errorDetectors.get(0);
+		long cnt = errorDetectors.stream().filter(ed -> ed.getSystem().getId().longValue() == first.getSystem().getId()).count();
+		if (cnt > 1) {
+			throw new RuntimeException("More than one error detector records (for the system '"+errorDetectors.get(0).getSystem().getName()+"') can handle the incoming event so not sure which one should be used!");
+		}
+		LOGGER.trace("The error detector found by regexp is:\n{}", errorDetectors.stream().map(ErrorDetector::toString).collect(Collectors.joining("\n")), event);
+		if (errorDetectors.size() == 0) {
 			LOGGER.info("No ErrorDetector record has been found for the incoming event!\n{}", event);
 			return null;
 		} else {
@@ -98,4 +105,16 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	}
 	
 	
+//	public static void main(String[] args) {
+//		List<Long> systmIds = Arrays.asList(3l, 0l, 5l);
+//		
+//		List<ErrorDetector> errorDetectors = Arrays.asList(
+//				ErrorDetector.builder().system(Systm.builder().id(5l).build()).build(),
+//				ErrorDetector.builder().system(Systm.builder().id(3l).build()).build(),
+//				ErrorDetector.builder().system(Systm.builder().id(0l).build()).build()
+//				);
+//		Comparator<ErrorDetector> comparator = (ed1,ed2) -> (  (Integer)systmIds.indexOf(ed1.getSystem().getId())  ).compareTo(  (Integer)systmIds.indexOf( ed2.getSystem().getId())  );
+//		errorDetectors.sort(comparator);
+//		System.out.println(errorDetectors);
+//	}
 }

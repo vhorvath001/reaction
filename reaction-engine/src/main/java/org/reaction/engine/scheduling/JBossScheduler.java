@@ -24,11 +24,11 @@ public class JBossScheduler extends SuperScheduler {
 	
 	public void schedule(Event event) {
 		LOGGER.info("The following event will be scheduled: {}", event);
-		ScheduledRunnable task = getTask();
-		task.setEvent(event);
-		task.setDate(Calendar.getInstance().getTime());
+		ScheduledRunnable scheduledRunnable = getTask();
+		scheduledRunnable.setEvent(event);
+		scheduledRunnable.setDate(Calendar.getInstance().getTime());
         Trigger trigger = new SingleDateTrigger(event.getStartDate().getTime());
-		executorService.schedule(task, trigger );
+		executorService.schedule(scheduledRunnable, trigger );
 	}
 	
 /**

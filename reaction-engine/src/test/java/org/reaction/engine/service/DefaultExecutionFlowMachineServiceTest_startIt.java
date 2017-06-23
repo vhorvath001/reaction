@@ -16,9 +16,11 @@ import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.ErrorDetector;
@@ -28,8 +30,12 @@ import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.engine.auth.AuthQuery;
+import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.ExecutionFlowService;
+import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.tasks.ExternalTaskCommand;
@@ -41,7 +47,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 
 @RunWith(SpringRunner.class)
-public class DefaultExecutionFlowMachineServiceTest {
+public class DefaultExecutionFlowMachineServiceTest_startIt {
 
 	
 	@Autowired
@@ -54,18 +60,27 @@ public class DefaultExecutionFlowMachineServiceTest {
 	@MockBean
 	private TaskService mockedTaskService;
 	@MockBean
-	private ScheduledEventService mockedScheduledEventService;
-	@MockBean
 	private Scheduler mockedScheduler;
 	@MockBean
 	private ExternalTaskCommand mockedCommand;
 	@MockBean
 	private Clock mockedClock;
-
+	@MockBean
+	private ExecutionFlowService mockedExecutionFlowService;
+	@MockBean
+	private SystmService mockedSystmService;
+	@MockBean
+	private AuthQuery mockedAuthQuery;
+	@MockBean
+	private ReactionMailSender mockedMailSender;
 	
 	// successful start
 	//  - in the maintenance window
 	//  - there are tasks to be executed
+	//  - no confirmation was needed
+	//  - initiated BY_LOG
+	//  - the execution flow is not frozen yet
+	//  - there is at least one task in the flow
 	@Test
 	public void testStartIt_successful_inMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionExecutionFlowException {
 		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
@@ -111,7 +126,6 @@ public class DefaultExecutionFlowMachineServiceTest {
 		
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
-		assertEquals(false, captorEvent.getValue().getSuccessful());
 
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
@@ -122,13 +136,17 @@ public class DefaultExecutionFlowMachineServiceTest {
 		
 		verify(mockedCommand, times(1)).execute(captorEventLife.getValue());
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledEventService, mockedScheduler);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
 	}
 	
 	
 	// successful start
+	//  - there is NOT any task in the flow
 	//  - in the maintenance window
-	//  - there are NOT tasks to be executed
+	//  - there are tasks to be executed
+	//  - no confirmation was needed
+	//  - initiated BY_LOG
+	//  - the execution flow is not frozen yet
 	@Test
 	public void testStartIt_successful_inMaintenanceWindow_thereAreNotTasksToBeExecuted() throws ReactionExecutionFlowException {
 		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
@@ -171,18 +189,21 @@ public class DefaultExecutionFlowMachineServiceTest {
 		verify(mockedEventService,times(2)).save(captorEvent.capture());
 		List<Event> capturedEvents = captorEvent.getAllValues();
 		//         first save
-		assertEquals(false, capturedEvents.get(0).getSuccessful());
 		assertEquals(EventStatusEnum.STARTED, capturedEvents.get(0).getStatus());
 		//         first save
-		assertEquals(true, capturedEvents.get(1).getSuccessful());
 		assertEquals(EventStatusEnum.FINISHED, capturedEvents.get(1).getStatus());
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledEventService, mockedScheduler, mockedCommand);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
 	}
 
 	
 	// successful start
 	//  - NOT in the maintenance window
+	//  - there are tasks to be executed
+	//  - no confirmation was needed
+	//  - initiated BY_LOG
+	//  - the execution flow is not frozen yet
+	//  - there is at least one task in the flow
 	@Test
 	public void testStartIt_successful_notInMaintenanceWindow_thereAreTasksToBeExecuted() throws ReactionExecutionFlowException {
 		MaintenanceWindow maintenanceWindow = new MaintenanceWindow(
@@ -209,11 +230,6 @@ public class DefaultExecutionFlowMachineServiceTest {
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T16:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
-		//    for mockedScheduledEventService
-		ScheduledEvent storedScheduledEvent = ScheduledEvent.builder().build();
-		when(mockedScheduledEventService.save(any(ScheduledEvent.class))).thenReturn(storedScheduledEvent);
-		//    for mockedScheduler
-		doNothing().when(mockedScheduler).schedule(storedScheduledEvent);
 		
 		// call the method to be tested
 		instance.startIt(event);
@@ -221,16 +237,16 @@ public class DefaultExecutionFlowMachineServiceTest {
 		// check & verify
 		verify(mockedEventService,times(1)).save(any(Event.class));
 
-		ArgumentCaptor<ScheduledEvent> captorScheduledEvent = ArgumentCaptor.forClass(ScheduledEvent.class);
-		verify(mockedScheduledEventService, times(1)).save(captorScheduledEvent.capture());
-		assertEquals(2017, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.YEAR));
-		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.MONTH));
-		assertEquals(27, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.DAY_OF_MONTH));
-		assertEquals(23, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.HOUR_OF_DAY));
-		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.MINUTE));
-		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.SECOND));
-		assertFalse(captorScheduledEvent.getValue().getIsStarted());
-		assertEquals(savedEvent, captorScheduledEvent.getValue().getEvent());
+//		ArgumentCaptor<ScheduledEvent> captorScheduledEvent = ArgumentCaptor.forClass(ScheduledEvent.class);
+//		verify(mockedScheduledEventService, times(1)).save(captorScheduledEvent.capture());
+//		assertEquals(2017, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.YEAR));
+//		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.MONTH));
+//		assertEquals(27, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.DAY_OF_MONTH));
+//		assertEquals(23, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.HOUR_OF_DAY));
+//		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.MINUTE));
+//		assertEquals(0, captorScheduledEvent.getValue().getScheduledStartDate().get(Calendar.SECOND));
+//		assertFalse(captorScheduledEvent.getValue().getIsStarted());
+//		assertEquals(savedEvent, captorScheduledEvent.getValue().getEvent());
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService,times(1)).save(captorEventLife.capture());
@@ -238,15 +254,17 @@ public class DefaultExecutionFlowMachineServiceTest {
 		assertEquals(-1, captorEventLife.getValue().getOrder().intValue());
 		assertNotNull(captorEventLife.getValue().getDate());		
 		
-		verify(mockedScheduler, times(1)).schedule(storedScheduledEvent);
-		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledEventService, mockedScheduler, mockedCommand);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
 	}
 
 	
 	// successful start
+	//  - confirmation WAS needed
 	//  - in the maintenance window
 	//  - there are tasks to be executed
+	//  - initiated BY_LOG
+	//  - the execution flow is not frozen yet
+	//  - there is at least one task in the flow
 	@Test
 	public void testStartIt_successful_confirmationNeeded() throws ReactionExecutionFlowException {
 		Systm system = Systm.builder().build();
@@ -279,9 +297,23 @@ public class DefaultExecutionFlowMachineServiceTest {
 		assertEquals(-2, captorEventLife.getValue().getOrder().intValue());
 		assertNotNull(captorEventLife.getValue().getDate());
 
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduledEventService, mockedScheduler, mockedCommand);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
 	}
 	
+	
+	@After
+	public void clearMocks() {
+		Mockito.reset(mockedEventService);
+		Mockito.reset(mockedEventLifeService);
+		Mockito.reset(mockedTaskService);
+		Mockito.reset(mockedScheduler);
+		Mockito.reset(mockedCommand);
+		Mockito.reset(mockedExecutionFlowService);
+		Mockito.reset(mockedSystmService);
+		Mockito.reset(mockedAuthQuery);
+		Mockito.reset(mockedMailSender);
+	}
+
 	
 	@Configuration
     @Import(DefaultExecutionFlowMachineService.class)

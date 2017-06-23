@@ -15,9 +15,11 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -40,6 +42,10 @@ public class ExternalTaskCommandTest {
 	private TaskService mockedTaskService;
 	@MockBean
 	private EventService mockedEventService;
+	@MockBean
+	private ReactionMailSender mockedReactionMailSender;
+	@MockBean
+	private ExecutionFlowService mockedExecutionFlowService;
 	
 
 	@Test

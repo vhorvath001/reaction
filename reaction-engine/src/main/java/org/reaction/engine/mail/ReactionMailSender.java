@@ -33,9 +33,6 @@ public class ReactionMailSender {
 	public void sendMail(String[] recipients, String subject, Event event, Context context, String emailTemplate) {
 		// if sending mail at error is set then send the mail
 		ExecutionFlow executionFlow = event.getErrorDetector() != null ? errorDetectorService.getErrorDetectorById(event.getErrorDetector().getId()).getExecutionFlow() : event.getExecutionFlow();
-LOGGER.trace("executionFlow:{}",executionFlow);
-LOGGER.trace("executionFlowService:{}",executionFlowService);
-LOGGER.trace("event:{}",event);
 		executionFlow = executionFlowService.getExecutionFlow(executionFlow.getId());
 		if (executionFlow.getErrorMailSendingActive()) {
 			if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
