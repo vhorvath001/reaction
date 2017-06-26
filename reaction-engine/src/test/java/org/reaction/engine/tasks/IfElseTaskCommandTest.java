@@ -24,9 +24,11 @@ import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -52,6 +54,10 @@ public class IfElseTaskCommandTest {
 	private EventService mockedEventService;
 	@MockBean
 	private ExternalTaskCommand mockedNextCommand;
+	@MockBean
+	private ReactionMailSender mockedMailSender;
+	@MockBean
+	private ExecutionFlowService mockedExecutionFlowService;
 
 	
 	// successful test
@@ -59,7 +65,8 @@ public class IfElseTaskCommandTest {
 	//   - it compares long values (operation: greater than)
 	@Test
 	public void test_execute_successful_longValue_toTrueInIf() throws ReactionExecutionFlowException {
-		Event event = Event.builder().build();
+		Event event = Event.builder().status(EventStatusEnum.STARTED)
+									 .id(123l).build();
 		EventLife eventLife = EventLife.builder().order(2)
 				                                 .event(event)
 				                                 .date(Calendar.getInstance())
@@ -77,7 +84,7 @@ public class IfElseTaskCommandTest {
 		// creating the expectations in mocks
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
-                                                     .result("123").build();
+                                                     .extractedValue("123").build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		EventLife savedEventLife = EventLife.builder().build();
 		//       updating the current eventLife
@@ -92,6 +99,8 @@ public class IfElseTaskCommandTest {
 		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
 		//    for mockedTaskService
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
+		//    for 
+		when(mockedEventService.getEvent(event.getId())).thenReturn(event);
 		
 		
 		// call the method to be tested

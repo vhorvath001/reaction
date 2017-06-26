@@ -78,7 +78,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		//          or if the event was just confirmed then it must go through
 		//          or if the status is SCHEDULED (not occurring the following: CONFIRMATION_NEEDED -> SCHEDULED -> CONFIRMATION_NEEDED -> ...)
 		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) || event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) || event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
-				(!isConfirmationNeeded(event) && !event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) {
+				( !(isConfirmationNeeded(executionFlow) && event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) ) {
 			// ok, when the worker reports an event then it will send the id of a LOG_FILE and this system (LOG_FILE) has to be used
 			// the event.getErrorDetector().getSystem() can be an APPLICATION => not all the properties of the APPLCATION system can be determined (as there are some that are specified on the deeper level)
 			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
@@ -121,8 +121,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					savedEvent.setStatus(EventStatusEnum.FINISHED);
 					savedEvent.setEndDate(now);
 					eventService.save(savedEvent);
-					LOGGER.warn("The executionFlow doesn't contain any task to be executed! execution flow id = {}", ( savedEvent.getErrorDetector() != null ? 
-							savedEvent.getErrorDetector().getExecutionFlow().getId() : savedEvent.getExecutionFlow().getId()));
+					LOGGER.warn("The executionFlow doesn't contain any task to be executed! execution flow id = {}", executionFlow.getId());
 				}
 			}
 			// the executionFlow cannot be started now but schedule it to run in the next maintenance window
@@ -196,8 +195,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	}
 
 
-	private boolean isConfirmationNeeded(Event event) {
-		Boolean confirmationNeeded = event.getExecutionFlow() != null ? event.getExecutionFlow().getConfirmationNeeded() : event.getErrorDetector().getExecutionFlow().getConfirmationNeeded();
+	private boolean isConfirmationNeeded(ExecutionFlow executionFlow) {
+		Boolean confirmationNeeded = executionFlow.getConfirmationNeeded();
 		return confirmationNeeded == null ? false : confirmationNeeded;
 	}
 

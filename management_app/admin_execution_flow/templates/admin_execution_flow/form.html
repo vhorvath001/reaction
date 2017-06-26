@@ -485,14 +485,14 @@
             <div class="row">
                 <div class="col-md-5 .col-md-offset-1">
                     <div class="form-group">
-                        <label for="{{ form.multiple_events_cnt.id_for_label }}">The nr of events needed to start the execution:</label>
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">The nr of events needed to start the execution: <span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the number of the error can be specified here."></span> </label>
                         {{ form.multiple_events_cnt }}
                         {{ form.multiple_events_cnt.errors }}
                     </div>
                 </div>
                 <div class="col-md-5">
                     <div class="form-group">
-                        <label for="{{ form.multiple_events_timefr.id_for_label }}">Timeframe while the events have to arrive (sec):</label>
+                        <label for="{{ form.multiple_events_timefr.id_for_label }}">Timeframe while the events have to arrive (sec): <span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the time frame of the errors can be specified here (i.e. 3 NullPointerExceptions have to arrive in 10 minutes)."></span> </label>
                         {{ form.multiple_events_timefr }}
                         {{ form.multiple_events_timefr.errors }}
                     </div>
@@ -501,14 +501,14 @@
             <div class="row">
                 <div class="col-md-5 .col-md-offset-1">
                     <div class="form-group">
-                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec):</label>
+                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec): <span class="glyphicon glyphicon-question-sign" title="How many seconds does the engine have to wait to run the same flow again. Sometimes it is not recommended to execute the same flow in every minute."></span> </label>
                         {{ form.time_between_exec }}
                         {{ form.time_between_exec.errors }}
                     </div>
                 </div>
                 <div class="col-md-5">
                     <div class="form-group">
-                        <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min):</label>
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min): <span class="glyphicon glyphicon-question-sign" title="The approximate execution time of the flow. If it is long running flow then it shouldn't be executed just before the end of the maintenance window. Define how long it will run and if it cannot be executed on a specific day then it will be rescheduled to the next day."></span> </label>
                         {{ form.execution_time }}
                         {{ form.execution_time.errors }}
                     </div>
@@ -521,7 +521,7 @@
             </div>
 
             <div class="form-group">
-                <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed :</label>
+                <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed : <span class="glyphicon glyphicon-question-sign" title="It will be only applied for events initiated by the log file (i.e. if a flow is executed manually or by the scheduler then it doesn't have to be confirmed)."></span> </label>
                 {% if object.status != 'FROZEN' %}
                 No
                 <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
