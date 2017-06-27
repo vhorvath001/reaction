@@ -1,8 +1,6 @@
 package org.reaction.engine.persistence.service.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -12,7 +10,6 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;

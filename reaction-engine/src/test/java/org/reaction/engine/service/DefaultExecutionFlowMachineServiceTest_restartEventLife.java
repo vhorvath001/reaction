@@ -1,16 +1,13 @@
 package org.reaction.engine.service;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
 
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.List;
 
@@ -19,14 +16,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
-import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.MaintenanceWindow;
-import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;

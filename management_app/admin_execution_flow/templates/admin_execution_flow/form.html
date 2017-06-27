@@ -252,6 +252,7 @@
                     if (task.internal_task == "IF_ELSE") {
                         $("#s_if_operation").val(task.if_operation);
                         $("#i_if_value").val(task.if_value);
+                        $("#i_if_value_number").prop('checked', task.if_value_number);
                     } else if (task.internal_task == "EXTERNAL") {
                         $("#i_command").val(task.command);
                         $("#i_os_user").val(task.os_user);
@@ -330,6 +331,7 @@
             if (task.internal_task == "IF_ELSE") {
                 task['if_operation'] = $("#s_if_operation").val();
                 task['if_value'] = $("#i_if_value").val();
+                task['if_value_number'] = $('#i_if_value_number').is(":checked");
             } else if (task.internal_task == "EXTERNAL") {
                 task['host'] = $("#i_host").val();
                 task['command'] = $("#i_command").val();
@@ -352,6 +354,7 @@
                     internal_task : taskType,
                     if_operation : taskType == "IF_ELSE" ? $("#s_new_if_operation").val() : null,
                     if_value : taskType == "IF_ELSE" ? $("#i_new_if_value").val() : null,
+                    if_value_number : taskType == "IF_ELSE" ? $('#i_new_if_value_number').is(":checked") : null,
                     host : taskType == "EXTERNAL" ? $("#i_new_host").val() : null,
                     command : taskType == "EXTERNAL" ? $("#i_new_command").val() : null,
                     os_user : taskType == "EXTERNAL" ? $("#i_new_os_user").val() : null,
@@ -653,7 +656,9 @@
                         <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
                         <option value="LESS_THAN">&lt;</option>
                     </select>
-                    <input type="text" id="i_if_value" class="form-control" style="width: 90%; display:inline;"> </td>
+                    <input type="text" id="i_if_value" class="form-control" style="width: 70%; display:inline;">
+                    Number? : <input type="checkbox" id="i_if_value_number" style="display:inline;">
+                    <span class="glyphicon glyphicon-question-sign" title="Please specify if the value must be a number!&#10;Please use '.' in the text box if floating number has to be specified! For example: 456.82" style="display:inline;"></span>
                 </div>
             </div>
             <div class="form-group" id="tr_mail_recipients">
@@ -773,7 +778,9 @@
                         <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
                         <option value="LESS_THAN">&lt;</option>
                     </select>
-                    <input type="text" id="i_new_if_value" class="form-control" style="width: 90%; display:inline;">
+                    <input type="text" id="i_new_if_value" class="form-control" style="width: 70%; display:inline;">
+                    Number? : <input type="checkbox" id="i_new_if_value_number" style="display:inline;">
+                    <span class="glyphicon glyphicon-question-sign" title="Please specify if the value must be a number!&#10;Please use '.' in the text box if floating number has to be specified! For example: 456.82" style="display:inline;"></span>
                 </div>
             </div>
             <div class="form-group" id="tr_new_mail_recipients">

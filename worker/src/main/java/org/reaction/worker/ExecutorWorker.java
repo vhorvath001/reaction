@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.call.RetryRestClient;
@@ -27,13 +30,18 @@ public class ExecutorWorker {
 	private RestClient restClient = null;
 	private RetryRestClient retryRestClient = null;
 	private volatile boolean shouldRun = true;
+	private ExecutorService threadPool = null;
 
 	@Value("${application.executor.sleeping}")
 	private int sleeping;
+	@Value("${application.executor.max_nr_running_commands}")
+	private int maxNrRunningCommands;
+	
 
 	
 	public void start() throws InterruptedException {
 		((ExecutorWorker)applicationContext.getBean("executor")).loop();
+		threadPool = Executors.newFixedThreadPool(maxNrRunningCommands);
 	}
 
 	
@@ -42,7 +50,7 @@ public class ExecutorWorker {
 		LocalDateTime prevLoop = LocalDateTime.of(1984, 12, 16, 7, 45, 55);
 		while (shouldRun) {
 			if (prevLoop.until( LocalDateTime.now(), ChronoUnit.SECONDS) > sleeping) {
-				// executing the commands arriving from the server
+				// executing the commands coming from the server
 				execute();
 				// waiting for some sec, configured in the prop file
 				LOGGER.debug("I'll wait for "+sleeping+" sec...");
@@ -50,35 +58,57 @@ public class ExecutorWorker {
 			}
 			Thread.sleep(500);
 		}
+		shutdownThreadPool();
+		retryRestClient.stop();
 	}
+
 
 	void execute() throws InterruptedException {
 		// getting the commands to be executed for this host
 		List<Map<String,String>> commands = getCommands();
 		
-		// executing the commands one by one
-		// TODO the commands belong to different executionFlows => they can be executed parallel
+		// executing the commands parallel
 		commands.stream().forEach(c -> {
-			// 2.1 calling the OS command
-			String eventLifeId = c.get("eventLifeId");
-			Map<String,Object> result = null;
-			try {
-				result = osCommandExecutor.execute(c.get("command"), c.get("osUser"), c.get("outputPattern"));
-			}
-			catch (Throwable t) {
-				LOGGER.error("Error occurred!", t);
-				// sending back the error message
-				retryRestClient.sendResult(eventLifeId, false, t.getMessage(), null);
-			}
-			if (result != null) {
-				// sending back the result
-				retryRestClient.sendResult(eventLifeId, 
-			   			                   (Boolean)result.get("successful"),
-			   			                   (String)result.get("output"),
-			   			                   (String)result.get("extractedValue"));
-			}
+			threadPool.submit(() -> {
+				// 2.1 calling the OS command
+				String eventLifeId = c.get("eventLifeId");
+				Map<String,Object> result = null;
+				try {
+					result = osCommandExecutor.execute(c.get("command"), c.get("osUser"), c.get("outputPattern"));
+				}
+				catch (Throwable t) {
+					LOGGER.error("Error occurred!", t);
+					// sending back the error message
+					retryRestClient.sendResult(eventLifeId, false, t.getMessage(), null);
+				}
+				if (result != null) {
+					// sending back the result
+					retryRestClient.sendResult(eventLifeId, 
+				   			                   (Boolean)result.get("successful"),
+				   			                   (String)result.get("output"),
+				   			                   (String)result.get("extractedValue"));
+				}
+			});
 		});
 
+	}
+
+	
+	private void shutdownThreadPool() {
+		try {
+		    threadPool.shutdown();
+		    threadPool.awaitTermination(10, TimeUnit.SECONDS);
+		}
+		catch (InterruptedException e) {
+			LOGGER.error("Tasks interrupted.", e);
+		}
+		finally {
+		    if (!threadPool.isTerminated()) {
+		        System.err.println("cancel non-finished tasks");
+		        LOGGER.error("Cancel non-finished tasks.");
+		    }
+		    threadPool.shutdownNow();
+		}		
 	}
 	
 

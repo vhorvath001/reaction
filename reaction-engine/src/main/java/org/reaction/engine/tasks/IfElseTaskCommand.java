@@ -69,7 +69,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		}
 		// converting the values to their type
 		Object convertedValue = convert(value);
-		Object convertedIfValue = convert(internalIfElseTask.getIfValue(), convertedValue.getClass());
+		Object convertedIfValue = convert(internalIfElseTask.getIfValue());
 		// getting the comparison int
 		int comparison = compareTo(convertedValue, convertedIfValue);
 		// return the boolean value
@@ -90,24 +90,16 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	}
 	
 	
-	private <T> Object convert(String value, Class<T>... clazz) {
-		if (clazz.length > 0) {
+	private <T> Object convert(String value) {
+		if (internalIfElseTask.getIfValueNumber() != null && internalIfElseTask.getIfValueNumber()) {
+			// convert the value to number
 			try {
-				if (clazz[0] == Double.class) {
-					return Double.valueOf(value);
-				} else if (clazz[0] == String.class) {
-					return value;
-				} else {
-					throw new ReactionRuntimeException("Unknown clazz: " + clazz[0].getName() + "!");
-				}
+				return Double.valueOf(value);
 			} catch(NumberFormatException nfe) {
-				throw new ReactionRuntimeException("The output value (type: " + clazz[0].getName() + ") and the 'if' value (value: " + value + ") don't have the same type!");
+				throw new ReactionRuntimeException("The value '" + value + "' has to be a number but it is not!");
 			}
-		}
-		try {
-			return Double.valueOf(value);
-		} catch(NumberFormatException nfe) {
-			//throw new ReactionRuntimeException("The value '" + value + "' is neither a dateTime (yyy-MM-dd HH:mm:ss) nor a date (yyyy-MM-dd) nor a double value!");
+		} else {
+			// leave the value as string
 			return value;
 		}
 	}

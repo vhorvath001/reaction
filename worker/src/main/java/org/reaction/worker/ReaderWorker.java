@@ -56,6 +56,7 @@ public class ReaderWorker {
 			}
 			Thread.sleep(500);
 		}
+		stopStartedLogReaders();
 	}
 	
 	
@@ -154,6 +155,11 @@ public class ReaderWorker {
 			}
 		}
 		return modified;
+	}
+
+
+	private void stopStartedLogReaders() {
+		storage.getLogReaders().values().stream().forEach(lr -> lr.stop());
 	}
 
 

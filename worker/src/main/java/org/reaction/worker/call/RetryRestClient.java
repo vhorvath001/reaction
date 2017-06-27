@@ -33,8 +33,10 @@ public class RetryRestClient extends RestClient {
 	@Value("${application.executor.call.sleeping}") // in millisec!!!!!!!!!!
 	private int sleepingExecutor;
 
-	private volatile boolean isLoopWorking = false;
-	private Queue<Map<String,Object>> queue = new LinkedBlockingQueue<>();
+	// if the sending thread runs already then this method won't do anything as all it has to be done is to put the entry to the queue
+	private volatile Boolean isLoopWorking = false;
+	private volatile Queue<Map<String,Object>> queue = new LinkedBlockingQueue<>();
+	private boolean shouldRun = true;
 	
 	
 	@Override
@@ -46,6 +48,7 @@ public class RetryRestClient extends RestClient {
 		rec.put("successful", successful);
 		rec.put("date", Calendar.getInstance());
 		
+		// the 'r' below comes from the sendIt method
 		Consumer<Map<String, Object>> sender = (r) -> {
 			super.sendResult((String)r.get("eventLifeId"), 
 			         		 (Boolean)r.get("successful"),
@@ -68,6 +71,7 @@ public class RetryRestClient extends RestClient {
 		rec.put("uuid", uuid);
 		rec.put("date", Calendar.getInstance());
 		
+		// the 'r' below comes from the sendIt method
 		Consumer<Map<String, Object>> sender = (r) -> {
 			super.reportEvent((String)r.get("message"), 
 			         		  (LogLevelEnum)r.get("logLevel"),
@@ -80,6 +84,11 @@ public class RetryRestClient extends RestClient {
 		}
 	}
 
+	
+	public void stop() {
+		shouldRun = false;
+	}
+	
 	
 	// 1. if not sending has occurred yet then start a thread 
 	//     try to resend until 
@@ -95,35 +104,45 @@ public class RetryRestClient extends RestClient {
 			return;
 		}
 		
-		Thread t = new Thread(() -> {
-			isLoopWorking = true;
-			boolean retry = true;
-			while (retry) {
-				Map<String, Object> rec = null;
-				try {
-					rec = queue.peek();
-					if (rec != null) {
-						// check if it is not too old
-						Calendar date = (Calendar)rec.get("date");
-						if ((Calendar.getInstance().getTimeInMillis() - date.getTimeInMillis()) / 1000 < validInterval) {
-							sender.accept(rec);
-						} else {
-							LOGGER.warn("The following result of command execution is too old so no need to send it back anymore!\n\t{}", rec);
-						}
-						// if the call was successful then remove it from the queue
-						queue.poll();
-					} else {
-						retry = false;
-					}
-				} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-					LOGGER.error("Warning! The server cannot be called! {} - {}", e.getMostSpecificCause().getClass().getName(), e.getMessage());
-					// waiting
-					try { Thread.sleep(sleeping); }    catch (Exception e1) { }
-				}
+		synchronized(isLoopWorking) {
+			if (isLoopWorking) {
+				return;
 			}
-			isLoopWorking = false;
-		});
-		t.start();
+			Thread t = new Thread(() -> {
+				isLoopWorking = true;
+				boolean retry = true;
+				while (retry && shouldRun) {
+					Map<String, Object> rec = null;
+					try {
+						rec = queue.peek();
+						if (rec != null) {
+							// check if it is not too old
+							Calendar date = (Calendar)rec.get("date");
+							if ((Calendar.getInstance().getTimeInMillis() - date.getTimeInMillis()) / 1000 < validInterval) {
+								if (shouldRun) {
+									sender.accept(rec);
+								}
+							} else {
+								LOGGER.warn("The following result of a command execution is too old so no need to send it anymore!\n\t{}", rec);
+							}
+							// if the call was successful then remove it from the queue
+							queue.poll();
+						} else {
+							retry = false;
+						}
+					} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
+						LOGGER.error("Warning! The server cannot be called! {} - {}", e.getMostSpecificCause().getClass().getName(), e.getMessage());
+						// waiting
+						if (shouldRun) {
+							try { Thread.sleep(sleeping); }    
+							catch (Exception e1) { }
+						}
+					}
+				}
+				isLoopWorking = false;
+			});
+			t.start();
+		}
 	}
 
 	

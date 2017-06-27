@@ -258,6 +258,7 @@ def insert_or_move_task(request, pk):
                            internal_task = request.data.get('newTask').get('internal_task'),
                            if_operation=request.data.get('newTask').get('if_operation'),
                            if_value=request.data.get('newTask').get('if_value'),
+                           if_value_number=request.data.get('newTask').get('if_value_number'),
                            host=request.data.get('newTask').get('host'),
                            command=request.data.get('newTask').get('command'),
                            os_user=request.data.get('newTask').get('os_user'),

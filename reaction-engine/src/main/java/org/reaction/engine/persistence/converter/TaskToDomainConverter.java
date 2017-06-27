@@ -54,6 +54,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 InternalIfElseTask internalIfElseTask = InternalIfElseTask.builder()
                 					               						  .ifOperation(t.getIfOperation())
                 					               						  .ifValue(t.getIfValue())
+                					               						  .ifValueNumber(t.getIfValueNumber())
                 					               						  .firstCommandInIf(ifBranchCommands == null || ifBranchCommands.size() == 0 ? null : ifBranchCommands.get(0))
                 					               						  .firstCommandInElse(elseBranchCommands == null || elseBranchCommands.size() == 0 ? null : elseBranchCommands.get(0)).build();
                 setBasicProperties(internalIfElseTask, t, executionFlow);

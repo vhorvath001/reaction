@@ -40,6 +40,7 @@ class Task(ParentModel):
 	sleeping_time = models.IntegerField(blank = True, null = True)
 	if_operation = models.CharField(choices=ParentModel.OPERATIONS, max_length = 40, blank = True, null = True)
 	if_value = models.CharField(max_length=100, blank = True, null = True)
+	if_value_number = models.NullBooleanField(blank = True, null = True)
 	output_pattern = models.CharField(max_length=300, blank = True, null = True)
 	mail_recipients = models.CharField(max_length=1000, blank = True, null = True)
 	mail_subject = models.CharField(max_length=300, blank = True, null = True)

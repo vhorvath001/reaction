@@ -90,11 +90,14 @@ public class LogReader implements Runnable, FileAlterationListener {
 	}
 
 	public void stop() {
+		// stop the FileAlterationMonitor
 		try {
 			monitor.stop();
 		} catch (Exception e) {
 			LOGGER.error("I cannot stop the file monitoring!", e);
 		}
+		// stop the retryRestClient
+		retryRestClient.stop();
 	}
 
 	public LogReader setSystm(SystmWithErrorDetectorPattern systm) {

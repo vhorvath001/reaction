@@ -2,7 +2,6 @@ package org.reaction.engine.service;
 
 import java.util.Calendar;
 
-import javax.persistence.LockModeType;
 import javax.transaction.Transactional;
 
 import org.reaction.common.contants.Constants;
@@ -15,7 +14,6 @@ import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Service;
 
 

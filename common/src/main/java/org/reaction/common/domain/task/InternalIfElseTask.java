@@ -18,6 +18,7 @@ public class InternalIfElseTask extends SuperTask {
 
 	private OperationEnum ifOperation;
 	private String ifValue;
+	private Boolean ifValueNumber;
 	private SuperCommand firstCommandInIf;
 	private SuperCommand firstCommandInElse;
 

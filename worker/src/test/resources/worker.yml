@@ -17,6 +17,7 @@ application:
     executor:
         sleeping: 10
         execute_os_command: cmd /c
+        max_nr_running_commands: 20
         call:
             queue_capacity: 400
             validity_interval: 3600

@@ -62,6 +62,9 @@ public class TaskEntity {
 	@Column(name = "IF_VALUE")
 	private String ifValue;
 
+	@Column(name = "IF_VALUE_NUMBER")
+	private Boolean ifValueNumber;
+
 	@Column(name = "OUTPUT_PATTERN")
 	private String outputPattern;
 	
