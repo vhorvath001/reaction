@@ -110,7 +110,7 @@
                 <td {% if execution_flow.status == 'VALID' %}style="color:green"{% elif execution_flow.status == 'INVALID' %}style="color:red"{% else %}style="color:gray"{% endif %}>
                     {{ execution_flow.status }}
                 </td>
-                <td>{{ hosts|hash:execution_flow.id|join:", " }}</td>
+                <td>{{ execution_flow.hosts|default_if_none:"" }}</td>
                 <td>{{ execution_flow.access_group|default_if_none:"" }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">{% if execution_flow.status == 'FROZEN' %}View{% else %}Edit{% endif %}</a></td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a> </td>
@@ -119,7 +119,7 @@
         {% endfor %}
             <tr>
                 {# .... **Now the pagination section** .... #}
-                <td colspan="5">
+                <td colspan="8">
                 {% if is_paginated %}
                     <span class="pagination">
                         <span class="page-links">
@@ -139,7 +139,7 @@
             </tr>
             {# .... **the Create,... buttons** .... #}
             <tr>
-                <td colspan="7">
+                <td colspan="8">
                     <a href="{% url 'admin_execution_flow_create'%}" class="btn btn-primary">Create</a>
                 </td>
             </tr>
@@ -160,7 +160,7 @@
                     <input type="hidden" id="orig_id" name="orig_id" value="" />
                     <label class="control-label col-md-2">Name:</label>
                     <div class="col-md-10">
-                        <input type="text" id="i_name" name="new_name" class="form-control" maxlength="40">
+                        <input type="text" id="i_name" name="new_name" class="form-control" maxlength="200">
                     </div>
                 </form>
             </div>

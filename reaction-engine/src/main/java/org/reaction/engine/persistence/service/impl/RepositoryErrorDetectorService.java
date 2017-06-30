@@ -11,6 +11,7 @@ import javax.transaction.Transactional;
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
 import org.reaction.engine.persistence.model.SystmEntity;
@@ -94,6 +95,9 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 		SystmEntity systmEntity = null;
 		do {
 			systmEntity = systmEntityRepository.findOne(systmIds.get(systmIds.size()-1));
+			if (systmEntity == null) {
+				throw new ReactionRuntimeException("The system id '" + systmIds.get(systmIds.size()-1) + "' doesn't exist!");
+			}
 			if (systmEntity.getParent() != null) {
 				systmIds.add(systmEntity.getParent().getId());
 			}

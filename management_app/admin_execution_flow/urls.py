@@ -16,5 +16,6 @@ urlpatterns = [
     url(r'^administration/execution_flow/task/(?P<pk>[0-9]+)$',                      views.ExecutionFlowTask.as_view(),             name = 'admin_execution_flow_task'),
 	url(r'^administration/execution_flow/(?P<pk>[0-9]+)/tasks$',                     views.get_tasks_of_execution_flow,             name = 'admin_execution_flow_tasks'),
 	url(r'^administration/execution_flow/task/(?P<pk>[0-9]+)/move$',                 views.move_task,                               name = 'admin_execution_flow_move_task'),
+    url(r'^administration/execution_flow/task/(?P<pk>[0-9]+)/copy$',                 views.copy_task,                               name = 'admin_execution_flow_copy_task'),
     url(r'^administration/execution_flow/task/insert$',                              views.insert_task,                             name = 'admin_execution_flow_insert_task'),
 ]

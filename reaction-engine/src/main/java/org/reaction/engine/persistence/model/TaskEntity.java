@@ -52,9 +52,6 @@ public class TaskEntity {
 	@Enumerated(EnumType.STRING)
 	private TaskEnum internalTask;
 	
-	@Column(name = "SLEEPING_TIME")
-	private Long sleepingTime;
-	
 	@Column(name = "IF_OPERATION")
 	@Enumerated(EnumType.STRING)
 	private OperationEnum ifOperation;

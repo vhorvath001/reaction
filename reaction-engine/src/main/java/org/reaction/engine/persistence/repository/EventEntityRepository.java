@@ -15,7 +15,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface EventEntityRepository extends JpaRepository<EventEntity, Long> {
 	
-	@Query(value = "SELECT DISTINCT ee " +
+	@Query(value = "SELECT ee " +
 	               "FROM EventEntity ee " +
 			       "WHERE ee.status in ('STARTED','FINISHED') AND " +
 	               "ee.endDate in " +
@@ -28,7 +28,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 	public List<EventEntity> findLatestStartedEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
 	
 	
-	@Query(value = "SELECT DISTINCT ee " +
+	@Query(value = "SELECT ee " +
                    "FROM EventEntity ee " +
                    "WHERE ee.firstEventArrived in " +
                    "(SELECT MAX(ee.firstEventArrived) " +

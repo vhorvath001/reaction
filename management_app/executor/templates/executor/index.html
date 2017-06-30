@@ -47,10 +47,15 @@
             </div>
         </form>
 
+    </div>
+
+    <div class="container-fluid">
+
         <b>The tasks of the selected execution flow</b>
         <div class="mermaid mermaid-container" id="flowDiv">
             {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
         </div>
+
     </div>
 
     <script>

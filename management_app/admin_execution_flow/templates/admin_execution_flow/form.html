@@ -82,7 +82,7 @@
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
-                height: 570,
+                height: 700,
                 width: 1020,
                 modal: true,
                 buttons: {
@@ -196,6 +196,13 @@
                 $("#s_insert_after_task").empty();
                 $("#s_insert_after_task").append(options);
             });
+
+            // ---------------------- handling the change event on the 's_copy_where' dropdown ----------------------
+            $("#s_copy_where").change(function() {
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                $("#s_copy_after_task").empty();
+                $("#s_copy_after_task").append(options);
+            });
         });
 
         function disable_error_mail_sending(obj) {
@@ -248,6 +255,9 @@
                     $("#tr_mail_recipients").toggle(task.internal_task == "EMAIL_SENDING");
                     $("#tr_mail_subject").toggle(task.internal_task == "EMAIL_SENDING");
                     $("#tr_mail_content").toggle(task.internal_task == "EMAIL_SENDING");
+                    // showing the copy task option
+                    $("#div_copy_task").toggle(task.internal_task != "IF_ELSE");
+                    $("#hr_copy_task").toggle(task.internal_task != "IF_ELSE");
                     // setting the textfields
                     if (task.internal_task == "IF_ELSE") {
                         $("#s_if_operation").val(task.if_operation);
@@ -286,6 +296,8 @@
                             $("#s_move_after_task").append(options);
                             $("#s_insert_after_task").empty();
                             $("#s_insert_after_task").append(options);
+                            $("#s_copy_after_task").empty();
+                            $("#s_copy_after_task").append(options);
                         },
                         error: function (request, status, error) {
                             handleError(request, status, error);
@@ -384,6 +396,15 @@
             data.task_destination = $("#s_move_after_task").val();
             data.operation = "MOVE";
             doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_move_task" pk="972563956385638462754839" %}', data);
+        }
+
+
+        function copyTask() {
+            var data = new Object();
+            data.where = $("#s_copy_where").val();
+            data.task_destination = $("#s_copy_after_task").val();
+            data.operation = "COPY";
+            doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_copy_task" pk="972563956385638462754839" %}', data);
         }
 
 
@@ -619,7 +640,7 @@
             <div class="form-group" id="tr_name">
                 <label class="control-label col-md-2">Name:<span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-10">
-                    <input type="text" id="i_name" class="form-control" maxlength="40">
+                    <input type="text" id="i_name" class="form-control" maxlength="200">
                 </div>
             </div>
             <div class="form-group" id="tr_command">
@@ -728,6 +749,21 @@
                 </label>&nbsp;
                 <input id="b_insert" type="button" value="Insert" onclick="insertTask();" class="btn btn-primary pull-right" style="display:inline;"/> <br>
             </div>
+            <div id="hr_copy_task">
+                <hr class="tight-hr">
+            </div>
+            <div id="div_copy_task" class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-copy" style="padding-right: 10px;"></span>
+                <label style="display:inline;">Copy and insert the current task &nbsp;
+                    <select id="s_copy_where" class="form-control-static" style="margin-top: 5px; margin-left: 15px;">
+                        <option value="AFTER">after</option>
+                        <option value="TO_TRUE">to the beginnging of the TRUE branch of</option>
+                        <option value="TO_FALSE">to the beginnging of the FALSE branch of</option>
+                    </select> the following task
+                    <select id="s_copy_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
+                </label>&nbsp;
+                <input id="b_copy" type="button" value="Copy" onclick="copyTask();" class="btn btn-primary pull-right" style="display:inline;"/> <br>
+            </div>
 
         </div>
 
@@ -741,7 +777,7 @@
             <div class="form-group">
                 <label class="control-label col-md-3">Name:<span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-9">
-                    <input type="text" id="i_new_name" class="form-control" maxlength="40">
+                    <input type="text" id="i_new_name" class="form-control" maxlength="200">
                 </div>
             </div>
             <div class="form-group" id="tr_new_command">

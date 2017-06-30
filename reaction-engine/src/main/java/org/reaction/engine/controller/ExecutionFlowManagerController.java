@@ -64,12 +64,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		
 		String uuid = UUID.randomUUID().toString();
 		// getting the execution flow id from the request
-		Long executionFlowId = null;
-		try {
-			executionFlowId = Long.valueOf(request.get("executionFlowId").toString());
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The request doesn't contain the scheduled execution flowId id!");
-		}
+		Long executionFlowId = get("executionFlowId", request, Long.class);
 		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(executionFlowId);
 		// getting the reason (why to execute the flow ) from the request
 		String reason = request.get("reason").toString();
@@ -127,12 +122,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		LOGGER.info("A request arrived to schedule an executionFlow. request={}", request);
 		
 		// getting the scheduled execution flow id from the request
-		Long scheduledExecutionFlowId = null;
-		try {
-			scheduledExecutionFlowId = Long.valueOf(request.get("scheduledExecutionFlowId").toString());
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The request doesn't contain the scheduled execution flowId id!");
-		}
+		Long scheduledExecutionFlowId = get("scheduledExecutionFlowId", request, Long.class);
 		// getting the DO
 		ScheduledExecutionFlow scheduledExecutionFlow = scheduledExecutionFlowService.getScheduledExecutionFlow(scheduledExecutionFlowId);
 		
@@ -167,18 +157,8 @@ public class ExecutionFlowManagerController extends ParentController {
 		LOGGER.info("A request arrived to restart a failed event life. request={}", request);
 		
 		// getting the event life id and the user from the request
-		Long eventLifeId = null;
-		try {
-			eventLifeId = Long.valueOf(request.get("eventLifeId").toString());
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The request doesn't contain the event life id!");
-		}
-		String user = null;
-		try {
-			user = request.get("byWhom").toString();
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The request doesn't contain the user!");
-		}
+		Long eventLifeId = get("eventLifeId", request, Long.class);
+		String user = get("byWhom", request, String.class);
 		// getting the event life DO and ...
 		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
 		// restart the it
@@ -204,18 +184,8 @@ public class ExecutionFlowManagerController extends ParentController {
 	
 	private void _approve(Map<String, String> request, EventStatusEnum status) throws ReactionExecutionFlowException {
 		// getting the event 
-		Long eventId = null;
-		try {
-			eventId = Long.valueOf(request.get("eventId").toString());
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The request doesn't contain the event id!");
-		}
-		String user = null;
-		try {
-			user = request.get("byWhom").toString();
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The request doesn't contain the user!");
-		}
+		Long eventId = get("eventId", request, Long.class);
+		String user = get("byWhom", request, String.class);
 		Event event = eventService.getEvent(eventId);
 		// set to CONFIRMED
 		event.setStatus(status);

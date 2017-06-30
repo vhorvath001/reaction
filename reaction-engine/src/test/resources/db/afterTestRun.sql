@@ -1,1 +1,0 @@
-drop table ERROR_SOURCE;

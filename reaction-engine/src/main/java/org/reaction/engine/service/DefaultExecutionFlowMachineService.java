@@ -86,7 +86,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			// if status is CONFIRMED_AND_FORCED_START then start it
 			// if it is started manually or by the scheduler or maintenance window is set for the system and we are in this window then start it			
 			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) ||
-					system.getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) {
+					(system.getMaintenanceWindow() == null || system.getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) ) {
 				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
 				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
 				if (!executionFlow.getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {

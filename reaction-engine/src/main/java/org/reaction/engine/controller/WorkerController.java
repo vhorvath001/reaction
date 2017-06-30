@@ -81,15 +81,10 @@ public class WorkerController extends ParentController {
 	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
 		LOGGER.info("An event has just arrived: \n{}", eventMap);
 		// searching for an ErrorDetector record -> checking if the error is registered in the database and action (executionFlow) should be taken
-		String message = eventMap.get("message");
-		Long systmId = null;
-		try {
-			systmId = Long.valueOf(eventMap.get("systmId").toString());
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The 'systmId' cannot be found in the request!", e);
-		}
-		LogLevelEnum logLevel = LogLevelEnum.convert(eventMap.get("logLevel"));
-		String uuid = eventMap.get("uuid").toString();
+		String message = get("message", eventMap, String.class);
+		Long systmId = get("systmId", eventMap, Long.class);
+		LogLevelEnum logLevel = LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
+		String uuid = get("uuid", eventMap, String.class);
 		
 		Event event = Event.builder()
 				           .logLevel(logLevel )

@@ -18,7 +18,7 @@ public class DjangoAuthQuery implements AuthQuery {
 	@Override
 	public List<String> getEmailsByPermissionsAndAccesGroups(List<String> permissions, List<String> accessGroups) {
 		String sql = "SELECT u.email, pr.access_groups " +
-	                 "FROM reactionstore.auth_permission p, reactionstore.auth_user u LEFT OUTER JOIN reactionstore.profile pr ON pr.user_id = u.id, reactionstore.auth_user_user_permissions up " +
+	                 "FROM auth_permission p, auth_user u LEFT OUTER JOIN profile pr ON pr.user_id = u.id, auth_user_user_permissions up " +
 	                 "WHERE p.id = up.permission_id AND up.user_id = u.id AND u.email IS NOT NULL AND LENGTH(TRIM(u.email)) > 0 AND p.codename IN (:permissions) ";
 		MapSqlParameterSource parameters = new MapSqlParameterSource();
 		parameters.addValue("permissions", permissions);		

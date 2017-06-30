@@ -37,7 +37,6 @@ public class ExecutorWorker {
 	@Value("${application.executor.max_nr_running_commands}")
 	private int maxNrRunningCommands;
 	
-
 	
 	public void start() throws InterruptedException {
 		((ExecutorWorker)applicationContext.getBean("executor")).loop();
@@ -139,6 +138,10 @@ public class ExecutorWorker {
 
 	public void setRetryRestClient(RetryRestClient retryRestClient) {
 		this.retryRestClient = retryRestClient;
+	}
+
+	public void setThreadPool(ExecutorService threadPool) {
+		this.threadPool = threadPool;
 	}
 
 }

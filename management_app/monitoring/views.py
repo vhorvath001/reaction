@@ -50,23 +50,26 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         self.build_multichoice_filter('log_level', filter)
         self.build_multichoice_filter('status', filter)
         self.build_multichoice_filter('initiated_by', filter)
-        #      remove the hosts related filter and build it correctly later
-        filter.pop('hosts__contains', None)
         #      build the date filters
         self.build_filter_date(filter, self.request.GET.get('by_date'), self.request.GET.get('start_date'), self.request.GET.get('end_date'))
         # build the order
         order = ['-start_date' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         # build the access_groups filter
-        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, True, 'execution_flow__')
+        conditions = build_filter_access_groups(self.request.user.profile.access_groups, True, 'execution_flow__')
+        #      remove the hosts related filter and build it correctly later
+        filter.pop('hosts__contains', None)
+        filter_hosts = self.request.GET.get('filter_hosts')
+        if filter_hosts is not None:
+            conditions.add( Q(**{'error_detector__execution_flow__hosts__contains': filter_hosts}) | Q(**{'execution_flow__hosts__contains': filter_hosts}), Q.AND)
         # execute the query result (to make the query fast I prefetch the models(systm, ...) ie. there won't be SELECTs like SELECT * FROM error_detector WHERE id=... )
         events = Event.objects.select_related('error_detector__execution_flow')\
                               .select_related('execution_flow') \
                               .select_related('systm') \
-                              .filter(access_groups_conditions, **filter)\
+                              .filter(conditions, **filter)\
                               .order_by(*order)
-        # ... and add it to kwargs for the build_host
-        events = self.filter_by_hosts(events, self.request.GET.get('filter_hosts'))
+        # # ... and add it to kwargs for the build_host
+        # events = self.filter_by_hosts(events, self.request.GET.get('filter_hosts'))
         self.kwargs['events'] = self.filter_closest_future_events(events, self.request.GET.get('nr_future_events'))
         return self.kwargs['events']
 
@@ -88,7 +91,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             context['start_date'] = self.request.GET.get('start_date')
         if 'end_date' in self.request.GET and self.request.GET.get('by_date') == 'BETWEEN':
             context['end_date'] = self.request.GET.get('end_date')
-        context['hosts'] = self.build_hosts()
+        # context['hosts'] = self.build_hosts()
         context['filter_log_level'] = self.request.GET.getlist('filter_log_level')
         context['filter_status'] = self.request.GET.getlist('filter_status')
         context['filter_initiated_by'] = self.request.GET.getlist('filter_initiated_by')
@@ -110,7 +113,8 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             systm_log_path = '' if event.systm is None else event.systm.log_path
             systm_type = '' if event.systm is None else event.systm.type
             systm_log_level = '' if event.systm is None else event.systm.log_level
-            hosts = set( Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True) )
+            # hosts = set( Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True) )
+            hosts = '' if execution_flow.hosts is None else execution_flow.hosts
             event_row = [event.identifier, event.start_date, event.end_date, event.log_level, event.status, event.initiated_by, event.first_event_arrived, event.multiple_events_counter,  execution_flow.name, execution_flow.confirmation_needed, execution_flow.status, error_detector_name, systm_name, systm_log_path, systm_type, systm_log_level, ','.join(hosts)]
             if include:
                 # query the event_life
@@ -129,27 +133,27 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             else:
                 writer.writerow(event_row)
         
-    def build_hosts(self):
-        events = self.kwargs['events']
-        hosts = {}
-        for event in events:
-            execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
-            hosts[event.id] = set(
-                # TODO execute the query and store it in a dictionary -> next time just get it from the memory
-                Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True)
-            )
-        return hosts
+    # def build_hosts(self):
+    #     events = self.kwargs['events']
+    #     hosts = {}
+    #     for event in events:
+    #         execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
+    #         hosts[event.id] = set(
+    #             # TODO execute the query and store it in a dictionary -> next time just get it from the memory
+    #             Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True)
+    #         )
+    #     return hosts
     
-    # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
-    def filter_by_hosts(self, events, filter_hosts):
-        if filter_hosts is None or not filter_hosts:
-            return events
-        filtered_events = []
-        for event in events:
-            execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
-            if Task.objects.filter(execution_flow=execution_flow, host__contains=filter_hosts).exists():
-                filtered_events.append(event)
-        return filtered_events
+    # # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
+    # def filter_by_hosts(self, events, filter_hosts):
+    #     if filter_hosts is None or not filter_hosts:
+    #         return events
+    #     filtered_events = []
+    #     for event in events:
+    #         execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
+    #         if Task.objects.filter(execution_flow=execution_flow, host__contains=filter_hosts).exists():
+    #             filtered_events.append(event)
+    #     return filtered_events
     
     def build_filter_date(self, filter,by_date, start_date_text, end_date_text):
         # set the start date

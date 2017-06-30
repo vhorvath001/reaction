@@ -106,16 +106,16 @@
             systems.forEach(function(system) {
                 var liClass = system.children.length > 0 ? "" : "active";
                 treeHtml += "<li class='" + liClass  + "' style='padding-top: 5px; white-space: nowrap;'><a title='" + getTooltip(system) + "' class='tree_node_" + system.type.toLowerCase()+ "' style='padding-top: 5px;'>" + system.name + " [" + system.type + "]</a>";
-                // build the edit button
-                var edit_url = '{% url 'admin_system_update' pk="64938391150638675342432874674848" %}';
-                edit_url = edit_url.replace('64938391150638675342432874674848', system.id);
-                treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + edit_url + "&apos;;' class='btn btn-default btn-sm' style='margin-left: 20px; padding-top: 5px;'><span title='Edit the system' class='glyphicon glyphicon-edit'></span></button>";
                 // build the jump button
                 var jump_url = '{% url 'admin_system_list' parent_id="972563956385638462754839" %}';
                 jump_url = jump_url.replace('972563956385638462754839', system.id);
                 if (system.type != 'LOG_FILE') {
                     treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + jump_url + "&apos;;' class='btn btn-default btn-sm' style='margin-left: 10px; padding-top: 5px;' title='Jump to the system's children'><span class='glyphicon glyphicon-send'></span></button>";
                 }
+                // build the edit button
+                var edit_url = '{% url 'admin_system_update' pk="64938391150638675342432874674848" %}';
+                edit_url = edit_url.replace('64938391150638675342432874674848', system.id);
+                treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + edit_url + "&apos;;' class='btn btn-default btn-sm' style='margin-left: 20px; padding-top: 5px;'><span title='Edit the system' class='glyphicon glyphicon-edit'></span></button>";
                 treeHtml += buildTreeContent(system.children);
             });
             treeHtml += "</ul>";

@@ -1,16 +1,23 @@
 package org.reaction.worker;
 
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.execution.OSCommanExecutor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,13 +46,19 @@ public class ExecutorWorkerTest {
 	@Autowired
 	@Qualifier("mockedRestClient")
 	private RestClient mockedRestClient;
+	private ExecutorService mockedExecutorService;
 
-	
 	@Before
-	public void setUp() {
-		instance = (ExecutorWorker)applicationContext.getBean("executor");
+	public void setup() {
+		// mocking the ExecutorService and implement it so it will execute the runnable directly (no thread will be started)
+		// https://stackoverflow.com/a/17218166/1269572
+		mockedExecutorService = mock(ExecutorService.class);
+	    implementAsDirectExecutor(mockedExecutorService);
+
+	    instance = (ExecutorWorker)applicationContext.getBean("executor");
+	    instance.setThreadPool(mockedExecutorService);
 	}
-	
+
 	
 	@Test
 	public void testExecute_successful() throws InterruptedException, IOException {
@@ -121,6 +134,16 @@ public class ExecutorWorkerTest {
 		Mockito.verify(mockedRetryRestClient, Mockito.times(1)).sendResult(eventLifeId, successful, exceptionText, null);
 		Mockito.verify(mockedOSCommanExecutor, Mockito.times(1)).execute(commandText, osUser, outputPattern);
 		Mockito.verifyNoMoreInteractions(mockedOSCommanExecutor, mockedRetryRestClient);
+	}
+	
+	
+	private void implementAsDirectExecutor(ExecutorService executor) {
+	    doAnswer(new Answer<Object>() {
+	        public Object answer(InvocationOnMock invocation) throws Exception {
+	            ((Runnable) invocation.getArguments()[0]).run();
+	            return null;
+	        }
+	    }).when(executor).submit(any(Runnable.class));
 	}
 	
 	

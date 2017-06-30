@@ -83,7 +83,9 @@ public class LogReader implements Runnable, FileAlterationListener {
 	        public Thread newThread(Runnable runnable) {
 	            Thread t = new Thread(runnable);
 	            t.setDaemon(true);
-	            t.setName("reaction-" + logFile.getName().replaceAll("\\s+","") + "-file-monitor-thread");
+	            String nameDameon = "reaction-" + logFile.getName().replaceAll("\\s+","") + "-file-monitor-thread";
+	            LOGGER.info("The name of the daemon thread is '{}'.", nameDameon);
+	            t.setName(nameDameon);
 	            return t;
 	        }
 	    });

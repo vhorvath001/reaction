@@ -17,6 +17,7 @@ class ExecutionFlow(ParentModel):
 	access_group = models.CharField(max_length=1000, blank = True, null = True)
 	error_mail_sending_active = models.BooleanField(default=False)
 	error_mail_sending_recipients = models.CharField(max_length=1000, blank = True, null = True)
+	hosts  = models.CharField(max_length=2000, blank = True, null = True)
 	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
@@ -37,7 +38,6 @@ class Task(ParentModel):
 	os_user = models.CharField(max_length=200, blank=True, null=True)
 	host = models.CharField(max_length=100, blank = True, null = True)
 	internal_task = models.CharField(choices=ParentModel.INTERNAL_TASKS, max_length = 40)
-	sleeping_time = models.IntegerField(blank = True, null = True)
 	if_operation = models.CharField(choices=ParentModel.OPERATIONS, max_length = 40, blank = True, null = True)
 	if_value = models.CharField(max_length=100, blank = True, null = True)
 	if_value_number = models.NullBooleanField(blank = True, null = True)

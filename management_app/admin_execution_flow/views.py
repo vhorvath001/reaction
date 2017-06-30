@@ -22,6 +22,9 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.conf import settings
+from rest_framework.exceptions import NotAcceptable
+import copy
+import operator
 
 
 logger = logging.getLogger('root')
@@ -36,37 +39,39 @@ class ExecutionFlowList(LoginRequiredMixin, PermissionRequiredMixin, FilteredLis
         # building the filter
         filter = self.build_filter()
         #     remove the hosts & access groups related filter and build it correctly later
-        filter.pop('hosts__contains', None)
+        # filter.pop('hosts__contains', None)
         filter.pop('access_groups__contains', None)
         # building the order
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
         # execute the query result and add it to kwargs for the build_host
         execution_flows = ExecutionFlow.objects.filter(**filter).order_by(*order)
-        self.kwargs['execution_flows'] = self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts'))
-        return self.kwargs['execution_flows']
+        # self.kwargs['execution_flows'] = self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts'))
+        return execution_flows
 
-    def get_context_data(self, **kwargs):
-        context = super(ExecutionFlowList, self).get_context_data(**kwargs)
-        context['hosts'] = self.build_hosts()
-        return context
+    # def get_context_data(self, **kwargs):
+    #     context = super(ExecutionFlowList, self).get_context_data(**kwargs)
+    #     # context['hosts'] = self.build_hosts()
+    #     return context
 
-    def build_hosts(self):
-        execution_flows = self.kwargs['execution_flows']
-        hosts = {}
-        for execution_flow in execution_flows:
-            hosts[execution_flow.id] =  set( Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True) )
-        return hosts
-    
+    # def build_hosts(self):
+    #     execution_flows = self.kwargs['execution_flows']
+    #     hosts = {}
+    #     for execution_flow in execution_flows:
+    #         hosts[execution_flow.id] = set( [x.host for x in self.get_all_external_tasks(execution_flow.id, 'EXECUTION_FLOW', []) if x.internal_task == 'EXTERNAL' and x.host is not None] )
+    #     return hosts
+
     # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
-    def filter_by_hosts(self, execution_flows, filter_hosts):
-        if filter_hosts is None or not filter_hosts:
-            return execution_flows
-        filtered_execution_flows = []
-        for execution_flow in execution_flows:
-            if Task.objects.filter(execution_flow=execution_flow, host__contains=filter_hosts).exists():
-                filtered_execution_flows.append(execution_flow)
-        return filtered_execution_flows
+    # def filter_by_hosts(self, execution_flows, filter_hosts):
+    #     if filter_hosts is None or not filter_hosts:
+    #         return execution_flows
+    #     filtered_execution_flows = []
+    #     for execution_flow in execution_flows:
+    #         all_tasks = self.get_all_external_tasks(execution_flow.id, 'EXECUTION_FLOW', [])
+    #         filtered_tasks = [x for x in all_tasks if x.internal_task == 'EXTERNAL' and x.host is not None and filter_hosts in x.host]
+    #         if filtered_tasks:
+    #             filtered_execution_flows.append(execution_flow)
+    #     return filtered_execution_flows
 
 
     # the user can filter by access_group -> loop through the execution flows, check if it has a task with the specific access_group and if it doesn't have then remove it
@@ -183,27 +188,32 @@ class ExecutionFlowTask(LoginRequiredMixin, PermissionRequiredMixin, APIView):
     permission_required = 'auth.can_use_admin_execution_flow'
     
     def get(self, request, pk, format=None, ):
-        logger.debug('Getting a task of the execution flow - pk={}, request={}'.format(pk, request.data))
+        logger.debug('Getting a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
         serializer = TaskSerializer(task, many=False)
         return Response(serializer.data)
 
     # for updating
     def put(self, request, pk, format=None):
-        logger.debug('Updating (PUT) a task of the execution flow - pk={}, request={}'.format(pk, request.data))
-        serializer = TaskSerializer(get_object_or_404(Task, pk=pk), data=request.data, many=False)
+        logger.debug('Updating (PUT) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
+        task = get_object_or_404(Task, pk=pk)
+        serializer = TaskSerializer(task, data=request.data, many=False)
         if serializer.is_valid():
             serializer.save()
+            # updating the hosts of the execution flow
+            update_hosts( get_execution_flow(task) )
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     @transaction.atomic
     def delete(self, request, pk, format=None):
-        logger.debug('Deleting (DELETE) a task of the execution flow - pk={}, request={}'.format(pk, request.data))
+        logger.debug('Deleting (DELETE) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         # get the record and delete it
         task = get_object_or_404(Task, pk=pk)
         task.delete()
+        # updating the hosts of the execution flow
+        update_hosts(get_execution_flow(task))
         # decrease the order of the subsequent tasks
         field_name = 'execution_flow' if task.execution_flow is not None else 'primary_task' if task.primary_task is not None else 'secondary_task'
         field_value = task.execution_flow if task.execution_flow is not None else task.primary_task if task.primary_task is not None else task.secondary_task
@@ -234,7 +244,11 @@ def get_tasks_of_execution_flow(request, pk):
 @transaction.atomic
 def insert_task(request):
     logger.debug('Inserting (POST) a new task to the execution flow request.data={}'.format(request.data))
-    return insert_or_move_task(request, None)
+    resp, task = insert_or_move_task(request, None)
+    # updating the hosts of the execution flow
+    if task is not None:
+        update_hosts(get_execution_flow(task))
+    return resp
 
 
 @login_required
@@ -243,7 +257,18 @@ def insert_task(request):
 @transaction.atomic
 def move_task(request, pk):
     logger.debug('Moving (PUT) a task in the execution flow pk={}, request.data={}'.format(pk, request.data))
-    return insert_or_move_task(request, pk)
+    resp, task = insert_or_move_task(request, pk)
+    return resp
+
+
+@login_required
+@permission_required('auth.can_use_admin_execution_flow')
+@api_view(['PUT'])
+@transaction.atomic
+def copy_task(request, pk):
+    logger.debug('Copying (PUT) a task in the execution flow pk={}, request.data={}'.format(pk, request.data))
+    resp, task = insert_or_move_task(request, pk)
+    return resp
 
 
 # -------------------------------------------------- utility functions --------------------------------------------------
@@ -266,15 +291,23 @@ def insert_or_move_task(request, pk):
                            mail_recipients=request.data.get('newTask').get('mail_recipients'),
                            mail_subject=request.data.get('newTask').get('mail_subject'),
                            mail_content=request.data.get('newTask').get('mail_content'))
+    elif request.data['operation'] == 'COPY':
+        _task = get_object_or_404(Task, pk=pk)
+        # the IF_ELSE cannot be copied
+        if _task.internal_task == 'IF_ELSE':
+            raise NotAcceptable('IF-ELSE task cannot be copied!')
+        task_source = copy.deepcopy(_task)
+        task_source.id = None
+        task_source.name = 'Copy of ' + task_source.name
     else:
-        return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='Unrecognizable operation: {}!'.format(request.data['OPERATION']))
+        return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='Unrecognizable operation: {}!'.format(request.data['OPERATION'])), None
     if not request.data['task_destination'].startswith('START'):
         task_destination = get_object_or_404(Task, pk=request.data['task_destination'])
     else:
         task_destination = Task(execution_flow=get_object_or_404(ExecutionFlow, pk=request.data['task_destination'][6:]), ordr=0, internal_task='EXTERNAL')
     #
     if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] and task_destination.internal_task != 'IF_ELSE':
-        return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!')
+        return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!'), None
     # 2. taking out the task from where it is at the moment (ie. the orders of all the tasks that are after it have to be decreased)
     #    only if : - the operation is MOVE
     if request.data['operation'] == 'MOVE':
@@ -291,7 +324,7 @@ def insert_or_move_task(request, pk):
     # 3. put the task in to the new location (ie. the orders of all the tasks that will be after it have to be increased)
     #    only if : - the internal_task is not 'if_else' and the operation is not INSERT and if_else_type is not in ('ADD_TO_TRUE','ADD_TO_FALSE')
     if not (request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE'
-            and request.data['operation'] == 'INSERT' and request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']):
+            and request.data['operation'] in ['INSERT','COPY'] and request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']):
         field_name = 'primary_task' if request.data['where'] == 'TO_TRUE' else 'secondary_task' if request.data['where'] == 'TO_FALSE' else \
                             'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
         field_value = task_destination.id if request.data['where'] in ['TO_TRUE','TO_FALSE'] else \
@@ -302,7 +335,6 @@ def insert_or_move_task(request, pk):
         }
         Task.objects.filter(**filter_text).update(ordr=F('ordr') + 1)
     # 4. modifying the properties of the task that has to be moved
-    #if request.data['operation'] == 'MOVE':
     task_source.ordr = 1 if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.ordr + 1
     if request.data['where'] == 'AFTER':
         task_source.primary_task = task_destination.primary_task
@@ -315,8 +347,8 @@ def insert_or_move_task(request, pk):
         task_source.secondary_task = task_destination
     task_source.execution_flow = None if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.execution_flow
     task_source.save()
-    # 5. if the operation is INSERT and the internal_task is IF_ELSE ...
-    if request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE' and request.data['operation'] == 'INSERT':
+    # 5. if the operation is INSERT or COPY and the internal_task is IF_ELSE ...
+    if request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE' and request.data['operation'] in ['INSERT','COPY']:
         # if the subsequent tasks have to be added to the TRUE or FALSE branch of the new IF-ELSE task then
         #    set the primary / secondary task values of these tasks to the new IF_ELSE task
         if request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']:
@@ -353,7 +385,7 @@ def insert_or_move_task(request, pk):
             empty_task_true.save()
             empty_task_false = Task(name=uuid.uuid4(), internal_task='EXTERNAL', host=uuid.uuid4(), command=uuid.uuid4(), secondary_task=task_source)
             empty_task_false.save()
-    return Response(status=status.HTTP_200_OK)
+    return Response(status=status.HTTP_200_OK), task_source
 
 
 def validate_execution_flow(request, pk):
@@ -429,3 +461,36 @@ def copy_tasks(parent_id, new_parent_obj, parent_type):
     for rec in ifelse_list:
         copy_tasks(rec['parent_id'], rec['new_parent_obj'], ParentType.primary_task)
         copy_tasks(rec['parent_id'], rec['new_parent_obj'], ParentType.secondary_task)
+
+
+# the following 3 functions are for updating the hosts of the execution flow
+def update_hosts(execution_flow):
+    all_hosts = [x.host for x in get_all_tasks(execution_flow.id, 'EXECUTION_FLOW', []) if x.internal_task == 'EXTERNAL' and x.host is not None]
+    hosts = sorted( list( set(all_hosts) ) )
+    execution_flow.hosts = ', '.join(hosts)
+    execution_flow.save()
+
+def get_execution_flow(task):
+    if task.execution_flow is not None:
+        return task.execution_flow
+    else:
+        if task.primary_task is not None:
+            return get_execution_flow( get_object_or_404(Task, pk=task.primary_task.id) )
+        else:
+            return get_execution_flow(get_object_or_404(Task, pk=task.secondary_task.id))
+
+def get_all_tasks(parent_id, parent_type, tasks):
+    if parent_type == 'EXECUTION_FLOW':
+        # querying the tasks that belong to the execution_flow
+        _tasks = Task.objects.filter(execution_flow=parent_id)
+    elif parent_type == 'PRIMARY_TASK':
+        # querying the tasks that belong to the if branch of an IF-ELSE
+        _tasks = Task.objects.filter(primary_task=parent_id)
+    elif parent_type == 'SECONDARY_TASK':
+        # querying the tasks that belong to the if branch of an IF-ELSE
+        _tasks = Task.objects.filter(secondary_task=parent_id)
+    tasks.extend(_tasks)
+    for _task in _tasks:
+        get_all_tasks(_task, 'PRIMARY_TASK', tasks)
+        get_all_tasks(_task, 'SECONDARY_TASK', tasks)
+    return tasks
