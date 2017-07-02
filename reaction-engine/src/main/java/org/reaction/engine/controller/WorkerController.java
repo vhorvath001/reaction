@@ -153,10 +153,10 @@ public class WorkerController extends ParentController {
 		EventLife eventLife = null;
 		try {
 			// get the date from the req and retrieve the EventLife
-			Long eventLifeId = Long.valueOf(commandResult.get("eventLifeId"));
-			String output = commandResult.get("output");
+			Long eventLifeId = get("eventLifeId", commandResult, Long.class);
+			String output = get("output", commandResult, String.class);
 			String extractedValue = commandResult.get("extractedValue");
-			boolean successful = commandResult.get("successful").toUpperCase().equals("TRUE");
+			boolean successful = get("successful", commandResult, String.class).toUpperCase().equals("TRUE");
 			eventLife = eventLifeService.getEventLife(eventLifeId);
 			// save the result of the command and update the status of EventLife record
 			eventLife.setOutput(output);

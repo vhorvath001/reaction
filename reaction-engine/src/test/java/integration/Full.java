@@ -1,5 +1,7 @@
 package integration;
 
+import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.eq;
@@ -7,6 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.IOException;
@@ -18,6 +21,8 @@ import java.util.Map;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
+import org.reaction.common.domain.Event;
 import org.reaction.engine.WebInitializer;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +45,7 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlGroup;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
 
 @RunWith(SpringRunner.class)
@@ -116,10 +122,28 @@ public class Full {
     	// ---------------------------------------------------------------------------
     	// --------------------------- 3.a. get the commands to be executed (stopping the DB)
     	// ---------------------------------------------------------------------------
-
+    	String host = "urmlprod60";
+    	MvcResult getCommandsResult = mockMvc.perform( get("/worker/command/"+host)
+    			         .contentType(contentType))
+    	       .andExpect( status().isOk() )
+    	       .andExpect(jsonPath("$", hasSize(1)))
+    	       .andExpect(jsonPath("$[0].eventLifeId", is("???")))
+    	       .andExpect(jsonPath("$[0].command", is("???")))
+    	       .andExpect(jsonPath("$[0].osUser", is("???")))
+    	       .andExpect(jsonPath("$[0].outputPattern", is("???")));
     	// ---------------------------------------------------------------------------
     	// --------------------------- 3.b. sending back the result of the command ---
     	// ---------------------------------------------------------------------------
+    	request = new HashMap<>();
+    	request.put("eventLifeId", "111111111");
+    	request.put("output", "????????????");
+    	request.put("extractedValue", "????????????");
+    	request.put("successful", "TRUE");
+    	mockMvc.perform( post("/worker/command/result")
+				        .content(this.json(request))
+				        .contentType(contentType))
+                .andDo(print())
+                .andExpect(status().isOk());
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 4.a. get the commands to be executed (stop Hermes SOA server 0)
@@ -141,9 +165,14 @@ public class Full {
     	String[] recipients = {"ric.flair.wcw@gmail.com"};
     	
     	// sending mail that confirmation is needed
-    	
-		verify(mockedReactionMailSender, times(3)).sendMail(captor);
-
+//    	ArgumentCaptor<String[]> captorRecipients = ArgumentCaptor.forClass(String[].class);
+//    	ArgumentCaptor<String> captorSubject = ArgumentCaptor.forClass(String.class);
+//    	ArgumentCaptor<String> captorEmailTemplate = ArgumentCaptor.forClass(String.class);
+		verify(mockedReactionMailSender, times(3)).sendMail(eq(recipients), eq("a"), any(), any(), eq("b"));
+//		assertEquals(recipients, captorRecipients.getValue());
+//		assertEquals("a", captorSubject.getValue());
+//		assertEquals("a", captorEmailTemplate.getValue());
+		
     	// sending mail at the beginning of the flow
 		verify(mockedReactionMailSender, times(1)).sendMail(eq(recipients), eq("Confirmation needed for the flow 'restart Hermes DB and app servers'"), any(), any(), eq("confirmationNeededMailTemplate"));
 
