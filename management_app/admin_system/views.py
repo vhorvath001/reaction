@@ -1,6 +1,5 @@
 from django.views.generic import ListView, UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
-from django.db.models import Q
 from django.http import HttpResponseRedirect
 from .models import Systm
 from .serializers import SystemSerializer
@@ -92,11 +91,6 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     def get_context_data(self, **kwargs):
         # setting the parent combo box
         context = super(SystemUpdateCreateView, self).get_context_data(**kwargs)
-        # setting the system id and name to the dropdown
-        choices = []
-        for ef in Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'):
-            choices.append((ef.id, ef.name))
-            context['form'].fields['parent'].choices = choices
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SystemUpdate' else 'create'
         if self.object is not None:
             self.set_maintenance_window_params(context, self.object.maintenance_window)

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd
+		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.3.xsd">
+
+	<context:component-scan base-package="org.reaction.engine.persistence.repository, org.reaction.engine.persistence.service.impl, org.reaction.engine.controller, org.reaction.engine.persistence.service, org.reaction.engine.persistence.converter, org.reaction.engine.service, org.reaction.engine.scheduling.utils" />
+
+	<!-- ************** converters ************** -->
+	<bean id="errorDetectorToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter" scope="singleton"/>
+	<bean id="eventToEntityConverter" class="org.reaction.engine.persistence.converter.EventToEntityConverter" scope="singleton"/>
+	<bean id="eventToDomainConverter" class="org.reaction.engine.persistence.converter.EventToDomainConverter" scope="singleton"/>
+	<bean id="eventLifeToEntityConverter" class="org.reaction.engine.persistence.converter.EventLifeToEntityConverter" scope="singleton"/>
+	<bean id="eventLifeToDomainConverter" class="org.reaction.engine.persistence.converter.EventLifeToDomainConverter" scope="singleton"/>
+	<bean id="taskToDomainConverter" class="org.reaction.engine.persistence.converter.TaskToDomainConverter" scope="singleton"/>
+	<bean id="executionFlowToDomainConverter" class="org.reaction.engine.persistence.converter.ExecutionFlowToDomainConverter" scope="singleton"/>
+	<bean id="executionFlowToEntityConverter" class="org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter" scope="singleton"/>
+	<bean id="commandsToBeExecutedToEntityConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToEntityConverter" scope="singleton"/>
+	<bean id="commandsToBeExecutedToDomainConverter" class="org.reaction.engine.persistence.converter.CommandsToBeExecutedToDomainConverter" scope="singleton"/>
+	<bean id="systmToDomainConverter" class="org.reaction.engine.persistence.converter.SystmToDomainConverter" scope="singleton"/>
+	<bean id="scheduledExecutionFlowToDomainConverter" class="org.reaction.engine.persistence.converter.ScheduledExecutionFlowToDomainConverter" scope="singleton"/>
+	<bean id="scheduledExecutionFlowToEntityConverter" class="org.reaction.engine.persistence.converter.ScheduledExecutionFlowToEntityConverter" scope="singleton"/>
+
+	<!-- ************** commands ************** -->
+	<bean id="externalTaskCommand" class="org.reaction.engine.tasks.ExternalTaskCommand" scope="prototype">
+		<constructor-arg name="externalTask" value="" />
+	</bean>
+	<bean id="ifElseTaskCommand" class="org.reaction.engine.tasks.IfElseTaskCommand" scope="prototype">
+		<constructor-arg name="internalIfElseTask" value="" />
+	</bean>
+	<bean id="emailSendingTaskCommand" class="org.reaction.engine.tasks.EmailSendingTaskCommand" scope="prototype">
+		<constructor-arg name="emailSendingTask" value="" />
+	</bean>
+	
+	<!-- ************** auth ************** -->
+	<bean id="djangoAuthQuery" class="org.reaction.engine.auth.DjangoAuthQuery" scope="singleton" />
+
+	<!-- ************** mail ************** -->
+    <bean id="reactionMailSender" class="org.reaction.engine.mail.ReactionMailSender" scope="singleton"/>
+	<bean id="errorMailBuilder" class="org.reaction.engine.mail.ErrorMailBuilder" scope="prototype"/>
+	<bean id="mockedJavaMailSender" class="org.mockito.Mockito" factory-method="mock">
+        <constructor-arg value="org.springframework.mail.javamail.JavaMailSender"/>
+    </bean>	
+
+	<!-- ************** others ************** -->
+	<bean id="defaultErrorHandler" class="org.reaction.engine.errors.DefaultErrorHandler" scope="singleton"/>
+	<bean id="scheduledRunnable" class="org.reaction.engine.scheduling.ScheduledRunnable" scope="prototype"/>
+	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype"/>
+	
+	<!-- ************** scheduling ************** -->
+	<bean id="mockedThreadPoolTaskScheduler" class="org.mockito.Mockito" factory-method="mock">
+        <constructor-arg value="org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"/>
+    </bean>	
+    <bean id="threadPoolScheduler" class="org.reaction.engine.scheduling.ThreadPoolScheduler" scope="singleton" />
+    
+</beans>

@@ -26,7 +26,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
-@ContextConfiguration(locations="classpath:applicationContext-test.xml")
+@ContextConfiguration(locations="classpath:applicationContext-unit-test.xml")
 public class RepositorySystmServiceTest {
 
 	private RepositorySystmService instance;

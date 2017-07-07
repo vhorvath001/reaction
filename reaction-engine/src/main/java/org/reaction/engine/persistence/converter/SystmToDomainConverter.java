@@ -26,7 +26,7 @@ public class SystmToDomainConverter<A, B> implements SuperConverter<SystmEntity,
                               .parent(convert(e.getParent()))
                               .logLevel(e.getLogLevel())
                               .logHeaderPattern(e.getLogHeaderPattern())
-                              .maintenanceWindow(new MaintenanceWindow(e.getMaintenanceWindow(), Clock.systemUTC()))
+                              .maintenanceWindow(new MaintenanceWindow(e.getMaintenanceWindow(), Clock.systemDefaultZone()))
                               .type(e.getType()).build();
 		return system;
 	}

@@ -525,14 +525,14 @@
             <div class="row">
                 <div class="col-md-5 .col-md-offset-1">
                     <div class="form-group">
-                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec): <span class="glyphicon glyphicon-question-sign" title="How many seconds does the engine have to wait to run the same flow again. Sometimes it is not recommended to execute the same flow in every minute."></span> </label>
+                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec): <span class="glyphicon glyphicon-question-sign" title="How many seconds does the engine have to wait to run the same flow again. Sometimes it is not recommended to execute the same flow in every minute..."></span> </label>
                         {{ form.time_between_exec }}
                         {{ form.time_between_exec.errors }}
                     </div>
                 </div>
                 <div class="col-md-5">
                     <div class="form-group">
-                        <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min): <span class="glyphicon glyphicon-question-sign" title="The approximate execution time of the flow. If it is long running flow then it shouldn't be executed just before the end of the maintenance window. Define how long it will run and if it cannot be executed on a specific day then it will be rescheduled to the next day."></span> </label>
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min): <span class="glyphicon glyphicon-question-sign" title="The approximate execution time of the flow. If it is long running flow then it shouldn't be executed just before the end of the maintenance window (i.e. the execution time is 60 min, the maintenance window is between 19:00 and 23:30 and the event occurred at 22:50 then it won't be executed). If it cannot be executed on a specific day then it will be rescheduled."></span> </label>
                         {{ form.execution_time }}
                         {{ form.execution_time.errors }}
                     </div>

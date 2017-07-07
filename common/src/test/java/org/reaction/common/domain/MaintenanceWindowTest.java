@@ -83,7 +83,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-25T23:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -107,7 +107,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-21T01:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -135,8 +135,8 @@ public class MaintenanceWindowTest {
 
 		// creating the expectations in mocks
 		//    for mockedClock
-		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T01:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T03:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -165,7 +165,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T01:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -194,7 +194,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T01:13:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -219,7 +219,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-30T23:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -244,7 +244,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -269,7 +269,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T03:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -346,7 +346,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-25T23:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(null);
@@ -375,7 +375,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T15:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 
 		// call the method to be tested
 		try {
@@ -406,7 +406,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-29T22:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		Calendar next = instance.nextInMaintenanceWindow();
@@ -442,7 +442,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-30T01:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		Calendar next = instance.nextInMaintenanceWindow();
@@ -471,7 +471,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-23T01:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		Calendar next = instance.nextInMaintenanceWindow();
@@ -507,7 +507,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-25T23:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(60);
@@ -532,7 +532,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(48);
@@ -557,7 +557,7 @@ public class MaintenanceWindowTest {
 		// creating the expectations in mocks
 		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
 		boolean is = instance.isInMaintenanceWindow(50);
@@ -570,9 +570,9 @@ public class MaintenanceWindowTest {
 	}
 
 
-	// I will pass Tuesday 00:11  and 51 min execution time that is NOT in the maintenance window
+	// I will pass Tuesday 00:10  and 51 min execution time that is in the maintenance window
 	@Test
-	public void testIsInMaintenanceWindow_notInTheMaintenanceWindow_overflow3_withExecTime_minInWindow() {
+	public void testIsInMaintenanceWindow_notInTheMaintenanceWindow_overflow3_withExecTime_inWindow() {
 		String json =
 				"{ \"Mon\": [\"23:00-01:01\", \"01:30-02:00\", \"03:00-06:00\"]," +
 				"  \"Tue\": [\"23:00-04:00\"]," +
@@ -581,11 +581,36 @@ public class MaintenanceWindowTest {
 
 		// creating the expectations in mocks
 		//    for mockedClock
-		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:11:00.00Z"));
-		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:10:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
-		boolean is = instance.isInMaintenanceWindow(50);
+		boolean is = instance.isInMaintenanceWindow(51);
+		
+		// check
+		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+	
+	// I will pass Tuesday 00:11  and 50 min execution time that is NOT in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_notInTheMaintenanceWindow_overflow3_withExecTime_notInWindow() {
+		String json =
+				"{ \"Mon\": [\"23:00-01:01\", \"01:30-02:00\", \"03:00-06:00\"]," +
+				"  \"Tue\": [\"23:00-04:00\"]," +
+				"  \"Sat\": [\"20:00-04:00\"] }";		
+		instance = new MaintenanceWindow(json, mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-24T00:10:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+		
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(52);
 		
 		// check
 		assertFalse(is);
@@ -594,6 +619,77 @@ public class MaintenanceWindowTest {
 		verifyNoMoreInteractions(mockedClock);
 	}
 
+	
+	// I will pass Friday 19:10:34 that is in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_successful_atTheEdge_start() {
+		String json =
+				"{\"Mon\": [\"01:03-02:50\", \"12:12-22:00\", \"01:03-02:50\"], " +
+				"\"Fri\": [\"19:00-23:59\"]}";
+		instance = new MaintenanceWindow(json, mockedClock);
+		
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-21T19:00:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(null);
+		
+		// check
+		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();		
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+
+	// I will pass Friday 23:59:34 that is in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_successful_atTheEdge_end() {
+		String json =
+				"{\"Mon\": [\"01:03-02:50\", \"12:12-22:00\", \"01:03-02:50\"], " +
+				"\"Fri\": [\"19:00-23:59\"]}";
+		instance = new MaintenanceWindow(json, mockedClock);
+		
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-21T23:59:34.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(null);
+		
+		// check
+		assertTrue(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();		
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+
+	// I will pass Friday 23:59:34 that is in the maintenance window
+	@Test
+	public void testIsInMaintenanceWindow_successful_overTheEdge_end() {
+		String json =
+				"{\"Mon\": [\"01:03-02:50\", \"12:12-22:00\", \"01:03-02:50\"], " +
+				"\"Fri\": [\"19:00-22:59\"]}";
+		instance = new MaintenanceWindow(json, mockedClock);
+		
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-21T23:00:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(null);
+		
+		// check
+		assertFalse(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();		
+		verifyNoMoreInteractions(mockedClock);
+	}
+	
 }
 

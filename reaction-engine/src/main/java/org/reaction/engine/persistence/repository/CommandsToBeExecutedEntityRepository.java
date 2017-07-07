@@ -2,25 +2,22 @@ package org.reaction.engine.persistence.repository;
 
 import java.util.List;
 
+import javax.persistence.LockModeType;
+
 import org.reaction.engine.persistence.model.CommandsToBeExecutedEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CommandsToBeExecutedEntityRepository extends JpaRepository<CommandsToBeExecutedEntity, Long> {
 
-//	@Query("SELECT e " +
-//	       "FROM CommandsToBeExecutedEntity e " +
-//		   "WHERE e.eventLifeEntity.taskEntity.host = :host AND " +
-//	       "e.executed is false")
-	@Query(value = "SELECT c.* " +
-		           "FROM commands_to_be_executed c, event_life el, task t " +
-		           "WHERE c.event_life_id = el.id AND " +
-		           "el.task_id = t.id AND " +
-		           "t.host = :host AND " +
-		           "c.is_executed = false " +
-		           "FOR UPDATE",
-		   nativeQuery = true)
+//	// I had to add the sub SELECT due to H2 
+	@Query(value = "SELECT c FROM CommandsToBeExecutedEntity c WHERE c in (SELECT ce " +
+		           "FROM CommandsToBeExecutedEntity ce LEFT JOIN ce.eventLifeEntity ele LEFT JOIN ele.taskEntity te " +
+			       "WHERE ce.executed = false AND " +
+		           "te.host = :host)")
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	public List<CommandsToBeExecutedEntity> getCommandsToBeExecutedEntityByHost(@Param("host") String host);
 	
 }

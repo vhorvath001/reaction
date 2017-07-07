@@ -146,12 +146,12 @@
                 </div>
             </div>
             <div class="form-group">
-                <label for="{{ form.maintenance_window.id_for_label }}">Maintenance window:</label>
+                <label for="{{ form.maintenance_window.id_for_label }}">Maintenance window: <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day. The '19:00-23:59' means that the maintenance window is open between 7PM and the end of the day (i.e. it is open at 23:59:59,999 too).&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!&#10;If you define the following time ranges for Monday '23:00-02:00, 04:00-05:30' then it means that the maintenance window will be open on Monday morning between 04:00 and 05:30 and on Monday night between 23:00-24:00 and on Tuesday morning between 00:00-02:00!"></span></label>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Monday</span>
-                    <input id="i_maint_w_monday" type="text" class="form-control" name="maint_w_monday" value="{{maint_w_monday|default_if_none:''}}" placeholder="Hover the mouse for help!" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day.&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!">
+                    <input id="i_maint_w_monday" type="text" class="form-control" name="maint_w_monday" value="{{maint_w_monday|default_if_none:''}}" placeholder="Please define the time range(s)!">
 
                 </div>
                 <label id="l_maint_w_monday_error" style="color: red;"/>
@@ -159,42 +159,42 @@
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Tuesday</span>
-                    <input id="i_maint_w_tuesday" type="text" class="form-control" name="maint_w_tuesday" value="{{maint_w_tuesday|default_if_none:''}}"  placeholder="Hover the mouse for help!" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day.&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!">
+                    <input id="i_maint_w_tuesday" type="text" class="form-control" name="maint_w_tuesday" value="{{maint_w_tuesday|default_if_none:''}}"  placeholder="Please define the time range(s)!">
                 </div>
                 <label id="l_maint_w_tuesday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Wednesday</span>
-                    <input id="i_maint_w_wednesday" type="text" class="form-control" name="maint_w_wednesday" value="{{maint_w_wednesday|default_if_none:''}}"  placeholder="Hover the mouse for help!" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day.&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!">
+                    <input id="i_maint_w_wednesday" type="text" class="form-control" name="maint_w_wednesday" value="{{maint_w_wednesday|default_if_none:''}}"  placeholder="Please define the time range(s)!">
                 </div>
                 <label id="l_maint_w_wednesday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Thursday</span>
-                    <input id="i_maint_w_thursday" type="text" class="form-control" name="maint_w_thursday" value="{{maint_w_thursday|default_if_none:''}}"  placeholder="Hover the mouse for help!" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day.&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!">
+                    <input id="i_maint_w_thursday" type="text" class="form-control" name="maint_w_thursday" value="{{maint_w_thursday|default_if_none:''}}"  placeholder="Please define the time range(s)!">
                 </div>
                 <label id="l_maint_w_thursday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Friday</span>
-                    <input id="i_maint_w_friday" type="text" class="form-control" name="maint_w_friday" value="{{maint_w_friday|default_if_none:''}}"  placeholder="Hover the mouse for help!" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day.&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!">
+                    <input id="i_maint_w_friday" type="text" class="form-control" name="maint_w_friday" value="{{maint_w_friday|default_if_none:''}}"  placeholder="Please define the time range(s)!">
                 </div>
                 <label id="l_maint_w_friday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Saturday</span>
-                    <input id="i_maint_w_saturday" type="text" class="form-control" name="maint_w_saturday" value="{{maint_w_saturday|default_if_none:''}}"  placeholder="Hover the mouse for help!" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day.&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!">
+                    <input id="i_maint_w_saturday" type="text" class="form-control" name="maint_w_saturday" value="{{maint_w_saturday|default_if_none:''}}"  placeholder="Please define the time range(s)!">
                 </div>
                 <label id="l_maint_w_saturday_error" style="color: red;"/>
             </div>
             <div class="form-group">
                 <div class="input-group">
                     <span class="input-group-addon">Sunday</span>
-                    <input id="i_maint_w_sunday" type="text" class="form-control" name="maint_w_sunday" value="{{maint_w_sunday|default_if_none:''}}"  placeholder="Hover the mouse for help!" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day.&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!">
+                    <input id="i_maint_w_sunday" type="text" class="form-control" name="maint_w_sunday" value="{{maint_w_sunday|default_if_none:''}}"  placeholder="Please define the time range(s)!">
                 </div>
                 <label id="l_maint_w_sunday_error" style="color: red;"/>
             </div>

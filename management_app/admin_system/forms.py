@@ -2,19 +2,22 @@ from django import forms
 import json
 from .models import Systm
 from common.utils import split_and_strip
+from django.db.models import Q
 
 
 class SystemForm(forms.ModelForm):
     maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
+    parent = forms.ModelChoiceField(queryset=Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'), required=False)
 
     class Meta:
         model = Systm
-        fields = ['name', 'host', 'log_path', 'log_header_pattern', 'description', 'type', 'log_level',
-                  'maintenance_window', 'parent']
+        fields = ['name', 'host', 'log_path', 'log_header_pattern', 'description', 'type', 'log_level', 'maintenance_window', 'parent']
 
     def __init__(self, *args, **kwargs):
         super(SystemForm, self).__init__(*args, **kwargs)
         self.data = self.data.copy()  # IMPORTANT, self.data is immutable
+        self.fields['parent'].widget.attrs['class'] = 'form-control'
+        self.fields['parent'].label_from_instance = self.label_from_instance
         self.fields['name'].widget.attrs['class'] = 'form-control'
         self.fields['host'].widget.attrs['class'] = 'form-control'
         self.fields['log_path'].widget.attrs['class'] = 'form-control'
@@ -25,7 +28,6 @@ class SystemForm(forms.ModelForm):
         self.fields['log_level'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['style'] = 'height: 100px;'
-        self.fields['parent'].widget.attrs['class'] = 'form-control'
 
     def clean_maintenance_window(self):
         maintenance_window = {}
@@ -45,3 +47,6 @@ class SystemForm(forms.ModelForm):
             maintenance_window['Sun'] = split_and_strip(self.data.get('maint_w_sunday'))
         return json.dumps(maintenance_window)
 
+    @staticmethod
+    def label_from_instance(obj):
+        return "{} [{}]".format(obj.name, obj.type)

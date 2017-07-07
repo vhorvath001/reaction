@@ -113,7 +113,6 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             systm_log_path = '' if event.systm is None else event.systm.log_path
             systm_type = '' if event.systm is None else event.systm.type
             systm_log_level = '' if event.systm is None else event.systm.log_level
-            # hosts = set( Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True) )
             hosts = '' if execution_flow.hosts is None else execution_flow.hosts
             event_row = [event.identifier, event.start_date, event.end_date, event.log_level, event.status, event.initiated_by, event.first_event_arrived, event.multiple_events_counter,  execution_flow.name, execution_flow.confirmation_needed, execution_flow.status, error_detector_name, systm_name, systm_log_path, systm_type, systm_log_level, ','.join(hosts)]
             if include:
@@ -133,28 +132,6 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             else:
                 writer.writerow(event_row)
         
-    # def build_hosts(self):
-    #     events = self.kwargs['events']
-    #     hosts = {}
-    #     for event in events:
-    #         execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
-    #         hosts[event.id] = set(
-    #             # TODO execute the query and store it in a dictionary -> next time just get it from the memory
-    #             Task.objects.filter(execution_flow=execution_flow, internal_task='EXTERNAL').values_list('host', flat=True)
-    #         )
-    #     return hosts
-    
-    # # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
-    # def filter_by_hosts(self, events, filter_hosts):
-    #     if filter_hosts is None or not filter_hosts:
-    #         return events
-    #     filtered_events = []
-    #     for event in events:
-    #         execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
-    #         if Task.objects.filter(execution_flow=execution_flow, host__contains=filter_hosts).exists():
-    #             filtered_events.append(event)
-    #     return filtered_events
-    
     def build_filter_date(self, filter,by_date, start_date_text, end_date_text):
         # set the start date
         if by_date is None:

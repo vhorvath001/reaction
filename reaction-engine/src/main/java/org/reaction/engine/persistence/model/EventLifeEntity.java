@@ -57,7 +57,7 @@ public class EventLifeEntity {
 	@Enumerated(EnumType.STRING)
 	private EventStatusEnum eventStatus;
 	
-	@Column(name = "HISTORY")
+	@Column(name = "HISTORY", length=8000)
 	private String history;
 	
 	@Column(name = "ERROR_MESSAGE")
@@ -72,8 +72,6 @@ public class EventLifeEntity {
 	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "TASK_ID")
-	private TaskEntity taskEntity;
-	
-	
+	private TaskEntity taskEntity;	
 
 }

@@ -58,8 +58,11 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 		// it is a problem if more matching error detectors exist for the same LOG_FILE system (the logic is not sure which one to start) so check it
 		//    however it is not a problem if there are more matching error detectors but for different systems (one for LOGFILE and there is another on for APPLICATION)
 		//    other scenario : 1 error detector for APPLICATION, 2 for GROUP and 0 for LOG_FILE => throw exception
-		final ErrorDetector first = errorDetectors.get(0);
-		long cnt = errorDetectors.stream().filter(ed -> ed.getSystem().getId().longValue() == first.getSystem().getId()).count();
+		long cnt = 0;
+		if (errorDetectors.size() > 1) {
+			final ErrorDetector first = errorDetectors.get(0);
+			cnt = errorDetectors.stream().filter(ed -> ed.getSystem().getId().longValue() == first.getSystem().getId()).count();
+		}
 		if (cnt > 1) {
 			throw new RuntimeException("More than one error detector records (for the system '"+errorDetectors.get(0).getSystem().getName()+"') can handle the incoming event so not sure which one should be used!");
 		}

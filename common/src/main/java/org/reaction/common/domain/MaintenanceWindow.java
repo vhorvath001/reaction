@@ -114,7 +114,7 @@ public class MaintenanceWindow {
 		LOGGER.trace("checkPeriods: {}", b);
 		if (periods == null) {
 			return false;
-		} else if (!checkOverflow && !b) {
+		} else if (/*!checkOverflow && */!b) {
 			// get the previous day as it might have an overflow period (like 22:00-06:00)
 			checkOverflow = true;
 			LocalDateTime yesterday = now.minusDays(1);
@@ -172,7 +172,10 @@ public class MaintenanceWindow {
 		for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList()) ) {
 			LocalDateTime[] startAndEndDateTime = getStartAndEnd(period, now, checkOverflow);
 			// the executionTime has to be deducted from the end of the period (e.g. period is 20:00 - 23:30; execution time is 60 min and the event occured at 23:10 => the end period will be 22:30 so it cannot be started)
-			if (now.isAfter(startAndEndDateTime[0]) && now.isBefore(startAndEndDateTime[1].minusMinutes(executionTime))) {
+			// now >= startAndEndDateTime[0]    AND    now < (startAndEndDateTime[1] + 1 minute)
+			LocalDateTime end = startAndEndDateTime[1].minusMinutes(executionTime).plusMinutes(1);
+			if ( (now.isAfter(startAndEndDateTime[0]) || now.isEqual(startAndEndDateTime[0]) )
+					&& now.isBefore(end) ) {
 				return true;
 			}
 		}

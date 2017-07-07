@@ -22,8 +22,8 @@ import org.reaction.common.domain.Systm;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionExecutionFlowException;
-import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.queue.LimitedSet;
+import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
@@ -33,7 +33,6 @@ import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
-import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +54,7 @@ public class WorkerController extends ParentController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkerController.class);
 	
 	// max 4000 identifiers can be in the cache
-	private volatile List<String> identifierCache = Collections.synchronizedList(new LimitedSet<String>(4000));
+	public List<String> identifierCache = Collections.synchronizedList(new LimitedSet<String>(4000));
 	
 	@Autowired
 	private ErrorDetectorService errorDetectorService;
@@ -114,7 +113,7 @@ public class WorkerController extends ParentController {
 	//    i.e. no server has to be set up in the worker)
 	@RequestMapping(value = "/command/{host}", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<Map<String,String>> checkCommand(@PathVariable String host) {
-		LOGGER.info("A request has just come from the host {} to check if there is any command to be executed.", host);
+		LOGGER.info("A request has just come from the host '{}' to check if there is any command to be executed.", host);
 		// querying and updating (executed=true) the CommandsToBeExecuted for the specific host
 		List<CommandsToBeExecuted> listCommandsToBeExecuted = commandsToBeExecutedService.processCommandsToBeExecuted(host);
 		LOGGER.debug("Commands to be executed are \n{}", listCommandsToBeExecuted.stream().map(CommandsToBeExecuted::toString).collect(Collectors.joining(", ")));

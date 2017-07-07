@@ -1,4 +1,4 @@
-package org.reaction.engine.utils;
+package org.reaction.engine.errors;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;

@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import javax.mail.internet.MimeMessage;
 
+import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
@@ -36,13 +37,12 @@ public class ReactionMailSender {
 		executionFlow = executionFlowService.getExecutionFlow(executionFlow.getId());
 		if (executionFlow.getErrorMailSendingActive()) {
 			if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
-				String from = "Reaction-admin@NOREPLY";
 				try {
 			        // building the message
 					ErrorMailBuilder errorMailBuilder = applicationContext.getBean("errorMailBuilder", ErrorMailBuilder.class);
 					MimeMessage mimeMessage = errorMailBuilder.subject(subject)
 					                                          .mimeMessage( this.emailSender.createMimeMessage() )
-					                                          .from(from)
+					                                          .from(Constants.MAIL_FROM)
 					                                          .context(context)
 					                                          .emailTemplate(emailTemplate)
 					                                          .to(recipients).build();

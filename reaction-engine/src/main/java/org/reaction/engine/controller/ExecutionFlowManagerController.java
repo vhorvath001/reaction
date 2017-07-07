@@ -15,13 +15,14 @@ import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.engine.errors.BadRequestException;
+import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.service.ExecutionFlowMachineService;
-import org.reaction.engine.utils.ErrorHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -187,20 +188,25 @@ public class ExecutionFlowManagerController extends ParentController {
 		Long eventId = get("eventId", request, Long.class);
 		String user = get("byWhom", request, String.class);
 		Event event = eventService.getEvent(eventId);
-		// set to CONFIRMED
-		event.setStatus(status);
-		eventService.save(event);
-		// save an event life record with CONFIRMED
-		EventLife eventLife = EventLife.builder()
-				   .date(Calendar.getInstance())
-				   .event(event)
-				   .eventStatus(status)
-				   .byWhom(user)
-				   .order(-2).build();
-		eventLife.addToHistory();
-		eventLifeService.save(eventLife);
-		// call the exec flow machine
-		executionFlowMachineService.startIt(event);
+		if (EventStatusEnum.CONFIRMATION_NEEDED.equals(event.getStatus())) {
+			// set to CONFIRMED
+			event.setStatus(status);
+			eventService.save(event);
+			// save an event life record with CONFIRMED
+			EventLife eventLife = EventLife.builder()
+					   .date(Calendar.getInstance())
+					   .event(event)
+					   .eventStatus(status)
+					   .byWhom(user)
+					   .order(-2).build();
+			eventLife.addToHistory();
+			eventLifeService.save(eventLife);
+			// call the exec flow machine
+			executionFlowMachineService.startIt(event);
+		} else {
+			LOGGER.error("Warning! The request is rejected! The status of the event ({}) is not CONFIRMATION_NEEDED but {} so approve/reject operation is not permitted!", event.getIdentifier(), event.getStatus());
+			throw new BadRequestException("Error! The status of the event is not CONFIRMATION_NEEDED so approve/reject operation is not permitted!");
+		}
 	}	
 
 }

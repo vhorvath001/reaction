@@ -14,13 +14,13 @@ import org.springframework.web.WebApplicationInitializer;
 
 
 @Configuration
+@ImportResource("classpath:applicationContext.xml")
 @ComponentScan(basePackages = {"org.reaction.engine.controller", 
 		                       "org.reaction.engine.persistence.service",
 		                       "org.reaction.engine.persistence.converter",
 		                       "org.reaction.engine.service",
 		                       "org.reaction.engine.scheduling.utils"})
 @EnableAutoConfiguration
-@ImportResource("classpath:applicationContext.xml")
 public class WebInitializer extends SpringBootServletInitializer implements WebApplicationInitializer {
 
 	@Override

@@ -24,7 +24,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.conf import settings
 from rest_framework.exceptions import NotAcceptable
 import copy
-import operator
 
 
 logger = logging.getLogger('root')
@@ -39,40 +38,13 @@ class ExecutionFlowList(LoginRequiredMixin, PermissionRequiredMixin, FilteredLis
         # building the filter
         filter = self.build_filter()
         #     remove the hosts & access groups related filter and build it correctly later
-        # filter.pop('hosts__contains', None)
         filter.pop('access_groups__contains', None)
         # building the order
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
         # execute the query result and add it to kwargs for the build_host
         execution_flows = ExecutionFlow.objects.filter(**filter).order_by(*order)
-        # self.kwargs['execution_flows'] = self.filter_by_hosts(execution_flows, self.request.GET.get('filter_hosts'))
         return execution_flows
-
-    # def get_context_data(self, **kwargs):
-    #     context = super(ExecutionFlowList, self).get_context_data(**kwargs)
-    #     # context['hosts'] = self.build_hosts()
-    #     return context
-
-    # def build_hosts(self):
-    #     execution_flows = self.kwargs['execution_flows']
-    #     hosts = {}
-    #     for execution_flow in execution_flows:
-    #         hosts[execution_flow.id] = set( [x.host for x in self.get_all_external_tasks(execution_flow.id, 'EXECUTION_FLOW', []) if x.internal_task == 'EXTERNAL' and x.host is not None] )
-    #     return hosts
-
-    # the user can filter by host -> loop through the execution flows, check if it has a task with the specific host and if it doesn't have then remove it
-    # def filter_by_hosts(self, execution_flows, filter_hosts):
-    #     if filter_hosts is None or not filter_hosts:
-    #         return execution_flows
-    #     filtered_execution_flows = []
-    #     for execution_flow in execution_flows:
-    #         all_tasks = self.get_all_external_tasks(execution_flow.id, 'EXECUTION_FLOW', [])
-    #         filtered_tasks = [x for x in all_tasks if x.internal_task == 'EXTERNAL' and x.host is not None and filter_hosts in x.host]
-    #         if filtered_tasks:
-    #             filtered_execution_flows.append(execution_flow)
-    #     return filtered_execution_flows
-
 
     # the user can filter by access_group -> loop through the execution flows, check if it has a task with the specific access_group and if it doesn't have then remove it
     def filter_by_access_groups(self, execution_flows, filter_access_groups):
