@@ -94,6 +94,21 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
 		parameters.addValue("identifier", identifier);    	
     	List<Map<String, Object>> resultSet = jdbcTemplate.queryForList("SELECT id FROM event WHERE identifier = :identifier", parameters);
     	String eventId = resultSet.get(0).get("ID").toString();
+    	
+    	// the event cannot be confirmed and no commands to be executed can be retrieved for the event
+    	//      no confirmation
+    	request = new HashMap<>();
+    	request.put("eventId", eventId);
+    	request.put("byWhom", "vikhor");    	
+    	mockMvc.perform( post("/executionflow/approve")
+    			         .content(this.fromJson(request)).contentType(contentType))
+    	       .andExpect(status().is4xxClientError());
+    	//      no commands
+    	String host = "urmlprod60";
+    	mockMvc.perform( post("/worker/command/"+host)
+		                .contentType(contentType))
+  		       .andExpect( status().isOk() )
+		       .andExpect(jsonPath("$", Matchers.hasSize(0)));
 
     	// ---------------------------------------------------------------------------
     	// --------------------------- 2. confirm the flow ---------------------------
@@ -111,7 +126,6 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
     	// ---------------------------------------------------------------------------
     	// --------------------------- 3.a. get the commands to be executed (stopping the DB)
     	// ---------------------------------------------------------------------------
-    	String host = "urmlprod60";
     	mockMvc.perform( post("/worker/command/"+host)
     			         .contentType(contentType))
 //	    	   .andDo(print())

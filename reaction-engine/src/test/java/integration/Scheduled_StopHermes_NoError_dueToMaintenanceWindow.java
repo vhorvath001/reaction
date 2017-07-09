@@ -93,8 +93,8 @@ public class Scheduled_StopHermes_NoError_dueToMaintenanceWindow extends ParentI
 				ScheduledRunnable scheduledRunnable = invocation.getArgumentAt(0, ScheduledRunnable.class);
 				
 				
-				I should try to get the main transaction and perform the UPDATE in that... 
-				It is my last thought
+				//I should try to get the main transaction and perform the UPDATE in that... 
+				//It is my last thought
 				
 				
 		    	Map<String,Object> params = new HashMap<>();
@@ -102,7 +102,8 @@ public class Scheduled_StopHermes_NoError_dueToMaintenanceWindow extends ParentI
 		    	jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = :id", params);
 
 				scheduledRunnable.run();
-				return null;
+				//return null;
+				throw new RuntimeException("I should try to get the main transaction and perform the UPDATE in that...");
 			}
     		
 		}).when(mockedThreadPoolTaskScheduler).schedule(any(Runnable.class), any(Date.class));
