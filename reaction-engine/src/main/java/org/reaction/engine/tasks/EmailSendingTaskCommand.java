@@ -17,7 +17,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 
 import lombok.ToString;
 
-@ToString(exclude = {"emailSender"})
+@ToString(exclude = {"emailSender", "eventLifeService"})
 public class EmailSendingTaskCommand extends SuperNextCommand {
 
 	
@@ -37,7 +37,9 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
 	
 	@Override
 	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
-		LOGGER.debug("Executing an email sending command. eventLife: {}", eventLife);
+		LOGGER.debug("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
+		             "\n  COMMAND EXECUTION: Executing an email sending command. eventLife: {}"+
+		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
 		// building the message to be sent
 		SimpleMailMessage message = new SimpleMailMessage(); 
 		message.setFrom(Constants.MAIL_FROM);

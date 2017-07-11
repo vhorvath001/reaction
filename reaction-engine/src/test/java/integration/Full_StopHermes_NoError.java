@@ -43,6 +43,8 @@ import org.springframework.test.context.jdbc.SqlGroup;
 import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import integration.ParentIntegrationTest.RequestBuilder;
+
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
@@ -61,7 +63,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     //    - no error
     @Test
     public void start() throws Exception {
-    	String identifier = "1jfghg874hf65bhfg74hf6";
+    	String identifier = "1jfghg874hf65bhfg74hf61";
     	
 		// create the expectations for the mocks
     	//   for mockedJavaMailSender
@@ -111,13 +113,16 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	// ---------------------------------------------------------------------------
     	// --------------------------- 3.a. get the commands to be executed (stopping the DB)
     	// ---------------------------------------------------------------------------
+    	// get the event life id
+    	resultSet = jdbcTemplate.queryForList("SELECT id FROM event_life WHERE event_id = :event_id AND status = 'WAITING_FOR_EXECUTION'", new RequestBuilder().put("event_id", eventId).build());
+    	String eventLifeId = resultSet.get(0).get("ID").toString();
     	String host = "urmlprod60";
     	mockMvc.perform( post("/worker/command/"+host)
     			         .contentType(contentType))
 //	    	   .andDo(print())
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
-    	       .andExpect(jsonPath("$[0].eventLifeId", is("4")))
+    	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
     	       .andExpect(jsonPath("$[0].command", is("/etc/init.d/mysqld stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("mysql")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("Stopping mysqld:[ +]\\\\[  (?<VALUETOBEEXTRACTED>[A-Z]+)  \\\\]")));
@@ -127,7 +132,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	String output1 = "Stopping mysqld:                                           [  OK  ]";
     	String extractedValue = "OK";
     	request = new HashMap<>();
-    	request.put("eventLifeId", "4");
+    	request.put("eventLifeId", eventLifeId);
     	request.put("output", output1);
     	request.put("extractedValue", extractedValue);
     	request.put("successful", "TRUE");
@@ -140,13 +145,16 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	// ---------------------------------------------------------------------------
     	// --------------------------- 4.a. get the commands to be executed (stop Hermes SOA server 0)
     	// ---------------------------------------------------------------------------
+    	// get the event life id
+    	resultSet = jdbcTemplate.queryForList("SELECT id FROM event_life WHERE event_id = :event_id AND status = 'WAITING_FOR_EXECUTION'", new RequestBuilder().put("event_id", eventId).build());
+    	eventLifeId = resultSet.get(0).get("ID").toString();
     	host = "urmlprod20";
     	mockMvc.perform( post("/worker/command/"+host)
     			         .contentType(contentType))
 //	    	   .andDo(print())
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
-    	       .andExpect(jsonPath("$[0].eventLifeId", is("6")))
+    	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
     	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/nevisidm && adnant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("     [echo] Status     : (?<VALUETOBEEXTRACTED>[A-Z]+)")));
@@ -159,7 +167,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
                  "[echo] Component  : wildfly10/10.1.0.Final";
     	extractedValue = "DOWN";
     	request = new HashMap<>();
-    	request.put("eventLifeId", "6");
+    	request.put("eventLifeId", eventLifeId);
     	request.put("output", output2);
     	request.put("extractedValue", extractedValue);
     	request.put("successful", "TRUE");
@@ -172,13 +180,16 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	// ---------------------------------------------------------------------------
     	// --------------------------- 5.a. get the commands to be executed (stop Hermes SOA server 1)
     	// ---------------------------------------------------------------------------
+    	// get the event life id
+    	resultSet = jdbcTemplate.queryForList("SELECT id FROM event_life WHERE event_id = :event_id AND status = 'WAITING_FOR_EXECUTION'", new RequestBuilder().put("event_id", eventId).build());
+    	eventLifeId = resultSet.get(0).get("ID").toString();
     	host = "urmlprod21";
     	mockMvc.perform( post("/worker/command/"+host)
     			         .contentType(contentType))
 //	    	   .andDo(print())
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
-    	       .andExpect(jsonPath("$[0].eventLifeId", is("8")))
+    	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
     	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/nevisidm && adnant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("")));
@@ -191,7 +202,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
                  "[echo] Component  : wildfly10/10.1.0.Final";
 	   	extractedValue = "DOWN";
 	   	request = new HashMap<>();
-	   	request.put("eventLifeId", "8");
+	   	request.put("eventLifeId", eventLifeId);
 	   	request.put("output", output3);
 	   	request.put("extractedValue", extractedValue);
 	   	request.put("successful", "TRUE");
@@ -350,6 +361,9 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	assertEquals(2, history.size());
     	assertEquals("STARTED", history.get(0).get("eventStatus"));
     	assertEquals("FINISHED", history.get(1).get("eventStatus"));
+
+		result = jdbcTemplate.queryForList("SELECT * FROM execution_flow WHERE id = 1", new MapSqlParameterSource());
+    	assertEquals("FROZEN", result.get(0).get("STATUS"));
 	}
 
 

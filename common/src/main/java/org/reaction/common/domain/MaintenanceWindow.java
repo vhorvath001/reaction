@@ -24,6 +24,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class MaintenanceWindow {
 
 	
+	// yeah, it is lame but not sure how to test the scheduled integration tests otherwise (e.g. Scheduled_StopHermes_NoError_dueToMaintenanceWindow)
+	public static boolean isAlwaysInMaintenanceWindow = false;
+	
 	private static final Logger LOGGER = LoggerFactory.getLogger(MaintenanceWindow.class);
 	
 	private Map<String,List<String>> maintenanceWindow = null;
@@ -83,6 +86,9 @@ public class MaintenanceWindow {
 		  "Sat": ["01:00-04:00", "20:00-04:00"] }
 	 */
 	public boolean isInMaintenanceWindow(Integer _executionTime) {
+		if (isAlwaysInMaintenanceWindow) {
+			return true;
+		}
 		LOGGER.trace("maintenanceWindow: {}", maintenanceWindow);
 		int executionTime = _executionTime == null ? 0 : _executionTime;
 		if (maintenanceWindow == null) {
@@ -120,12 +126,15 @@ public class MaintenanceWindow {
 			LocalDateTime yesterday = now.minusDays(1);
 			periods = maintenanceWindow.get(yesterday.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US));
 			LOGGER.trace("periods: {}", periods);
-			b = checkPeriods(now, periods, checkOverflow, executionTime);
+			// if the periods contain 00:00-24:00 then it is open only for the previous day ie. no overflowing time range => return false;
+			if (periods == null || periods.contains("00:00-24:00")) {
+				b = false;
+			} else {
+				b = checkPeriods(now, periods, checkOverflow, executionTime);
+			}
 			LOGGER.trace("checkPeriods: {}", b);
-			return periods == null ? false : b;
-		} else {
-			return b;
-		}
+		} 
+		return b;
 	}
 
 

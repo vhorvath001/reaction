@@ -78,7 +78,9 @@ public class WorkerController extends ParentController {
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
-		LOGGER.info("An event has just arrived: \n{}", eventMap);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "An event has just arrived: \n{}"+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventMap);
 		// searching for an ErrorDetector record -> checking if the error is registered in the database and action (executionFlow) should be taken
 		String message = get("message", eventMap, String.class);
 		Long systmId = get("systmId", eventMap, Long.class);
@@ -113,7 +115,9 @@ public class WorkerController extends ParentController {
 	//    i.e. no server has to be set up in the worker)
 	@RequestMapping(value = "/command/{host}", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<Map<String,String>> checkCommand(@PathVariable String host) {
-		LOGGER.info("A request has just come from the host '{}' to check if there is any command to be executed.", host);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "A request has just arrived from the host '{}' to check if there is any command to be executed."+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);
 		// querying and updating (executed=true) the CommandsToBeExecuted for the specific host
 		List<CommandsToBeExecuted> listCommandsToBeExecuted = commandsToBeExecutedService.processCommandsToBeExecuted(host);
 		LOGGER.debug("Commands to be executed are \n{}", listCommandsToBeExecuted.stream().map(CommandsToBeExecuted::toString).collect(Collectors.joining(", ")));
@@ -148,7 +152,9 @@ public class WorkerController extends ParentController {
 	// TODO using PUT instead of POST!!!! this call has to be made to be idempotent!!!!
 	@RequestMapping(value = "/command/result", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionExecutionFlowException {
-		LOGGER.info("A command result has arrived! \n{}", commandResult);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "A command result has arrived! \n{}"+		
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", commandResult);		
 		EventLife eventLife = null;
 		try {
 			// get the date from the req and retrieve the EventLife
@@ -211,7 +217,9 @@ public class WorkerController extends ParentController {
 	// it is called by the worker every X sec to refresh its cache 
 	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<SystmWithErrorDetectorPattern> refreshSystem(@PathVariable String host) {
-		LOGGER.info("The host '{}' wants to refresh its system cache.", host);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "The host '{}' wants to refresh its system cache."+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);		
 		List<Systm> systms = systmService.getSystmByHost(host);
 		// get the pattern of the error detectors of the systems or their parents or ...
 		List<SystmWithErrorDetectorPattern> systmWithPatternList = new ArrayList<>();

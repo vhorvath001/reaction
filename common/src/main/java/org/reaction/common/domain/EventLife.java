@@ -1,10 +1,12 @@
 package org.reaction.common.domain;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
+import org.reaction.common.Utils;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.exception.ReactionRuntimeException;
@@ -64,4 +66,10 @@ public class EventLife {
 		}
 	}
 
+	
+	@Override
+	public String toString() {
+		return String.format("EventLife(id=%d, date=%s, order=%d, output=%s, extractedValue=%s, extCommandSuccesful=%s, eventStatus=%s, history=%s, errorMessage=%s, byWhom=%s, task=%s, event=%s)", 
+				id, Utils.format(date), order, output, extractedValue, extCommandSuccesful, eventStatus, history, errorMessage, byWhom, event, task);
+	}
 }

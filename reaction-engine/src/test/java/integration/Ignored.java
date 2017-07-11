@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.IOException;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -90,7 +91,7 @@ public class Ignored extends ParentIntegrationTest {
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	
     	//                                 the database
-    	checkDbAtEnd(identifier);
+    	checkDbAtEnd();
     }
 
 
@@ -121,14 +122,84 @@ public class Ignored extends ParentIntegrationTest {
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	
     	//                                 the database
-    	checkDbAtEnd(identifier);
+    	checkDbAtEnd();
     }
 
     
-    private void checkDbAtEnd(String identifier) throws IOException {
+    // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
+    //    - no error detector found
+    @Test
+    public void theSameFlowHasAlreadyStarted() throws Exception {
+    	String identifier = "1jfghg874hf65bhfg74hf7";
+    	
+		// maintenance window is not needed in this test
+    	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
+		// confirmation is not needed in this test and time_between_exec = 60sec
+    	this.jdbcTemplate.update("UPDATE execution_flow SET confirmation_needed = 0, time_between_exec = 600 WHERE id = 1", new HashMap<>());
+    	
+    	// insert the Event that will prevent the new event to be started
+    	Map<String,Object> params = new HashMap<>();
+    	params.put("end_date", Calendar.getInstance());
+    	this.jdbcTemplate.update("INSERT INTO event (id, identifier, status, end_date, ERROR_DETECTOR_ID) VALUES (999, 'aaa', 'STARTED', :end_date, 1)", params);
+    	
+    	// ---------------------------------------------------------------------------
+    	// --------------------------- 1. report the event ---------------------------
+    	// ---------------------------------------------------------------------------
+    	Map<String, String> request = new HashMap<>();
+    	String message = "2017-06-28 11:39:44,515 INFO  [stdout] (ServerService Thread Pool -- 36) Caused by: java.lang.OutOfMemoryError: Java heap space";
+    	request.put("message", message);
+    	request.put("logLevel", "ERROR");
+    	request.put("uuid", identifier);
+    	request.put("systmId", "3");
+
+    	mockMvc.perform( post("/worker/event")
+    					 .content(this.fromJson(request))
+    			         .contentType(contentType))
+    	       .andExpect(status().isOk());
+
+    	// ---------------------------------------------------------------------------
+    	// --------------------------- Verifying -------------------------------------
+    	// ---------------------------------------------------------------------------
+    	verifyNoMoreInteractions(mockedJavaMailSender);
+    	
+    	//                                 the database
+    	checkDbAtEnd2(identifier, message);
+    }
+
+    
+    private void checkDbAtEnd() throws IOException {
 		// check the EVENT table
 		List<Map<String,Object>> result = jdbcTemplate.queryForList("SELECT * FROM event", new MapSqlParameterSource());
     	assertEquals(0, result.size());
+
+    	// check the EVENT_LIFE table
+    	result = jdbcTemplate.queryForList("SELECT * FROM event_life ORDER BY id", new MapSqlParameterSource());
+    	assertEquals(0, result.size());
+	}
+
+    
+    private void checkDbAtEnd2(String identifier, String message) throws IOException {
+		// check the EVENT table
+		List<Map<String,Object>> result = jdbcTemplate.queryForList("SELECT * FROM event", new MapSqlParameterSource());
+    	assertEquals(2, result.size());
+    	
+    	assertEquals(999l, result.get(0).get("ID"));
+    	
+    	Map<String,Object> rec = result.get(1);
+    	assertNotNull(rec.get("END_DATE"));
+    	assertNull(rec.get("FIRST_EVENT_ARRIVED"));
+    	assertEquals(identifier, rec.get("IDENTIFIER"));
+    	assertEquals("BY_LOG", rec.get("INITIATED_BY"));
+    	assertEquals("ERROR", rec.get("LOG_LEVEL"));
+    	assertEquals(message, rec.get("MESSAGE"));
+    	assertNull(rec.get("MULTIPLE_EVENTS_COUNTER"));
+    	assertEquals("The event will be ignored as the same worklow has been started already! The identifier of the event started lately is aaa", rec.get("REASON"));
+    	assertNotNull(rec.get("START_DATE"));
+    	assertEquals("IGNORED", rec.get("STATUS"));
+    	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
+    	assertNull(rec.get("EXECUTION_FLOW_ID"));
+    	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
+    	assertEquals(3l, rec.get("SYSTM_ID"));
 
     	// check the EVENT_LIFE table
     	result = jdbcTemplate.queryForList("SELECT * FROM event_life ORDER BY id", new MapSqlParameterSource());

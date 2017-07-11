@@ -5,6 +5,8 @@ import static org.junit.Assert.assertNotNull;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -74,5 +76,20 @@ public class ParentIntegrationTest {
 										            .findAny()
 										            .orElse(null);
         assertNotNull("the JSON message converter must not be null", this.mappingJackson2HttpMessageConverter);
+    }
+    
+    
+    public static class RequestBuilder {
+    	
+    	Map<String, String> request = new HashMap<>();
+    	
+    	public RequestBuilder put(String key, String value) {
+    		request.put(key, value);
+    		return this;
+    	}
+    	
+    	public Map<String, String> build() {
+    		return request;
+    	}
     }
 }

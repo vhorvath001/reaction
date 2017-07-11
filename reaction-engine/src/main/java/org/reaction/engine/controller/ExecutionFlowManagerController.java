@@ -61,7 +61,9 @@ public class ExecutionFlowManagerController extends ParentController {
 	@Transactional
 	// the request can arrive from the Executor: start it right now or schedule it once
 	public @ResponseBody String startExecutionFlowManually(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
-		LOGGER.info("A request arrived to start the following executionFlow manually. request={}", request);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "A request arrived to start the following executionFlow manually. request={}"+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", request);		
 		
 		String uuid = UUID.randomUUID().toString();
 		// getting the execution flow id from the request
@@ -120,7 +122,9 @@ public class ExecutionFlowManagerController extends ParentController {
 	@Transactional
 	// the request can arrive from the Scheduler: regular scheduling
 	public void scheduleExecutionFlow(@RequestBody Map<String,String> request) {
-		LOGGER.info("A request arrived to schedule an executionFlow. request={}", request);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "A request arrived to schedule an executionFlow. request={}"+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", request);		
 		
 		// getting the scheduled execution flow id from the request
 		Long scheduledExecutionFlowId = get("scheduledExecutionFlowId", request, Long.class);
@@ -155,7 +159,9 @@ public class ExecutionFlowManagerController extends ParentController {
 	
 	@RequestMapping(value = "/start/eventlife", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void restartEventLife(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
-		LOGGER.info("A request arrived to restart a failed event life. request={}", request);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "A request arrived to restart a failed event life. request={}"+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", request);		
 		
 		// getting the event life id and the user from the request
 		Long eventLifeId = get("eventLifeId", request, Long.class);
@@ -170,7 +176,9 @@ public class ExecutionFlowManagerController extends ParentController {
 	@RequestMapping(value = "/approve", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	public void approve(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
-		LOGGER.info("The following event is approved: {}", request);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "The following event is approved: {}"+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", request);		
 		_approve(request, EventStatusEnum.CONFIRMED);
 	}
 
@@ -178,7 +186,9 @@ public class ExecutionFlowManagerController extends ParentController {
 	@RequestMapping(value = "/approve_and_forced_start", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	public void approveAndForcedStart(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
-		LOGGER.info("The following event is approved and forced start: {}", request);
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "The following event is approved and forced start: {}"+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", request);		
 		_approve(request, EventStatusEnum.CONFIRMED_AND_FORCED_START);
 	}
 

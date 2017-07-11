@@ -691,5 +691,28 @@ public class MaintenanceWindowTest {
 		verifyNoMoreInteractions(mockedClock);
 	}
 	
+
+	// I will pass Friday 13:59:34 that is NOT in the maintenance window and the previous day is open the whole day
+	@Test
+	public void testIsInMaintenanceWindow_unsuccessful_currentNotIn_previousFullDay() {
+		String json =
+				"{\"Thu\": [\"00:00-24:00\"], " +
+				"\"Fri\": [\"19:00-05:00\"]}";
+		instance = new MaintenanceWindow(json, mockedClock);
+		
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2017-04-21T13:00:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+
+		// call the method to be tested
+		boolean is = instance.isInMaintenanceWindow(null);
+		
+		// check
+		assertFalse(is);
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();		
+		verifyNoMoreInteractions(mockedClock);
+	}
 }
 

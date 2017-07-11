@@ -35,7 +35,9 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	
 	@Override
 	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
-		LOGGER.debug("Executing an if-else command. eventLife: {}", eventLife);
+		LOGGER.debug("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
+		             "\n  COMMAND EXECUTION: Executing an if-else command. eventLife: {}"+
+		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
 		// if the task is an if-else then the previous task has to provide a value that can be used to evaluate the condition in if-else => at this moment the value has to be ready to evaluate the condition in 'if'
 		// the 'value' has to be retrieved from EventLife
 		// TODO but it is stored in the previous eventLife record (at the external command)

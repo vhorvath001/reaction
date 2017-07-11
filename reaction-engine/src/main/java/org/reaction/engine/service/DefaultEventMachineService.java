@@ -57,7 +57,7 @@ public class DefaultEventMachineService implements EventMachineService {
 		
 		try {
 			// get the latest finished event and latest event
-			// TODO SELECT ... FOR UPDATE when I check if the same flow is already running -> I put the @Lock(LockModeType.PESSIMISTIC_WRITE) annotation but check what SELECT really runs
+			// SELECT ... FOR UPDATE when I check if the same flow is already running
 			Event latestStartedEvent = eventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
 			LOGGER.trace("latestStartedEvent = {}", latestStartedEvent);
 			Event latestWaitingEvent = eventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
@@ -152,6 +152,7 @@ public class DefaultEventMachineService implements EventMachineService {
 		if (latestWaitingEvent == null) {
 			LOGGER.debug("There isn't latest event yet -> creating a new Event + EventLife record");
 			// creating a new Event + EventLife record
+			event.setFirstEventArrived( Calendar.getInstance() );
 			saveEvent(event, 1);
 			return false;
 		} else {
@@ -170,20 +171,22 @@ public class DefaultEventMachineService implements EventMachineService {
 					saveEvent(latestWaitingEvent, ++counterCurrent);
 					return true;
 				} else if (counterCurrent > multipleEventsCnt - 1) {
-					LOGGER.debug("The latest stored Event has all the necessary EventLife records to start the executionFlow (likely it has started already) so new Event and EventLife (with WAITING_FOR_OTHERS status) records have to be stored.");
-					// creating a new Event + EventLife record with WAITING_FOR_OTHERS status
+					LOGGER.debug("The latest stored Event has all the necessary EventLife records to start the executionFlow (likely it has started already) so new Event (with WAITING_FOR_OTHERS status) record has to be stored.");
+					// creating a new Event with WAITING_FOR_OTHERS status
+					event.setFirstEventArrived( Calendar.getInstance() );
 					saveEvent(event, 1);
 					return false;
 				} else {
-					LOGGER.debug("We don't have the necessary number of the EventLife records to start the executionFlow, inserting a new EventLife (with WAITING_FOR_OTHERS status) record.");
+					LOGGER.debug("We don't have the necessary number of the EventLife records to start the executionFlow, so increasing the multipleEventsCounter of the current waiting event.");
 					// updating the counter of the event
 					saveEvent(latestWaitingEvent, ++counterCurrent);
 					return false;
 				}
 			} else {
-				LOGGER.debug("The event has arrived too late so it cannot be used for the latest event. Creating a new Event record and EventLife entity.");
+				LOGGER.debug("The event has arrived too late so it cannot be used for the latest event. Creating a new Event record.");
 				// the event has arrived too late so it cannot be used for the latest event
 				// however it doesn't mean that we have to leave it to be lost => creating a new Event record with WAITING_FOR_OTHERS status and counter=1 
+				event.setFirstEventArrived( Calendar.getInstance() );
 				saveEvent(event, 1);
 				return false;
 			}
@@ -193,7 +196,6 @@ public class DefaultEventMachineService implements EventMachineService {
 
 	private Event saveEvent(Event event, Integer counter) {
 		// saving the event
-		event.setFirstEventArrived( Calendar.getInstance() );
 		event.setStatus(EventStatusEnum.WAITING_FOR_OTHERS);
 		event.setMultipleEventsCounter(counter);
 		Event savedNewEvent = eventService.save(event);

@@ -53,16 +53,16 @@ import org.springframework.test.context.junit4.SpringRunner;
     @Sql(executionPhase = ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:after-test.sql") 
 })
 @ContextConfiguration("classpath:applicationContext-int-test.xml")
-public class MultipleEventNeeded extends ParentIntegrationTest {
+public class MultipleEventNeeded_successfulStart extends ParentIntegrationTest {
 
 	
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
-	//    - multiple event is needed
+	//    - multiple event is needed (the event will arrive in the timeframe)
     //    - no maintenance window (I emptied it) => no scheduling
     //    - no error
     @Test
-    public void start_successful() throws Exception {
-    	String identifier = "1jfghg874hf65bhfg74hf6";
+    public void successfulStart() throws Exception {
+    	Integer identifier = 16;
     	
 		// create the expectations for the mocks
     	//   for mockedJavaMailSender
@@ -75,23 +75,23 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
     	this.jdbcTemplate.update("UPDATE execution_flow SET multiple_events_cnt=3,multiple_events_timefr=60 WHERE id = 1", new HashMap<>());
     	
     	// ---------------------------------------------------------------------------
-    	// --------------------------- 1. report the event ---------------------------
+    	// --------------------------- 1. report the event (3-times) -----------------
     	// ---------------------------------------------------------------------------
+    	//            FIRST
     	Map<String, String> request = new HashMap<>();
     	String message = "2017-06-28 11:39:44,515 INFO  [stdout] (ServerService Thread Pool -- 36) Caused by: java.lang.OutOfMemoryError: Java heap space";
     	request.put("message", message);
     	request.put("logLevel", "ERROR");
-    	request.put("uuid", identifier);
+    	request.put("uuid", identifier.toString());
     	request.put("systmId", "3");
 
     	mockMvc.perform( post("/worker/event")
     					 .content(this.fromJson(request))
     			         .contentType(contentType))
-//    	       .andDo(print())
     	       .andExpect(status().isOk());
     	// get the event id by the identifier
 		MapSqlParameterSource parameters = new MapSqlParameterSource();
-		parameters.addValue("identifier", identifier);    	
+		parameters.addValue("identifier", identifier.toString());    	
     	List<Map<String, Object>> resultSet = jdbcTemplate.queryForList("SELECT id FROM event WHERE identifier = :identifier", parameters);
     	String eventId = resultSet.get(0).get("ID").toString();
     	
@@ -110,6 +110,18 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
   		       .andExpect( status().isOk() )
 		       .andExpect(jsonPath("$", Matchers.hasSize(0)));
 
+    	//            SECOND
+    	request = new RequestBuilder().put("message", message).put("logLevel", "ERROR").put("uuid", (++identifier).toString()).put("systmId", "3").build();
+    	mockMvc.perform( post("/worker/event")
+				         .content(this.fromJson(request))
+				         .contentType(contentType))
+               .andExpect(status().isOk());
+    	//            THIRD
+    	request = new RequestBuilder().put("message", message).put("logLevel", "ERROR").put("uuid", (++identifier).toString()).put("systmId", "3").build();
+    	mockMvc.perform( post("/worker/event")
+				         .content(this.fromJson(request))
+				         .contentType(contentType))
+               .andExpect(status().isOk());
     	// ---------------------------------------------------------------------------
     	// --------------------------- 2. confirm the flow ---------------------------
     	// ---------------------------------------------------------------------------
@@ -120,18 +132,20 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
     	mockMvc.perform( post("/executionflow/approve") 
     					 .content(this.fromJson(request))
     					 .contentType(contentType))
-//    		    .andDo(print())
-    		    .andExpect(status().isOk());
+               .andExpect(status().isOk());
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 3.a. get the commands to be executed (stopping the DB)
     	// ---------------------------------------------------------------------------
+    	// get the event life id
+    	resultSet = jdbcTemplate.queryForList("SELECT id FROM event_life WHERE event_id = :event_id AND status = 'WAITING_FOR_EXECUTION'", new RequestBuilder().put("event_id", eventId).build());
+    	String eventLifeId = resultSet.get(0).get("ID").toString();
+
     	mockMvc.perform( post("/worker/command/"+host)
     			         .contentType(contentType))
-//	    	   .andDo(print())
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
-    	       .andExpect(jsonPath("$[0].eventLifeId", is("4")))
+    	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
     	       .andExpect(jsonPath("$[0].command", is("/etc/init.d/mysqld stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("mysql")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("Stopping mysqld:[ +]\\\\[  (?<VALUETOBEEXTRACTED>[A-Z]+)  \\\\]")));
@@ -141,26 +155,27 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
     	String output1 = "Stopping mysqld:                                           [  OK  ]";
     	String extractedValue = "OK";
     	request = new HashMap<>();
-    	request.put("eventLifeId", "4");
+    	request.put("eventLifeId", eventLifeId);
     	request.put("output", output1);
     	request.put("extractedValue", extractedValue);
     	request.put("successful", "TRUE");
     	mockMvc.perform( post("/worker/command/result")
 				        .content(this.fromJson(request))
 				        .contentType(contentType))
-//                .andDo(print())
                 .andExpect(status().isOk());
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 4.a. get the commands to be executed (stop Hermes SOA server 0)
     	// ---------------------------------------------------------------------------
+    	// get the event life id
+    	resultSet = jdbcTemplate.queryForList("SELECT id FROM event_life WHERE event_id = :event_id AND status = 'WAITING_FOR_EXECUTION'", new RequestBuilder().put("event_id", eventId).build());
+    	eventLifeId = resultSet.get(0).get("ID").toString();
     	host = "urmlprod20";
     	mockMvc.perform( post("/worker/command/"+host)
     			         .contentType(contentType))
-//	    	   .andDo(print())
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
-    	       .andExpect(jsonPath("$[0].eventLifeId", is("6")))
+    	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
     	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/nevisidm && adnant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("     [echo] Status     : (?<VALUETOBEEXTRACTED>[A-Z]+)")));
@@ -173,26 +188,27 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
                  "[echo] Component  : wildfly10/10.1.0.Final";
     	extractedValue = "DOWN";
     	request = new HashMap<>();
-    	request.put("eventLifeId", "6");
+    	request.put("eventLifeId", eventLifeId);
     	request.put("output", output2);
     	request.put("extractedValue", extractedValue);
     	request.put("successful", "TRUE");
     	mockMvc.perform( post("/worker/command/result")
 				        .content(this.fromJson(request))
 				        .contentType(contentType))
-//                .andDo(print())
                 .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
     	// --------------------------- 5.a. get the commands to be executed (stop Hermes SOA server 1)
     	// ---------------------------------------------------------------------------
+    	// get the event life id
+    	resultSet = jdbcTemplate.queryForList("SELECT id FROM event_life WHERE event_id = :event_id AND status = 'WAITING_FOR_EXECUTION'", new RequestBuilder().put("event_id", eventId).build());
+    	eventLifeId = resultSet.get(0).get("ID").toString();
     	host = "urmlprod21";
     	mockMvc.perform( post("/worker/command/"+host)
     			         .contentType(contentType))
-//	    	   .andDo(print())
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
-    	       .andExpect(jsonPath("$[0].eventLifeId", is("8")))
+    	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
     	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/nevisidm && adnant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("")));
@@ -205,14 +221,13 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
                  "[echo] Component  : wildfly10/10.1.0.Final";
 	   	extractedValue = "DOWN";
 	   	request = new HashMap<>();
-	   	request.put("eventLifeId", "8");
+	   	request.put("eventLifeId", eventLifeId);
 	   	request.put("output", output3);
 	   	request.put("extractedValue", extractedValue);
 	   	request.put("successful", "TRUE");
 	   	mockMvc.perform( post("/worker/command/result")
 					        .content(this.fromJson(request))
 					        .contentType(contentType))
-//	               .andDo(print())
 	               .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
@@ -242,7 +257,7 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	
     	//                                 the database
-    	checkDbAtEnd(identifier, message, output1, output2, output3);
+    	checkDbAtEnd(identifier.toString(), message, output1, output2, output3);
     }
 
 
@@ -253,12 +268,12 @@ public class MultipleEventNeeded extends ParentIntegrationTest {
     	
     	Map<String,Object> rec = result.get(0);
     	assertNotNull(rec.get("END_DATE"));
-    	assertNull(rec.get("FIRST_EVENT_ARRIVED"));
-    	assertEquals(identifier, rec.get("IDENTIFIER"));
+    	assertNotNull(rec.get("FIRST_EVENT_ARRIVED"));
+    	assertEquals("16", rec.get("IDENTIFIER"));
     	assertEquals("BY_LOG", rec.get("INITIATED_BY"));
     	assertEquals("ERROR", rec.get("LOG_LEVEL"));
     	assertEquals(message, rec.get("MESSAGE"));
-    	assertNull(rec.get("MULTIPLE_EVENTS_COUNTER"));
+    	assertEquals(3, rec.get("MULTIPLE_EVENTS_COUNTER"));
     	assertNull(rec.get("REASON"));
     	assertNotNull(rec.get("START_DATE"));
     	assertEquals("FINISHED", rec.get("STATUS"));
