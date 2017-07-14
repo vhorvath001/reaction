@@ -1,4 +1,4 @@
-package org.reaction.worker.storage;
+package org.reaction.worker.utils;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

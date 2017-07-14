@@ -4,6 +4,8 @@ rest_call:
     engine_endpoint: http://localhost:8070/reaction-engine-0.1
     url_read_timeout: 5000
     url_connection_timeout: 1000
+    credential:
+        file: /home/vikhor/work/reaction/src/git/reaction/worker/etc/security/credential
 application:
     reader:
         sleeping: 30

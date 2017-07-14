@@ -14,7 +14,7 @@ import org.springframework.web.WebApplicationInitializer;
 
 
 @Configuration
-@ImportResource("classpath:applicationContext.xml")
+@ImportResource({"classpath:applicationContext.xml", "classpath:securityContext.xml"})
 @ComponentScan(basePackages = {"org.reaction.engine.controller", 
 		                       "org.reaction.engine.persistence.service",
 		                       "org.reaction.engine.persistence.converter",

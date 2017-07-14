@@ -46,7 +46,7 @@
 		<property name="threadManager" ref="mockedThreadManager"/>
 	</bean>
 	
-	<bean id="storage" class="org.reaction.worker.storage.Storage" scope="singleton"/>
+	<bean id="storage" class="org.reaction.worker.utils.Storage" scope="singleton"/>
 	
     <bean id="logReader" class="org.mockito.Mockito" factory-method="mock">
         <constructor-arg value="org.reaction.worker.log.LogReader"/>

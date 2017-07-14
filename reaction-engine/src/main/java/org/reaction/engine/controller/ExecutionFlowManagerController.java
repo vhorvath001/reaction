@@ -57,9 +57,9 @@ public class ExecutionFlowManagerController extends ParentController {
 	private ErrorHandler errorHandler;
 	
 	
+	// the request can arrive from the Executor: start it right now or schedule it once
 	@RequestMapping(value = "/start/manual", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
-	// the request can arrive from the Executor: start it right now or schedule it once
 	public @ResponseBody String startExecutionFlowManually(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "A request arrived to start the following executionFlow manually. request={}"+
@@ -117,10 +117,10 @@ public class ExecutionFlowManagerController extends ParentController {
 		return uuid;
 	}
 	
-	
+
+	// the request can arrive from the Scheduler: regular scheduling
 	@RequestMapping(value = "/start/scheduled", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
-	// the request can arrive from the Scheduler: regular scheduling
 	public void scheduleExecutionFlow(@RequestBody Map<String,String> request) {
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "A request arrived to schedule an executionFlow. request={}"+
