@@ -1,7 +1,9 @@
-package org.reaction.engine.security;
+package org.reaction.engine.security.filter;
 
 
 import org.reaction.common.security.HmacSignatureBuilder;
+import org.reaction.engine.security.AuthHeader;
+import org.reaction.engine.security.HmacUtil;
 import org.springframework.beans.factory.annotation.Required;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.BadCredentialsException;

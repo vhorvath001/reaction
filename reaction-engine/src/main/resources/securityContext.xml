@@ -21,7 +21,7 @@
     </security:authentication-manager>
 
 
-    <bean id="hmacAuthenticationFilter" class="org.reaction.engine.security.HmacAuthenticationFilter">
+    <bean id="hmacAuthenticationFilter" class="org.reaction.engine.security.filter.HmacAuthenticationFilter">
         <property name="userDetailsService" ref="fileBasedUserDetailsService"/>
     </bean>
     
@@ -32,5 +32,13 @@
     <bean id="http403EntryPoint" class="org.springframework.security.web.authentication.Http403ForbiddenEntryPoint"/>
     
    	<bean id="credentialLoader" class="org.reaction.engine.security.CredentialLoader" scope="singleton"/>
+    
+	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate" scope="singleton">
+		<constructor-arg ref="httpComponentsClientHttpRequestFactory"/>
+	</bean>
+    <bean id="httpComponentsClientHttpRequestFactory" class="org.springframework.http.client.HttpComponentsClientHttpRequestFactory">
+        <property name="readTimeout" value="${rest_call.url_read_timeout}" />
+        <property name="connectTimeout" value="${rest_call.url_connection_timeout}"/>
+    </bean>
     
 </beans>

@@ -4,7 +4,7 @@ package org.reaction.engine.security;
 /**
  * Represents contents for HMAC HTTP <code>Authorization</code> header.
  */
-class AuthHeader {
+public class AuthHeader {
 
     private final String algorithm;
     private final String apiKey;
