@@ -12,7 +12,7 @@ public class HmacUtil {
 
     private static final Pattern AUTHORIZATION_HEADER_PATTERN = Pattern.compile("^(\\w+) (\\S+):(\\S+):([\\S]+)$");
 
-    static AuthHeader getAuthHeader(HttpServletRequest request) {
+    public static AuthHeader getAuthHeader(HttpServletRequest request) {
 
         final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (authHeader == null) {

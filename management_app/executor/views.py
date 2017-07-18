@@ -37,6 +37,6 @@ def index(request):
         context['when'] = request.POST.get('when')
         if (operation == 'Do it!'):
             # the selected execution flow has to be started; display the index.html with a message
-            identifier = call_start_execution_flow(execution_flow_id, request.POST.get('reason'), date)
+            identifier = call_start_execution_flow(execution_flow_id, request.POST.get('reason'), date, request.user.username, request.session)
             context['identifier'] = identifier
     return render(request, 'executor/index.html', context)

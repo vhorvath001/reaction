@@ -19,6 +19,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Objects;
 
 public class HmacAuthenticationFilter extends OncePerRequestFilter {
 
@@ -40,7 +41,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         final String username = authHeader.getApiKey();
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-        assert (userDetails != null);
+        Objects.requireNonNull(userDetails);
 
         ContentCachingRequestWrapper requestWrapper = new ContentCachingRequestWrapper((HttpServletRequest) request);
         final byte[] contentAsByteArray = requestWrapper.getContentAsByteArray();

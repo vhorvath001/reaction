@@ -231,7 +231,7 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
 @login_required
 @permission_required('auth.can_use_monitoring')
 def restart_eventlife(request, pk):
-    call_restart_eventlife(pk, request.user.username)
+    call_restart_eventlife(pk, request.user.username, request.session)
     event_life = get_object_or_404(EventLife, id=pk)
     return redirect('monitoring_details', pk = event_life.event.id)
 

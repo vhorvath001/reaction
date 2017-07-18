@@ -10,12 +10,16 @@ import javax.annotation.PostConstruct;
 
 import org.reaction.common.contants.Constants;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.engine.boot.ReactionBoot;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 public class CredentialLoader {
 
 	
 	private Map<String, String> credentails = new ConcurrentHashMap<>();
+	@Autowired
+	private ReactionBoot reactionBoot;
 	
 	 
 	// In the file the credentials have to be specified in the following format
@@ -24,8 +28,7 @@ public class CredentialLoader {
 	//    the public key (username) and the provate key (password) will be trimmed so it mustn't contain space!!
 	@PostConstruct
 	public void loadCredentail() {
-		String filePath = getFilePath();
-		try(BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+		try(BufferedReader reader = new BufferedReader( new FileReader( reactionBoot.getCredentialFilePath() )) ) {
 			
 			String line = null;
 			while ((line = reader.readLine()) != null) {
@@ -38,15 +41,6 @@ public class CredentialLoader {
         } catch (IOException e) {
         	throw new ReactionRuntimeException("Exception occured when trying to load the credential file!", e);
         }
-	}
-
-
-	private String getFilePath() {
-		String filePath = System.getProperty(Constants.SYSPROP_CREDENTIAL_FILE_PATH_IN_ENGINE);
-		if (filePath == null) {
-			throw new ReactionRuntimeException("The '" + Constants.SYSPROP_CREDENTIAL_FILE_PATH_IN_ENGINE + "' system proeprty is not defined!");
-		}
-		return filePath;
 	}
 
 

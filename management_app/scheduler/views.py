@@ -90,7 +90,7 @@ def delete_scheduler(request, pk):
 def start_scheduling(request, pk):
     logger.debug('start_scheduling is called - request={}; pk={}'.format(request, pk))
     # call the REST of reaction engine
-    call_start_scheduling(pk)
+    call_start_scheduling(pk, request.user.username, request.session)
     return redirect('scheduler_list')
 
 
@@ -100,5 +100,5 @@ def start_scheduling(request, pk):
 def get_next_run(request, cron):
     logger.debug('Getting the next run date of a cron expression - request={}; cron={}'.format(request, cron))
     # call the REST of reaction engine
-    next_run = call_get_next_run(cron)
+    next_run = call_get_next_run(cron, request.user.username, request.session)
     return Response(next_run, status=status.HTTP_200_OK)

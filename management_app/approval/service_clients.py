@@ -1,40 +1,24 @@
-import requests
-import json
-from django.conf import settings # import the settings file
-import logging
+from common.rest_utils import call_rest
 
 
-logger = logging.getLogger('root')
-
-
-def call_approve(pk, user):
+def call_approve(pk, username, session):
     payload = {'eventId': pk,
-               'byWhom' : user}
-    call(payload, '/executionflow/approve', 'post')
+               'byWhom' : username}
+    call(payload, '/executionflow/approve', 'POST', username, session)
 
-def call_approve_and_forced_start(pk, user):
+
+def call_approve_and_forced_start(pk, username, session):
     payload = {'eventId': pk,
-               'byWhom' : user}
-    call(payload, '/executionflow/approve_and_forced_start', 'post')
+               'byWhom' : username}
+    call(payload, '/executionflow/approve_and_forced_start', 'POST', username, session)
 
-def call_get_next_in_maintenance_window(system):
+
+def call_get_next_in_maintenance_window(system, username, session):
     payload = {'systmId': system.id}
-    resp = call(payload, '/utils/maintenancewindow/next', 'get')
+    resp = call(payload, '/utils/maintenancewindow/next', 'GET', username, session)
     return resp.text
 
 
-def call(payload, url, verb):
-    # TODO load balancing ???
-    # TODO put the URL to config file
-    url = settings.REACTION_ENGINE_REST_URL + url
-    
-    logger.debug('Sending a POST request to {}, the payload is {}.'.format(url, payload));
-    if verb == 'post':
-        resp = requests.post(url, json = payload, timeout = 20 )
-    elif verb == 'get':
-        resp = requests.get(url, json=payload, timeout=20)
-    logger.debug('The response is {}'.format(resp))
-    
-    # TODO error handling:http://docs.python-requests.org/en/master/user/quickstart/#errors-and-exceptions
-    resp.raise_for_status()
+def call(payload, url, verb, username, session):
+    resp = call_rest(payload, url, verb, username, session)
     return resp

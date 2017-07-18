@@ -142,7 +142,7 @@ def details(request, pk):
     system = get_maintenance_window_recursive(event.systm)
     if system:
         try :
-            next = call_get_next_in_maintenance_window(system)
+            next = call_get_next_in_maintenance_window(system, request.user.username, request.session)
             context['next_in_maintenance_window'] = next
         except Exception as e:
             err = sys.exc_info()[0]
@@ -166,7 +166,7 @@ def get_maintenance_window_recursive(s):
 def approve(request, pk):
     logger.debug('Approve the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
-    call_approve(pk, request.user.username)
+    call_approve(pk, request.user.username, request.session)
     return HttpResponseRedirect(reverse_lazy('approval_list'))
 
 
@@ -175,7 +175,7 @@ def approve(request, pk):
 def approve_and_forced_start(request, pk):
     logger.debug('Approve and force start the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
-    call_approve_and_forced_start(pk, request.user.username)
+    call_approve_and_forced_start(pk, request.user.username, request.session)
     return HttpResponseRedirect(reverse_lazy('approval_list'))
 
 @login_required

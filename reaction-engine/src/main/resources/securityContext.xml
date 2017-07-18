@@ -5,7 +5,8 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans      http://www.springframework.org/schema/beans/spring-beans.xsd
                            http://www.springframework.org/schema/security   http://www.springframework.org/schema/security/spring-security-4.2.xsd">
 
-    <security:http create-session="stateless" use-expressions="true" authentication-manager-ref="authenticationManager" auto-config="false" entry-point-ref="http403EntryPoint">
+	<!-- ////////////////////// Setting the rules ////////////////////// -->
+    <security:http create-session="stateless" use-expressions="true" authentication-manager-ref="authenticationManager" auto-config="false" entry-point-ref="http403EntryPoint" pattern="/worker/**">
         <security:intercept-url pattern="/worker/event" access="authenticated" />
         <security:intercept-url pattern="/worker/command/**" access="authenticated" />
         <security:intercept-url pattern="/worker/system/**" access="authenticated" />
@@ -15,20 +16,39 @@
     </security:http>
     
     
+    <security:http create-session="stateless" use-expressions="true" authentication-manager-ref="authenticationManager" auto-config="false" entry-point-ref="http403EntryPoint">
+        <security:intercept-url pattern="/utils/logheaderpattern/check/**" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/approve/**" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/approve_and_forced_start/**" access="authenticated" />
+        <security:intercept-url pattern="/utils/maintenancewindow/next/**" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/manual/**" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/eventlife/**" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/scheduled/**" access="authenticated" />
+        <security:intercept-url pattern="/utils/cron/nextrun/**" access="authenticated" />
+		        
+        <security:csrf disabled="true" />
+        <security:custom-filter ref="callbackAuthenticationFilter" after="FORM_LOGIN_FILTER"/>
+    </security:http>
+
+	<!-- ////////////////////// Defining the authentication manager ////////////////////// -->
     <security:authentication-manager erase-credentials="false" id="authenticationManager">
         <security:authentication-provider user-service-ref="fileBasedUserDetailsService">
         </security:authentication-provider>
     </security:authentication-manager>
 
-
+	<!-- ////////////////////// Defining the filters ////////////////////// -->
     <bean id="hmacAuthenticationFilter" class="org.reaction.engine.security.filter.HmacAuthenticationFilter">
         <property name="userDetailsService" ref="fileBasedUserDetailsService"/>
     </bean>
     
+    <bean id="callbackAuthenticationFilter" class="org.reaction.engine.security.filter.CallbackAuthenticationFilter"/>
+
+	<!-- ////////////////////// Defining the custom UserDetailsService ////////////////////// -->
     <bean id="fileBasedUserDetailsService" class="org.reaction.engine.security.FileBasedUserDetailsService" scope="singleton">
         <property name="credentialLoader" ref="credentialLoader"/>
     </bean>
     
+	<!-- ////////////////////// Other beans ////////////////////// -->
     <bean id="http403EntryPoint" class="org.springframework.security.web.authentication.Http403ForbiddenEntryPoint"/>
     
    	<bean id="credentialLoader" class="org.reaction.engine.security.CredentialLoader" scope="singleton"/>
@@ -37,8 +57,8 @@
 		<constructor-arg ref="httpComponentsClientHttpRequestFactory"/>
 	</bean>
     <bean id="httpComponentsClientHttpRequestFactory" class="org.springframework.http.client.HttpComponentsClientHttpRequestFactory">
-        <property name="readTimeout" value="${rest_call.url_read_timeout}" />
-        <property name="connectTimeout" value="${rest_call.url_connection_timeout}"/>
+        <property name="readTimeout" value="30000" />
+        <property name="connectTimeout" value="30000"/>
     </bean>
     
 </beans>
