@@ -30,57 +30,48 @@ public class HmacSignatureBuilder {
     }
 
     public HmacSignatureBuilder algorithm(String algorithm) {
-    	System.out.println("\n\nalgorithm="+algorithm);
         this.algorithm = algorithm;
         return this;
     }
 
     public HmacSignatureBuilder endpoint(String endpoint) {
-    	System.out.println("\n\nendpoint="+endpoint);
         this.endpoint = endpoint;
         return this;
     }
 
     public HmacSignatureBuilder apiKey(String key) {
         this.apiKey = key;
-    	System.out.println("\n\napiKey="+apiKey);
         return this;
     }
 
     public HmacSignatureBuilder method(String method) {
-    	System.out.println("\n\nmethod="+method);
         this.method = method;
         return this;
     }
 
     public HmacSignatureBuilder contentType(String contentType) {
-    	System.out.println("\n\ncontentType="+contentType);
         this.contentType = contentType;
         return this;
     }
 
     public HmacSignatureBuilder date(String dateString) {
         this.date = dateString;
-    	System.out.println("\n\ndate="+date);
         return this;
     }
 
 
     public HmacSignatureBuilder nonce(String nonce) {
-    	System.out.println("\n\nnonce="+nonce);
         this.nonce = nonce;
         return this;
     }
 
     public HmacSignatureBuilder apiSecret(String secretString) {
         this.apiSecret = secretString.getBytes(StandardCharsets.UTF_8);
-    	System.out.println("\n\napiSecret="+Arrays.toString(apiSecret)+", secretString="+secretString);
         return this;
     }
 
     public HmacSignatureBuilder payload(byte[] payloadBytes) {
         this.payload = payloadBytes;
-    	System.out.println("\n\npayload="+Arrays.toString(payload));
         return this;
     }
 

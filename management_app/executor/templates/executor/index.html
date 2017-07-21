@@ -43,9 +43,9 @@
             <div class="row">
                 {% if rest_message %}
                     {% if rest_successful %}
-                    <label style="color:green">The execution flow was started successfully, the identifier of the started flow is <b>{{rest_message}}</b></label>
+                    <label style="color:green">The execution flow was started successfully, the identifier of the started flow is <a href="{{url}}">{{rest_message}}</a> </label>
                     {% else %}
-                    <label style="color:red">The execution flow DIDN'T start successfully! The error is </label><br>{{rest_error_code}} - {{rest_message}}
+                    <h3 style="color:red">The execution flow DIDN'T start successfully! The error is </h3><br><label style="color:red">{{rest_error_code}} - {{rest_message}}</label>
 
                     {% endif %}
                 {% endif %}

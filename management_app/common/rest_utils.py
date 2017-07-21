@@ -1,13 +1,18 @@
+from inspect import signature
+
 from rest_framework.views import exception_handler
 from rest_framework.response import Response
 from rest_framework import status
 import requests
 from django.conf import settings # import the settings file
 import logging
-import uuid
-from .models import Token
 import json
-from django.db import transaction
+import uuid
+import hashlib
+import hmac
+import base64
+from datetime import datetime
+from django.utils.http import http_date
 
 
 logger = logging.getLogger('root')
@@ -24,36 +29,25 @@ def custom_exception_handler(exception, context):
 	return response
 
 
-def call_rest(payload, url, verb, username, session):
+def call_rest(payload, url, verb):
 	# TODO load balancing ???
 	# TODO put the URL to config file
 	url = settings.REACTION_ENGINE_REST_URL + url
 
-	# logging the parameters
-	if payload:
-		logger.debug('Sending a {} request to {}, the payload is {}.'.format(verb, url, payload));
-	else:
-		logger.debug('Sending a {} request to {}.'.format(verb, url));
+	# building the HMAC token
+	nonce = str(uuid.uuid4())
+	api_key = settings.REACTION_REST_AUTH_PUBLIC_KEY
+	api_secret = settings.REACTION_REST_AUTH_PRIVATE_KEY
+	date = http_date()
+	signature = build_signature(verb, url, api_key, nonce, date, api_secret, payload)
+	token = 'HmacSHA512' + ' ' + api_key + ':' + nonce + ':' + signature
 
-	# generating the token and save it
-	uid = str(uuid.uuid4())
-	with transaction.atomic():
-		token = Token.objects.filter(endpoint = url, username = username)
-		if token.exists():
-			token[0].uid = uid
-			token[0].session_key = session.session_key
-			token[0].already_used = False
-			token[0].save()
-		else:
-			Token.objects.create(uid = uid,
-								 username = username,
-								 already_used = False,
-								 session_key = session.session_key
-								  ,endpoint = url
-								 )
 	# calling the REST service
-	reaction_token = username + ':' + uid
-	header = {'ReactionToken': reaction_token, 'ReactionTokenUrl': url}
+	header = {'Authorization': token, 'Date': date}
+	if payload:
+		logger.debug('Sending a {} request to {},\nthe payload is {}\nthe header is {}'.format(verb, url, payload, header))
+	else:
+		logger.debug('Sending a {} request to {}\nthe header is {}'.format(verb, url, header))
 	if verb == 'POST':
 		resp = requests.post(url, json=payload, timeout=30, headers=header)
 	elif verb == 'GET':
@@ -72,6 +66,31 @@ def call_rest(payload, url, verb, username, session):
 		logger.error('HTTPError : {}'.format(str(e)))
 		json_e = json.loads(e.response.text)
 		return RestResponse(False, json_e['message'], error_code=resp.status_code)
+
+
+def build_signature(http_verb, url, api_key, nonce, date, api_secret, payload):
+	d_e_l_i_m_i_t_e_r = b'\n'
+
+	digester = hmac.new(api_secret.encode('utf-8'), digestmod = hashlib.sha512)
+	digester.update(http_verb.encode('utf-8'))
+	digester.update(d_e_l_i_m_i_t_e_r)
+	digester.update(url.encode('utf-8'))
+	digester.update(d_e_l_i_m_i_t_e_r)
+	digester.update('application/json'.encode('utf-8'))
+	digester.update(d_e_l_i_m_i_t_e_r);
+	digester.update(api_key.encode('utf-8'))
+	digester.update(d_e_l_i_m_i_t_e_r);
+	digester.update(nonce.encode('utf-8'))
+	digester.update(d_e_l_i_m_i_t_e_r);
+	digester.update(date.encode('utf-8'))
+	digester.update(d_e_l_i_m_i_t_e_r);
+	json_text = json.dumps(payload)
+	digester.update(json_text.encode('utf-8'))
+	digester.update(d_e_l_i_m_i_t_e_r);
+
+	signature1 = digester.digest()
+	signature2 = base64.b64encode(signature1)
+	return str(signature2, 'UTF-8')
 
 
 class RestResponse:

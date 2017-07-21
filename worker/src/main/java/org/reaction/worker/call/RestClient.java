@@ -187,7 +187,6 @@ public class RestClient {
 	            throw new RuntimeException(e);
 	        }
         }
-        System.out.println("..................valueAsString="+valueAsString);
 
         final HmacSignatureBuilder signatureBuilder = new HmacSignatureBuilder()
                 .method(httpMethod.name())

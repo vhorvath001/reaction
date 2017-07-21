@@ -108,17 +108,4 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 		return systmIds;
 	}
 	
-	
-//	public static void main(String[] args) {
-//		List<Long> systmIds = Arrays.asList(3l, 0l, 5l);
-//		
-//		List<ErrorDetector> errorDetectors = Arrays.asList(
-//				ErrorDetector.builder().system(Systm.builder().id(5l).build()).build(),
-//				ErrorDetector.builder().system(Systm.builder().id(3l).build()).build(),
-//				ErrorDetector.builder().system(Systm.builder().id(0l).build()).build()
-//				);
-//		Comparator<ErrorDetector> comparator = (ed1,ed2) -> (  (Integer)systmIds.indexOf(ed1.getSystem().getId())  ).compareTo(  (Integer)systmIds.indexOf( ed2.getSystem().getId())  );
-//		errorDetectors.sort(comparator);
-//		System.out.println(errorDetectors);
-//	}
 }

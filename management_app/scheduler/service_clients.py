@@ -1,17 +1,15 @@
 from common.rest_utils import call_rest
 
 
-def call_start_scheduling(pk, username, session):
+def call_start_scheduling(pk):
     url = '/executionflow/start/scheduled'
     payload = {'scheduledExecutionFlowId': pk}
 
-    call_rest(payload, url, 'POST', username, session)
+    call_rest(payload, url, 'POST')
 
     
-def call_get_next_run(cron, username, session):
+def call_get_next_run(cron):
     url = '/utils/cron/nextrun'
     payload = {'cron': cron}
 
-    resp = call_rest(payload, url, 'GET', username, session)
-
-    return resp
+    return call_rest(payload, url, 'GET')

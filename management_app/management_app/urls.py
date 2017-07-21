@@ -31,7 +31,6 @@ urlpatterns = [
     url(r'^',      include('scheduler.urls')),
     url(r'^',      include('executor.urls')),
     url(r'^',      include('approval.urls')),
-    url(r'^',      include('common.urls')),
 
     url(r'^admin/',         admin.site.urls),
     

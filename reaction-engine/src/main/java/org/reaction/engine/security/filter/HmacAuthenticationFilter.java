@@ -3,6 +3,7 @@ package org.reaction.engine.security.filter;
 
 import org.reaction.common.security.HmacSignatureBuilder;
 import org.reaction.engine.security.AuthHeader;
+import org.reaction.engine.security.CachingRequestWrapper;
 import org.reaction.engine.security.HmacUtil;
 import org.springframework.beans.factory.annotation.Required;
 import org.springframework.http.HttpHeaders;
@@ -43,9 +44,8 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
         Objects.requireNonNull(userDetails);
 
-        ContentCachingRequestWrapper requestWrapper = new ContentCachingRequestWrapper((HttpServletRequest) request);
+        CachingRequestWrapper requestWrapper = new CachingRequestWrapper(request);
         final byte[] contentAsByteArray = requestWrapper.getContentAsByteArray();
-        System.out.println("..................contentAsString="+new String(contentAsByteArray));
 
         final HmacSignatureBuilder signatureBuilder = new HmacSignatureBuilder()
         		.endpoint(request.getRequestURL().toString())
@@ -56,7 +56,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
                 .apiKey(username)
                 .apiSecret(userDetails.getPassword())
                 .payload(contentAsByteArray);
-
+        
         if (!signatureBuilder.isHashEquals(authHeader.getDigest())) {
             logger.error("HmacAccessFilter.badSignature: The hash values are not matching! The REST client cannot be authenticated.");
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "HmacAccessFilter.badSignature: Invalid authorization data");            

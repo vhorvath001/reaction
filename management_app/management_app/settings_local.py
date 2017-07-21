@@ -3,6 +3,11 @@ modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
 
 
+# enable requests debugging
+import http.client as http_client
+http_client.HTTPConnection.debuglevel = 1
+
+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
@@ -31,8 +36,8 @@ DATABASES = {
 
 
 # Endpoint URL of the reaction engine REST
-#REACTION_ENGINE_REST_URL = 'http://10.20.213.149:8070/reaction-engine-0.1'
-REACTION_ENGINE_REST_URL = 'http://10.20.100.49:8070/reaction-engine-0.1'
+REACTION_ENGINE_REST_URL = 'http://10.20.213.149:8070/reaction-engine-0.1'
+#REACTION_ENGINE_REST_URL = 'http://10.20.100.49:8070/reaction-engine-0.1'
 
 
 # The list of the access groups
@@ -53,12 +58,6 @@ TIME_ZONE = 'Europe/Budapest'
 SESSION_COOKIE_AGE = 10 * 60
 
 
-# enable requests debugging
-# import logging
-# import http.client as http_client
-# http_client.HTTPConnection.debuglevel = 1
-# logging.basicConfig()
-# logging.getLogger().setLevel(logging.DEBUG)
-# requests_log = logging.getLogger("requests.packages.urllib3")
-# requests_log.setLevel(logging.DEBUG)
-# requests_log.propagate = True
+# public/provate key for authenticating the request that is sent to the Reaction Engine REST
+REACTION_REST_AUTH_PUBLIC_KEY = 'reaction-management-web-app'
+REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d1'

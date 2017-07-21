@@ -1,6 +1,5 @@
 package org.reaction.engine.security;
 
-
 import org.apache.commons.io.IOUtils;
 
 import javax.servlet.ReadListener;
@@ -10,7 +9,7 @@ import javax.servlet.http.HttpServletRequestWrapper;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-class CachingRequestWrapper extends HttpServletRequestWrapper {
+public class CachingRequestWrapper extends HttpServletRequestWrapper {
 
     private byte[] payload;
 

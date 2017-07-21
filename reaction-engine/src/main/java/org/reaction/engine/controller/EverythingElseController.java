@@ -45,7 +45,7 @@ public class EverythingElseController {
 	
 	// on the system admin GUI the user can check if the built log header pattern is correct -> specifying a log entry and check if the pattern matches
 	// I have to send the log entry in the request body as it can be long
-	@RequestMapping(value = "/logheaderpattern/check", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@RequestMapping(value = "/logheaderpattern/check", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody Map<String, Object> checkLogHeaderPattern(@RequestBody Map<String,String> request) {
 		Map<String, Object> result = new HashMap<>();
 		LOGGER.info("A request arrived to check the log header pattern. request={}", request);

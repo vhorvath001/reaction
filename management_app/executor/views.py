@@ -6,7 +6,7 @@ from executor.service_clients import *
 from django.contrib.auth.decorators import login_required, permission_required
 from common.utils import *
 from django.views.decorators.csrf import csrf_protect
-
+from django.core.urlresolvers import reverse
 
 logger = logging.getLogger('root')
 
@@ -38,8 +38,9 @@ def index(request):
         context['when'] = request.POST.get('when')
         if (operation == 'Do it!'):
             # the selected execution flow has to be started; display the index.html with a message
-            rest_response = call_start_execution_flow(execution_flow_id, request.POST.get('reason'), date, request.user.username, request.session)
+            rest_response = call_start_execution_flow(execution_flow_id, request.POST.get('reason'), date)
             context['rest_successful'] = rest_response.successful
             context['rest_message'] = rest_response.message
+            context['url'] = reverse('monitoring_list') + '?filter_identifier='+rest_response.message
             context['rest_error_code'] = rest_response.error_code
     return render(request, 'executor/index.html', context)
