@@ -41,8 +41,13 @@
             </div>
             <br><br>
             <div class="row">
-                {% if identifier %}
-                <label style="color:green">The execution flow was started successfully, the identifier of the started flow is <b>{{identifier}}</b></label>
+                {% if rest_message %}
+                    {% if rest_successful %}
+                    <label style="color:green">The execution flow was started successfully, the identifier of the started flow is <b>{{rest_message}}</b></label>
+                    {% else %}
+                    <label style="color:red">The execution flow DIDN'T start successfully! The error is </label><br>{{rest_error_code}} - {{rest_message}}
+
+                    {% endif %}
                 {% endif %}
             </div>
         </form>

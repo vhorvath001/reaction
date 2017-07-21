@@ -52,3 +52,7 @@ ACCESS_GROUPS = [
 
 # set the timezone (e.g. Europe/London)
 TIME_ZONE = 'Europe/Budapest'
+
+
+# The age of session cookies, in seconds.
+SESSION_COOKIE_AGE = 10 * 60

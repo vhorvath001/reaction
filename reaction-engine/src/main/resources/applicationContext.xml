@@ -45,7 +45,7 @@
 	<bean id="reactionBoot" class="org.reaction.engine.boot.ReactionBoot" scope="singleton"/>
 	
 	<!-- ************** scheduling ************** -->
-	<!-- Spring pofile is used : set the -Dspring.profiles.active=... -->
+	<!-- Spring pofile is used : set the -Dspring.profiles.active=... (e.g. -Dspring.profiles.active=threadPool)-->
 	<!-- scheduling for Weblogic / Websphere -->
 	<beans profile="commonjWorkmanager">
 		<bean id="timerManagerTaskScheduler" class="org.springframework.scheduling.commonj.TimerManagerTaskScheduler" scope="singleton">

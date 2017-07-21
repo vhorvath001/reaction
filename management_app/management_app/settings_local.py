@@ -31,7 +31,8 @@ DATABASES = {
 
 
 # Endpoint URL of the reaction engine REST
-REACTION_ENGINE_REST_URL = 'http://localhost:8070/reaction-engine-0.1'
+#REACTION_ENGINE_REST_URL = 'http://10.20.213.149:8070/reaction-engine-0.1'
+REACTION_ENGINE_REST_URL = 'http://10.20.100.49:8070/reaction-engine-0.1'
 
 
 # The list of the access groups
@@ -46,3 +47,18 @@ ACCESS_GROUPS = [
 
 # set the timezone (e.g. Europe/London)
 TIME_ZONE = 'Europe/Budapest'
+
+
+# The age of session cookies, in seconds.
+SESSION_COOKIE_AGE = 10 * 60
+
+
+# enable requests debugging
+# import logging
+# import http.client as http_client
+# http_client.HTTPConnection.debuglevel = 1
+# logging.basicConfig()
+# logging.getLogger().setLevel(logging.DEBUG)
+# requests_log = logging.getLogger("requests.packages.urllib3")
+# requests_log.setLevel(logging.DEBUG)
+# requests_log.propagate = True

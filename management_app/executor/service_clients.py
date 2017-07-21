@@ -9,4 +9,4 @@ def call_start_execution_flow(pk, reason, date, username, session):
 
     resp = call_rest(payload, url, 'POST', username, session)
 
-    return resp.text
+    return resp

@@ -157,12 +157,18 @@ CSRF_USE_SESSIONS = True
 LOGIN_REDIRECT_URL = '/'
 
 
+# Whether to save the session data on every request
+SESSION_SAVE_EVERY_REQUEST = True
+
+# which means session cookies will be stored in users’ browsers for as long as SESSION_COOKIE_AGE. Use this if you don’t want people to have to log in every time they open a browser.
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 # Loading the environment specific variables
 # try:
-django_environment = os.environ.get('DJANGO_ENVIRONMENT', 'local')
+django_environment = os.environ.get('reaction.environment', 'local')
 if django_environment == 'local':
     from .settings_local import *
 elif django_environment == 'production':

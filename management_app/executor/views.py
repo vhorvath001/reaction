@@ -1,11 +1,11 @@
 import logging
 from admin_execution_flow.models import ExecutionFlow
 from django.shortcuts import render
-from django.db.models import Q
 from admin_execution_flow.mermaid import FlowBuilder
 from executor.service_clients import *
 from django.contrib.auth.decorators import login_required, permission_required
 from common.utils import *
+from django.views.decorators.csrf import csrf_protect
 
 
 logger = logging.getLogger('root')
@@ -13,6 +13,7 @@ logger = logging.getLogger('root')
 
 @login_required
 @permission_required('auth.can_use_executor')
+@csrf_protect
 def index(request):
     logger.debug('Starting or viewing the flow / {} is called'.format(request.method))
     # build the access_groups filter
@@ -37,6 +38,8 @@ def index(request):
         context['when'] = request.POST.get('when')
         if (operation == 'Do it!'):
             # the selected execution flow has to be started; display the index.html with a message
-            identifier = call_start_execution_flow(execution_flow_id, request.POST.get('reason'), date, request.user.username, request.session)
-            context['identifier'] = identifier
+            rest_response = call_start_execution_flow(execution_flow_id, request.POST.get('reason'), date, request.user.username, request.session)
+            context['rest_successful'] = rest_response.successful
+            context['rest_message'] = rest_response.message
+            context['rest_error_code'] = rest_response.error_code
     return render(request, 'executor/index.html', context)

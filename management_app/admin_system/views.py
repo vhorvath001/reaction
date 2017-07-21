@@ -156,5 +156,8 @@ class SystemTreeList(LoginRequiredMixin, PermissionRequiredMixin, APIView):
 @api_view(['GET'])
 def check_header_pattern(request, pk, logentry):
     logger.debug('check_header_pattern / GET is called - pk={}, logentry={}, request={}'.format(pk, logentry, request.data))
-    content = call_check_pattern(pk, logentry, request.user.username, request.session)
-    return Response(content, status=status.HTTP_200_OK)
+    rest_response = call_check_pattern(pk, logentry, request.user.username, request.session)
+    if rest_response.successful:
+        return Response(rest_response.message, status=status.HTTP_200_OK)
+    else:
+        return Response(rest_response.message, status=rest_response.error_code)

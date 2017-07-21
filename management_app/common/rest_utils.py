@@ -5,6 +5,9 @@ import requests
 from django.conf import settings # import the settings file
 import logging
 import uuid
+from .models import Token
+import json
+from django.db import transaction
 
 
 logger = logging.getLogger('root')
@@ -32,34 +35,47 @@ def call_rest(payload, url, verb, username, session):
 	else:
 		logger.debug('Sending a {} request to {}.'.format(verb, url));
 
-	# generating the token and add it to the session
+	# generating the token and save it
 	uid = str(uuid.uuid4())
-	token = username + ':' + uid
-	session['user_token_for_rest'] = username + ':N:' + uid
-
+	with transaction.atomic():
+		token = Token.objects.filter(endpoint = url, username = username)
+		if token.exists():
+			token[0].uid = uid
+			token[0].session_key = session.session_key
+			token[0].already_used = False
+			token[0].save()
+		else:
+			Token.objects.create(uid = uid,
+								 username = username,
+								 already_used = False,
+								 session_key = session.session_key
+								  ,endpoint = url
+								 )
 	# calling the REST service
+	reaction_token = username + ':' + uid
+	header = {'ReactionToken': reaction_token, 'ReactionTokenUrl': url}
 	if verb == 'POST':
-		resp = requests.post(url, json=payload, timeout=30, headers={'ReactionToken': token})
+		resp = requests.post(url, json=payload, timeout=30, headers=header)
 	elif verb == 'GET':
-		resp = requests.get(url, json=payload, timeout=30, headers={'ReactionToken': token})
+		resp = requests.get(url, json=payload, timeout=30, headers=header)
 	else:
 		raise Exception('Unknown verb!')
 
 	logger.debug('The response is {}'.format(resp))
 
 	# raising the error if there is any
-	# TODO error handling:http://docs.python-requests.org/en/master/user/quickstart/#errors-and-exceptions
-	#resp.raise_for_status()
 	try:
 		resp.raise_for_status()
-		return RestResponse(True, body = resp)
+		return RestResponse(True, resp.text)
 	except requests.exceptions.HTTPError as e:
-		return "Error: " + str(e)
+		# e.response.text ->   '{"timestamp":1500475992303,"status":403,"error":"Forbidden","message":"CallbackAuthenticationFilter.badSignature: Reaction web GUI cannot be called!","path":"/reaction-engine-0.1/executionflow/start/manual"}'
+		logger.error('HTTPError : {}'.format(str(e)))
+		json_e = json.loads(e.response.text)
+		return RestResponse(False, json_e['message'], error_code=resp.status_code)
 
 
 class RestResponse:
-	def __init__(self, successful, body=None, error_message=None, error_code=None):
+	def __init__(self, successful, message, error_code=None):
 		self.successful = successful
-		self.body = body
-		self.error_message = error_message
+		self.message = message
 		self.error_code = error_code
