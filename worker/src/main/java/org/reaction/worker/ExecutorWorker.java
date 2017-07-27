@@ -39,8 +39,8 @@ public class ExecutorWorker {
 	
 	
 	public void start() throws InterruptedException {
-		((ExecutorWorker)applicationContext.getBean("executor")).loop();
 		threadPool = Executors.newFixedThreadPool(maxNrRunningCommands);
+		((ExecutorWorker)applicationContext.getBean("executor")).loop();
 	}
 
 	

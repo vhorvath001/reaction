@@ -200,3 +200,7 @@ body > .container {
     font-style: italic;
     font-weight: bold;
 }
+
+.hide {
+    display: none;
+}

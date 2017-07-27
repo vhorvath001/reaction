@@ -165,7 +165,7 @@ public class RestClient {
 		// adding the HMAC token to the header
 		addHmacTokenToHeader(httpHeaders, httpMethod, objectToBeSent, url);
 		// creating the HttpEntity to be sent
-		HttpEntity<Object> requestEntity = new HttpEntity<Object>(objectToBeSent == null ? "parameters" : objectToBeSent, httpHeaders);
+		HttpEntity<Object> requestEntity = new HttpEntity<Object>(objectToBeSent, httpHeaders);
 		return requestEntity;
 	}
 
@@ -179,7 +179,7 @@ public class RestClient {
         httpHeaders.setDate(Clock.systemUTC().millis());
         String dateString = httpHeaders.getFirst(HttpHeaders.DATE);
 
-        String valueAsString = "";
+        String valueAsString = null;
         if (objectToBeSent != null) {
 	        try {
 	            valueAsString = objectMapper.writeValueAsString(objectToBeSent);
@@ -191,12 +191,12 @@ public class RestClient {
         final HmacSignatureBuilder signatureBuilder = new HmacSignatureBuilder()
                 .method(httpMethod.name())
                 .endpoint(url)
-                .apiKey(apiKey)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
-                .nonce(nonce)
                 .date(dateString)
+                .nonce(nonce)
+                .apiKey(apiKey)
                 .apiSecret(apiSecret)
-                .payload(valueAsString.getBytes(StandardCharsets.UTF_8));
+                .payload(valueAsString != null ? valueAsString.getBytes(StandardCharsets.UTF_8) : new byte[0]);
         final String signature = signatureBuilder.buildAsBase64String();
 
         final String authHeader = signatureBuilder.getAlgorithm() + " " + apiKey + ":" + nonce + ":" + signature;

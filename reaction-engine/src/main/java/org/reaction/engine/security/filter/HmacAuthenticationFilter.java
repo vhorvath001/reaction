@@ -7,6 +7,7 @@ import org.reaction.engine.security.CachingRequestWrapper;
 import org.reaction.engine.security.HmacUtil;
 import org.springframework.beans.factory.annotation.Required;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -48,9 +49,9 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         final byte[] contentAsByteArray = requestWrapper.getContentAsByteArray();
 
         final HmacSignatureBuilder signatureBuilder = new HmacSignatureBuilder()
-        		.endpoint(request.getRequestURL().toString())
                 .method(request.getMethod())
-                .contentType(request.getContentType())
+        		.endpoint(request.getRequestURL().toString())
+                .contentType(request.getContentType() == null ? MediaType.APPLICATION_JSON_VALUE : request.getContentType())
                 .date(request.getHeader(HttpHeaders.DATE))
                 .nonce(authHeader.getNonce())
                 .apiKey(username)

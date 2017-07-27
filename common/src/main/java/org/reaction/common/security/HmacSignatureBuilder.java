@@ -31,47 +31,56 @@ public class HmacSignatureBuilder {
 
     public HmacSignatureBuilder algorithm(String algorithm) {
         this.algorithm = algorithm;
+//        System.out.println("algorithm: "+Arrays.toString(algorithm.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
+//        System.out.println("endpoint: "+Arrays.toString(endpoint.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder apiKey(String key) {
         this.apiKey = key;
+//        System.out.println("apiKey: "+Arrays.toString(apiKey.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder method(String method) {
         this.method = method;
+//        System.out.println("method: "+Arrays.toString(method.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder contentType(String contentType) {
         this.contentType = contentType;
+//        System.out.println("contentType: "+Arrays.toString(contentType.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder date(String dateString) {
         this.date = dateString;
+//        System.out.println("date: "+Arrays.toString(date.getBytes()));
         return this;
     }
 
 
     public HmacSignatureBuilder nonce(String nonce) {
         this.nonce = nonce;
+//        System.out.println("nonce: "+Arrays.toString(nonce.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder apiSecret(String secretString) {
         this.apiSecret = secretString.getBytes(StandardCharsets.UTF_8);
+//        System.out.println("apiSecret: "+Arrays.toString(apiSecret));
         return this;
     }
 
     public HmacSignatureBuilder payload(byte[] payloadBytes) {
         this.payload = payloadBytes;
+        System.out.println("payload: "+Arrays.toString(payload));
         return this;
     }
 
@@ -101,8 +110,10 @@ public class HmacSignatureBuilder {
             }
             digest.update(date.getBytes(StandardCharsets.UTF_8));
             digest.update(DELIMITER);
-            digest.update(payload);
-            digest.update(DELIMITER);
+            if (payload.length != 0) {
+	            digest.update(payload);
+	            digest.update(DELIMITER);
+        	}
             final byte[] signatureBytes = digest.doFinal();
             digest.reset();
             return signatureBytes;
@@ -113,6 +124,8 @@ public class HmacSignatureBuilder {
 
     public boolean isHashEquals(byte[] expectedSignature) {
         final byte[] signature = build();
+//        System.out.println(" ????? signature: "+Arrays.toString(signature));
+//        System.out.println(" ????? expectedSignature: "+Arrays.toString(expectedSignature));
         return MessageDigest.isEqual(signature, expectedSignature);
     }
 

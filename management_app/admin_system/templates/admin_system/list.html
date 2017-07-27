@@ -87,19 +87,6 @@
             });
         } );
 
-        function handleError(request, status, error) {
-            // hiding the loading DIV
-            $("#loadingDiv").hide();
-            // displaying the error
-            var errorText = error;
-            if (request.readyState == 0) {
-                error = error.concat('\nNetwork error occured!');
-            } else if (request.status >= 400 && request.status < 500) {
-                error = error.concat('\n' + request.responseText);
-            }
-            alert("Warning! " + error);
-        }
-
 
         function buildTreeContent(systems) {
             var treeHtml = "<ul>";

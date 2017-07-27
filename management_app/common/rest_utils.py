@@ -48,17 +48,16 @@ def call_rest(payload, url, verb):
 		logger.debug('Sending a {} request to {},\nthe payload is {}\nthe header is {}'.format(verb, url, payload, header))
 	else:
 		logger.debug('Sending a {} request to {}\nthe header is {}'.format(verb, url, header))
-	if verb == 'POST':
-		resp = requests.post(url, json=payload, timeout=30, headers=header)
-	elif verb == 'GET':
-		resp = requests.get(url, json=payload, timeout=30, headers=header)
-	else:
-		raise Exception('Unknown verb!')
 
-	logger.debug('The response is {}'.format(resp))
-
-	# raising the error if there is any
 	try:
+		if verb == 'POST':
+			resp = requests.post(url, json=payload, timeout=30, headers=header)
+		elif verb == 'GET':
+			resp = requests.get(url, json=payload, timeout=30, headers=header)
+		else:
+			raise Exception('Unknown verb!')
+		logger.debug('The response is {}'.format(resp))
+		# raising the error if there is any
 		resp.raise_for_status()
 		return RestResponse(True, resp.text)
 	except requests.exceptions.HTTPError as e:
@@ -66,6 +65,11 @@ def call_rest(payload, url, verb):
 		logger.error('HTTPError : {}'.format(str(e)))
 		json_e = json.loads(e.response.text)
 		return RestResponse(False, json_e['message'], error_code=resp.status_code)
+	except Exception as ex:
+		# e.response.text ->   '{"timestamp":1500475992303,"status":403,"error":"Forbidden","message":"CallbackAuthenticationFilter.badSignature: Reaction web GUI cannot be called!","path":"/reaction-engine-0.1/executionflow/start/manual"}'
+		logger.error('Exception : {}'.format(str(ex)))
+		error_message = ex.message if hasattr(ex, 'message') else str(ex)
+		return RestResponse(False, error_message, error_code=500)
 
 
 def build_signature(http_verb, url, api_key, nonce, date, api_secret, payload):
@@ -84,9 +88,10 @@ def build_signature(http_verb, url, api_key, nonce, date, api_secret, payload):
 	digester.update(d_e_l_i_m_i_t_e_r);
 	digester.update(date.encode('utf-8'))
 	digester.update(d_e_l_i_m_i_t_e_r);
-	json_text = json.dumps(payload)
-	digester.update(json_text.encode('utf-8'))
-	digester.update(d_e_l_i_m_i_t_e_r);
+	if payload:
+		json_text = json.dumps(payload)
+		digester.update(json_text.encode('utf-8'))
+		digester.update(d_e_l_i_m_i_t_e_r);
 
 	signature1 = digester.digest()
 	signature2 = base64.b64encode(signature1)

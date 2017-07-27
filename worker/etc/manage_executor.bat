@@ -1,19 +1,15 @@
 @ECHO OFF
 
-SET NAME=reaction2-worker-executor-daemon3
+SET NAME=reaction-worker-executor-daemon
 SET DESC="Reaction Executor Daemon service"
 
-SET BASE_FOLDER="c:/work/reaction/git/reaction/worker/etc"
-
-
-REM The path to Jsvc
-SET EXEC=%BASE_FOLDER%"/prunsrv.exe"
+SET BASE_FOLDER=c:/work/reaction/src/reaction/worker/etc
 
 REM The path to the folder containing the java runtime
-SET JAVA_HOME="c:/Program Files/Java/jdk1.8.0_111/jre"
+REM SET JAVA_HOME=c:/Program Files/Java/jdk1.8.0_111/jre
 
 REM Our classpath including our jar file and the Apache Commons Daemon library
-SET LIB_PATH=%BASE_FOLDER%"/lib"
+SET LIB_PATH=%BASE_FOLDER%/lib
 SET CLASS_PATH=
 FOR /R ./lib %%a in (*.jar) DO CALL :AddToPath %%a
 
@@ -27,6 +23,9 @@ SET LOG_OUT=%LOG_PATH%/%NAME%.out
 REM System.err writes to this file...
 SET LOG_ERROR=%LOG_PATH%/%NAME%.err
 
+REM The path to Jsvc
+SET EXEC=%BASE_FOLDER%/prunsrv.exe
+
 SET JVM_OPTIONS=-Dapp.home=%LIB_PATH%/..
 
 REM Service startup mode can be either auto or manual
@@ -35,22 +34,22 @@ SET STARTUP_MODE=manual
 REM for details see at https://commons.apache.org/proper/commons-daemon/procrun.html
 IF "%1" == "install" (
 	REM Install the service 
-	ECHO Installing the reaction worker service
+	ECHO "Installing the reaction worker service"
 	%EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm=auto --StartMode=jvm --StartClass=%CLASS% --StartMethod=startWindowService --StartParams=executor --StopMode=jvm --StopClass=org.reaction.worker.DaemonLauncer --StopMethod=stopWindowService --StopParams=executor --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%JAVA_HOME% --Startup=%STARTUP_MODE% ++JvmOptions=%JVM_OPTIONS%
 ) ELSE IF "%1" == "deinstall" (
 	REM Deinstall the service 
-	ECHO Deleting the reaction worker service
+	ECHO "Deleting the reaction worker service"
 	%EXEC% delete %NAME%
 ) ELSE IF "%1" == "start" (
 	REM Start the service
-	ECHO Starting the reaction worker service
+	ECHO "Starting the reaction worker service"
 	%EXEC% start %NAME%
 ) ELSE IF "%1" == "stop" (
 	REM Stop the service
-	ECHO Stopping the reaction worker service
+	ECHO "Stopping the reaction worker service"
 	%EXEC% stop %NAME%
 ) ELSE (
-	ECHO Usage: manage_executor.bat {install|deinstall|start|stop}
+	ECHO "Usage: manage_executor.bat {install|deinstall|start|stop}"
 )
 GOTO :EOF
 

@@ -25,11 +25,10 @@ public class CredentialLoader {
 	// In the file the credentials have to be specified in the following format
 	//localhost=fjf9wiofjksdfu9iwerkj
 	//ormlprap60    =jf8489jsdlk39fgnjfdpo3iflékelknsd
-	//    the public key (username) and the provate key (password) will be trimmed so it mustn't contain space!!
+	//    the public key (username) and the private key (password) will be trimmed so it mustn't contain space!!
 	@PostConstruct
 	public void loadCredentail() {
 		try(BufferedReader reader = new BufferedReader( new FileReader( reactionBoot.getCredentialFilePath() )) ) {
-			
 			String line = null;
 			while ((line = reader.readLine()) != null) {
 				String[] credentials = line.split("=",2);

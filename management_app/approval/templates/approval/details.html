@@ -13,13 +13,6 @@
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
 
-    <!-- only for hidden the div of the dialog -->
-    <style>
-        .hide {
-            display: none;
-        }
-    </style>
-
 
     <div class="container-fluid">
         <h2>Approval details</h2>
@@ -153,13 +146,19 @@
                      }
                     }
                 ]
-
             })
             .parent()
             .find('.ui-dialog-buttonset')
             .prepend('<a href="{% url 'approval_reject' pk=event.id reason='43659387ghfu478gj438hf874hf64j3498r' %}" onclick="replaceUrl()" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_reject">Reject</a>')
             .prepend('<a href="{% url 'approval_approve_and_forced_start' pk=event.id %}" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_approve_and_forced_start">Approve and force to start</a>')
             .prepend('<a href="{% url 'approval_approve' pk=event.id %}" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_approve">Approve</a>');
+
+            //
+            {% if successful %}
+                $("#l_error_message").html('{{errorMessage}}');
+                $("#d_error").removeClass("hide");
+                $("#d_error").dialog( "open" )
+            {% endif %}
         });
 
 

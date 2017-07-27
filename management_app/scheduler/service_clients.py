@@ -9,7 +9,5 @@ def call_start_scheduling(pk):
 
     
 def call_get_next_run(cron):
-    url = '/utils/cron/nextrun'
-    payload = {'cron': cron}
-
-    return call_rest(payload, url, 'GET')
+    url = '/utils/cron/nextrun/' + cron
+    return call_rest(None, url, 'GET')

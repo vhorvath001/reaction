@@ -1,11 +1,11 @@
 network:
-    localhost_name: localhost
+    localhost_name: urmlprod60
 rest_call:
-    engine_endpoint: http://localhost:8070/reaction-engine
+    engine_endpoint: http://localhost:8070/reaction-engine-0.1
     url_read_timeout: 5000
     url_connection_timeout: 1000
     credential:
-        file: /home/vikhor/work/reaction/src/git/reaction/worker/etc/security/credential
+        file: c:/work/reaction/src/reaction/worker/etc/security/credential
 application:
     reader:
         sleeping: 30
@@ -17,7 +17,7 @@ application:
             validity_interval: 60
             sleeping: 5000
     executor:
-        sleeping: 10
+        sleeping: 30
         execute_os_command: cmd /c
         max_nr_running_commands: 20
         call:

@@ -20,6 +20,44 @@
     <script src="{% static 'jquery-3.1.0.min.js' %}"></script>
     <script src="{% static 'bootstrap-3.3.7-dist/js/bootstrap.min.js' %}"></script>
 
+    <script>
+    	$(document).ready(function () {
+			$("#d_error").dialog({
+                autoOpen: false,
+                height: 240,
+                width: 600,
+                modal: true,
+                buttons: {
+					Ok: function() {
+          				$( this ).dialog( "close" );
+        			}
+                }
+            });
+        });
+
+        function handleError(request, status, error) {
+            // hiding the loading DIV
+            $("#loadingDiv").hide();
+            // displaying the error
+            var errorMessage;
+            if (request.readyState == 0) {
+                errorMessage = 'Network error occured!';
+            } else if (request.status >= 400) {
+                errorMessage = request.responseText;
+                try {
+                    ttemp = JSON.parse(request.responseText).errorMessage;
+                    if (ttemp) {
+                    	errorMessage = ttemp;
+                    }
+                } catch(e) { }
+            }
+            $("#l_error_message").html(error + ' - ' + errorMessage);
+            $("#d_error").removeClass("hide");
+            $("#d_error").dialog( "open" )
+        }
+    </script>
+
+
 	<!-- --------------------------- HEADER --------------------------- -->
  	<nav class="navbar navbar-inverse navbar-fixed-top">
 		<div class="container-fluid">
@@ -79,6 +117,7 @@
 			</div>
 			{% block content %}{% endblock %}
 		</div>
+
 	</div>
 
 	<!-- --------------------------- FOOTER --------------------------- -->
@@ -91,6 +130,17 @@
 			</div>
 		</div>
 	</footer>
+
+<div id="d_error" title="Error occured!" class="hide">
+	<p>
+		<span class="glyphicon glyphicon-warning-sign" style="float:left; margin:0 7px 50px 0;"></span>
+		<label style="color:red;">Warning! Error occured when trying to execute the operation!</label>
+	</p>
+	<p>
+	  The error message is as follows: <br>
+	  <label id="l_error_message"/>
+	</p>
+</div>
 
 </body>
 

@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.support.CronSequenceGenerator;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -33,10 +34,10 @@ public class EverythingElseController {
 	private SystmService systmService; 
 	
 	// I have to send the cron in the request body as I cannot encode the / character (getting back 400 Bad Request) -> http://stackoverflow.com/questions/4069002/receive-an-http-400-error-if-2f-is-part-of-the-get-url-in-jboss
-	@RequestMapping(value = "/cron/nextrun", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public @ResponseBody String getNextRun(@RequestBody Map<String,String> cron) {
+	@RequestMapping(value = "/cron/nextrun/{cron}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody String getNextRun(@PathVariable String cron) {
 		LOGGER.info("A request arrived to get the next run date of the following cron expression. cron={}", cron);
-		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(cron.get("cron"));
+		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(cron);
 		Calendar next = Calendar.getInstance();
 		next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));
 		return Constants.getDateFormat().format(next.getTime());
@@ -75,14 +76,14 @@ public class EverythingElseController {
 	}
 	
 	
-	@RequestMapping(value = "/maintenancewindow/next", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public @ResponseBody String getNextInMaintenaceWindow(@RequestBody Map<String,String> request) {
-		LOGGER.info("A request arrived to get the next date in maintenance window. request={}", request);
+	@RequestMapping(value = "/maintenancewindow/next/{_systemId}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody String getNextInMaintenaceWindow(@PathVariable String _systemId) {
+		LOGGER.info("A request arrived to get the next date in maintenance window. systemId={}", _systemId);
 		Long systmId = null;
 		try {
-			systmId = Long.valueOf(request.get("systmId").toString());
+			systmId = Long.valueOf(_systemId);
 		} catch(Exception e) {
-			throw new ReactionRuntimeException("The 'systmId' cannot be found in the request!", e);
+			throw new ReactionRuntimeException("The 'systmId' is not a number!", e);
 		}
 		Systm system = systmService.getSystm(systmId);
 		String next = Constants.getDateFormat().format(system.getMaintenanceWindow().nextInMaintenanceWindow().getTime());
