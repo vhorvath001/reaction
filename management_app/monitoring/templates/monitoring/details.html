@@ -59,6 +59,14 @@
                 //$('[id=execution_flow_node_'+eventLifeIds[i]+'] > .label').css('color', 'red');
                 $('[id=execution_flow_node_'+eventLifeIds[i]+']').css('opacity', '1');
             }
+
+            // displaying an error dialog if error occurred during the REST call
+            {% if successful %}
+                $("#l_error_message").html('{{errorMessage}}');
+                $("#d_error").removeClass("hide");
+                $("#d_error").dialog( "open" )
+            {% endif %}
+
         });
 
         function showFull(eventLifeId, what) {
@@ -251,9 +259,9 @@
                 </td>
                 <td>
                     {% if event_life.status == 'FAILED' %}
-                        <a href="{% url 'monitoring_restart' pk=event_life.id %}#"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task" onclick="return confirm('Are you sure to restart it?')"></span> </a>
+                        <a href="{% url 'monitoring_restart' pk=event_life.id %}#" style="display:inline;"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task" onclick="return confirm('Are you sure to restart it?')"></span> </a>
                     {% endif %}
-                    <a onclick="openHistoryDialog({{event_life.id}});return false;" href="#"> <span class="glyphicon glyphicon-search" title="View the history of event life"></span> </a>
+                    <a onclick="openHistoryDialog({{event_life.id}});return false;" href="#" style="display:inline;"> <span class="glyphicon glyphicon-search" title="View the history of event life"></span> </a>
                 </td>
             </tr>
             {% endfor %}

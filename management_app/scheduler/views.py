@@ -36,6 +36,16 @@ class SchedulerList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVie
         logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         return ScheduledExecutionFlow.objects.filter(access_groups_conditions, **filter).order_by(*order)
 
+    def get_context_data(self, **kwargs):
+        context = super(SchedulerList, self).get_context_data(**kwargs)
+        # if error occurred during the REST call then a modal dialog has to be displayed with message
+        if self.request.session.has_key('successful'):
+            context['successful'] = self.request.session['successful']
+            del self.request.session['successful']
+            context['errorMessage'] = self.request.session['errorMessage']
+            del self.request.session['errorMessage']
+        return context
+
 
 class SchedulerUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     model = ScheduledExecutionFlow
@@ -90,15 +100,27 @@ def delete_scheduler(request, pk):
 def start_scheduling(request, pk):
     logger.debug('start_scheduling is called - request={}; pk={}'.format(request, pk))
     # call the REST of reaction engine
-    call_start_scheduling(pk, request.user.username, request.session)
-    return redirect('scheduler_list')
+    rest_response = call_start_scheduling(pk)
+    if rest_response.successful:
+        return redirect('scheduler_list')
+    else:
+        request.session['successful'] = 'N'
+        request.session['errorMessage'] = str(rest_response.error_code) + ' - ' + rest_response.message
+        return redirect('scheduler_list')
 
 
 @login_required
 @permission_required('auth.can_use_scheduler')
 @api_view(['GET'])
 def get_next_run(request, cron):
-    logger.debug('Getting the next run date of a cron expression - request={}; cron={}'.format(request, cron))
+    logger.debug('Getting the next run date of a cron expression - cron={}'.format(cron))
     # call the REST of reaction engine
-    next_run = call_get_next_run(cron, request.user.username, request.session)
-    return Response(next_run, status=status.HTTP_200_OK)
+    try:
+        rest_response = call_get_next_run(cron)
+        if rest_response.successful:
+            return Response(rest_response.message, status=status.HTTP_200_OK)
+        else:
+            return Response(rest_response.message, status=rest_response.error_code)
+    except Exception as e:
+        return Response('The Reaction Engine cannot be called! ' + str(e), status=500)
+

@@ -13,6 +13,8 @@ import hmac
 import base64
 from datetime import datetime
 from django.utils.http import http_date
+import urllib
+from requests import Request
 
 
 logger = logging.getLogger('root')
@@ -76,21 +78,37 @@ def build_signature(http_verb, url, api_key, nonce, date, api_secret, payload):
 	d_e_l_i_m_i_t_e_r = b'\n'
 
 	digester = hmac.new(api_secret.encode('utf-8'), digestmod = hashlib.sha512)
+
 	digester.update(http_verb.encode('utf-8'))
+	logger.debug('----------------------verb:' + ", ".join("{}".format(ord(c)) for c in http_verb))
 	digester.update(d_e_l_i_m_i_t_e_r)
-	digester.update(url.encode('utf-8'))
+
+	req = Request(http_verb, url)
+	prepped = req.prepare()
+	digester.update(prepped.url.encode('utf-8'))
+	logger.debug('----------------------url:' + ", ".join("{}".format(ord(c)) for c in prepped.url))
+	logger.debug('----------------------url:' + prepped.url)
 	digester.update(d_e_l_i_m_i_t_e_r)
+
 	digester.update('application/json'.encode('utf-8'))
-	digester.update(d_e_l_i_m_i_t_e_r);
+	digester.update(d_e_l_i_m_i_t_e_r)
+
 	digester.update(api_key.encode('utf-8'))
-	digester.update(d_e_l_i_m_i_t_e_r);
+	logger.debug('----------------------api_key:' + ", ".join("{}".format(ord(c)) for c in api_key))
+	digester.update(d_e_l_i_m_i_t_e_r)
+
 	digester.update(nonce.encode('utf-8'))
-	digester.update(d_e_l_i_m_i_t_e_r);
+	logger.debug('----------------------nonce:' + ", ".join("{}".format(ord(c)) for c in nonce))
+	digester.update(d_e_l_i_m_i_t_e_r)
+
 	digester.update(date.encode('utf-8'))
-	digester.update(d_e_l_i_m_i_t_e_r);
+	logger.debug('----------------------date:' + ", ".join("{}".format(ord(c)) for c in date))
+	digester.update(d_e_l_i_m_i_t_e_r)
+
 	if payload:
 		json_text = json.dumps(payload)
 		digester.update(json_text.encode('utf-8'))
+		logger.debug('----------------------payload:' + ", ".join("{}".format(ord(c)) for c in json_text))
 		digester.update(d_e_l_i_m_i_t_e_r);
 
 	signature1 = digester.digest()

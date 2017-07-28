@@ -156,6 +156,7 @@ def details(request, pk):
     execution_flow_id = event.error_detector.execution_flow.id if event.error_detector is not None else event.execution_flow.id
     mermaid_flow = FlowBuilder.build(execution_flow_id)
     context['mermaid_flow'] = mermaid_flow
+    # if error occurred during the REST call then a modal dialog has to be displayed with message
     if request.session.has_key('successful'):
         context['successful'] = request.session['successful']
         del request.session['successful']

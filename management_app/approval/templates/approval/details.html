@@ -153,7 +153,7 @@
             .prepend('<a href="{% url 'approval_approve_and_forced_start' pk=event.id %}" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_approve_and_forced_start">Approve and force to start</a>')
             .prepend('<a href="{% url 'approval_approve' pk=event.id %}" class="ui-button ui-corner-all ui-widget" style="margin-right:10px;" id="b_approve">Approve</a>');
 
-            //
+            // displaying an error dialog if error occurred during the REST call
             {% if successful %}
                 $("#l_error_message").html('{{errorMessage}}');
                 $("#d_error").removeClass("hide");

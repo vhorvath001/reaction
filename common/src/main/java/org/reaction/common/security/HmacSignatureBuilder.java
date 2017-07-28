@@ -31,50 +31,51 @@ public class HmacSignatureBuilder {
 
     public HmacSignatureBuilder algorithm(String algorithm) {
         this.algorithm = algorithm;
-//        System.out.println("algorithm: "+Arrays.toString(algorithm.getBytes()));
+        System.out.println("algorithm: "+Arrays.toString(algorithm.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
-//        System.out.println("endpoint: "+Arrays.toString(endpoint.getBytes()));
+        System.out.println("endpoint: "+Arrays.toString(endpoint.getBytes()));
+        System.out.println("endpoint: "+endpoint);
         return this;
     }
 
     public HmacSignatureBuilder apiKey(String key) {
         this.apiKey = key;
-//        System.out.println("apiKey: "+Arrays.toString(apiKey.getBytes()));
+        System.out.println("apiKey: "+Arrays.toString(apiKey.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder method(String method) {
         this.method = method;
-//        System.out.println("method: "+Arrays.toString(method.getBytes()));
+        System.out.println("method: "+Arrays.toString(method.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder contentType(String contentType) {
         this.contentType = contentType;
-//        System.out.println("contentType: "+Arrays.toString(contentType.getBytes()));
+        System.out.println("contentType: " + contentType == null ? "null" : Arrays.toString(contentType.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder date(String dateString) {
         this.date = dateString;
-//        System.out.println("date: "+Arrays.toString(date.getBytes()));
+        System.out.println("date: "+Arrays.toString(date.getBytes()));
         return this;
     }
 
 
     public HmacSignatureBuilder nonce(String nonce) {
         this.nonce = nonce;
-//        System.out.println("nonce: "+Arrays.toString(nonce.getBytes()));
+        System.out.println("nonce: "+Arrays.toString(nonce.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder apiSecret(String secretString) {
         this.apiSecret = secretString.getBytes(StandardCharsets.UTF_8);
-//        System.out.println("apiSecret: "+Arrays.toString(apiSecret));
+        System.out.println("apiSecret: "+Arrays.toString(apiSecret));
         return this;
     }
 

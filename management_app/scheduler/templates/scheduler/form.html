@@ -46,7 +46,7 @@
                         $("#l_next_run").text(_date);
                     },
                     error: function (request, status, error) {
-                        $("#l_next_run").text("Warning! The server cannot be called! " + error);
+                        $("#l_next_run").text("Warning! The server cannot be called! " + request.status + "(" + request.statusText + ")" + request.responseText);
                     }
                 });
             }

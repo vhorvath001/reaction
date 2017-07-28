@@ -36,8 +36,8 @@ DATABASES = {
 
 
 # Endpoint URL of the reaction engine REST
-REACTION_ENGINE_REST_URL = 'http://10.20.213.149:8070/reaction-engine-0.1'
-# REACTION_ENGINE_REST_URL = 'http://10.20.100.80:8070/reaction-engine-0.1'
+# REACTION_ENGINE_REST_URL = 'http://10.20.213.149:8070/reaction-engine-0.1'
+REACTION_ENGINE_REST_URL = 'http://localhost:8070/reaction-engine-0.1'
 
 
 # The list of the access groups
@@ -60,4 +60,4 @@ SESSION_COOKIE_AGE = 10 * 60
 
 # public/provate key for authenticating the request that is sent to the Reaction Engine REST
 REACTION_REST_AUTH_PUBLIC_KEY = 'reaction-management-web-app'
-REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'# + '1'
+REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d' + '1'

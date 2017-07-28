@@ -225,15 +225,26 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
         # adding the task ids to highlight the executed tasks in the mermaid flow
         event_life_ids = set( EventLife.objects.filter(event=event).exclude(task__isnull=True).values_list('task__id', flat=True) )
         context['event_life_ids'] = '[' + ','.join(str(v) for v in event_life_ids) + ']'
+        # if error occurred during the REST call then a modal dialog has to be displayed with message
+        if self.request.session.has_key('successful'):
+            context['successful'] = self.request.session['successful']
+            del self.request.session['successful']
+            context['errorMessage'] = self.request.session['errorMessage']
+            del self.request.session['errorMessage']
         return context
 
 
 @login_required
 @permission_required('auth.can_use_monitoring')
 def restart_eventlife(request, pk):
-    call_restart_eventlife(pk, request.user.username, request.session)
+    # calling the REST service
+    rest_response = call_restart_eventlife(pk, request.user.username)
+    # checking if it was successful
+    if not rest_response.successful:
+        request.session['successful'] = 'N'
+        request.session['errorMessage'] = str(rest_response.error_code) + ' - ' + rest_response.message
     event_life = get_object_or_404(EventLife, id=pk)
-    return redirect('monitoring_details', pk = event_life.event.id)
+    return redirect('monitoring_details', pk=event_life.event.id)
 
 
 @login_required
