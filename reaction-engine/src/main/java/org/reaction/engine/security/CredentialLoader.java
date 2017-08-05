@@ -18,8 +18,8 @@ public class CredentialLoader {
 
 	
 	private Map<String, String> credentails = new ConcurrentHashMap<>();
-	@Autowired
-	private ReactionBoot reactionBoot;
+	@Value("${security.credentials_file}")
+	private String credentialFilePath;
 	
 	 
 	// In the file the credentials have to be specified in the following format
@@ -28,7 +28,7 @@ public class CredentialLoader {
 	//    the public key (username) and the private key (password) will be trimmed so it mustn't contain space!!
 	@PostConstruct
 	public void loadCredentail() {
-		try(BufferedReader reader = new BufferedReader( new FileReader( reactionBoot.getCredentialFilePath() )) ) {
+		try(BufferedReader reader = new BufferedReader( new FileReader( credentialFilePath )) ) {
 			String line = null;
 			while ((line = reader.readLine()) != null) {
 				String[] credentials = line.split("=",2);

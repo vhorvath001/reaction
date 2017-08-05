@@ -1,8 +1,11 @@
 package org.reaction.worker.call;
 
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
+import java.security.InvalidKeyException;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.UnrecoverableKeyException;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,9 +14,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.crypto.BadPaddingException;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
+
+import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
-import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.common.security.CryptoTool;
+import org.reaction.common.security.EncryptionEnvironmentLoader;
 import org.reaction.common.security.HmacSignatureBuilder;
 import org.reaction.worker.utils.CredentialLoader;
 import org.slf4j.Logger;
@@ -31,6 +40,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class RestClient {
@@ -40,7 +50,7 @@ public class RestClient {
 	private static final String USER_AGENT = "Reaction Rest client";
 	
 			
-	@Value("${network.localhost_name}")
+	@Value("${host_name}")
 	private String host;
 	
 	@Value("${rest_call.engine_endpoint}")
@@ -48,6 +58,8 @@ public class RestClient {
 
 	private RestTemplate restTemplate;
 	private CredentialLoader credentialLoader;
+	private CryptoTool cryptoTool;
+	private EncryptionEnvironmentLoader encryptionEnvironmentLoader;
 	private ObjectMapper objectMapper = new ObjectMapper();
 	
 	
@@ -61,13 +73,14 @@ public class RestClient {
 			
 			// calling the REST
 			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-			ResponseEntity<List<Map<String, String>>> responseEntity = restTemplate.exchange(url, 
-																						     HttpMethod.POST, 
-																						     requestEntity, 
-																						     new ParameterizedTypeReference<List<Map<String, String>>>() {} );
+			ResponseEntity<Object> responseEntity = restTemplate.exchange(url, 
+                                                                          HttpMethod.POST,
+                                                                          requestEntity,
+                                                                          Object.class);
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
-			
-			return responseEntity.getBody();
+			List<Map<String, String>> commands = cryptoTool.decrypt(responseEntity.getBody(), new TypeReference<List<Map<String, String>>>() { });
+			LOGGER.debug("The encrypted commands are '{}'.", commands);
+			return commands;
 		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
 			LOGGER.error("Warning! The server cannot be called!", e);
 			return new ArrayList<>();
@@ -88,13 +101,14 @@ public class RestClient {
 			
 			// calling the REST
 			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-			ResponseEntity<List<SystmWithErrorDetectorPattern>> responseEntity = restTemplate.exchange(url, 
-																			   HttpMethod.GET, 
-																			   requestEntity, 
-																			   new ParameterizedTypeReference<List<SystmWithErrorDetectorPattern>>() {});
+			ResponseEntity<Object> responseEntity = restTemplate.exchange(url, 
+																		  HttpMethod.GET,
+																		  requestEntity,
+																		  Object.class);
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
-			
-			return responseEntity.getBody();
+			List<SystmWithErrorDetectorPattern> systms = cryptoTool.decrypt(responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
+			LOGGER.debug("The encrypted systems are '{}'.", systms);
+			return systms;
 		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
 			LOGGER.error("Warning! The server cannot be called!", e);
 			return null;
@@ -105,7 +119,7 @@ public class RestClient {
 	}
 
 
-	public void sendResult(String eventLifeId, Boolean successful, String output, String extractedValue) {
+	public void sendResult(String eventLifeId, Boolean successful, String output, String extractedValue) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException {
 		String resource = "worker/command/result";
 		String url = engineEndpoint + "/" + resource;
 
@@ -131,7 +145,7 @@ public class RestClient {
 	}
 
 
-	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId, String uuid) {
+	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId, String uuid) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException {
 		String resource = "worker/event";
 		String url = engineEndpoint + "/" + resource;
 
@@ -157,20 +171,27 @@ public class RestClient {
 	}
 
 	
-	private HttpEntity<?> buildRequestEntity(Object objectToBeSent, HttpMethod httpMethod, String url) {
+	private HttpEntity<?> buildRequestEntity(Map<String, Object> objectToBeSent, HttpMethod httpMethod, String url) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException {
 		// setting the accepted HTTP type
 		HttpHeaders httpHeaders = new HttpHeaders();
 		httpHeaders.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 		httpHeaders.setContentType(MediaType.APPLICATION_JSON);
 		// adding the HMAC token to the header
-		addHmacTokenToHeader(httpHeaders, httpMethod, objectToBeSent, url);
+		String jsonString = addHmacTokenToHeader(httpHeaders, httpMethod, objectToBeSent, url);
+		// adding the security setting to the HTTP header
+		addSecuritySettingToHeader(httpHeaders);
 		// creating the HttpEntity to be sent
-		HttpEntity<Object> requestEntity = new HttpEntity<Object>(objectToBeSent, httpHeaders);
+		HttpEntity<Object> requestEntity = new HttpEntity<Object>(cryptoTool.encrypt(jsonString.getBytes("UTF-8")), httpHeaders);
 		return requestEntity;
 	}
 
 
-	private void addHmacTokenToHeader(HttpHeaders httpHeaders, HttpMethod httpMethod, Object objectToBeSent, String url) {
+	private void addSecuritySettingToHeader(HttpHeaders httpHeaders) {
+		httpHeaders.add(Constants.HTTP_HEADER_SECURITY_SETTING, ""+encryptionEnvironmentLoader.getEncryptionType().getCode());
+	}
+
+
+	private String addHmacTokenToHeader(HttpHeaders httpHeaders, HttpMethod httpMethod, Object objectToBeSent, String url) {
         String apiKey = credentialLoader.getPublicKey();
         String apiSecret = credentialLoader.getPrivateKey();
 
@@ -203,6 +224,8 @@ public class RestClient {
         httpHeaders.add(HttpHeaders.AUTHORIZATION, authHeader);
 
         httpHeaders.add(HttpHeaders.USER_AGENT, USER_AGENT);
+        
+        return valueAsString;
 	}
 
 
@@ -212,6 +235,14 @@ public class RestClient {
 
 	public void setCredentialLoader(CredentialLoader credentialLoader) {
 		this.credentialLoader = credentialLoader;
+	}
+
+	public void setCryptoTool(CryptoTool cryptoTool) {
+		this.cryptoTool = cryptoTool;
+	}
+
+	public void setEncryptionEnvironmentLoader(EncryptionEnvironmentLoader encryptionEnvironmentLoader) {
+		this.encryptionEnvironmentLoader = encryptionEnvironmentLoader;
 	}
 	
 }

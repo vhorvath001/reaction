@@ -1,11 +1,20 @@
 package org.reaction.worker.call;
 
+import java.io.UnsupportedEncodingException;
+import java.security.InvalidKeyException;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.UnrecoverableKeyException;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
+
+import javax.crypto.BadPaddingException;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
 
 import org.reaction.common.contants.LogLevelEnum;
 import org.slf4j.Logger;
@@ -50,10 +59,16 @@ public class RetryRestClient extends RestClient {
 		
 		// the 'r' below comes from the sendIt method
 		Consumer<Map<String, Object>> sender = (r) -> {
-			super.sendResult((String)r.get("eventLifeId"), 
-			         		 (Boolean)r.get("successful"),
-			         		 (String)r.get("output"),
-			         		 (String)r.get("extractedValue"));				
+			try {
+				super.sendResult((String)r.get("eventLifeId"), 
+				         		 (Boolean)r.get("successful"),
+				         		 (String)r.get("output"),
+				         		 (String)r.get("extractedValue"));
+			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException
+					| KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException
+					| UnsupportedEncodingException e) {
+				throw new RuntimeException("Exception occurred when sending the result!", e);
+			}				
 		};
 		
 		if (addToQueue(rec, queueCapacityExecutor)) {
@@ -73,10 +88,15 @@ public class RetryRestClient extends RestClient {
 		
 		// the 'r' below comes from the sendIt method
 		Consumer<Map<String, Object>> sender = (r) -> {
-			super.reportEvent((String)r.get("message"), 
-			         		  (LogLevelEnum)r.get("logLevel"),
-			         		  (Long)r.get("systmId"),
-			         		  (String)r.get("uuid"));
+			try {
+				super.reportEvent((String)r.get("message"), 
+				         		  (LogLevelEnum)r.get("logLevel"),
+				         		  (Long)r.get("systmId"),
+				         		  (String)r.get("uuid"));
+			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException
+					| KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException
+					| UnsupportedEncodingException e) {
+				throw new RuntimeException("Exception occurred when sending the result!", e);			}
 		};
 		
 		if (addToQueue(rec, queueCapacityReader)) {

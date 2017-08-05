@@ -2,7 +2,9 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:context="http://www.springframework.org/schema/context"
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd
 		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.3.xsd">
 
 	<!-- ************** converters ************** -->
@@ -43,7 +45,25 @@
 	<bean id="scheduledRunnable" class="org.reaction.engine.scheduling.ScheduledRunnable" scope="prototype"/>
 	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype"/>
 	<bean id="reactionBoot" class="org.reaction.engine.boot.ReactionBoot" scope="singleton"/>
+
+	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
+		<property name="resources" value="file:#{reactionBoot.getConfigFile()}"/>
+	</bean>	
+	<context:property-placeholder properties-ref="yamlProperties"/>
 	
+	<bean id="keyTrustStoreLoader" class="org.reaction.common.security.KeyTrustStoreLoader" scope="singleton">
+		<property name="keystoreLocation" value="${security.encryption.keystore.location}"/>
+		<property name="keystorePassword" value="${security.encryption.keystore.password}"/>
+		<property name="keystoreType" value="${security.encryption.keystore.type}"/>
+		<property name="keystoreAlias" value="${security.encryption.keystore.key_alias}"/>
+		<property name="truststoreLocation" value="${security.encryption.truststore.location}"/>
+		<property name="truststorePassword" value="${security.encryption.truststore.password}"/>
+		<property name="truststoreType" value="${security.encryption.truststore.type}"/>
+		<property name="truststoreAlias" value="${security.encryption.truststore.key_alias}"/>
+		<property name="transformation" value="${security.encryption.transformation}"/>
+		<property name="encryptionType" value="${security.encryption.type}"/>
+	</bean>
+		
 	<!-- ************** scheduling ************** -->
 	<!-- Spring pofile is used : set the -Dspring.profiles.active=... (e.g. -Dspring.profiles.active=threadPool)-->
 	<!-- scheduling for Weblogic / Websphere -->

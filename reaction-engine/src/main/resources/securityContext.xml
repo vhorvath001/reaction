@@ -5,7 +5,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans      http://www.springframework.org/schema/beans/spring-beans.xsd
                            http://www.springframework.org/schema/security   http://www.springframework.org/schema/security/spring-security-4.2.xsd">
 
-	<!-- ////////////////////// Setting the rules ////////////////////// -->
+	<!-- ******************** Setting the rules ******************** -->
     <security:http create-session="stateless" use-expressions="true" authentication-manager-ref="authenticationManager" auto-config="false" entry-point-ref="http403EntryPoint" pattern="/**">
         <security:intercept-url pattern="/worker/event" access="authenticated" />
         <security:intercept-url pattern="/worker/command/**" access="authenticated" />
@@ -20,27 +20,30 @@
         <security:intercept-url pattern="/utils/cron/nextrun/**" access="authenticated" />
         
         <security:csrf disabled="true" />
-        <security:custom-filter ref="hmacAuthenticationFilter" after="FORM_LOGIN_FILTER"/>
+        <security:custom-filter ref="encryptionFilter" before="FIRST"/>
+        <security:custom-filter  ref="hmacAuthenticationFilter" after="FORM_LOGIN_FILTER"/>
     </security:http>
     
     
-	<!-- ////////////////////// Defining the authentication manager ////////////////////// -->
+	<!-- ******************** Defining the authentication manager ******************** -->
     <security:authentication-manager erase-credentials="false" id="authenticationManager">
         <security:authentication-provider user-service-ref="fileBasedUserDetailsService">
         </security:authentication-provider>
     </security:authentication-manager>
 
-	<!-- ////////////////////// Defining the filters ////////////////////// -->
+	<!-- ******************** Defining the filters ******************** -->
     <bean id="hmacAuthenticationFilter" class="org.reaction.engine.security.filter.HmacAuthenticationFilter">
         <property name="userDetailsService" ref="fileBasedUserDetailsService"/>
     </bean>
+    <bean id="encryptionFilter" class="org.reaction.engine.security.filter.EncryptionFilter">
+    </bean>
 
-	<!-- ////////////////////// Defining the custom UserDetailsService ////////////////////// -->
+	<!-- ******************** Defining the custom UserDetailsService ******************** -->
     <bean id="fileBasedUserDetailsService" class="org.reaction.engine.security.FileBasedUserDetailsService" scope="singleton">
         <property name="credentialLoader" ref="credentialLoader"/>
     </bean>
     
-	<!-- ////////////////////// Other beans ////////////////////// -->
+	<!-- ******************** Other beans ******************** -->
     <bean id="http403EntryPoint" class="org.springframework.security.web.authentication.Http403ForbiddenEntryPoint"/>
     
    	<bean id="credentialLoader" class="org.reaction.engine.security.CredentialLoader" scope="singleton"/>

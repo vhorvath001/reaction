@@ -1,11 +1,23 @@
-network:
-    localhost_name: urmlprod60
+host_name: urmlprod60
 rest_call:
     engine_endpoint: http://localhost:8070/reaction-engine-0.1
     url_read_timeout: 5000
     url_connection_timeout: 1000
     credential:
         file: c:/work/reaction/src/reaction/worker/etc/security/credential
+    encryption:
+        type: CREDENTIAL_BASED
+        transformation: RSA/ECB/PKCS1Padding
+        keystore:
+            location: c:/work/reaction/src/reaction/_security/clientkeystore.jck
+            password: password
+            type: JCEKS
+            key_alias: client
+        truststore:
+            location: c:/work/reaction/src/reaction/_security/clienttruststore.jck
+            password: password
+            type: JCEKS
+            key_alias: server
 application:
     reader:
         sleeping: 30
@@ -24,7 +36,7 @@ application:
             queue_capacity: 400
             validity_interval: 3600
             sleeping: 5000
-# network.localhost_name
+# host_name
 #     the name of the machine; it is important that it has to match with the name of the system specified in the admin GUI (system -> host)
 #     ie. it can be anything but highly recommended to use the real name of the host
 #
@@ -44,6 +56,76 @@ application:
 # rest_call.url_connection_timeout
 #     the connection timeout in millisec that is used by the REST client
 #     The connection timeout is the timeout in making the initial connection; i.e. completing the TCP connection handshake.
+#
+#
+#
+# rest_call.credential.file
+#     the location of the credential file that contains the username / password for authenticating against the REST service of the Reaction Engine 
+#
+#
+#
+# rest_call.encryption.type
+#     specifying if the encryption will be symmetric (credential-based) or asymmetric (certificate-based)
+#
+#     values: - CREDENTIAL_BASED  : symmetric encryption, only a string key will be the base of the encryption; the key will be taken from 
+#                                   rest_call.credential.file i.e. the same key (password) is used for authentication and encryption
+#                                   keystore and trustore don't have to be defined
+#             - CERTIFICATE_BASED : asymmetric encryption ie. public and private keys are used to encrypt the REST call
+#             - NONE              : no encryption is needed
+#
+#
+#
+# rest_call.encryption.transformation
+#     the name of the transformation, e.g. RSA/ECB/PKCS1Padding
+#     for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
+#
+#
+#
+# rest_call.encryption.keystore.location
+#     the location of the keystore where the private key of the Reaction Worker is to decrypt the message
+#     only required if 'credential-based' encryption is used
+#
+#
+#
+# rest_call.encryption.keystore.password
+#     the password of the keystore
+#     only required if 'credential-based' encryption is used
+#
+#
+#
+# rest_call.encryption.keystore.type
+#     the type of the keystore, e.g. JCEKS
+#     only required if 'credential-based' encryption is used
+#
+#
+#
+# rest_call.encryption.keystore.key_alias
+#     the alias in the keystore that points to the certificate
+#     only required if 'credential-based' encryption is used
+#
+#
+#
+# rest_call.encryption.truststore.location
+#     the location of the truststore where the public key of the Reaction Engine is to encrypt the message
+#     only required if 'credential-based' encryption is used
+#
+#
+#
+# rest_call.encryption.truststore.password
+#     the password of the truststore
+#     only required if 'credential-based' encryption is used
+#
+#
+#
+# rest_call.encryption.truststore.type
+#     the type of the truststore, e.g. JCEKS
+#     only required if 'credential-based' encryption is used
+#
+#
+#
+# rest_call.encryption.truststore.key_alias
+#     the alias in the truststore that points to the certificate
+#     only required if 'credential-based' encryption is used
 #
 #
 #

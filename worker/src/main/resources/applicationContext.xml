@@ -42,6 +42,8 @@
 	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="singleton">
 		<property name="restTemplate" ref="restTemplate"/>
 		<property name="credentialLoader" ref="credentialLoader"/>
+		<property name="cryptoTool" ref="cryptoTool"/>
+		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
 	</bean>
 	
 	<bean id="retryRestClient" class="org.reaction.worker.call.RetryRestClient" scope="singleton" parent="restClient"/>
@@ -49,6 +51,22 @@
 	<bean id="threadManager" class="org.reaction.worker.thread.ThreadManager" scope="singleton"/>
 	
 	<bean id="credentialLoader" class="org.reaction.worker.utils.CredentialLoader" scope="singleton"/>
+	
+	<bean id="encryptionEnvironmentLoader" class="org.reaction.common.security.EncryptionEnvironmentLoader" scope="singleton">
+		<property name="keystoreLocation" value="${rest_call.encryption.keystore.location}"/>
+		<property name="keystorePassword" value="${rest_call.encryption.keystore.password}"/>
+		<property name="keystoreType" value="${rest_call.encryption.keystore.type}"/>
+		<property name="keystoreAlias" value="${rest_call.encryption.keystore.key_alias}"/>
+		<property name="truststoreLocation" value="${rest_call.encryption.truststore.location}"/>
+		<property name="truststorePassword" value="${rest_call.encryption.truststore.password}"/>
+		<property name="truststoreType" value="${rest_call.encryption.truststore.type}"/>
+		<property name="truststoreAlias" value="${rest_call.encryption.truststore.key_alias}"/>
+		<property name="transformation" value="${security.encryption.transformation}"/>
+	</bean>
+	
+	<bean id="cryptoTool" class="org.reaction.common.security.CryptoTool" scope="singleton">
+		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
+	</bean>
 	
 	<!-- ******************************************************************************* -->
 	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate" scope="singleton">

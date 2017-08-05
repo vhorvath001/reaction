@@ -7,13 +7,11 @@ import org.reaction.common.exception.ReactionRuntimeException;
 
 public class ReactionBoot {
 
-	private String credentialFilePath;
-	private String webGuiUrl;
+	private String configFile;
 	
 	@PostConstruct
 	public void boot() {
-		credentialFilePath = get(Constants.SYSPROP_CREDENTIAL_FILE_PATH_IN_ENGINE);
-		webGuiUrl = get(Constants.SYSPROP_WEBGUI_URL);
+		configFile = get(Constants.SYSPROP_ENGINE_CONFIG_FILE);
 	}
 	
 	
@@ -26,13 +24,8 @@ public class ReactionBoot {
 	}
 
 
-	public String getCredentialFilePath() {
-		return credentialFilePath;
-	}
-
-
-	public String getWebGuiUrl() {
-		return webGuiUrl;
+	public String getConfigFile() {
+		return configFile;
 	}
 	
 }

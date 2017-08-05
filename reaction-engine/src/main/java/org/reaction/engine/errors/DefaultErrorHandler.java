@@ -11,6 +11,7 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.engine.boot.ReactionBoot;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
@@ -33,7 +34,9 @@ public class DefaultErrorHandler implements ErrorHandler {
 	private ReactionMailSender mailSender;
     @Autowired
     private ExecutionFlowService executionFlowService;
-
+	@Autowired
+	private ReactionBoot reactionBoot;
+	
 	
 	@Override
 	@Transactional
@@ -44,6 +47,8 @@ public class DefaultErrorHandler implements ErrorHandler {
         ExecutionFlow executionFlow = _event.getErrorDetector() != null ? _event.getErrorDetector().getExecutionFlow() : _event.getExecutionFlow();
         context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
         context.setVariable("event_identifier", _event.getIdentifier());
+        context.setVariable("event_id", _event.getId());
+        context.setVariable("web_gui_url", reactionBoot.getWebGuiUrl());
         // sending the mail
         String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
 		mailSender.sendMail(recipients, "Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");

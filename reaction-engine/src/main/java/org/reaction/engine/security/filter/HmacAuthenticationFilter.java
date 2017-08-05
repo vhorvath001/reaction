@@ -31,6 +31,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
     
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    	logger.debug("HmacAuthenticationFilter is in action.");
         final AuthHeader authHeader = HmacUtil.getAuthHeader(request);
 
         if (authHeader == null) {

@@ -1,0 +1,70 @@
+management_web_app:
+    endpoint: http://localhost:7000
+security:
+    credentials_file: C:\work\reaction\src\reaction\reaction-engine\etc\security\credentials
+    encryption:
+        transformation: RSA/ECB/PKCS1Padding
+        keystore:
+            location: c:/work/reaction/src/reaction/_security/serverkeystore.jck
+            password: password
+            type: JCEKS
+            key_alias: server
+        truststore:
+            location: c:/work/reaction/src/reaction/_security/servertruststore.jck
+            password: password
+            type: JCEKS
+            key_alias: client
+# management_web_app.endpoint
+#     the endpoint of the management web application
+#
+#
+#
+# security.credentials_file
+#     the location of the credentials file that contains the usernames / passwords of all the workers that want to call the engine 
+#
+#
+#
+# security.encryption.transformation
+#     the name of the transformation, e.g. RSA/ECB/PKCS1Padding
+#     for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
+#
+#
+#
+# security.encryption.keystore.location
+#     the location of the keystore where the private key of the Reaction Engine is to decrypt the message
+#
+#
+#
+# security.encryption.keystore.password
+#     the password of the keystore
+#
+#
+#
+# security.encryption.keystore.type
+#     the type of the keystore, e.g. JCEKS
+#
+#
+#
+# security.encryption.keystore.key_alias
+#     the alias in the keystore that points to the certificate
+#
+#
+#
+# security.encryption.truststore.location
+#     the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates
+#     i.e. it can happen that the trustore is not needed if all the workers use symmetric encryption
+#
+#
+#
+# security.encryption.truststore.password
+#     the password of the truststore
+#
+#
+#
+# security.encryption.truststore.type
+#     the type of the truststore, e.g. JCEKS
+#
+#
+#
+# security.encryption.truststore.key_alias
+#     the alias in the truststore that points to the certificate
