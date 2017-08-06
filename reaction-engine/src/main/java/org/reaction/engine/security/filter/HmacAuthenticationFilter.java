@@ -1,27 +1,27 @@
 package org.reaction.engine.security.filter;
 
 
-import org.reaction.common.security.HmacSignatureBuilder;
-import org.reaction.engine.security.AuthHeader;
-import org.reaction.engine.security.CachingRequestWrapper;
-import org.reaction.engine.security.HmacUtil;
-import org.springframework.beans.factory.annotation.Required;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
-import org.springframework.web.filter.OncePerRequestFilter;
-import org.springframework.web.util.ContentCachingRequestWrapper;
+import java.io.IOException;
+import java.util.Objects;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.util.Objects;
+
+import org.apache.commons.io.IOUtils;
+import org.reaction.common.security.HmacSignatureBuilder;
+import org.reaction.engine.security.AuthHeader;
+import org.reaction.engine.security.HmacUtil;
+import org.reaction.engine.security.RequestWrapper;
+import org.springframework.beans.factory.annotation.Required;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 public class HmacAuthenticationFilter extends OncePerRequestFilter {
 
@@ -46,8 +46,10 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
         Objects.requireNonNull(userDetails);
 
-        CachingRequestWrapper requestWrapper = new CachingRequestWrapper(request);
-        final byte[] contentAsByteArray = requestWrapper.getContentAsByteArray();
+//        CachingRequestWrapper requestWrapper = new CachingRequestWrapper(request);
+//        final byte[] contentAsByteArray = requestWrapper.getContentAsByteArray();
+		RequestWrapper wrappedRequest = new RequestWrapper((HttpServletRequest) request);
+		final byte[] contentAsByteArray = IOUtils.toByteArray(wrappedRequest.getReader());
 
         final HmacSignatureBuilder signatureBuilder = new HmacSignatureBuilder()
                 .method(request.getMethod())
@@ -72,7 +74,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
 	
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
 	        try {
-	            filterChain.doFilter(requestWrapper, response);
+	            filterChain.doFilter(wrappedRequest, response);
 	        } finally {
 	            SecurityContextHolder.clearContext();
 	        }

@@ -22,7 +22,6 @@ import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.auth.AuthQuery;
-import org.reaction.engine.boot.ReactionBoot;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
@@ -33,6 +32,7 @@ import org.reaction.engine.scheduling.Scheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 
@@ -58,8 +58,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	private AuthQuery authQuery;
 	@Autowired
 	private ReactionMailSender mailSender;
-	@Autowired
-	private ReactionBoot reactionBoot;
+	@Value("${management_web_app.endpoint}")
+	private String managementWebAppEndpoint;
 	
 	
 	// Before starting the execution flow the following checks have to be performed:
@@ -232,7 +232,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
 	        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
 	        context.setVariable("event_id", eventLife.getEvent().getId());
-	        context.setVariable("web_gui_url", reactionBoot.getWebGuiUrl());
+	        context.setVariable("web_gui_url", managementWebAppEndpoint);
 	        // sending the mail
 			mailSender.sendMail(emailAddresses.toArray(new String[0]), "Confirmation needed for the flow '" + executionFlow.getName() + 
 					"'", eventLife.getEvent(), context, "confirmationNeededMailTemplate");

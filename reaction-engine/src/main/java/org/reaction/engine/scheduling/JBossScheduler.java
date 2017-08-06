@@ -18,7 +18,7 @@ public class JBossScheduler extends SuperScheduler {
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(JBossScheduler.class);
 	
-	@Resource(lookup="java:jboss/ee/concurrency/scheduler/ReactionScheduledExecutorService")
+	@Resource(lookup="java:jboss/ee/concurrency/scheduler/reaction/scheduled-executor-service")
     private ManagedScheduledExecutorService executorService;
  
 	

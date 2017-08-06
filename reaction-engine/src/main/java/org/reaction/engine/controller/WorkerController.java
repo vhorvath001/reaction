@@ -23,7 +23,6 @@ import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.queue.LimitedSet;
-import org.reaction.engine.boot.ReactionBoot;
 import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
@@ -37,6 +36,7 @@ import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -75,8 +75,8 @@ public class WorkerController extends ParentController {
 	private ReactionMailSender mailSender;
     @Autowired
     private ExecutionFlowService executionFlowService;
-	@Autowired
-	private ReactionBoot reactionBoot;	
+	@Value("${management_web_app.endpoint}")
+	private String managementWebAppEndpoint;
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
@@ -199,7 +199,7 @@ public class WorkerController extends ParentController {
 			        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
 			        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
 			        context.setVariable("event_id", eventLife.getEvent().getId());
-			        context.setVariable("web_gui_url", reactionBoot.getWebGuiUrl());
+			        context.setVariable("web_gui_url", managementWebAppEndpoint);
 			        // sending the mail
 			        String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
 					mailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");

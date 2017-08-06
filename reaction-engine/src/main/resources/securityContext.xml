@@ -36,6 +36,7 @@
         <property name="userDetailsService" ref="fileBasedUserDetailsService"/>
     </bean>
     <bean id="encryptionFilter" class="org.reaction.engine.security.filter.EncryptionFilter">
+    	<property name="cryptoTool" ref="cryptoTool"/>
     </bean>
 
 	<!-- ******************** Defining the custom UserDetailsService ******************** -->

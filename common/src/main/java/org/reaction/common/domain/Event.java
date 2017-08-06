@@ -4,7 +4,6 @@ package org.reaction.common.domain;
 import java.util.Calendar;
 
 import org.reaction.common.Utils;
-import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.LogLevelEnum;

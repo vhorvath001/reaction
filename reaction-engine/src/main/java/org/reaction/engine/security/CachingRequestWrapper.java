@@ -1,13 +1,14 @@
 package org.reaction.engine.security;
 
-import org.apache.commons.io.IOUtils;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 
 import javax.servlet.ReadListener;
 import javax.servlet.ServletInputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletRequestWrapper;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
+
+import org.apache.commons.io.IOUtils;
 
 public class CachingRequestWrapper extends HttpServletRequestWrapper {
 
@@ -33,26 +34,20 @@ public class CachingRequestWrapper extends HttpServletRequestWrapper {
     public ServletInputStream getInputStream() throws IOException {
         final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(getPayload());
         return new ServletInputStream() {
-
             @Override
             public int read() throws IOException {
                 return byteArrayInputStream.read();
             }
-
             @Override
             public boolean isFinished() {
                 return false;
             }
-
             @Override
             public boolean isReady() {
                 return true;
             }
-
             @Override
-            public void setReadListener(ReadListener listener) {
-                //
-            }
+            public void setReadListener(ReadListener listener) { }
         };
     }
 

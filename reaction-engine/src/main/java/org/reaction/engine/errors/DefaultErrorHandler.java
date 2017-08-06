@@ -11,7 +11,6 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.engine.boot.ReactionBoot;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
@@ -19,6 +18,7 @@ import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.thymeleaf.context.Context;
 
 public class DefaultErrorHandler implements ErrorHandler {
@@ -34,8 +34,8 @@ public class DefaultErrorHandler implements ErrorHandler {
 	private ReactionMailSender mailSender;
     @Autowired
     private ExecutionFlowService executionFlowService;
-	@Autowired
-	private ReactionBoot reactionBoot;
+	@Value("${management_web_app.endpoint}")
+	private String managementWebAppEndpoint;
 	
 	
 	@Override
@@ -48,7 +48,7 @@ public class DefaultErrorHandler implements ErrorHandler {
         context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
         context.setVariable("event_identifier", _event.getIdentifier());
         context.setVariable("event_id", _event.getId());
-        context.setVariable("web_gui_url", reactionBoot.getWebGuiUrl());
+        context.setVariable("web_gui_url", managementWebAppEndpoint);
         // sending the mail
         String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
 		mailSender.sendMail(recipients, "Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");

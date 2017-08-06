@@ -1,16 +1,12 @@
 package org.reaction.common.security;
 
-import java.security.Key;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.security.InvalidKeyException;
 import java.security.Key;
-import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.Certificate;
-import java.security.cert.CertificateException;
 import java.util.Base64;
 
 import javax.crypto.BadPaddingException;
@@ -19,7 +15,6 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 
 import org.reaction.common.contants.EncryptionTypeEnum;
-import org.springframework.core.ParameterizedTypeReference;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -33,25 +28,11 @@ public class CryptoTool {
 	private EncryptionEnvironmentLoader encryptionEnvironmentLoader;
 
 	
-	public Object encrypt(byte[] raw) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException {
+	public byte[] encrypt(byte[] raw) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException {
 		return encrypt(raw, encryptionEnvironmentLoader.getEncryptionType());
 	}
 	
-	public Object encrypt(byte[] raw, Integer encryptionTypeCode) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException {
-		EncryptionTypeEnum encryptionType = encryptionTypeCode == null ? EncryptionTypeEnum.NONE : EncryptionTypeEnum.findByCode(encryptionTypeCode);
-		return encrypt(raw, encryptionType);
-	}
-
-	public <T> T decrypt(Object encrypted, TypeReference<T> responseType) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, JsonParseException, JsonMappingException, IOException {
-		return decrypt(encrypted, encryptionEnvironmentLoader.getEncryptionType(), responseType);
-	}
-	
-	public <T> T decrypt(Object encrypted, Integer encryptionTypeCode, TypeReference<T> responseType) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, JsonParseException, JsonMappingException, IOException {
-		EncryptionTypeEnum encryptionType = encryptionTypeCode == null ? EncryptionTypeEnum.NONE : EncryptionTypeEnum.findByCode(encryptionTypeCode);
-		return decrypt(encrypted, encryptionType, responseType);
-	}
-
-	private byte[] encrypt(byte[] raw, EncryptionTypeEnum type) throws IllegalBlockSizeException, BadPaddingException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException {
+	public byte[] encrypt(byte[] raw, EncryptionTypeEnum type) throws IllegalBlockSizeException, BadPaddingException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException {
 		switch (type) {
 			case NONE:
 				return raw;
@@ -75,10 +56,13 @@ public class CryptoTool {
 		}			
 	}
 
+	public <T> T decrypt(Object encrypted, TypeReference<T> responseType) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, JsonParseException, JsonMappingException, IOException {
+		return decrypt(encrypted, encryptionEnvironmentLoader.getEncryptionType(), responseType);
+	}
 	
-	private <T> T decrypt(Object encrypted, EncryptionTypeEnum type, TypeReference<T> responseType) throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException, JsonParseException, JsonMappingException, IOException {
+	public <T> T decrypt(Object encrypted, EncryptionTypeEnum encryptionType, TypeReference<T> responseType) throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException, JsonParseException, JsonMappingException, IOException {
 		ObjectMapper objectMapper = new ObjectMapper();
-		switch (type) {
+		switch (encryptionType) {
 			case NONE:
 				return (T)encrypted;
 			case CERTIFICATE_BASED:

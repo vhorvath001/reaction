@@ -1,6 +1,5 @@
 package org.reaction.common.domain;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;

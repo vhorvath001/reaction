@@ -45,13 +45,16 @@
 	<bean id="scheduledRunnable" class="org.reaction.engine.scheduling.ScheduledRunnable" scope="prototype"/>
 	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype"/>
 	<bean id="reactionBoot" class="org.reaction.engine.boot.ReactionBoot" scope="singleton"/>
+	<bean id="cryptoTool" class="org.reaction.common.security.CryptoTool" scope="singleton">
+		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
+	</bean>
 
 	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
-		<property name="resources" value="file:#{reactionBoot.getConfigFile()}"/>
+		<property name="resources" value="file:#{systemProperties['reaction.engine.config.file']}"/>
 	</bean>	
 	<context:property-placeholder properties-ref="yamlProperties"/>
 	
-	<bean id="keyTrustStoreLoader" class="org.reaction.common.security.KeyTrustStoreLoader" scope="singleton">
+	<bean id="encryptionEnvironmentLoader" class="org.reaction.common.security.EncryptionEnvironmentLoader" scope="singleton">
 		<property name="keystoreLocation" value="${security.encryption.keystore.location}"/>
 		<property name="keystorePassword" value="${security.encryption.keystore.password}"/>
 		<property name="keystoreType" value="${security.encryption.keystore.type}"/>
@@ -61,7 +64,6 @@
 		<property name="truststoreType" value="${security.encryption.truststore.type}"/>
 		<property name="truststoreAlias" value="${security.encryption.truststore.key_alias}"/>
 		<property name="transformation" value="${security.encryption.transformation}"/>
-		<property name="encryptionType" value="${security.encryption.type}"/>
 	</bean>
 		
 	<!-- ************** scheduling ************** -->

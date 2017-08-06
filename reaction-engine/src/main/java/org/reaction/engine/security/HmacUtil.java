@@ -1,12 +1,13 @@
 package org.reaction.engine.security;
 
 
-import org.springframework.http.HttpHeaders;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.xml.bind.DatatypeConverter;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+
+import org.springframework.http.HttpHeaders;
 
 public class HmacUtil {
 

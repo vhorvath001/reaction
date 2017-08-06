@@ -30,11 +30,9 @@ import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 import org.reaction.common.contants.Constants;
-import org.reaction.common.domain.Event;
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.engine.WebInitializer;
 import org.reaction.engine.scheduling.ScheduledRunnable;
-import org.reaction.engine.scheduling.ThreadPoolScheduler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -42,17 +40,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.orm.hibernate4.SessionHolder;
-import org.springframework.scheduling.TaskScheduler;
-import org.springframework.scheduling.Trigger;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.jdbc.SqlGroup;
 import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
+import org.springframework.test.context.jdbc.SqlGroup;
 import org.springframework.test.context.junit4.SpringRunner;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 
 @RunWith(SpringRunner.class)

@@ -61,7 +61,8 @@
 		<property name="truststorePassword" value="${rest_call.encryption.truststore.password}"/>
 		<property name="truststoreType" value="${rest_call.encryption.truststore.type}"/>
 		<property name="truststoreAlias" value="${rest_call.encryption.truststore.key_alias}"/>
-		<property name="transformation" value="${security.encryption.transformation}"/>
+		<property name="transformation" value="${rest_call.encryption.transformation}"/>
+		<property name="encryptionType" value="${rest_call.encryption.type}"/>
 	</bean>
 	
 	<bean id="cryptoTool" class="org.reaction.common.security.CryptoTool" scope="singleton">

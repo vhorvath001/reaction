@@ -8,10 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.PostConstruct;
 
-import org.reaction.common.contants.Constants;
 import org.reaction.common.exception.ReactionRuntimeException;
-import org.reaction.engine.boot.ReactionBoot;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 public class CredentialLoader {
