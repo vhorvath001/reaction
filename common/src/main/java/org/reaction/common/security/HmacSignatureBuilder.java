@@ -12,10 +12,15 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import javax.xml.bind.DatatypeConverter;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class HmacSignatureBuilder {
 
     private static final String HMAC_SHA_512 = "HmacSHA512";
     private static final byte DELIMITER = '\n';
+    private static final Logger LOGGER = LoggerFactory.getLogger(HmacSignatureBuilder.class);
+    		
     private String algorithm = HMAC_SHA_512;
     private String method;
     private String endpoint;
@@ -32,57 +37,56 @@ public class HmacSignatureBuilder {
 
     public HmacSignatureBuilder algorithm(String algorithm) {
         this.algorithm = algorithm;
-        System.out.println("algorithm: "+Arrays.toString(algorithm.getBytes()));
+        LOGGER.trace("algorithm: " + algorithm + ",  algorithm - bytes: " + Arrays.toString(algorithm.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
-        System.out.println("endpoint: "+Arrays.toString(endpoint.getBytes()));
-        System.out.println("endpoint: "+endpoint);
+        LOGGER.trace("endpoint: " + endpoint + ",  endpoint - bytes: " + Arrays.toString(endpoint.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder apiKey(String key) {
         this.apiKey = key;
-        System.out.println("apiKey: "+Arrays.toString(apiKey.getBytes()));
+        LOGGER.trace("apiKey: " + apiKey + ",  apiKey - bytes: " + Arrays.toString(apiKey.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder method(String method) {
         this.method = method;
-        System.out.println("method: "+Arrays.toString(method.getBytes()));
+        LOGGER.trace("method: " + method + ",  method - bytes: " + Arrays.toString(method.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder contentType(String contentType) {
         this.contentType = contentType;
-        System.out.println("contentType: " + contentType == null ? "null" : Arrays.toString(contentType.getBytes()));
+        LOGGER.trace("contentType: " + contentType + ",  contentType - bytes: " + Arrays.toString(contentType.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder date(String dateString) {
         this.date = dateString;
-        System.out.println("date: "+Arrays.toString(date.getBytes()));
+        LOGGER.trace("date: " + date + ",  date - bytes: " + Arrays.toString(date.getBytes()));
         return this;
     }
 
 
     public HmacSignatureBuilder nonce(String nonce) {
         this.nonce = nonce;
-        System.out.println("nonce: "+Arrays.toString(nonce.getBytes()));
+        LOGGER.trace("nonce: " + nonce + ",  nonce - bytes: " + Arrays.toString(nonce.getBytes()));
         return this;
     }
 
     public HmacSignatureBuilder apiSecret(String secretString) {
         this.apiSecret = secretString.getBytes(StandardCharsets.UTF_8);
-        System.out.println("apiSecret: "+Arrays.toString(apiSecret));
+        LOGGER.trace("apiSecret:" + secretString + ",  apiSecret - bytes: " + Arrays.toString(apiSecret));
         return this;
     }
 
     public HmacSignatureBuilder payload(byte[] payloadBytes) {
         this.payload = payloadBytes;
-        System.out.println("payload: "+Arrays.toString(payload));
+        LOGGER.trace("payload - bytes: " + Arrays.toString(payload));
         return this;
     }
 

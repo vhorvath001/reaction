@@ -12,6 +12,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.io.IOUtils;
 import org.reaction.common.security.HmacSignatureBuilder;
 import org.reaction.engine.security.AuthHeader;
+import org.reaction.engine.security.CachingRequestWrapper;
 import org.reaction.engine.security.HmacUtil;
 import org.reaction.engine.security.RequestWrapper;
 import org.springframework.beans.factory.annotation.Required;
@@ -41,16 +42,26 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+        // getting the username (api key) from the credentials file and load the userDetails object
         final String username = authHeader.getApiKey();
-
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
         Objects.requireNonNull(userDetails);
 
-//        CachingRequestWrapper requestWrapper = new CachingRequestWrapper(request);
-//        final byte[] contentAsByteArray = requestWrapper.getContentAsByteArray();
-		RequestWrapper wrappedRequest = new RequestWrapper((HttpServletRequest) request);
-		final byte[] contentAsByteArray = IOUtils.toByteArray(wrappedRequest.getReader());
+        // likely the EncryptionFilter is executed before the HmacAuthenticationFilter so the request is a RequestWrapper -> the RequestWrapper contains the byte array of the request body
+        //      if it isn't then create the RequestWrapper
+        byte[] contentAsByteArray;
+        RequestWrapper requestWrapper;
+        if (!(request instanceof RequestWrapper)) {
+			requestWrapper = new RequestWrapper((HttpServletRequest) request);
+			contentAsByteArray = IOUtils.toByteArray(requestWrapper.getReader(), "UTF-8");
+        } else {
+        	requestWrapper = (RequestWrapper)request;
+        	contentAsByteArray = ((RequestWrapper)request).getRawData();
+        }
+        // it has to be reset as the position of the ByteArrayInputStream is at the end -> the reset will get to the beginning so the subsequent filters / service can read the content
+        requestWrapper.resetInputStream(contentAsByteArray);	
 
+        // create the signatureBuilder
         final HmacSignatureBuilder signatureBuilder = new HmacSignatureBuilder()
                 .method(request.getMethod())
         		.endpoint(request.getRequestURL().toString())
@@ -61,6 +72,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
                 .apiSecret(userDetails.getPassword())
                 .payload(contentAsByteArray);
         
+        // comparing the hash values
         if (!signatureBuilder.isHashEquals(authHeader.getDigest())) {
             logger.error("HmacAccessFilter.badSignature: The hash values are not matching! The REST client cannot be authenticated.");
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "HmacAccessFilter.badSignature: Invalid authorization data");            
@@ -74,7 +86,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
 	
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
 	        try {
-	            filterChain.doFilter(wrappedRequest, response);
+	            filterChain.doFilter(requestWrapper, response);
 	        } finally {
 	            SecurityContextHolder.clearContext();
 	        }

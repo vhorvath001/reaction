@@ -20,6 +20,7 @@ import org.reaction.common.contants.LogLevelEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
@@ -151,11 +152,13 @@ public class RetryRestClient extends RestClient {
 							retry = false;
 						}
 					} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-						LOGGER.error("Warning! The server cannot be called! {} - {}", e.getMostSpecificCause().getClass().getName(), e.getMessage());
-						// waiting
-						if (shouldRun) {
-							try { Thread.sleep(sleeping); }    
-							catch (Exception e1) { }
+						if ( !(e instanceof HttpClientErrorException) || (e instanceof HttpClientErrorException && ((HttpClientErrorException)e).getStatusCode().equals(HttpStatus.NOT_FOUND) ) ) {
+							LOGGER.error("Warning! The server cannot be called! {} - {}", e.getMostSpecificCause().getClass().getName(), e.getMessage());
+							// waiting
+							if (shouldRun) {
+								try { Thread.sleep(sleeping); }    
+								catch (Exception e1) { }
+							}
 						}
 					}
 				}

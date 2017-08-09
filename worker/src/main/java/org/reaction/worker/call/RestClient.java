@@ -19,6 +19,7 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 
 import org.reaction.common.contants.Constants;
+import org.reaction.common.contants.EncryptionTypeEnum;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.security.CryptoTool;
@@ -51,9 +52,10 @@ public class RestClient {
 			
 	@Value("${host_name}")
 	private String host;
-	
 	@Value("${rest_call.engine_endpoint}")
 	private String engineEndpoint;
+	@Value("${rest_call.encryption.type}")
+	private String encryptionType;
 
 	private RestTemplate restTemplate;
 	private CredentialLoader credentialLoader;
@@ -77,8 +79,13 @@ public class RestClient {
                                                                           requestEntity,
                                                                           Object.class);
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
-			List<Map<String, String>> commands = cryptoTool.decrypt(responseEntity.getBody(), new TypeReference<List<Map<String, String>>>() { });
-			LOGGER.debug("The encrypted commands are '{}'.", commands);
+			List<Map<String, String>> commands;
+			if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
+				commands = cryptoTool.decrypt((String)responseEntity.getBody(), new TypeReference<List<Map<String, String>>>() { });
+				LOGGER.debug("The encrypted commands are '{}'.", commands);
+			} else {
+				commands = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<Map<String, String>>>() { });
+			}
 			return commands;
 		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
 			LOGGER.error("Warning! The server cannot be called!", e);
@@ -105,8 +112,13 @@ public class RestClient {
 																		  requestEntity,
 																		  Object.class);
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
-			List<SystmWithErrorDetectorPattern> systms = cryptoTool.decrypt(responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
-			LOGGER.debug("The encrypted systems are '{}'.", systms);
+			List<SystmWithErrorDetectorPattern> systms;
+			if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
+				systms = cryptoTool.decrypt((String)responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
+				LOGGER.debug("The encrypted systems are '{}'.", systms);
+			} else {
+				systms = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
+			}
 			return systms;
 		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
 			LOGGER.error("Warning! The server cannot be called!", e);
@@ -180,7 +192,8 @@ public class RestClient {
 		// adding the security setting to the HTTP header
 		addSecuritySettingToHeader(httpHeaders);
 		// creating the HttpEntity to be sent
-		HttpEntity<Object> requestEntity = new HttpEntity<Object>(cryptoTool.encrypt(jsonString.getBytes("UTF-8")), httpHeaders);
+		byte[] encrypted = jsonString == null ? new byte[0] : cryptoTool.encrypt(jsonString.getBytes("UTF-8"));
+		HttpEntity<Object> requestEntity = new HttpEntity<Object>(encrypted, httpHeaders);
 		return requestEntity;
 	}
 

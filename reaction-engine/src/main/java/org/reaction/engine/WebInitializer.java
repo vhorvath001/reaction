@@ -1,10 +1,17 @@
 package org.reaction.engine;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.reaction.engine.security.filter.EncryptionFilter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.context.embedded.EmbeddedServletContainerFactory;
 import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.support.SpringBootServletInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -23,19 +30,32 @@ import org.springframework.web.WebApplicationInitializer;
 @EnableAutoConfiguration
 public class WebInitializer extends SpringBootServletInitializer implements WebApplicationInitializer {
 
+	
 	@Override
 	protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
 		return application.sources(WebInitializer.class);
 	}
 
+	
 	public static void main(String[] args) throws Exception {
 		SpringApplication.run(WebInitializer.class, args);
 	}
-
 	
-	@Bean
-    public EmbeddedServletContainerFactory servletContainer() {
-        TomcatEmbeddedServletContainerFactory factory = new TomcatEmbeddedServletContainerFactory();
-        return factory;
-    }
+	
+//	@Bean
+//	public FilterRegistrationBean encryptionFilterRegistration() {
+//		FilterRegistrationBean registrationBean = new FilterRegistrationBean();
+//		
+//		EncryptionFilter encryptionFilter = new EncryptionFilter();
+//		registrationBean.setFilter(encryptionFilter);
+//		
+//		List<String> match = new ArrayList<>();
+//		match.add("/*");
+//		registrationBean.setUrlPatterns(match);
+//		
+//		registrationBean.setOrder(1);
+//		
+//		return registrationBean;
+//	}
+	
 }

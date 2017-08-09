@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app xmlns="http://java.sun.com/xml/ns/j2ee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.4" 
-         xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
+<web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://java.sun.com/xml/ns/javaee"
+         xmlns:web="http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd" 
+         version="3.0">
 	
 	<!-- for Weblogic scheduling -->
 	<resource-ref>  
@@ -9,5 +12,16 @@
 		<res-auth>Container</res-auth>  
 		<res-sharing-scope>Unshareable</res-sharing-scope>  
 	</resource-ref>
-	  
+
+
+	<filter>
+		<filter-name>encryptionFilter</filter-name>
+		<filter-class>org.reaction.engine.security.filter.EncryptionFilter</filter-class>
+	</filter>
+	
+	<filter-mapping>
+		<filter-name>encryptionFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+	
 </web-app>

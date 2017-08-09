@@ -1,12 +1,12 @@
-host_name: urmlprod60
+host_name: urmlprod30
 rest_call:
-    engine_endpoint: http://localhost:8070/reaction-engine-0.1
+    engine_endpoint: http://localhost:8080/reaction-engine-wildfly
     url_read_timeout: 5000
     url_connection_timeout: 1000
     credential:
         file: c:/work/reaction/src/reaction/worker/etc/security/credential
     encryption:
-        type: CREDENTIAL_BASED
+        type: CERTIFICATE_BASED
         transformation: RSA/ECB/PKCS1Padding
         keystore:
             location: c:/work/reaction/src/reaction/_security/clientkeystore.jck
@@ -20,7 +20,7 @@ rest_call:
             key_alias: server
 application:
     reader:
-        sleeping: 30
+        sleeping: 3000
         multiline_error_supported: true
         file_system_check_interval: 100
         log_charset: US-ASCII
@@ -29,7 +29,7 @@ application:
             validity_interval: 60
             sleeping: 5000
     executor:
-        sleeping: 30
+        sleeping: 10
         execute_os_command: cmd /c
         max_nr_running_commands: 20
         call:

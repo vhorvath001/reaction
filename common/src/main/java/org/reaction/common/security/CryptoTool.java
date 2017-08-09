@@ -33,6 +33,9 @@ public class CryptoTool {
 	}
 	
 	public byte[] encrypt(byte[] raw, EncryptionTypeEnum type) throws IllegalBlockSizeException, BadPaddingException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException {
+		if (raw.length == 0) {
+			return raw;
+		}
 		switch (type) {
 			case NONE:
 				return raw;
@@ -56,15 +59,21 @@ public class CryptoTool {
 		}			
 	}
 
-	public <T> T decrypt(Object encrypted, TypeReference<T> responseType) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, JsonParseException, JsonMappingException, IOException {
-		return decrypt(encrypted, encryptionEnvironmentLoader.getEncryptionType(), responseType);
+	public <T> T decrypt(String encrypted, TypeReference<T> responseType) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, JsonParseException, JsonMappingException, IOException {
+		// getting the byte array and convert them to String
+		byte[] decryptedAsBytes = decrypt(encrypted, encryptionEnvironmentLoader.getEncryptionType());
+		String jsonString = new String( decryptedAsBytes, "UTF-8" );
+		// converting the json string to java beans
+		return new ObjectMapper().readValue(jsonString, responseType);
 	}
 	
-	public <T> T decrypt(Object encrypted, EncryptionTypeEnum encryptionType, TypeReference<T> responseType) throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException, JsonParseException, JsonMappingException, IOException {
-		ObjectMapper objectMapper = new ObjectMapper();
+	public byte[] decrypt(String encrypted, EncryptionTypeEnum encryptionType) throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException, JsonParseException, JsonMappingException, IOException {
+		if (encrypted == null || encrypted.isEmpty()) {
+			return new byte[0];
+		}
 		switch (encryptionType) {
-			case NONE:
-				return (T)encrypted;
+			// if NONE then the decrypt is not called
+//			case NONE:
 			case CERTIFICATE_BASED:
 				// getting the key
 				Key key = encryptionEnvironmentLoader.getKeystore().getKey(encryptionEnvironmentLoader.getKeystoreAlias(), encryptionEnvironmentLoader.getKeystorePassword().toCharArray());
@@ -72,9 +81,7 @@ public class CryptoTool {
 				Cipher cipher = Cipher.getInstance(encryptionEnvironmentLoader.getTransformation());
 				cipher.init(Cipher.DECRYPT_MODE, key);
 				// getting the json as string
-				String jsonString = new String( cipher.doFinal(Base64.getDecoder().decode(encrypted.toString().getBytes())) );
-				// converting the json string to java beans
-				return objectMapper.readValue(jsonString, responseType);
+				return cipher.doFinal(Base64.getDecoder().decode(encrypted.toString().getBytes()));
 			case CREDENTIAL_BASED:
 				throw new RuntimeException("Not implemented yet...");
 			default:
