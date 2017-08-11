@@ -72,6 +72,12 @@
 	<!-- ******************************************************************************* -->
 	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate" scope="singleton">
 		<constructor-arg ref="httpComponentsClientHttpRequestFactory"/>
+			<!-- the interceptor consumes the body of the response and getting 'Attempted read from closed stream' -->
+<!-- 		<property name="interceptors"> -->
+<!--             <list> -->
+<!--                 <bean class="org.reaction.worker.call.LoggingRequestInterceptor" /> -->
+<!--             </list> -->
+<!--         </property>	 -->
 	</bean>
     <bean id="httpComponentsClientHttpRequestFactory" class="org.springframework.http.client.HttpComponentsClientHttpRequestFactory">
         <property name="readTimeout" value="${rest_call.url_read_timeout}" />

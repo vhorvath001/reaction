@@ -20,9 +20,9 @@
         <security:intercept-url pattern="/utils/cron/nextrun/**" access="authenticated" />
         
         <security:csrf disabled="true" />
-<!--         <security:custom-filter ref="encryptionFilter" after="FORM_LOGIN_FILTER"/> -->
-<!--         <security:custom-filter ref="hmacAuthenticationFilter" after="FORM_LOGIN_FILTER"/> -->
-		<security:custom-filter ref="securityFilter" after="FORM_LOGIN_FILTER"/>
+        <security:custom-filter ref="encryptionFilter" before="FORM_LOGIN_FILTER"/>
+        <security:custom-filter ref="hmacAuthenticationFilter" after="FORM_LOGIN_FILTER"/>
+<!-- 		<security:custom-filter ref="securityFilter" after="FORM_LOGIN_FILTER"/> -->
     </security:http>
     
     
@@ -33,16 +33,16 @@
     </security:authentication-manager>
 
 	<!-- ******************** Defining the filters ******************** -->
-<!--     <bean id="hmacAuthenticationFilter" class="org.reaction.engine.security.filter.HmacAuthenticationFilter"> -->
-<!--         <property name="userDetailsService" ref="fileBasedUserDetailsService"/> -->
-<!--     </bean> -->
-<!--     <bean id="encryptionFilter" class="org.reaction.engine.security.filter.EncryptionFilter"> -->
-<!--     	<property name="cryptoTool" ref="cryptoTool"/> -->
-<!--     </bean> -->
-    <bean id="securityFilter" class="org.reaction.engine.security.filter.SecurityFilter">
+    <bean id="hmacAuthenticationFilter" class="org.reaction.engine.security.filter.HmacAuthenticationFilter">
         <property name="userDetailsService" ref="fileBasedUserDetailsService"/>
+    </bean>
+    <bean id="encryptionFilter" class="org.reaction.engine.security.filter.EncryptionFilter">
     	<property name="cryptoTool" ref="cryptoTool"/>
     </bean>
+<!--     <bean id="securityFilter" class="org.reaction.engine.security.filter.SecurityFilter"> -->
+<!--         <property name="userDetailsService" ref="fileBasedUserDetailsService"/> -->
+<!--     	<property name="cryptoTool" ref="cryptoTool"/> -->
+<!--     </bean> -->
 
 	<!-- ******************** Defining the custom UserDetailsService ******************** -->
     <bean id="fileBasedUserDetailsService" class="org.reaction.engine.security.FileBasedUserDetailsService" scope="singleton">

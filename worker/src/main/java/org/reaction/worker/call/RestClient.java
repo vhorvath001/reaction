@@ -81,7 +81,10 @@ public class RestClient {
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
 			List<Map<String, String>> commands;
 			if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
-				commands = cryptoTool.decrypt((String)responseEntity.getBody(), new TypeReference<List<Map<String, String>>>() { });
+				commands = cryptoTool.decrypt((String)responseEntity.getBody(), 
+						                      new TypeReference<List<Map<String, String>>>() { },
+						                      getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_KEY),
+						                      getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV));
 				LOGGER.debug("The encrypted commands are '{}'.", commands);
 			} else {
 				commands = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<Map<String, String>>>() { });
@@ -96,7 +99,7 @@ public class RestClient {
 		}
 	}
 
-	
+
 	public List<SystmWithErrorDetectorPattern> getSystms() {
 		try {
 			String resource = "worker/system/" + host;
@@ -107,14 +110,17 @@ public class RestClient {
 			
 			// calling the REST
 			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-			ResponseEntity<Object> responseEntity = restTemplate.exchange(url, 
+			ResponseEntity<String> responseEntity = restTemplate.exchange(url, 
 																		  HttpMethod.GET,
 																		  requestEntity,
-																		  Object.class);
+																		  String.class);
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
 			List<SystmWithErrorDetectorPattern> systms;
 			if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
-				systms = cryptoTool.decrypt((String)responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
+				systms = cryptoTool.decrypt((String)responseEntity.getBody(), 
+						                    new TypeReference<List<SystmWithErrorDetectorPattern>>() { },
+						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_KEY),
+						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV));
 				LOGGER.debug("The encrypted systems are '{}'.", systms);
 			} else {
 				systms = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
@@ -191,9 +197,15 @@ public class RestClient {
 		String jsonString = addHmacTokenToHeader(httpHeaders, httpMethod, objectToBeSent, url);
 		// adding the security setting to the HTTP header
 		addSecuritySettingToHeader(httpHeaders);
+		// encrypting the request body if needed
+		Map<String, byte[]> encrypted = cryptoTool.encrypt(jsonString == null ? new byte[0] : jsonString.getBytes("UTF-8"));
+		// add the encryption key to the header if needed
+		if (EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.CERTIFICATE_BASED)) {
+			httpHeaders.add(Constants.HTTP_HEADER_SECURITY_KEY, new String(encrypted.get("key"), "UTF-8"));
+			httpHeaders.add(Constants.HTTP_HEADER_SECURITY_IV, new String(encrypted.get("IV"), "UTF-8"));
+		}
 		// creating the HttpEntity to be sent
-		byte[] encrypted = jsonString == null ? new byte[0] : cryptoTool.encrypt(jsonString.getBytes("UTF-8"));
-		HttpEntity<Object> requestEntity = new HttpEntity<Object>(encrypted, httpHeaders);
+		HttpEntity<Object> requestEntity = new HttpEntity<Object>(encrypted.get("data"), httpHeaders);
 		return requestEntity;
 	}
 
@@ -238,6 +250,16 @@ public class RestClient {
         httpHeaders.add(HttpHeaders.USER_AGENT, USER_AGENT);
         
         return valueAsString;
+	}
+
+	
+	private byte[] getHeader(ResponseEntity<?> responseEntity, String header) throws UnsupportedEncodingException {
+		List<String> headerValue = responseEntity.getHeaders().get(header);
+		if (headerValue.size() == 0) {
+			return null;
+		} else {
+			return headerValue.get(0).getBytes("UTF-8");
+		}	
 	}
 
 
