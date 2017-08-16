@@ -6,6 +6,8 @@ import java.security.InvalidKeyException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
+import java.security.spec.InvalidKeySpecException;
+import java.security.spec.InvalidParameterSpecException;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -56,6 +58,8 @@ public class RestClient {
 	private String engineEndpoint;
 	@Value("${rest_call.encryption.type}")
 	private String encryptionType;
+	@Value("${rest_call.encryption.key_size}")
+	private Integer keySize;
 
 	private RestTemplate restTemplate;
 	private CredentialLoader credentialLoader;
@@ -74,17 +78,20 @@ public class RestClient {
 			
 			// calling the REST
 			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-			ResponseEntity<Object> responseEntity = restTemplate.exchange(url, 
-                                                                          HttpMethod.POST,
-                                                                          requestEntity,
-                                                                          Object.class);
+			Class<?> clazz = EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE) ? Object.class : String.class;
+			ResponseEntity responseEntity = restTemplate.exchange(url, 
+                                                                   HttpMethod.POST,
+                                                                   requestEntity,
+                                                                   clazz);
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
 			List<Map<String, String>> commands;
 			if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
 				commands = cryptoTool.decrypt((String)responseEntity.getBody(), 
 						                      new TypeReference<List<Map<String, String>>>() { },
 						                      getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_KEY),
-						                      getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV));
+						                      getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV),
+						                      credentialLoader.getPrivateKey().toCharArray(),
+						                      keySize);
 				LOGGER.debug("The encrypted commands are '{}'.", commands);
 			} else {
 				commands = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<Map<String, String>>>() { });
@@ -110,17 +117,20 @@ public class RestClient {
 			
 			// calling the REST
 			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
-			ResponseEntity<String> responseEntity = restTemplate.exchange(url, 
-																		  HttpMethod.GET,
-																		  requestEntity,
-																		  String.class);
+			Class<?> clazz = EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE) ? Object.class : String.class;
+			ResponseEntity responseEntity = restTemplate.exchange(url, 
+																  HttpMethod.GET,
+																  requestEntity,
+																  clazz);
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
 			List<SystmWithErrorDetectorPattern> systms;
 			if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
 				systms = cryptoTool.decrypt((String)responseEntity.getBody(), 
 						                    new TypeReference<List<SystmWithErrorDetectorPattern>>() { },
 						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_KEY),
-						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV));
+						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV),
+						                    credentialLoader.getPrivateKey().toCharArray(),
+						                    keySize);
 				LOGGER.debug("The encrypted systems are '{}'.", systms);
 			} else {
 				systms = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
@@ -136,7 +146,7 @@ public class RestClient {
 	}
 
 
-	public void sendResult(String eventLifeId, Boolean successful, String output, String extractedValue) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException {
+	public void sendResult(String eventLifeId, Boolean successful, String output, String extractedValue) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException, InvalidKeySpecException, InvalidParameterSpecException {
 		String resource = "worker/command/result";
 		String url = engineEndpoint + "/" + resource;
 
@@ -162,7 +172,7 @@ public class RestClient {
 	}
 
 
-	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId, String uuid) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException {
+	public void reportEvent(String message, LogLevelEnum logLevel, Long systmId, String uuid) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException, InvalidKeySpecException, InvalidParameterSpecException {
 		String resource = "worker/event";
 		String url = engineEndpoint + "/" + resource;
 
@@ -188,7 +198,7 @@ public class RestClient {
 	}
 
 	
-	private HttpEntity<?> buildRequestEntity(Map<String, Object> objectToBeSent, HttpMethod httpMethod, String url) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException {
+	private HttpEntity<?> buildRequestEntity(Map<String, Object> objectToBeSent, HttpMethod httpMethod, String url) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException, InvalidKeySpecException, InvalidParameterSpecException {
 		// setting the accepted HTTP type
 		HttpHeaders httpHeaders = new HttpHeaders();
 		httpHeaders.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
@@ -198,11 +208,16 @@ public class RestClient {
 		// adding the security setting to the HTTP header
 		addSecuritySettingToHeader(httpHeaders);
 		// encrypting the request body if needed
-		Map<String, byte[]> encrypted = cryptoTool.encrypt(jsonString == null ? new byte[0] : jsonString.getBytes("UTF-8"));
-		// add the encryption key to the header if needed
-		if (EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.CERTIFICATE_BASED)) {
-			httpHeaders.add(Constants.HTTP_HEADER_SECURITY_KEY, new String(encrypted.get("key"), "UTF-8"));
-			httpHeaders.add(Constants.HTTP_HEADER_SECURITY_IV, new String(encrypted.get("IV"), "UTF-8"));
+		Map<String, byte[]> encrypted = cryptoTool.encrypt(jsonString == null ? new byte[0] : jsonString.getBytes(StandardCharsets.UTF_8),
+														   credentialLoader.getPrivateKey().toCharArray(),
+														   keySize);
+		// add the encryption key, the IV parameter and the key size to the header if needed
+		if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
+			if (EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.CERTIFICATE_BASED)) {
+				httpHeaders.add(Constants.HTTP_HEADER_SECURITY_KEY, new String(encrypted.get("key"), StandardCharsets.UTF_8));
+			}
+			httpHeaders.add(Constants.HTTP_HEADER_SECURITY_IV, new String(encrypted.get("IV"), StandardCharsets.UTF_8));
+			httpHeaders.add(Constants.HTTP_HEADER_SECURITY_KEY_SIZE, keySize.toString());
 		}
 		// creating the HttpEntity to be sent
 		HttpEntity<Object> requestEntity = new HttpEntity<Object>(encrypted.get("data"), httpHeaders);
@@ -255,10 +270,10 @@ public class RestClient {
 	
 	private byte[] getHeader(ResponseEntity<?> responseEntity, String header) throws UnsupportedEncodingException {
 		List<String> headerValue = responseEntity.getHeaders().get(header);
-		if (headerValue.size() == 0) {
+		if (headerValue == null || headerValue.size() == 0) {
 			return null;
 		} else {
-			return headerValue.get(0).getBytes("UTF-8");
+			return headerValue.get(0).getBytes(StandardCharsets.UTF_8);
 		}	
 	}
 

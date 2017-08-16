@@ -6,7 +6,8 @@ rest_call:
     credential:
         file: c:/work/reaction/src/reaction/worker/etc/security/credential
     encryption:
-        type: CERTIFICATE_BASED
+        type: NONE
+        key_size: 128
         transformation: RSA/ECB/PKCS1Padding
         keystore:
             location: c:/work/reaction/src/reaction/_security/clientkeystore.jck
@@ -96,6 +97,15 @@ application:
 # rest_call.encryption.keystore.type
 #     the type of the keystore, e.g. JCEKS
 #     only required if 'credential-based' encryption is used
+#
+#
+#
+# rest_call.encryption.keystore.key_size
+#     the key size in bits
+#       - for CREDENTIAL_BASED the key for encryption will be generated from the credential
+#       - for CERTIFICATE_BASED first a key is generated (its size can be specified here) to encrypt the content and the public key in trustore will be used to encrypt this key and send it to the other side
+#     The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google)
+#     If AES 256 or AES 512 is used than the server mus be ready too! i.e. the JDK on the server has to be updated too
 #
 #
 #

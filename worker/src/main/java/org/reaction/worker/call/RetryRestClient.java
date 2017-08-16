@@ -5,6 +5,8 @@ import java.security.InvalidKeyException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
+import java.security.spec.InvalidKeySpecException;
+import java.security.spec.InvalidParameterSpecException;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
@@ -65,9 +67,7 @@ public class RetryRestClient extends RestClient {
 				         		 (Boolean)r.get("successful"),
 				         		 (String)r.get("output"),
 				         		 (String)r.get("extractedValue"));
-			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException
-					| KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException
-					| UnsupportedEncodingException e) {
+			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | UnsupportedEncodingException | InvalidKeySpecException | InvalidParameterSpecException e) {
 				throw new RuntimeException("Exception occurred when sending the result!", e);
 			}				
 		};
@@ -94,9 +94,7 @@ public class RetryRestClient extends RestClient {
 				         		  (LogLevelEnum)r.get("logLevel"),
 				         		  (Long)r.get("systmId"),
 				         		  (String)r.get("uuid"));
-			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException
-					| KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException
-					| UnsupportedEncodingException e) {
+			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | UnsupportedEncodingException | InvalidKeySpecException | InvalidParameterSpecException e) {
 				throw new RuntimeException("Exception occurred when sending the result!", e);			}
 		};
 		

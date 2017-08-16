@@ -2,6 +2,7 @@ package org.reaction.engine.security.filter;
 
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 import javax.servlet.FilterChain;
@@ -53,7 +54,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         RequestWrapper requestWrapper;
         if (!(request instanceof RequestWrapper)) {
 			requestWrapper = new RequestWrapper((HttpServletRequest) request);
-			contentAsByteArray = IOUtils.toByteArray(requestWrapper.getReader(), "UTF-8");
+			contentAsByteArray = IOUtils.toByteArray(requestWrapper.getReader(), StandardCharsets.UTF_8);
         } else {
         	requestWrapper = (RequestWrapper)request;
         	contentAsByteArray = ((RequestWrapper)request).getRawData();

@@ -5,24 +5,28 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans      http://www.springframework.org/schema/beans/spring-beans.xsd
                            http://www.springframework.org/schema/security   http://www.springframework.org/schema/security/spring-security-4.2.xsd">
 
-	<!-- ******************** Setting the rules ******************** -->
-    <security:http create-session="stateless" use-expressions="true" authentication-manager-ref="authenticationManager" auto-config="false" entry-point-ref="http403EntryPoint" pattern="/**">
-        <security:intercept-url pattern="/worker/event" access="authenticated" />
-        <security:intercept-url pattern="/worker/command/**" access="authenticated" />
-        <security:intercept-url pattern="/worker/system/**" access="authenticated" />
-        <security:intercept-url pattern="/utils/logheaderpattern/check/**" access="authenticated" />
-        <security:intercept-url pattern="/executionflow/approve/**" access="authenticated" />
-        <security:intercept-url pattern="/executionflow/approve_and_forced_start/**" access="authenticated" />
+ 	<!-- ******************** rules with encryption and HMAC authentication ******************** -->
+    <security:http create-session="stateless" use-expressions="true" authentication-manager-ref="authenticationManager" 
+    		auto-config="true" entry-point-ref="http403EntryPoint" pattern="/**">
+    	<!-- HMAC only -->
+        <security:intercept-url pattern="/utils/logheaderpattern/check" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/approve" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/approve_and_forced_start" access="authenticated" />
         <security:intercept-url pattern="/utils/maintenancewindow/next/**" access="authenticated" />
-        <security:intercept-url pattern="/executionflow/start/manual/**" access="authenticated" />
-        <security:intercept-url pattern="/executionflow/start/eventlife/**" access="authenticated" />
-        <security:intercept-url pattern="/executionflow/start/scheduled/**" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/manual" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/eventlife" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/scheduled" access="authenticated" />
         <security:intercept-url pattern="/utils/cron/nextrun/**" access="authenticated" />
+    	<!-- HMAC and encryption (set in encryptionFilter) -->
+        <security:intercept-url pattern="/worker/command/**" access="authenticated" />
+        <security:intercept-url pattern="/worker/event" access="authenticated" />
+        <security:intercept-url pattern="/worker/system/**" access="authenticated" />
+    	<!-- deny all others -->        
+        <security:intercept-url pattern="/**" access="denyAll" />
         
         <security:csrf disabled="true" />
         <security:custom-filter ref="encryptionFilter" before="FORM_LOGIN_FILTER"/>
         <security:custom-filter ref="hmacAuthenticationFilter" after="FORM_LOGIN_FILTER"/>
-<!-- 		<security:custom-filter ref="securityFilter" after="FORM_LOGIN_FILTER"/> -->
     </security:http>
     
     
@@ -38,11 +42,16 @@
     </bean>
     <bean id="encryptionFilter" class="org.reaction.engine.security.filter.EncryptionFilter">
     	<property name="cryptoTool" ref="cryptoTool"/>
+    	<property name="credentialLoader" ref="credentialLoader"/>
+    	<property name="endpointsWhereEncryptionIsNeeded">
+    		<list>
+    			<value>worker/command/.+</value>
+    			<value>worker/system/.+</value>
+    			<value>worker/command/result</value>
+    			<value>worker/event</value>
+    		</list>
+    	</property>
     </bean>
-<!--     <bean id="securityFilter" class="org.reaction.engine.security.filter.SecurityFilter"> -->
-<!--         <property name="userDetailsService" ref="fileBasedUserDetailsService"/> -->
-<!--     	<property name="cryptoTool" ref="cryptoTool"/> -->
-<!--     </bean> -->
 
 	<!-- ******************** Defining the custom UserDetailsService ******************** -->
     <bean id="fileBasedUserDetailsService" class="org.reaction.engine.security.FileBasedUserDetailsService" scope="singleton">

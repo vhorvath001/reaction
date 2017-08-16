@@ -42,20 +42,4 @@ public class WebInitializer extends SpringBootServletInitializer implements WebA
 	}
 	
 	
-//	@Bean
-//	public FilterRegistrationBean encryptionFilterRegistration() {
-//		FilterRegistrationBean registrationBean = new FilterRegistrationBean();
-//		
-//		EncryptionFilter encryptionFilter = new EncryptionFilter();
-//		registrationBean.setFilter(encryptionFilter);
-//		
-//		List<String> match = new ArrayList<>();
-//		match.add("/*");
-//		registrationBean.setUrlPatterns(match);
-//		
-//		registrationBean.setOrder(1);
-//		
-//		return registrationBean;
-//	}
-	
 }

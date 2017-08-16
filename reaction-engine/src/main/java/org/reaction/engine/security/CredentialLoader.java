@@ -41,7 +41,11 @@ public class CredentialLoader {
 
 
 	public String getPrivateKey(String publicKey) {
-		return credentails.get(publicKey);
+		String privateKey = credentails.get(publicKey);
+		if (privateKey == null) {
+			throw new ReactionRuntimeException("No private key exists for the public key '" + publicKey + "'!");
+		}
+		return privateKey;
 	}
 	
 }

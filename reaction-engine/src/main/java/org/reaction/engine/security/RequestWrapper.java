@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 import javax.servlet.ReadListener;
 import javax.servlet.ServletInputStream;
@@ -32,7 +33,7 @@ public class RequestWrapper extends HttpServletRequestWrapper {
 	@Override
 	public ServletInputStream getInputStream() throws IOException {
 		if (rawData == null) {
-			rawData = IOUtils.toByteArray(this.request.getReader(), "UTF-8");
+			rawData = IOUtils.toByteArray(this.request.getReader(), StandardCharsets.UTF_8);
 			servletStream.stream = new ByteArrayInputStream(rawData);
 		}
 		return servletStream;
@@ -41,7 +42,7 @@ public class RequestWrapper extends HttpServletRequestWrapper {
 	@Override
 	public BufferedReader getReader() throws IOException {
 		if (rawData == null) {
-			rawData = IOUtils.toByteArray(this.request.getReader(), "UTF-8");
+			rawData = IOUtils.toByteArray(this.request.getReader(), StandardCharsets.UTF_8);
 			servletStream.stream = new ByteArrayInputStream(rawData);
 		}
 		return new BufferedReader(new InputStreamReader(servletStream));

@@ -7,13 +7,18 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
+import java.security.spec.InvalidKeySpecException;
+import java.security.spec.InvalidParameterSpecException;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.IllegalBlockSizeException;
@@ -40,6 +45,7 @@ import org.reaction.common.security.HmacSignatureBuilder;
 import org.reaction.common.writer.TeeWriter;
 import org.reaction.engine.security.AuthHeader;
 import org.reaction.engine.security.CachingRequestWrapper;
+import org.reaction.engine.security.CredentialLoader;
 import org.reaction.engine.security.HmacUtil;
 import org.reaction.engine.security.RequestWrapper;
 import org.slf4j.Logger;
@@ -63,74 +69,116 @@ public class EncryptionFilter extends OncePerRequestFilter {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptionFilter.class);
 	
     private CryptoTool cryptoTool;
+    private CredentialLoader credentialLoader;
+    private List<String> endpointsWhereEncryptionIsNeeded;
 
     
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
     	LOGGER.debug("EncryptionFilter is in action.");
     	
-    	// ***************************** decrypting *****************************
-		// get the content of the request
-		RequestWrapper requestWrapper = new RequestWrapper((HttpServletRequest) request);
-		final byte[] contentAsByteArray = IOUtils.toByteArray(requestWrapper.getReader(), "UTF-8");
-		LOGGER.trace("contentAsByteArray: " + new String(contentAsByteArray, "UTF-8"));
-        
         // check if the request is encrypted (examine the HTTP header)
 		// if no SECURITY_SETTING is provided then the request is a suspicious one so use the strictest encryption
         EncryptionTypeEnum encryptionType = request.getHeader(Constants.HTTP_HEADER_SECURITY_SETTING) == null ? EncryptionTypeEnum.CERTIFICATE_BASED :
         	EncryptionTypeEnum.findByCode(Integer.valueOf(request.getHeader(Constants.HTTP_HEADER_SECURITY_SETTING)));
+
+        // ---------------------------------------------------------------------------------------------------------------
+        // ------------------------ if no encryption is needed then just perform the filter chain ------------------------
+        // ---------------------------------------------------------------------------------------------------------------
+        if (encryptionType.equals(EncryptionTypeEnum.NONE) || !isEncryptionNeeded(request.getServletPath())) {
+        	filterChain.doFilter(request, response);
+        }
         
-        byte[] decryptedContentAsBytes = contentAsByteArray;
-        if (!encryptionType.equals(EncryptionTypeEnum.NONE)) {
+        // ---------------------------------------------------------------------------------------------------------------
+        // ----------------------------------------- do the encryption ---------------------------------------------------
+        // ---------------------------------------------------------------------------------------------------------------
+        else {
+
+	    	final AuthHeader authHeader = HmacUtil.getAuthHeader(request);
+	    	
+	    	// ***************************** decrypting *****************************
+			// get the content of the request
+			RequestWrapper requestWrapper = new RequestWrapper((HttpServletRequest) request);
+			final byte[] contentAsByteArray = IOUtils.toByteArray(requestWrapper.getReader(), StandardCharsets.UTF_8);
+			LOGGER.trace("contentAsByteArray: " + new String(contentAsByteArray, StandardCharsets.UTF_8));
+	        
+	        byte[] decryptedContentAsBytes = contentAsByteArray;
+	        Integer keySize = null;
+
 	        // decrypt it and pass it to the other filters
         	try {
         		String encryptedSecurityKey = request.getHeader(Constants.HTTP_HEADER_SECURITY_KEY);
         		String parameterIV = request.getHeader(Constants.HTTP_HEADER_SECURITY_IV);
-				decryptedContentAsBytes = cryptoTool.decrypt(new String(contentAsByteArray, "UTF-8"), 
+        		keySize = request.getHeader(Constants.HTTP_HEADER_SECURITY_KEY_SIZE) == null ? null : Integer.valueOf(request.getHeader(Constants.HTTP_HEADER_SECURITY_KEY_SIZE));
+				decryptedContentAsBytes = cryptoTool.decrypt(new String(contentAsByteArray, StandardCharsets.UTF_8), 
 						                                     encryptionType, 
-						                                     encryptedSecurityKey == null ? null : encryptedSecurityKey.getBytes("UTF-8"),
-						                                     parameterIV == null ? null : parameterIV.getBytes("UTF-8"));
-				LOGGER.trace("decryptedContentAsBytes: " + new String(decryptedContentAsBytes, "UTF-8"));
-			} catch (UnrecoverableKeyException | InvalidKeyException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | IllegalBlockSizeException | BadPaddingException | InvalidAlgorithmParameterException e) {
+						                                     encryptedSecurityKey == null ? null : encryptedSecurityKey.getBytes(StandardCharsets.UTF_8),
+						                                     parameterIV == null ? null : parameterIV.getBytes(StandardCharsets.UTF_8),
+				                                    		 credentialLoader.getPrivateKey(authHeader.getApiKey()).toCharArray(),
+				                                    		 keySize);
+				LOGGER.trace("decryptedContentAsBytes: " + new String(decryptedContentAsBytes, StandardCharsets.UTF_8));
+			} catch (UnrecoverableKeyException | InvalidKeyException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | IllegalBlockSizeException | BadPaddingException | InvalidAlgorithmParameterException | InvalidKeySpecException e) {
 				throw new RuntimeException("Error occurred while decrypting!", e);
 			}
-        }
-        // it has to be reset as the position of the ByteArrayInputStream is at the end -> the reset will get to the beginning so the subsequent filters / service can read the content
-        requestWrapper.resetInputStream(decryptedContentAsBytes);	
-    	
-    	
-    	ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
-        filterChain.doFilter(requestWrapper, responseWrapper);
-        byte[] dataResponse = responseWrapper.getDataStream();
-		LOGGER.trace("response: " + new String(dataResponse, "UTF-8"));
-
-    	// ***************************** encrypting *****************************
-		if (encryptionType.equals(EncryptionTypeEnum.CERTIFICATE_BASED)) {
+	        // it has to be reset as the position of the ByteArrayInputStream is at the end -> the reset will get to the beginning so the subsequent filters / service can read the content
+	        requestWrapper.resetInputStream(decryptedContentAsBytes);	
+	    	
+	    	
+	    	ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
+	        filterChain.doFilter(requestWrapper, responseWrapper);
+	        byte[] dataResponse = responseWrapper.getDataStream();
+			LOGGER.trace("response: " + new String(dataResponse, StandardCharsets.UTF_8));
+	
+	    	// ***************************** encrypting *****************************
 			try {
     			// encrypt the response body
-				Map<String, byte[]> encrypted = cryptoTool.encrypt(dataResponse, encryptionType);
-				response.addHeader(Constants.HTTP_HEADER_SECURITY_IV, new String(encrypted.get("IV"), "UTF-8"));
+				Map<String, byte[]> encrypted = cryptoTool.encrypt(dataResponse, 
+						                                           encryptionType,
+						                                           credentialLoader.getPrivateKey(authHeader.getApiKey()).toCharArray(),
+						                                           keySize);
+				response.addHeader(Constants.HTTP_HEADER_SECURITY_IV, new String(encrypted.get("IV"), StandardCharsets.UTF_8));
 				byte[] encryptedDataResponse = encrypted.get("data");
-				LOGGER.trace("encrypted response: " + new String(encryptedDataResponse, "UTF-8"));
-				byte[] encryptedKey = encrypted.get("key");
-				response.addHeader(Constants.HTTP_HEADER_SECURITY_KEY, new String(encryptedKey, "UTF-8"));
+				LOGGER.trace("encrypted response: " + new String(encryptedDataResponse, StandardCharsets.UTF_8));
+				if (encryptionType.equals(EncryptionTypeEnum.CERTIFICATE_BASED)) {
+					byte[] encryptedKey = encrypted.get("key");
+					response.addHeader(Constants.HTTP_HEADER_SECURITY_KEY, new String(encryptedKey, StandardCharsets.UTF_8));
+				}
 				response.setContentLength(encryptedDataResponse.length);
 				// and send it
 				response.getOutputStream().write(encryptedDataResponse);
-			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException e) {
+			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeySpecException | InvalidParameterSpecException e) {
 				throw new ReactionRuntimeSecurityException("Error occurred while encrypting!", e);
 			}
-		} else if (encryptionType.equals(EncryptionTypeEnum.CREDENTIAL_BASED)) {
-			throw new ReactionRuntimeSecurityException("Not implemented yet...");
-		}
+        }
     }
 
     
-    @Required
+    private boolean isEncryptionNeeded(String servletPath) {
+    	for (String patternText : endpointsWhereEncryptionIsNeeded) {
+        	if (Pattern.compile(patternText).matcher(servletPath).find()) {
+        		return true;
+        	}
+    	}
+		return false;
+	}
+
+
+	@Required
 	public void setCryptoTool(CryptoTool cryptoTool) {
 		this.cryptoTool = cryptoTool;
 	}
 
+
+    @Required
+	public void setCredentialLoader(CredentialLoader credentialLoader) {
+		this.credentialLoader = credentialLoader;
+	}
+
+    
+    public void setEndpointsWhereEncryptionIsNeeded(List<String> endpointsWhereEncryptionIsNeeded) {
+    	this.endpointsWhereEncryptionIsNeeded = endpointsWhereEncryptionIsNeeded;
+    }
+    
 
 class ResponseWrapper extends HttpServletResponseWrapper {
 

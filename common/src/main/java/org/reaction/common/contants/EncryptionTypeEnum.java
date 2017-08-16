@@ -2,7 +2,9 @@ package org.reaction.common.contants;
 
 public enum EncryptionTypeEnum {
 
-	CREDENTIAL_BASED(1), CERTIFICATE_BASED(2), NONE(0);
+	CREDENTIAL_BASED(1), 
+	CERTIFICATE_BASED(2), 
+	NONE(0);
 
 	private int code;
 

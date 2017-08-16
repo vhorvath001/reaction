@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import org.junit.After;
@@ -60,8 +61,8 @@ public class OSCommanExecutorTest {
 		//    for mockedRuntime
 		Mockito.when(mockedProcess.waitFor()).thenReturn(0);
 		Mockito.when(mockedProcess.exitValue()).thenReturn(0);
-		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream(output.getBytes("UTF-8")));
-		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream("".getBytes("UTF-8")));
+		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream(output.getBytes(StandardCharsets.UTF_8)));
+		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream("".getBytes(StandardCharsets.UTF_8)));
 		String[] cmd = new String[]{"sudo", "-u", osUser, "sh", "-c", commandText};
 		Mockito.when(mockedRuntime.exec(cmd)).thenReturn(mockedProcess);
 		
@@ -93,8 +94,8 @@ public class OSCommanExecutorTest {
 		//    for mockedRuntime
 		Mockito.when(mockedProcess.waitFor()).thenReturn(0);
 		Mockito.when(mockedProcess.exitValue()).thenReturn(0);
-		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream(output.getBytes("UTF-8")));
-		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream("".getBytes("UTF-8")));
+		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream(output.getBytes(StandardCharsets.UTF_8)));
+		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream("".getBytes(StandardCharsets.UTF_8)));
 		String[] cmd = new String[]{"sudo", "-u", osUser, "sh", "-c", commandText};
 		Mockito.when(mockedRuntime.exec(cmd)).thenReturn(mockedProcess);
 		
@@ -126,8 +127,8 @@ public class OSCommanExecutorTest {
 		//    for mockedRuntime
 		Mockito.when(mockedProcess.waitFor()).thenReturn(1);
 		Mockito.when(mockedProcess.exitValue()).thenReturn(0);
-		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream("".getBytes("UTF-8")));
-		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream(output.getBytes("UTF-8")));
+		Mockito.when(mockedProcess.getInputStream()).thenReturn(new ByteArrayInputStream("".getBytes(StandardCharsets.UTF_8)));
+		Mockito.when(mockedProcess.getErrorStream()).thenReturn(new ByteArrayInputStream(output.getBytes(StandardCharsets.UTF_8)));
 		String[] cmd = new String[]{"sudo", "-u", osUser, "sh", "-c", commandText};
 		Mockito.when(mockedRuntime.exec(cmd)).thenReturn(mockedProcess);
 		

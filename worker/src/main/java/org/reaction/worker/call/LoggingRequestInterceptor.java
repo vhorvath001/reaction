@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
@@ -38,7 +39,7 @@ public class LoggingRequestInterceptor implements ClientHttpRequestInterceptor {
     	stringBuffer.append("\nURI         : " + request.getURI());
     	stringBuffer.append("\nMethod      : " + request.getMethod());
     	stringBuffer.append("\nHeaders     : " + request.getHeaders() );
-    	stringBuffer.append("\nRequest body: " + new String(body, "UTF-8"));
+    	stringBuffer.append("\nRequest body: " + new String(body, StandardCharsets.UTF_8));
     	stringBuffer.append("\n==========================request end================================================");
         LOGGER.debug(stringBuffer.toString());
     }
@@ -51,7 +52,7 @@ public class LoggingRequestInterceptor implements ClientHttpRequestInterceptor {
 	        stringBuffer.append("\nStatus code  : " + response.getStatusCode());
 	        stringBuffer.append("\nStatus text  : " + response.getStatusText());
 	        stringBuffer.append("\nHeaders      : " + response.getHeaders());
-	        stringBuffer.append("\nResponse body: " + IOUtils.toString(response.getBody(), "UTF-8"));
+	        stringBuffer.append("\nResponse body: " + IOUtils.toString(response.getBody(), StandardCharsets.UTF_8));
 	        stringBuffer.append("\n=======================response end=================================================");
 	        LOGGER.debug(stringBuffer.toString());
     	}
