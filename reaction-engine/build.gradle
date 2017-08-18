@@ -57,6 +57,8 @@ task createTomcatWar(type: War, dependsOn: classes) {
 	webXml = file('src/main/webapp/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-weblogic.xml')
+    exclude('**/WEB-INF/weblogic.xml')
+    exclude('**/WEB-INF/weblogic-application.xml')
 }
 
 task createWildflyWar(type: War, dependsOn: classes) {
@@ -64,6 +66,8 @@ task createWildflyWar(type: War, dependsOn: classes) {
 	destinationDir = file("$buildDir/dist")
     exclude('**/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-weblogic.xml')
+    exclude('**/WEB-INF/weblogic.xml')
+    exclude('**/WEB-INF/weblogic-application.xml')
 }
 
 task createWeblogicWar(type: War, dependsOn: classes) {

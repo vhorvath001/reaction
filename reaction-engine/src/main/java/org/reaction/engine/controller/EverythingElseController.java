@@ -34,9 +34,10 @@ public class EverythingElseController {
 	private SystmService systmService; 
 	
 	// I have to send the cron in the request body as I cannot encode the / character (getting back 400 Bad Request) -> http://stackoverflow.com/questions/4069002/receive-an-http-400-error-if-2f-is-part-of-the-get-url-in-jboss
-	@RequestMapping(value = "/cron/nextrun/{cron}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-	public @ResponseBody String getNextRun(@PathVariable String cron) {
-		LOGGER.info("A request arrived to get the next run date of the following cron expression. cron={}", cron);
+	@RequestMapping(value = "/cron/nextrun", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody String getNextRun(@RequestBody Map<String,String> request) {
+		LOGGER.info("A request arrived to get the next run date of the following cron expression. request={}", request);
+		String cron = request.get("cron");
 		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(cron);
 		Calendar next = Calendar.getInstance();
 		next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));

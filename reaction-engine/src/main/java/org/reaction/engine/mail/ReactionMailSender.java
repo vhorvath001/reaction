@@ -25,39 +25,24 @@ public class ReactionMailSender {
 	private ApplicationContext applicationContext;
     @Autowired
     public JavaMailSender emailSender;
-    @Autowired
-    private ExecutionFlowService executionFlowService;
-    @Autowired
-    private ErrorDetectorService errorDetectorService;
 
     
 	public void sendMail(String[] recipients, String subject, Event event, Context context, String emailTemplate) {
-		// if sending mail at error is set then send the mail
-		ExecutionFlow executionFlow = event.getErrorDetector() != null ? errorDetectorService.getErrorDetectorById(event.getErrorDetector().getId()).getExecutionFlow() : event.getExecutionFlow();
-		executionFlow = executionFlowService.getExecutionFlow(executionFlow.getId());
-		if (executionFlow.getErrorMailSendingActive()) {
-			if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
-				try {
-			        // building the message
-					ErrorMailBuilder errorMailBuilder = applicationContext.getBean("errorMailBuilder", ErrorMailBuilder.class);
-					MimeMessage mimeMessage = errorMailBuilder.subject(subject)
-					                                          .mimeMessage( this.emailSender.createMimeMessage() )
-					                                          .from(Constants.MAIL_FROM)
-					                                          .context(context)
-					                                          .emailTemplate(emailTemplate)
-					                                          .to(recipients).build();
-					// send it
-			        this.emailSender.send(mimeMessage);
-			        LOGGER.debug("Email sent to {}", Arrays.toString(recipients));
-				} catch(Exception e) {
-					LOGGER.error("While sending the following mail an exception occurred!\n\tSubject:{}\n\tTo:{}\n\tEvent:{}", subject, recipients, event);
-					LOGGER.error("",e);
-				}
-			} else {
-				LOGGER.warn("An email should be sent in case of error but no recipients are specified for the execution flow '{}'", executionFlow.getName());
-			}
-		} else {
-			LOGGER.debug("The ErrorMailSendingActive is false so no mail will be sent.");
+		try {
+	        // building the message
+			ErrorMailBuilder errorMailBuilder = applicationContext.getBean("errorMailBuilder", ErrorMailBuilder.class);
+			MimeMessage mimeMessage = errorMailBuilder.subject(subject)
+			                                          .mimeMessage( this.emailSender.createMimeMessage() )
+			                                          .from(Constants.MAIL_FROM)
+			                                          .context(context)
+			                                          .emailTemplate(emailTemplate)
+			                                          .to(recipients).build();
+			// send it
+	        this.emailSender.send(mimeMessage);
+	        LOGGER.debug("Email sent to {}", Arrays.toString(recipients));
+		} catch(Exception e) {
+			LOGGER.error("While sending the following mail an exception occurred!\n\tSubject:{}\n\tTo:{}\n\tEvent:{}", subject, recipients, event);
+			LOGGER.error("",e);
 		}
 	}
 

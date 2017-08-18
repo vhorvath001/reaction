@@ -10,6 +10,7 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.SuperTask;
@@ -18,6 +19,7 @@ import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
+import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,9 +38,11 @@ public abstract class SuperNextCommand extends SuperCommand {
 	@Autowired
 	private EventService eventService;
 	@Autowired
-	private ReactionMailSender mailSender;
+	private ReactionMailSender reactionMailSender;
     @Autowired
     private ExecutionFlowService executionFlowService;
+	@Autowired
+	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	
 	
 	// if the taskId is not null it means that the next is called from if-else task and the next task is determined there
@@ -108,36 +112,65 @@ public abstract class SuperNextCommand extends SuperCommand {
 		try {
 			super.execute(eventLife);
 		} catch(Exception e) {
-			LOGGER.error("Error happened during the execution of the command! event life:" + eventLife, e);
-			// setting the values for the template
-	        final Context context = new Context(Locale.UK);
-	        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
-	        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
-	        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
-	        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : "");
-	        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : "");
-	        context.setVariable("eventLife_output", e.getMessage());
-	        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
-	        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
-	        // sending the mail
-	        String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
-			mailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
-			// altering the event
-			Event event = eventLife.getEvent();
-			event.setStatus(EventStatusEnum.FAILED);
-			event.setEndDate(Calendar.getInstance());
-			Event savedEvent = eventService.save(event);
-			LOGGER.debug("The following Even is saved: \n{}", savedEvent);
-			// altering the event life
-			Calendar now = Calendar.getInstance();
-			StringWriter sw = new StringWriter();
-			e.printStackTrace(new PrintWriter(sw));
-			eventLife.setDate(now);
-			eventLife.setErrorMessage(sw.toString());
-			eventLife.setEventStatus(EventStatusEnum.FAILED);
-			eventLife.addToHistory();
-			EventLife savedEventLife = eventLifeService.save( eventLife );
-			LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
+			try {
+				LOGGER.error("Error happened during the execution of the command!", e);
+				LOGGER.error("{}", eventLife);
+				// setting the values for the template
+		        final Context context = new Context(Locale.UK);
+		        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
+		        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
+		        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
+		        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : "");
+		        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : "");
+		        context.setVariable("eventLife_output", e.getMessage());
+		        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
+		        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
+		        // sending the mail
+		        try {
+		        	if (executionFlow.getErrorMailSendingActive()) {
+		        		List<String> recipients = executionFlow.getErrorMailSendingRecipients();
+		        		if (recipients != null && recipients.size() > 0) {
+		        			reactionMailSender.sendMail(recipients.toArray(new String[0]), 
+		        					                    "Error occured when running the execution flow!", 
+		        					                    eventLife.getEvent(), 
+		        					                    context, 
+		        					                    "externalErrorMailTemplate");
+		        		} else {
+		        			LOGGER.warn("An email should be sent in case of error but no recipients are specified for the execution flow '{}'", executionFlow.getName());
+		        		}
+		        	}
+				} catch(Exception e2) {
+					LOGGER.error("The error mail cannot be sent out!", e2);
+				}
+				// altering the event
+				Event event = eventLife.getEvent();
+				event.setStatus(EventStatusEnum.FAILED);
+				event.setEndDate(Calendar.getInstance());
+				Event savedEvent = eventService.save(event);
+				LOGGER.debug("The following Even is saved: \n{}", savedEvent);
+				// altering the event life
+				Calendar now = Calendar.getInstance();
+				StringWriter sw = new StringWriter();
+				e.printStackTrace(new PrintWriter(sw));
+				eventLife.setDate(now);
+				eventLife.setErrorMessage(sw.toString());
+				eventLife.setEventStatus(EventStatusEnum.FAILED);
+				eventLife.addToHistory();
+				EventLife savedEventLife = eventLifeService.save( eventLife );
+				LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
+				// stop the related scheduler if there is any
+				if (event.getScheduledExecutionFlow() != null) {
+					ScheduledExecutionFlow scheduledExecutionFlow = event.getScheduledExecutionFlow();
+					LOGGER.warn("Due to an error the scheduled execution flow (scheduled execution flow id={}) will be stopped!", scheduledExecutionFlow.getId());
+					scheduledExecutionFlow.setScheduledAlready(false);
+					scheduledExecutionFlow.setErrorAtLastRun(e.getMessage());
+					scheduledExecutionFlowService.save(scheduledExecutionFlow);
+				}
+				
+			} catch(Throwable t) {
+				LOGGER.error("Great, an error occured while I tried to handle another one...!", t);
+			}
+			
 		}
 	}	
 }

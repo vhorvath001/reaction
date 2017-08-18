@@ -8,12 +8,10 @@ import java.security.Key;
 import java.security.KeyStoreException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.security.PublicKey;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.Certificate;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.InvalidParameterSpecException;
-import java.security.spec.KeySpec;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
@@ -25,9 +23,7 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.KeyGenerator;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
-import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.reaction.common.contants.Constants;
@@ -68,6 +64,9 @@ public class CryptoTool {
 			case CERTIFICATE_BASED:
 				if (keySize == null) {
 					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_KEY_SIZE + " cannot be found in the request!");
+				}
+				if (encryptionEnvironmentLoader.getTruststore() == null || encryptionEnvironmentLoader.getKeystore() == null) {
+					throw new ReactionRuntimeSecurityException("The keystore / truststore configuration is not defined in the config file!");
 				}
 				// with clientTrustStore and "server" alias
 
@@ -115,18 +114,7 @@ public class CryptoTool {
 				break;
 
 			case CREDENTIAL_BASED:
-				if (keySize == null) {
-					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_KEY_SIZE + " cannot be found in the request!");
-				}
-
-//				SecretKeyFactory secretKeyFactory = SecretKeyFactory.getInstance(Constants.KEY_GENERATION_ALGORYTHM);
-//				KeySpec keySpec = new PBEKeySpec(password, Constants.SECURITY_SALT, 65536, keySize);
-//				
-//				SecretKey tmp = secretKeyFactory.generateSecret(keySpec);
-//				SecretKey secret = new SecretKeySpec(tmp.getEncoded(), Constants.KEY_GENERATION_ALGORYTHM);
-				
-				
-				
+				// generate key from the password
 				MessageDigest digester = MessageDigest.getInstance("MD5");
 				for (int i = 0; i < password.length; i++) {
 					digester.update((byte) password[i]);
@@ -135,7 +123,7 @@ public class CryptoTool {
 
 				Key secretkey = new SecretKeySpec(passwordData, Constants.KEY_GENERATION_ALGORYTHM);				
 				
-				
+				// initializing the cipher with the this key
 				cipher = Cipher.getInstance(Constants.KEY_GENERATION_TRANSFORMATION);
 				cipher.init(Cipher.ENCRYPT_MODE, secretkey);
 				
@@ -182,6 +170,10 @@ public class CryptoTool {
 				if (parameterIV == null) {
 					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_IV + " cannot be found in the request!");
 				}
+				if (encryptionEnvironmentLoader.getTruststore() == null || encryptionEnvironmentLoader.getKeystore() == null) {
+					throw new ReactionRuntimeSecurityException("The keystore / truststore configuration is not defined in the config file!");
+				}
+
 				cipher = Cipher.getInstance(encryptionEnvironmentLoader.getTransformation());
 				//	1. Decrypt the encrypted symmetric key with private key
 				//     getting the private key
@@ -203,19 +195,8 @@ public class CryptoTool {
 				if (parameterIV == null) {
 					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_IV + " cannot be found in the request!");
 				}
-				if (keySize == null) {
-					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_KEY_SIZE + " cannot be found in the request!");
-				}
-
-//				SecretKeyFactory secretKeyFactory = SecretKeyFactory.getInstance(Constants.KEY_GENERATION_TRANSFORMATION);
-//				KeySpec keySpec = new PBEKeySpec(password, Constants.SECURITY_SALT, 65536, keySize);
-//				
-//				SecretKey tmp = secretKeyFactory.generateSecret(keySpec);
-//				SecretKey secret = new SecretKeySpec(tmp.getEncoded(), Constants.KEY_GENERATION_ALGORYTHM);
-
 				
-				
-				
+				// generate key from the password
 				MessageDigest digester = MessageDigest.getInstance("MD5");
 				for (int i = 0; i < password.length; i++) {
 					digester.update((byte) password[i]);
@@ -224,10 +205,7 @@ public class CryptoTool {
 
 				Key secretkey = new SecretKeySpec(passwordData, Constants.KEY_GENERATION_ALGORYTHM);				
 				
-				
-				
-				
-				
+				// initializing the cipher with the this key
 				cipher = Cipher.getInstance(Constants.KEY_GENERATION_TRANSFORMATION);
 				cipher.init(Cipher.DECRYPT_MODE, secretkey, new IvParameterSpec(Base64.getDecoder().decode(parameterIV)));
 				return cipher.doFinal(Base64.getDecoder().decode(encrypted.toString().getBytes(StandardCharsets.UTF_8)));

@@ -58,7 +58,7 @@ public class RestClient {
 	private String engineEndpoint;
 	@Value("${rest_call.encryption.type}")
 	private String encryptionType;
-	@Value("${rest_call.encryption.key_size}")
+	@Value("${rest_call.encryption.key_size:0}")
 	private Integer keySize;
 
 	private RestTemplate restTemplate;

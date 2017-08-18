@@ -15,7 +15,7 @@ public class CredentialLoader {
 
 	
 	private Map<String, String> credentails = new ConcurrentHashMap<>();
-	@Value("${security.credentials_file}")
+	@Value("${reaction.security.credentials_file}")
 	private String credentialFilePath;
 	
 	 

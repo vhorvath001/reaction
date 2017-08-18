@@ -53,15 +53,15 @@
 	<bean id="credentialLoader" class="org.reaction.worker.utils.CredentialLoader" scope="singleton"/>
 	
 	<bean id="encryptionEnvironmentLoader" class="org.reaction.common.security.EncryptionEnvironmentLoader" scope="singleton">
-		<property name="keystoreLocation" value="${rest_call.encryption.keystore.location}"/>
-		<property name="keystorePassword" value="${rest_call.encryption.keystore.password}"/>
-		<property name="keystoreType" value="${rest_call.encryption.keystore.type}"/>
-		<property name="keystoreAlias" value="${rest_call.encryption.keystore.key_alias}"/>
-		<property name="truststoreLocation" value="${rest_call.encryption.truststore.location}"/>
-		<property name="truststorePassword" value="${rest_call.encryption.truststore.password}"/>
-		<property name="truststoreType" value="${rest_call.encryption.truststore.type}"/>
-		<property name="truststoreAlias" value="${rest_call.encryption.truststore.key_alias}"/>
-		<property name="transformation" value="${rest_call.encryption.transformation}"/>
+		<property name="keystoreLocation" value="${rest_call.encryption.keystore.location:''}"/>
+		<property name="keystorePassword" value="${rest_call.encryption.keystore.password:''}"/>
+		<property name="keystoreType" value="${rest_call.encryption.keystore.type:''}"/>
+		<property name="keystoreAlias" value="${rest_call.encryption.keystore.key_alias:''}"/>
+		<property name="truststoreLocation" value="${rest_call.encryption.truststore.location:''}"/>
+		<property name="truststorePassword" value="${rest_call.encryption.truststore.password:''}"/>
+		<property name="truststoreType" value="${rest_call.encryption.truststore.type:''}"/>
+		<property name="truststoreAlias" value="${rest_call.encryption.truststore.key_alias:''}"/>
+		<property name="transformation" value="${rest_call.encryption.transformation:''}"/>
 		<property name="encryptionType" value="${rest_call.encryption.type}"/>
 	</bean>
 	

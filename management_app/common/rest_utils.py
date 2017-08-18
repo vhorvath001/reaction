@@ -65,8 +65,12 @@ def call_rest(payload, url, verb):
 	except requests.exceptions.HTTPError as e:
 		# e.response.text ->   '{"timestamp":1500475992303,"status":403,"error":"Forbidden","message":"CallbackAuthenticationFilter.badSignature: Reaction web GUI cannot be called!","path":"/reaction-engine-0.1/executionflow/start/manual"}'
 		logger.error('HTTPError : {}'.format(str(e)))
-		json_e = json.loads(e.response.text)
-		return RestResponse(False, json_e['message'], error_code=resp.status_code)
+		try:
+			json_e = json.loads(e.response.text)
+			error_message = json_e['message']
+		except Exception as ex:
+			error_message = e.response.text
+		return RestResponse(False, error_message, error_code=resp.status_code)
 	except Exception as ex:
 		# e.response.text ->   '{"timestamp":1500475992303,"status":403,"error":"Forbidden","message":"CallbackAuthenticationFilter.badSignature: Reaction web GUI cannot be called!","path":"/reaction-engine-0.1/executionflow/start/manual"}'
 		logger.error('Exception : {}'.format(str(ex)))

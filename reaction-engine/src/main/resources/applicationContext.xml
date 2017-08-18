@@ -49,21 +49,16 @@
 		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
 	</bean>
 
-	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
-		<property name="resources" value="file:#{systemProperties['reaction.engine.config.file']}"/>
-	</bean>	
-	<context:property-placeholder properties-ref="yamlProperties"/>
-	
 	<bean id="encryptionEnvironmentLoader" class="org.reaction.common.security.EncryptionEnvironmentLoader" scope="singleton">
-		<property name="keystoreLocation" value="${security.encryption.keystore.location}"/>
-		<property name="keystorePassword" value="${security.encryption.keystore.password}"/>
-		<property name="keystoreType" value="${security.encryption.keystore.type}"/>
-		<property name="keystoreAlias" value="${security.encryption.keystore.key_alias}"/>
-		<property name="truststoreLocation" value="${security.encryption.truststore.location}"/>
-		<property name="truststorePassword" value="${security.encryption.truststore.password}"/>
-		<property name="truststoreType" value="${security.encryption.truststore.type}"/>
-		<property name="truststoreAlias" value="${security.encryption.truststore.key_alias}"/>
-		<property name="transformation" value="${security.encryption.transformation}"/>
+		<property name="keystoreLocation" value="${reaction.security.encryption.keystore.location:''}"/>
+		<property name="keystorePassword" value="${reaction.security.encryption.keystore.password:''}"/>
+		<property name="keystoreType" value="${reaction.security.encryption.keystore.type:''}"/>
+		<property name="keystoreAlias" value="${reaction.security.encryption.keystore.key_alias:''}"/>
+		<property name="truststoreLocation" value="${reaction.security.encryption.truststore.location:''}"/>
+		<property name="truststorePassword" value="${reaction.security.encryption.truststore.password:''}"/>
+		<property name="truststoreType" value="${reaction.security.encryption.truststore.type:''}"/>
+		<property name="truststoreAlias" value="${reaction.security.encryption.truststore.key_alias:''}"/>
+		<property name="transformation" value="${reaction.security.encryption.transformation:''}"/>
 	</bean>
 		
 	<!-- ************** scheduling ************** -->

@@ -13,7 +13,6 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.io.IOUtils;
 import org.reaction.common.security.HmacSignatureBuilder;
 import org.reaction.engine.security.AuthHeader;
-import org.reaction.engine.security.CachingRequestWrapper;
 import org.reaction.engine.security.HmacUtil;
 import org.reaction.engine.security.RequestWrapper;
 import org.springframework.beans.factory.annotation.Required;

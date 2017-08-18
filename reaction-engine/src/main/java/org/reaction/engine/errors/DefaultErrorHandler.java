@@ -34,7 +34,7 @@ public class DefaultErrorHandler implements ErrorHandler {
 	private ReactionMailSender mailSender;
     @Autowired
     private ExecutionFlowService executionFlowService;
-	@Value("${management_web_app.endpoint}")
+	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
 	
 	

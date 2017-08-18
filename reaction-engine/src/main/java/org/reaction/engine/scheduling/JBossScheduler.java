@@ -8,6 +8,7 @@ import javax.enterprise.concurrent.LastExecution;
 import javax.enterprise.concurrent.ManagedScheduledExecutorService;
 import javax.enterprise.concurrent.Trigger;
 
+import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,8 +27,8 @@ public class JBossScheduler extends SuperScheduler {
 		LOGGER.info("The following event will be scheduled: {}", event);
 		ScheduledRunnable scheduledRunnable = getTask();
 		scheduledRunnable.setEvent(event);
-		scheduledRunnable.setDate(Calendar.getInstance().getTime());
-        Trigger trigger = new SingleDateTrigger(event.getStartDate().getTime());
+		scheduledRunnable.setDate(event.getStartDate().getTime());
+        Trigger trigger = new SingleDateTrigger(event.getStartDate().getTime(), !event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER));
 		executorService.schedule(scheduledRunnable, trigger );
 	}
 	
@@ -37,20 +38,22 @@ public class JBossScheduler extends SuperScheduler {
 class SingleDateTrigger implements Trigger {
 	
 	private Date fireTime;
+	private boolean onlyOnce;
   
-	SingleDateTrigger(Date newDate) {
+	SingleDateTrigger(Date newDate, boolean onlyOnce) {
 		fireTime = newDate;
+		this.onlyOnce = onlyOnce;
 	}
 
 	public Date getNextRunTime(LastExecution lastExecutionInfo, Date taskScheduledTime) {
-		if(taskScheduledTime.after(fireTime)) {
+		if (onlyOnce || lastExecutionInfo != null) {
 			return null;
 		}
 		return fireTime;
 	}
 
 	public boolean skipRun(LastExecution lastExecutionInfo, Date scheduledRunTime) {
-		return scheduledRunTime.after(fireTime);
+		return onlyOnce || lastExecutionInfo !=null;
 	}
 }
 

@@ -75,7 +75,7 @@ public class WorkerController extends ParentController {
 	private ReactionMailSender mailSender;
     @Autowired
     private ExecutionFlowService executionFlowService;
-	@Value("${management_web_app.endpoint}")
+	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)

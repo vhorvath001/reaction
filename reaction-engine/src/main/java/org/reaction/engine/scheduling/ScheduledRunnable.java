@@ -42,7 +42,10 @@ public class ScheduledRunnable implements Runnable {
 	@Transactional
 	@Override
 	public void run() {
-		LOGGER.info("Starting the scheduled event!");
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+	            "Starting the scheduled event!"+
+	            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+		
 		// refreshing the event
 		event = eventService.getEvent(event.getId());
 		LOGGER.info("{}", event);
@@ -54,6 +57,9 @@ public class ScheduledRunnable implements Runnable {
 					LOGGER.warn("The scheduled event (id={}) cannot be started as the scheduled execution flow (name={}, id={}) was stopped meanwhile (Already scheduled = false)!", 
 							event.getId(), currentScheduledExecutionFlow.getName(), currentScheduledExecutionFlow.getId() );
 					LOGGER.warn("Also the event won't be rescheduled!");
+					event.setStatus(EventStatusEnum.IGNORED);
+					event.setReason("The event was ignored as the scheduled execution flow (name='"+currentScheduledExecutionFlow.getName()+"') in the scheduler was stopped meanwhile (manually or an error occurred on the previous event).");
+					eventService.save(event);
 					return;
 				}
 				event.setScheduledExecutionFlow(currentScheduledExecutionFlow);
@@ -75,7 +81,10 @@ public class ScheduledRunnable implements Runnable {
 				//       calculating the future date when the execution flow will run
 				CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(event.getScheduledExecutionFlow().getCronExpression());
 				Calendar next = Calendar.getInstance();
-				next.setTime(cronSequenceGenerator.next(date));
+LOGGER.trace("date: {}",date);
+				Date nextDate = cronSequenceGenerator.next(date);
+LOGGER.trace("nextDate: {}",nextDate);
+				next.setTime(nextDate);
 				//       event
 				Event nextEvent = Event.builder()
 									   .identifier(UUID.randomUUID().toString())
@@ -85,7 +94,7 @@ public class ScheduledRunnable implements Runnable {
 									   .executionFlow(event.getExecutionFlow())
 									   .scheduledExecutionFlow(event.getScheduledExecutionFlow()).build();
 				Event savedNextEvent = eventService.save(nextEvent);
-				LOGGER.debug("The following Event is saved: \n{}", savedNextEvent);
+				LOGGER.debug("The following Event is saved for scheduling the next event: \n{}", savedNextEvent);
 	
 				// schedule the next scheduledEvent only if it has to (ie. it comes from the scheduled and not scheduled by maintenance window)
 				scheduler.schedule(savedNextEvent);

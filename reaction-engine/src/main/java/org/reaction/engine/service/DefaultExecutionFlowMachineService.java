@@ -57,8 +57,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	@Autowired
 	private AuthQuery authQuery;
 	@Autowired
-	private ReactionMailSender mailSender;
-	@Value("${management_web_app.endpoint}")
+	private ReactionMailSender reactionMailSender;
+	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
 	
 	
@@ -234,8 +234,13 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	        context.setVariable("event_id", eventLife.getEvent().getId());
 	        context.setVariable("web_gui_url", managementWebAppEndpoint);
 	        // sending the mail
-			mailSender.sendMail(emailAddresses.toArray(new String[0]), "Confirmation needed for the flow '" + executionFlow.getName() + 
-					"'", eventLife.getEvent(), context, "confirmationNeededMailTemplate");
+	        if (emailAddresses != null && emailAddresses.size() > 0) {
+				reactionMailSender.sendMail(emailAddresses.toArray(new String[0]), 
+						                    "Confirmation needed for the flow '" + executionFlow.getName() + "'",
+						                    eventLife.getEvent(),
+						                    context,
+						                    "confirmationNeededMailTemplate");
+	        }
 		} catch(Exception e) {
 			LOGGER.warn("Warning! No mail can be sent to the users to confirm the event!", e);
 		}

@@ -17,7 +17,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 
 import lombok.ToString;
 
-@ToString(exclude = {"emailSender", "eventLifeService"})
+@ToString(exclude = {"javaMailSender", "eventLifeService"})
 public class EmailSendingTaskCommand extends SuperNextCommand {
 
 	
@@ -25,7 +25,7 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
 
 	private EmailSendingTask emailSendingTask;
     @Autowired
-    public JavaMailSender emailSender;	
+    public JavaMailSender javaMailSender;	
     @Autowired
     public EventLifeService eventLifeService;	
 
@@ -48,7 +48,7 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
         message.setText(emailSendingTask.getContent());
         
         // send the message
-        emailSender.send(message);
+        javaMailSender.send(message);
         
 		// updating the EventLife with FINISHED
 		eventLife.setDate(Calendar.getInstance());

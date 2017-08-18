@@ -98,7 +98,7 @@ public class ExecutionFlowManagerController extends ParentController {
 			try {
 				startDate.setTime(new SimpleDateFormat("yyyy.MM.dd HH:mm:ss").parse(request.get("date")));
 			} catch(Exception e) {
-				throw new ReactionRuntimeException("The request doesn't contain the start date or it is invalid!");
+				throw new ReactionRuntimeException("The request doesn't contain the start date or it is invalid!",e);
 			}
 			// creating an Event and store it
 			Event event = Event.builder()
@@ -152,7 +152,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		Event savedEvent = eventService.save(event);
 		LOGGER.debug("The following Event is saved: \n{}", savedEvent);
 
-		// scheduling it to run in the maintenance window
+		// scheduling it
 		scheduler.schedule(savedEvent);
 	}
 	

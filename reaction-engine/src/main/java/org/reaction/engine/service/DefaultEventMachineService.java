@@ -138,7 +138,7 @@ public class DefaultEventMachineService implements EventMachineService {
 	private Status ignoreEvent(final Event event, final Event latestStartedEvent) {
 		LOGGER.warn("The event will be ignored as the same worklow has been started already!");
 		event.setStatus(EventStatusEnum.IGNORED);
-		event.setReason("The event will be ignored as the same worklow has been started already! The identifier of the event started lately is " + latestStartedEvent.getIdentifier());
+		event.setReason("The event will be ignored as the same worklow has been started already! The identifier of the event started lately is " + latestStartedEvent.getIdentifier() + ".");
 		event.setStartDate(Calendar.getInstance());
 		event.setEndDate(event.getStartDate());
 		Event savedNewEvent = eventService.save(event);

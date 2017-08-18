@@ -16,6 +16,7 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from common.utils import *
+from django.shortcuts import get_object_or_404
 
 
 logger = logging.getLogger('root')
@@ -69,7 +70,10 @@ class SchedulerUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SchedulerUpdate' else 'create'
         # setting the description of the cron expression
         if context['form_operation'] == 'update':
-            descripter = ExpressionDescriptor(context['scheduledexecutionflow'].cron_expression, throw_exception_on_parse_error = True, casing_type = CasingTypeEnum.Sentence, use_24hour_time_format = True)
+            descripter = ExpressionDescriptor(context['scheduledexecutionflow'].cron_expression,
+                                              throw_exception_on_parse_error = True,
+                                              casing_type = CasingTypeEnum.Sentence,
+                                              use_24hour_time_format = True)
             try:
                 context['cron_expression_description'] = descripter.get_description()
             except Exception.FormatException as e:
@@ -107,6 +111,16 @@ def start_scheduling(request, pk):
         request.session['successful'] = 'N'
         request.session['errorMessage'] = str(rest_response.error_code) + ' - ' + rest_response.message
         return redirect('scheduler_list')
+
+
+@login_required
+@permission_required('auth.can_use_scheduler')
+def stop_scheduling(request, pk):
+    logger.debug('stop_scheduling is called - request={}; pk={}'.format(request, pk))
+    scheduled_execution_flow = get_object_or_404(ScheduledExecutionFlow, pk=pk)
+    scheduled_execution_flow.scheduled_already = False
+    scheduled_execution_flow.save()
+    return redirect('scheduler_list')
 
 
 @login_required

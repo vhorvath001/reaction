@@ -31,6 +31,10 @@ public class EncryptionEnvironmentLoader {
 
 	@PostConstruct
 	public void load() throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException {
+		if (keystoreType.isEmpty() || keystoreLocation.isEmpty() || keystorePassword.isEmpty() || truststoreType.isEmpty() || truststoreLocation.isEmpty() || truststorePassword.isEmpty()) {
+			return;
+		}
+			
 		// loading the keystore
 		keystore = KeyStore.getInstance(keystoreType);
 		FileInputStream streamKs = new FileInputStream(keystoreLocation);
