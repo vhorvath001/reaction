@@ -13,7 +13,7 @@ from admin_system.service_clients import *
 from rest_framework import status
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-
+from common.rest_utils import login_required_for_rest
 
 # Create your views here.
 logger = logging.getLogger('root')
@@ -151,7 +151,7 @@ class SystemTreeList(LoginRequiredMixin, PermissionRequiredMixin, APIView):
         return Response(serializer.data)
     
     
-@login_required
+@login_required_for_rest
 @permission_required('auth.can_use_admin_system')
 @api_view(['GET'])
 def check_header_pattern(request, pk, logentry):

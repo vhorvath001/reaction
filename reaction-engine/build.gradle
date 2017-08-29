@@ -19,9 +19,20 @@ dependencies {
     }
     compile 'org.springframework.boot:spring-boot-starter-security'
     compile 'org.springframework.boot:spring-boot-starter-web'
-    compile 'org.springframework.boot:spring-boot-starter-data-jpa'
+    compile('org.springframework.boot:spring-boot-starter-data-jpa') {
+    	// weblogic needs this to be excluded
+    	exclude group: 'xml-apis'
+    	// weblogic needs this to be excluded and use the latest javassist
+    	exclude group: 'org.javassist'
+    }
+    // weblogic needs the latest javassist if Java 8 is used
+    compile group: 'org.javassist', name: 'javassist', version: '3.21.0-GA'
+    
     compile 'org.springframework.boot:spring-boot-starter-mail'
-    compile 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    compile('org.springframework.boot:spring-boot-starter-thymeleaf') {
+    	// weblogic needs this to be excluded and use the latest javassist
+    	exclude group: 'org.javassist'
+    }
     // when I added the dependency below then a taskScheduler was created automatically and in the int test there were 2 candidates for ThreadPoolTaskScheduler
     //compile 'org.springframework.boot:spring-boot-starter-integration'
     // https://docs.spring.io/spring-boot/docs/current/reference/html/production-ready-endpoints.html
@@ -58,7 +69,6 @@ task createTomcatWar(type: War, dependsOn: classes) {
     exclude('**/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-weblogic.xml')
     exclude('**/WEB-INF/weblogic.xml')
-    exclude('**/WEB-INF/weblogic-application.xml')
 }
 
 task createWildflyWar(type: War, dependsOn: classes) {
@@ -67,7 +77,6 @@ task createWildflyWar(type: War, dependsOn: classes) {
     exclude('**/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-weblogic.xml')
     exclude('**/WEB-INF/weblogic.xml')
-    exclude('**/WEB-INF/weblogic-application.xml')
 }
 
 task createWeblogicWar(type: War, dependsOn: classes) {

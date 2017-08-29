@@ -38,6 +38,7 @@ DATABASES = {
 # Endpoint URL of the reaction engine REST
 # REACTION_ENGINE_REST_URL = 'http://10.20.213.149:8070/reaction-engine-0.1'
 REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine-wildfly'
+#REACTION_ENGINE_REST_URL = 'http://localhost:7003/reaction-engine-weblogic'
 
 
 # The list of the access groups
@@ -55,7 +56,7 @@ TIME_ZONE = 'Europe/Budapest'
 
 
 # The age of session cookies, in seconds.
-SESSION_COOKIE_AGE = 10 * 60
+SESSION_COOKIE_AGE = 1 * 60
 
 
 # public/provate key for authenticating the request that is sent to the Reaction Engine REST

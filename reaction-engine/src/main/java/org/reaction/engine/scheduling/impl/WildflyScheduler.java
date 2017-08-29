@@ -1,4 +1,4 @@
-package org.reaction.engine.scheduling;
+package org.reaction.engine.scheduling.impl;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -10,14 +10,16 @@ import javax.enterprise.concurrent.Trigger;
 
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
+import org.reaction.engine.scheduling.ScheduledRunnable;
+import org.reaction.engine.scheduling.SuperScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 // http://blog.chris-ritchie.com/2013/09/how-to-configure-scheduled-tasks-in-wildfly..html
-public class JBossScheduler extends SuperScheduler {
+public class WildflyScheduler extends SuperScheduler {
 
 	
-	private static final Logger LOGGER = LoggerFactory.getLogger(JBossScheduler.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(WildflyScheduler.class);
 	
 	@Resource(lookup="java:jboss/ee/concurrency/scheduler/reaction/scheduled-executor-service")
     private ManagedScheduledExecutorService executorService;

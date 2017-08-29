@@ -1,5 +1,3 @@
-from inspect import signature
-
 from rest_framework.views import exception_handler
 from rest_framework.response import Response
 from rest_framework import status
@@ -11,11 +9,14 @@ import uuid
 import hashlib
 import hmac
 import base64
-from datetime import datetime
 from django.utils.http import http_date
-import urllib
 from requests import Request
-
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
+from django.utils.six.moves.urllib.parse import urlparse, urlunparse
+from django.utils.decorators import available_attrs
+from functools import wraps
 
 logger = logging.getLogger('root')
 
@@ -125,3 +126,38 @@ class RestResponse:
 		self.successful = successful
 		self.message = message
 		self.error_code = error_code
+
+
+class LoginRequiredForRestMixin(LoginRequiredMixin):
+	"""
+    If the user session expired (i.e. login is needed) a redirect (HTTP code is 302) is sent back to browser
+      to redirect to the login page.
+    However for REST service it is not good as the HTML as text is sent back and the REST client tries to
+      process it as JSON so the app will be weird => send back another HTTP code and prepare the REST client
+      to be able to process it
+    """
+	def handle_no_permission(self):
+		if self.raise_exception:
+			raise PermissionDenied(self.get_permission_denied_message())
+		return HttpResponse('The session expired, login is needed! Please refresh the page in order to jump to the login page.',
+							status=403)
+
+
+def login_required_for_rest(function=None, redirect_field_name='next', login_url=None):
+	actual_decorator = user_passes_test(lambda u: u.is_authenticated,
+										login_url=login_url,
+										redirect_field_name=redirect_field_name)
+	if function:
+		return actual_decorator(function)
+	return actual_decorator
+
+def user_passes_test(test_func, login_url=None, redirect_field_name='next'):
+	def decorator(view_func):
+		@wraps(view_func, assigned=available_attrs(view_func))
+		def _wrapped_view(request, *args, **kwargs):
+			if test_func(request.user):
+				return view_func(request, *args, **kwargs)
+			return HttpResponse('The session expired, login is needed! Please refresh the page in order to jump to the login page.',
+								status=403)
+		return _wrapped_view
+	return decorator

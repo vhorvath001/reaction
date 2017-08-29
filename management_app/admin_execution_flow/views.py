@@ -21,9 +21,11 @@ from common.view_utils import FilteredListView
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from common.rest_utils import LoginRequiredForRestMixin
 from django.conf import settings
 from rest_framework.exceptions import NotAcceptable
 import copy
+from common.rest_utils import login_required_for_rest
 
 
 logger = logging.getLogger('root')
@@ -156,7 +158,7 @@ def copy_execution_flow(request):
 # -------------------------------------------------- for REST --------------------------------------------------
 
 
-class ExecutionFlowTask(LoginRequiredMixin, PermissionRequiredMixin, APIView):
+class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIView):
     permission_required = 'auth.can_use_admin_execution_flow'
     
     def get(self, request, pk, format=None, ):
@@ -197,7 +199,7 @@ class ExecutionFlowTask(LoginRequiredMixin, PermissionRequiredMixin, APIView):
         return Response(status=status.HTTP_200_OK)
 
 
-@login_required
+@login_required_for_rest
 @permission_required('auth.can_use_admin_execution_flow')
 @api_view(['GET'])
 def get_tasks_of_execution_flow(request, pk):
@@ -210,7 +212,7 @@ def get_tasks_of_execution_flow(request, pk):
     return Response(tasks, status=status.HTTP_200_OK)
 
 
-@login_required
+@login_required_for_rest
 @permission_required('auth.can_use_admin_execution_flow')
 @api_view(['POST'])
 @transaction.atomic
@@ -223,7 +225,7 @@ def insert_task(request):
     return resp
 
 
-@login_required
+@login_required_for_rest
 @permission_required('auth.can_use_admin_execution_flow')
 @api_view(['PUT'])
 @transaction.atomic
@@ -233,7 +235,7 @@ def move_task(request, pk):
     return resp
 
 
-@login_required
+@login_required_for_rest
 @permission_required('auth.can_use_admin_execution_flow')
 @api_view(['PUT'])
 @transaction.atomic

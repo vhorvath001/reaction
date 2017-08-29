@@ -18,6 +18,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from common.utils import *
 from django.db import transaction
 from scheduler.models import ScheduledExecutionFlow
+from common.rest_utils import login_required_for_rest
 
 
 logger = logging.getLogger('root')
@@ -273,7 +274,7 @@ def cancel_event(request, pk):
 
 # get the full text of the output / extracted value / error message (based on the what parameter) of the event life
 @api_view(['GET'])
-@login_required
+@login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 def get_full_text_of_event_life(request, pk, what):
     logger.debug('get_full_text_of_event_life / GET is called - pk={}, what={}, request={}'.format(pk, what, request.data))
@@ -290,7 +291,7 @@ def get_full_text_of_event_life(request, pk, what):
 
 # get the history of the event life (the history property contains a JSON string that has to be parsed)
 @api_view(['GET'])
-@login_required
+@login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 def get_history_of_event_life(request, pk):
     logger.debug('get_history_of_event_life / GET is called - pk={}, request={}'.format(pk, request.data))

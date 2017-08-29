@@ -27,9 +27,6 @@ public class OSCommanExecutor {
 	
 	private Runtime runtime;
 	
-	@Value("${application.executor.execute_os_command}")
-	private String executeOSCommand;
-	
 	/*
 	 * The outputPattern must contain a named capturing group with the name of VALUE_TO_BE_EXTRACTED, eg. 
 	 * 			.* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*
@@ -108,8 +105,8 @@ public class OSCommanExecutor {
 			proc = runtime.exec(unixCommand);
 		} else {
 			// TODO not handled here if osUser is set!!
-			String[] cmd = new String[]{executeOSCommand, command};
-			LOGGER.info("I will execute the following non-Unix command: {} {}", executeOSCommand, command);
+			String[] cmd = new String[]{"cmd.exe", "/c",command};
+			LOGGER.info("I will execute the following non-Unix command: cmd.exe /c {}", command);
 			proc = runtime.exec(cmd);
 		}
 		

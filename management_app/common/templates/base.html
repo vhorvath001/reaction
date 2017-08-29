@@ -42,7 +42,9 @@
             var errorMessage;
             if (request.readyState == 0) {
                 errorMessage = 'Network error occured!';
-            } else if (request.status >= 400) {
+            }
+            // error occurred
+            else if (request.status >= 400) {
                 errorMessage = request.responseText;
                 try {
                     ttemp = JSON.parse(request.responseText).errorMessage;

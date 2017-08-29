@@ -5,7 +5,10 @@ info:
         verison: 1.0
 
 debug: true
-        
+
+server:
+    contextPath: reaction-engine
+    
 spring:
     jmx:
         enabled: false
@@ -35,22 +38,22 @@ spring:
 # ==============================================================================
     mail:
         # the host name of the mail server; e.g. smtp.gmail.com
-        host: smtp-dev.adnovum.ch
-        #host: smtp.gmail.com
+        #host: smtp-dev.adnovum.ch
+        host: smtp.gmail.com
         # the port number of the mail server
-        port: 25
-        #port: 587
+        #port: 25
+        port: 587
         # the username to connect to the mail server in order to send mail
-        username:
-        #username: reactiontesst
+        #username:
+        username: reactiontesst
         # the password of the user to connect to the mail server in order to send mail
-        password:
-        #password: Marcius29
+        #password:
+        password: Marcius29
         properties:
             # settung if authorization is needed to send a mail
-            mail.smtp.auth: false
-            #mail.smtp.starttls.enable: true
-            #mail.transport.protocol: smtp
+            mail.smtp.auth: true       # true for gmail, false for adnovum mail
+            mail.smtp.starttls.enable: true   # only needed for gmail
+            mail.transport.protocol: smtp     # only needed for gmail
 # ==============================================================================
 # ================== THYMELEAF (ThymeleafAutoConfiguration)  ===================
 # ==============================================================================

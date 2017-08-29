@@ -82,6 +82,7 @@
                 height: 700,
                 width: 1020,
                 modal: true,
+                position: { my: "center", at: "top" },
                 buttons: {
                     "Save": saveTask,
                     Cancel: function() {
@@ -96,8 +97,9 @@
             $("#execution_flow_task_insert_dialog").dialog({
                 autoOpen: false,
                 height: 350,
-                width: 750,
+                width: 950,
                 modal: true,
+                position: { my: "center", at: "top" },
                 buttons: {
                     "Execute the insertion": saveNewTask,
                     Cancel: function() {
@@ -463,6 +465,39 @@
                 }
             });
         }
+
+
+        function insertExtractionExpr(elid) {
+            var el = $(elid);
+            var extr = "(?<VALUETOBEEXTRACTED>[0-9a-zA-Z]*)";
+            var cursor = el.getCursorPosition();
+            var pattern = el.val();
+            if (pattern) {
+                el.val(pattern.substr(0,cursor) + extr + pattern.substr(cursor));
+            } else {
+                el.val(extr);
+            }
+        }
+
+
+        new function ($) {
+            $.fn.getCursorPosition = function () {
+                var pos = 0;
+                var el = $(this).get(0);
+                // IE Support
+                if (document.selection) {
+                    el.focus();
+                    var Sel = document.selection.createRange();
+                    var SelLength = document.selection.createRange().text.length;
+                    Sel.moveStart('character', -el.value.length);
+                    pos = Sel.text.length - SelLength;
+                }
+                // Firefox support
+                else if (el.selectionStart || el.selectionStart == '0')
+                    pos = el.selectionStart;
+                return pos;
+            }
+        } (jQuery);
     </script>
 
     <div class="container">
@@ -523,7 +558,7 @@
             </div>
 
             <div class="form-group">
-                <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed : <span class="glyphicon glyphicon-question-sign" title="It will be only applied for events initiated by the log file (i.e. if a flow is executed manually or by the scheduler then it doesn't have to be confirmed)."></span> </label>
+                <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed: <span class="glyphicon glyphicon-question-sign" title="The flow to be executed has to be approved manually first. It will be only applied for events initiated by the log file (i.e. if a flow is executed manually or by the scheduler then it doesn't have to be confirmed)."></span> </label>
                 {% if object.status != 'FROZEN' %}
                 No
                 <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
@@ -558,7 +593,7 @@
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
             {% if object.status == 'FROZEN' %}
-                <a href="{% url 'admin_execution_flow_unfreeze' pk=object.id %}" class="btn btn-danger pull-right" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow)">Unfreeze it by deleting its history</a>
+                <a href="{% url 'admin_execution_flow_unfreeze' pk=object.id %}" class="btn btn-danger pull-right" onclick="return confirm('Are you sure to delete the history?')" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow)">Unfreeze it by deleting its history</a>
             {% endif %}
         </form>
     </div>
@@ -607,7 +642,7 @@
 
 
     <!-------------------------------------------- the div element for displaying the details dialog of execution_flow task -------------------------------------------->
-    <div id="execution_flow_task_details_dialog" title="ExecutionFlow task details" class="hide">
+    <div id="execution_flow_task_details_dialog" title="Execution flow task details" class="hide">
         <div class="form-horizontal">
             <div class="form-group">
                 <label class="control-label col-md-2">Task type:</label>
@@ -622,7 +657,11 @@
                 </div>
             </div>
             <div class="form-group" id="tr_command">
-                <label class="control-label col-md-2">Command:<span class="glyphicon glyphicon-asterisk"></span><span id="icon_question_command" class="glyphicon glyphicon-question-sign" title=""></span> </label>
+                <label class="control-label col-md-2">
+                    Command:
+                    <span class="glyphicon glyphicon-asterisk"></span>
+                    <span id="icon_question_command" class="glyphicon glyphicon-question-sign" title=""></span>
+                </label>
                 <div class="col-md-10">
                     <input type="text" id="i_command" class="form-control" required="true">
                 </div>
@@ -641,8 +680,11 @@
             </div>
             <div class="form-group" id="tr_output_pattern">
                 <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span> </label>
-                <div class="col-md-10">
+                <div class="col-md-8">
                     <input type="text" id="i_output_pattern" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <input type="button" value="Insert extraction expr" title="Insert the extraction regular expression -> (?<VALUETOBEEXTRACTED>[0-9a-zA-Z]*)" onclick="insertExtractionExpr('#i_output_pattern');" class="btn btn-primary pull-right" />
                 </div>
             </div>
             <div class="form-group" id="tr_if">
@@ -778,9 +820,13 @@
             </div>
             <div class="form-group" id="tr_new_output_pattern">
                 <label class="control-label col-md-3">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span></label>
-                <div class="col-md-9">
+                <div class="col-md-7">
                     <input type="text" id="i_new_output_pattern" class="form-control">
                 </div>
+                <div class="col-md-2">
+                    <input type="button" value="Insert extraction expr" title="Insert the extraction regular expression -> (?<VALUETOBEEXTRACTED>[0-9a-zA-Z]*)" onclick="insertExtractionExpr('#i_new_output_pattern');" class="btn btn-primary pull-right" />
+                </div>
+
             </div>
             <div class="form-group" id="tr_new_if">
                 <label class="control-label col-md-3">IF condition:</label>
@@ -821,8 +867,12 @@
 <!-- TOOLTIP for date pattern: the table is for displaying when defining the log header pattern -->
 <div id="t_command"  style="width: 800px;display:none">
     The command will be executed by the root user (or with the user that is started the executer -> see in manage_executor.sh) by default.<br>
-    If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:<br><br>
+    If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:
+    <br><br>
     sudo -u [user] bash -c "[command]"
+    <br><br>
+    Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck...<br>
+    The recommendation is to use Windows service in this case.
 </div>
 
 {% endblock %}

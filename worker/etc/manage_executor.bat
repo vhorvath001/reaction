@@ -3,6 +3,7 @@
 SET NAME=reaction-worker-executor-daemon
 SET DESC="Reaction Executor Daemon service"
 
+REM The folder where the worker resides
 SET BASE_FOLDER=c:/work/reaction/src/reaction/worker/etc
 
 REM The path to the folder containing the java runtime
@@ -12,6 +13,7 @@ REM Our classpath including our jar file and the Apache Commons Daemon library
 SET LIB_PATH=%BASE_FOLDER%/lib
 SET CLASS_PATH=
 FOR /R ./lib %%a in (*.jar) DO CALL :AddToPath %%a
+SET CLASS_PATH=%CLASS_PATH%;%BASE_FOLDER%/conf
 
 REM The fully qualified name of the class to execute
 SET CLASS=org.reaction.worker.DaemonLauncer
@@ -26,8 +28,6 @@ SET LOG_ERROR=%LOG_PATH%/%NAME%.err
 REM The path to Jsvc
 SET EXEC=%BASE_FOLDER%/prunsrv.exe
 
-SET JVM_OPTIONS=-Dapp.home=%LIB_PATH%/..
-
 REM Service startup mode can be either auto or manual
 SET STARTUP_MODE=manual
 
@@ -35,7 +35,7 @@ REM for details see at https://commons.apache.org/proper/commons-daemon/procrun.
 IF "%1" == "install" (
 	REM Install the service 
 	ECHO "Installing the reaction worker service"
-	%EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm=auto --StartMode=jvm --StartClass=%CLASS% --StartMethod=startWindowService --StartParams=executor --StopMode=jvm --StopClass=org.reaction.worker.DaemonLauncer --StopMethod=stopWindowService --StopParams=executor --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%JAVA_HOME% --Startup=%STARTUP_MODE% ++JvmOptions=%JVM_OPTIONS%
+	%EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm=auto --StartMode=jvm --StartClass=%CLASS% --StartMethod=startWindowService --StartParams=executor --StopMode=jvm --StopClass=org.reaction.worker.DaemonLauncer --StopMethod=stopWindowService --StopParams=executor --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%JAVA_HOME% --Startup=%STARTUP_MODE% --JvmOptions=-Dapp.home=%LIB_PATH%/..
 ) ELSE IF "%1" == "deinstall" (
 	REM Deinstall the service 
 	ECHO "Deleting the reaction worker service"

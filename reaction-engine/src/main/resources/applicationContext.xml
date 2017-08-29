@@ -44,7 +44,6 @@
 	<bean id="defaultErrorHandler" class="org.reaction.engine.errors.DefaultErrorHandler" scope="singleton"/>
 	<bean id="scheduledRunnable" class="org.reaction.engine.scheduling.ScheduledRunnable" scope="prototype"/>
 	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype"/>
-	<bean id="reactionBoot" class="org.reaction.engine.boot.ReactionBoot" scope="singleton"/>
 	<bean id="cryptoTool" class="org.reaction.common.security.CryptoTool" scope="singleton">
 		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
 	</bean>
@@ -68,7 +67,7 @@
 		<bean id="timerManagerTaskScheduler" class="org.springframework.scheduling.commonj.TimerManagerTaskScheduler" scope="singleton">
 	    	<property name="timerManagerName" value="java:comp/env/tm/ReactionTimerManager"/>
 		</bean> 
-		<bean id="commonJWorkmanagerScheduler" class="org.reaction.engine.scheduling.CommonJWorkmanagerScheduler" scope="singleton" />
+		<bean id="commonJWorkmanagerScheduler" class="org.reaction.engine.scheduling.impl.CommonJWorkmanagerScheduler" scope="singleton" />
 	</beans>
     <!-- scheduling for Tomcat / application(e.g. microservice)-->
     <beans profile="threadPool">
@@ -79,11 +78,11 @@
 	        	<bean class="java.util.concurrent.ThreadPoolExecutor$CallerRunsPolicy"/>
 	        </property>
 	    </bean>
-	    <bean id="threadPoolScheduler" class="org.reaction.engine.scheduling.ThreadPoolScheduler" scope="singleton" />
+	    <bean id="threadPoolScheduler" class="org.reaction.engine.scheduling.impl.ThreadPoolScheduler" scope="singleton" />
     </beans>
     <!-- scheduling for WildFly-->
-    <beans profile="jboss">
-	    <bean id="jbossScheduler" class="org.reaction.engine.scheduling.JBossScheduler" scope="singleton" />
+    <beans profile="wildfly">
+	    <bean id="wildflyScheduler" class="org.reaction.engine.scheduling.impl.WildflyScheduler" scope="singleton" />
     </beans>
     
 </beans>

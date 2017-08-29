@@ -12,11 +12,11 @@ from django.shortcuts import redirect
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from django.db.models import Q
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from common.utils import *
 from django.shortcuts import get_object_or_404
+from common.rest_utils import login_required_for_rest
 
 
 logger = logging.getLogger('root')
@@ -123,7 +123,7 @@ def stop_scheduling(request, pk):
     return redirect('scheduler_list')
 
 
-@login_required
+@login_required_for_rest
 @permission_required('auth.can_use_scheduler')
 @api_view(['GET'])
 def get_next_run(request, cron):

@@ -6,6 +6,17 @@
     http://xmlns.oracle.com/weblogic/weblogic-web-app http://xmlns.oracle.com/weblogic/weblogic-web-app/1.4/weblogic-web-app.xsd">
 
     <wls:container-descriptor>
-        <wls:prefer-web-inf-classes>true</wls:prefer-web-inf-classes>
+<!--         <wls:prefer-web-inf-classes>true</wls:prefer-web-inf-classes> -->
+		<wls:prefer-application-packages>
+	        <wls:package-name>org.springframework.*</wls:package-name>
+	        <wls:package-name>org.hibernate.*</wls:package-name>
+	        <wls:package-name>javax.validation.*</wls:package-name>
+	        <wls:package-name>javax.validation.spi.*</wls:package-name>
+	        <wls:package-name>org.slf4j.*</wls:package-name>
+	        <wls:package-name>javassist.*</wls:package-name>
+	        <wls:package-name>javax.persistence.*</wls:package-name>
+	        <wls:package-name>org.apache.commons.*</wls:package-name>
+	    </wls:prefer-application-packages>
+	    <wls:show-archived-real-path-enabled>true</wls:show-archived-real-path-enabled>
     </wls:container-descriptor>
 </wls:weblogic-web-app>
