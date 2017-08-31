@@ -385,25 +385,31 @@
 
         // ---------------------- node operations ----------------------
         function deleteTask() {
-            doAnOperationAndRefreshPage('DELETE', '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}', {});
+            if (confirm('Are you sure to delete the task?')) {
+                doAnOperationAndRefreshPage('DELETE', '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}', {});
+            }
         }
 
 
         function moveTask() {
-            var data = new Object();
-            data.where = $("#s_move_where").val();
-            data.task_destination = $("#s_move_after_task").val();
-            data.operation = "MOVE";
-            doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_move_task" pk="972563956385638462754839" %}', data);
+            if (confirm('Are you sure to move the task?')) {
+                var data = new Object();
+                data.where = $("#s_move_where").val();
+                data.task_destination = $("#s_move_after_task").val();
+                data.operation = "MOVE";
+                doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_move_task" pk="972563956385638462754839" %}', data);
+            }
         }
 
 
         function copyTask() {
-            var data = new Object();
-            data.where = $("#s_copy_where").val();
-            data.task_destination = $("#s_copy_after_task").val();
-            data.operation = "COPY";
-            doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_copy_task" pk="972563956385638462754839" %}', data);
+            if (confirm('Are you sure to copy the task?')) {
+                var data = new Object();
+                data.where = $("#s_copy_where").val();
+                data.task_destination = $("#s_copy_after_task").val();
+                data.operation = "COPY";
+                doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_copy_task" pk="972563956385638462754839" %}', data);
+            }
         }
 
 
