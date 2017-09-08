@@ -14,6 +14,7 @@ import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.ExecutionFlowStatusEnum;
 import org.reaction.common.contants.PermissionEnum;
+import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
@@ -23,6 +24,7 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
+import org.reaction.engine.persistence.service.ErrorDetectorService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
@@ -52,6 +54,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	private Scheduler scheduler;
 	@Autowired
 	private ExecutionFlowService executionFlowService;
+	@Autowired
+	private ErrorDetectorService errorDetectorService;
 	@Autowired
 	private SystmService systmService;
 	@Autowired
@@ -208,7 +212,13 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	//  1. check if the execution flow is still valid (it was scheduled but meanwhile somebody broke the flow)
 	private void doFinalCheck(Event event) throws ReactionExecutionFlowException {
 		// reload the execution flow
-		ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
+		ExecutionFlow executionFlow = event.getExecutionFlow();
+		if (event.getErrorDetector() != null) {
+			ErrorDetector errorDetector = errorDetectorService.getErrorDetectorById(event.getErrorDetector().getId());
+			executionFlow = errorDetector.getExecutionFlow();
+		}
+		LOGGER.trace("doFinalCheck - executionFlow : {}", executionFlow);
+		//ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
 		executionFlow = executionFlowService.getExecutionFlow(executionFlow.getId());
 		if (ExecutionFlowStatusEnum.INVALID.equals(executionFlow.getStatus())) {
 			throw new ReactionRuntimeException("The execution flow (" + executionFlow.getName() + ") is not valid, it cannot be started!");

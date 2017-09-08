@@ -59,6 +59,7 @@ public class RetryRestClient extends RestClient {
 		rec.put("extractedValue", extractedValue);
 		rec.put("successful", successful);
 		rec.put("date", Calendar.getInstance());
+		LOGGER.debug("RetryRestClient.sendResult, map to be sent is '{}'.", rec);
 		
 		// the 'r' below comes from the sendIt method
 		Consumer<Map<String, Object>> sender = (r) -> {
@@ -86,6 +87,7 @@ public class RetryRestClient extends RestClient {
 		rec.put("systmId", systmId);
 		rec.put("uuid", uuid);
 		rec.put("date", Calendar.getInstance());
+		LOGGER.debug("RetryRestClient.reportEvent, map to be sent is '{}'.", rec);
 		
 		// the 'r' below comes from the sendIt method
 		Consumer<Map<String, Object>> sender = (r) -> {

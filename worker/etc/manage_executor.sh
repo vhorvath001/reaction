@@ -1,37 +1,49 @@
 #! /bin/sh
 #  /etc/init.d/reaction-worker-executor-daemon
 
-NAME="reaction-worker-executor-daemon"
-DESC="Reaction Executor Daemon service"
+# ########################################################################################################
+# ##################################### VALUES TO BE CHANGED #############################################
+# ########################################################################################################
 
 # The path to Jsvc
-EXEC="/usr/bin/jsvc"
+EXEC=/usr/bin/jsvc
+
+# The folder where the worker resides
+BASE_FOLDER=/home/vikhor/reaction/worker
 
 # The path to the folder containing the java runtime
-JAVA_HOME="/usr/lib/jvm/java-oracle"
-
-# Our classpath including our jar file and the Apache Commons Daemon library
-LIB_PATH="./lib"
-CLASS_PATH="$(echo "$LIB_PATH"/*.jar | tr ' ' ':')"
-
-# The fully qualified name of the class to execute
-CLASS="org.reaction.worker.DaemonLauncer"
+JAVA_HOME=/usr/lib/jvm/java-oracle
 
 #The user to run the daemon as
-USER="root"
+USER=root
+
+# ########################################################################################################
+# ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
+# ########################################################################################################
+
+NAME=reaction-worker-executor-daemon
+DESC="Reaction Executor Daemon service"
+
+# Our classpath including our jar file and the Apache Commons Daemon library
+LIB_PATH=$BASE_FOLDER/lib
+CLASS_PATH="$(echo "$LIB_PATH"/*.jar | tr ' ' ':')"
+CLASS_PATH=$CLASS_PATH:$BASE_FOLDER/conf
+
+# The fully qualified name of the class to execute
+CLASS=org.reaction.worker.DaemonLauncer
 
 # The file that will contain our process identification number (pid) for other scripts/programs that need to access it.
-PID="/var/run/$NAME.pid"
+PID=/var/run/$NAME.pid
 
 # System.out writes to this file...
-LOG_OUT="/home/vikhor/work/reaction/src/git/reaction/worker/etc/logs/$NAME.out"
+LOG_OUT=$BASE_FOLDER/logs/$NAME.out
 
 # System.err writes to this file...
-LOG_ERR="/home/vikhor/work/reaction/src/git/reaction/worker/etc/logs/$NAME.err"
+LOG_ERR=$BASE_FOLDER/logs/$NAME.err
 
 jsvc_exec()
 {
-    $EXEC -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -wait 10 -pidfile $PID $1 $CLASS "executor"
+    $EXEC -Xss2m -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -wait 10 -pidfile $PID $1 $CLASS "executor"
 }
 
 # check the first argument (start/stop/restart/status)

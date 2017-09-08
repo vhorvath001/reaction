@@ -8,10 +8,10 @@
 	</appender>
 
     <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>logs/worker.log</file>
+        <file>${BASE_FOLDER}/logs/worker.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
             <!-- daily rollover -->
-            <fileNamePattern>logs/worker.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <fileNamePattern>${BASE_FOLDER}/logs/worker.%d{yyyy-MM-dd}.log</fileNamePattern>
             <!-- keep 30 days' worth of history -->
             <maxHistory>30</maxHistory>
         </rollingPolicy>
@@ -21,11 +21,15 @@
     </appender>
 
 
-	<logger name="org.reaction" level="INFO"/>
-<!-- 	<logger name="org.reaction.worker.log.LogAnalyzer" level="DEBUG"/> -->
+	<logger name="org.reaction" level="TRACE"/>
+	
+	<!-- for reader only -->
+ 	<logger name="org.reaction.worker.ReaderWorker" level="TRACE"/>
+	<logger name="org.reaction.worker.log.LogReader" level="TRACE"/>
+	<logger name="org.reaction.common.log.LogAnalyzer" level="TRACE"/>
 
 	
-	<root level="INFO">
+	<root level="TRACE">
 <!-- 		<appender-ref ref="STDOUT" /> -->
 		<appender-ref ref="ROLLING_FILE" />
 	</root>

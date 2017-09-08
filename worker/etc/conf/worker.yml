@@ -3,7 +3,7 @@
 host_name: ADNLT653
 rest_call:
     # the endpoint of the engine that is used by the REST client
-    engine_endpoint: http://localhost:8080/reaction-engine-wildfly
+    engine_endpoint: http://localhost:7003/reaction-engine-weblogic
     # the read timeout in millisec that is used by the REST client
     # The read timeout is the timeout on waiting to read data. Specifically, if the server fails to send a byte <timeout> seconds after the last byte, a read timeout error will be raised.
     url_read_timeout: 5000
@@ -70,7 +70,7 @@ application:
         #         - false : won't be supported
         multiline_error_supported: true
         # The amount of time in miliseconds to wait between checks of the file system when monitoring the log file to check if it changed
-        file_system_check_interval: 100
+        file_system_check_interval: 800
         # The charset of the log file, eg.US-ASCII
         # it can be checked with the command 'file -i <filepath>'
         log_charset: US-ASCII

@@ -171,27 +171,80 @@ public class LogReader implements Runnable, FileAlterationListener {
 		//       open the file
 		try (FileInputStream is = new FileInputStream(file) ) {
 			//is.getChannel().lock();
-			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, logCharset)) ){
+//			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, logCharset)) ) {
+			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, logCharset)) ) {
 				//       go to the previous position
 				reader.skip(previousPos);
 				
 				//       reading till the end of file
-				String line = null;
 				List<String> lines = new ArrayList<>();
-				long size = 0;
-				while ( (line = reader.readLine()) != null) {
-					if (line.length() > 0) {
-						lines.add(line);
-						size += line.length();
+				long readChars = 0;
+				
+				
+//				ok, the readline now working
+//				the read() has to be used and split by lines somehow
+
+				int r = -1;
+				char ch;
+				String line = new String();
+				boolean isReadingInAdvance = false;
+				do {
+					// not reading now if later (see at '\r') the character was already read -> won't miss anything
+					if (!isReadingInAdvance) {
+						r = reader.read();
 					}
-				}
+					isReadingInAdvance = false;
+					if (r != -1) {
+						previousPos++;
+						ch = (char)r;
+						// https://stackoverflow.com/questions/8969501/how-to-get-eol-character-of-any-file-in-java
+						// on Windows: '\r\n'        on Linux: '\n'
+						// if it is the end of line then add the string to the list; if not then add the chat to the string
+						switch (ch) {
+							case '\n': 
+							case '\r': if (line.length() > 0) {
+								           lines.add(line);
+							           }
+							           line = new String();
+							           // on Windows the line break is '\r\n' => so if the char is '\r' then another char has to be read and check if the next one is '\n' ->
+							           //    if it is then skip it (read again) 
+							           if (ch == '\r') {
+							        	   r = reader.read();
+							        	   isReadingInAdvance = true;
+							        	   if (r != -1) {
+							        		   ch = (char)r;
+							        		   if (ch == '\n') {
+							        			   r = reader.read();
+							        			   previousPos++;
+							        		   }
+							        	   }
+							           }
+							           break;
+							default: line += ch;
+						}
+							
+					}
+						
+				} while (r != -1);
+				
+				
+				
+				
+//				while ( (line = reader.readLine()) != null) {
+//					if (line.length() > 0) {
+//						lines.add(line);
+//						// calculating the number of the read characters, adding the lenght of the line break too 
+//						readChars += line.length() + System.getProperty("line.separator").length();
+//					}
+//				}
 				
 				//       give the read content to the LogAnalyzer
 				processLines(lines);
 						
 				//       store the current position as previous one
-				// TODO perhaps counting the read characters
-				previousPos = file.length();
+				// perhaps counting the read characters
+				//previousPos = file.length();
+//				previousPos += readChars; 
 			} catch(IOException ioe) {
 				LOGGER.error("Problem occured while handling the file " + file.getName(), ioe);
 			}
@@ -236,5 +289,10 @@ public class LogReader implements Runnable, FileAlterationListener {
 	
 	public void setLogAnalyzer(LogAnalyzer logAnalyzer) {
 		this.logAnalyzer = logAnalyzer;
+	}
+	
+	public static void main(String[] args) {
+		System.out.println("-"+System.getProperty("line.separator")+"-");
+		System.out.println(System.getProperty("line.separator").length());
 	}
 }

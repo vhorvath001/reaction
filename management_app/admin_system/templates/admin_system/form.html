@@ -102,7 +102,7 @@
                 {{ form.log_path.errors }}
             </div>
             <div class="form-group">
-                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!"></span>
+                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!"></span>
                 <div class="row">
                     <div class="col-md-10">
                         {{ form.log_header_pattern }}

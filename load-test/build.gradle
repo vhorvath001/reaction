@@ -1,0 +1,30 @@
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+}
+
+dependencies {	
+	compile 'org.springframework:spring-core:4.2.4.RELEASE'
+	compile 'org.springframework:spring-context:4.2.4.RELEASE'
+
+	compile 'org.slf4j:slf4j-api:1.7.21'
+	compile 'ch.qos.logback:logback-classic:1.1.7'
+}
+
+task copyRuntimeLibs(type: Copy) {
+	into "build/dependencies"
+	from configurations.testRuntime
+}
+
+jar {
+	manifest {
+		attributes(
+			"Class-Path": configurations.compile.collect { it.getName() }.join(' '),
+			"Implementation-Title": "load-test",
+			"Implementation-Version": "1.0",
+			"Main-Class": "org.reaction.loadtest.LoadTest", 
+		)
+	}
+}

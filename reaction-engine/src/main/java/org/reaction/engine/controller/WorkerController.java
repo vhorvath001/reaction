@@ -88,7 +88,11 @@ public class WorkerController extends ParentController {
 		Long systmId = get("systmId", eventMap, Long.class);
 		LogLevelEnum logLevel = LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
 		String uuid = get("uuid", eventMap, String.class);
-		
+
+		if (isInCache(uuid)) {
+			return;
+		}
+
 		Event event = Event.builder()
 				           .logLevel(logLevel )
 				           .systmId(systmId)
@@ -100,10 +104,6 @@ public class WorkerController extends ParentController {
 		// process the event -> start a executionFlow or ignore the event
 		if (errorDetector != null) {
 			LOGGER.debug("I have found the following ErrorDetector for the event: \n{}", errorDetector);
-			
-			if (isInCache(uuid)) {
-				return;
-			}
 			
 			event.setErrorDetector(errorDetector);
 			eventMachineService.processEvent(event);
@@ -235,16 +235,19 @@ public class WorkerController extends ParentController {
 			// get the patterns from the error detectors
 			List<ErrorDetector> errorDetectors = errorDetectorService.getErrorDetectorsBySystemdIds(ids);
 			LOGGER.trace("errorDetectors: {}", errorDetectors);
-			List<Map<Long,String>> patterns = new ArrayList<>();
-			for(ErrorDetector errorDetector : errorDetectors) {
-				Map<Long, String> rec = new HashMap<>();
-				rec.put(errorDetector.getId(), errorDetector.getMessagePattern());
-				patterns.add(rec);
+			// send back only those systems where there is at least on active error detector
+			if (errorDetectors.size() > 0) {
+				List<Map<Long,String>> patterns = new ArrayList<>();
+				for(ErrorDetector errorDetector : errorDetectors) {
+					Map<Long, String> rec = new HashMap<>();
+					rec.put(errorDetector.getId(), errorDetector.getMessagePattern());
+					patterns.add(rec);
+				}
+				LOGGER.trace("patterns: {}", patterns);
+				// create the SystmWithPattern
+				systmWithPatternList.add(new SystmWithErrorDetectorPattern(systm.getId(), systm.getName(), systm.getHost(), systm.getLogPath(), systm.getLogHeaderPattern(), systm.getDescription(), 
+						systm.getType(), systm.getLogLevel(), null, null, patterns));
 			}
-			LOGGER.trace("patterns: {}", patterns);
-			// create the SystmWithPattern
-			systmWithPatternList.add(new SystmWithErrorDetectorPattern(systm.getId(), systm.getName(), systm.getHost(), systm.getLogPath(), systm.getLogHeaderPattern(), systm.getDescription(), 
-					systm.getType(), systm.getLogLevel(), null, null, patterns));
 		}
 		LOGGER.debug("Systm records to be sent back: \n{}", systmWithPatternList.stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));
 		return systmWithPatternList;

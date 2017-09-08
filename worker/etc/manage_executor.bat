@@ -1,13 +1,21 @@
 @ECHO OFF
 
-SET NAME=reaction-worker-executor-daemon
-SET DESC="Reaction Executor Daemon service"
+REM ########################################################################################################
+REM ##################################### VALUES TO BE CHANGED #############################################
+REM ########################################################################################################
 
 REM The folder where the worker resides
 SET BASE_FOLDER=c:/work/reaction/src/reaction/worker/etc
 
 REM The path to the folder containing the java runtime
 REM SET JAVA_HOME=c:/Program Files/Java/jdk1.8.0_111/jre
+
+REM ########################################################################################################
+REM ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
+REM ########################################################################################################
+
+SET NAME=reaction-worker-executor-daemon
+SET DESC="Reaction Executor Daemon service"
 
 REM Our classpath including our jar file and the Apache Commons Daemon library
 SET LIB_PATH=%BASE_FOLDER%/lib
@@ -26,6 +34,7 @@ REM System.err writes to this file...
 SET LOG_ERROR=%LOG_PATH%/%NAME%.err
 
 REM The path to Jsvc
+REM   Note: if the exe is put into a subfolder (e.g. bin/) then the logs folder will be created in that subfolder...
 SET EXEC=%BASE_FOLDER%/prunsrv.exe
 
 REM Service startup mode can be either auto or manual
@@ -35,7 +44,7 @@ REM for details see at https://commons.apache.org/proper/commons-daemon/procrun.
 IF "%1" == "install" (
 	REM Install the service 
 	ECHO "Installing the reaction worker service"
-	%EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm=auto --StartMode=jvm --StartClass=%CLASS% --StartMethod=startWindowService --StartParams=executor --StopMode=jvm --StopClass=org.reaction.worker.DaemonLauncer --StopMethod=stopWindowService --StopParams=executor --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%JAVA_HOME% --Startup=%STARTUP_MODE% --JvmOptions=-Dapp.home=%LIB_PATH%/..
+	%EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm=auto --StartMode=jvm --StartClass=%CLASS% --StartMethod=startWindowService --StartParams=executor --StopMode=jvm --StopClass=org.reaction.worker.DaemonLauncer --StopMethod=stopWindowService --StopParams=executor ++Environment="BASE_FOLDER=%BASE_FOLDER%" --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%JAVA_HOME% --Startup=%STARTUP_MODE% ++JvmOptions=-Dapp.home=%LIB_PATH%/..
 ) ELSE IF "%1" == "deinstall" (
 	REM Deinstall the service 
 	ECHO "Deleting the reaction worker service"

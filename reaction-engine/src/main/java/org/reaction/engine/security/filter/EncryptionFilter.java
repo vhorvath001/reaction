@@ -73,6 +73,9 @@ public class EncryptionFilter extends OncePerRequestFilter {
         else {
 
 	    	final AuthHeader authHeader = HmacUtil.getAuthHeader(request);
+	    	if (authHeader == null) {
+	    		throw new RuntimeException("The AuthHeader is missing, the decryption cannot be performed!");
+	    	}
 	    	
 	    	// ***************************** decrypting *****************************
 			// get the content of the request

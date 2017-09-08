@@ -72,12 +72,13 @@ public class RestClient {
 		try {
 			String resource = "worker/command/" + host;
 			String url = engineEndpoint + "/" + resource;
-
+			LOGGER.debug("Calling the GET REST service on '{}'.", url);
+			
 			// building the request
 			HttpEntity<?> requestEntity = buildRequestEntity(null, HttpMethod.POST, url);
+			LOGGER.debug("The request is '{}'.", requestEntity);
 			
 			// calling the REST
-			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
 			Class<?> clazz = EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE) ? Object.class : String.class;
 			ResponseEntity responseEntity = restTemplate.exchange(url, 
                                                                    HttpMethod.POST,
@@ -111,12 +112,13 @@ public class RestClient {
 		try {
 			String resource = "worker/system/" + host;
 			String url = engineEndpoint + "/" + resource;
+			LOGGER.debug("Calling the GET REST service on '{}'.", url);
 
 			// building the request
 			HttpEntity<?> requestEntity = buildRequestEntity(null, HttpMethod.GET, url);
+			LOGGER.debug("The request is '{}'.", requestEntity);
 			
 			// calling the REST
-			LOGGER.debug("Calling the GET REST service on '{}'. The request is '{}'.", url, requestEntity);
 			Class<?> clazz = EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE) ? Object.class : String.class;
 			ResponseEntity responseEntity = restTemplate.exchange(url, 
 																  HttpMethod.GET,
@@ -156,10 +158,12 @@ public class RestClient {
 		commandResult.put("output", output);
 		commandResult.put("extractedValue", extractedValue);
 		commandResult.put("successful", successful);
+		LOGGER.debug("Calling the POST REST service on '{}'. commandResult: '{}'.", url, commandResult);
+		
 		HttpEntity<?> requestEntity = buildRequestEntity(commandResult, HttpMethod.POST, url);
+		LOGGER.debug("The request is '{}'.", requestEntity);
 		
 		// calling the REST
-		LOGGER.debug("Calling the POST REST service on '{}'. The request is '{}'.", url, requestEntity);
 		ResponseEntity<String> response = restTemplate.exchange(url, 
 				              									HttpMethod.POST,
 				              									requestEntity,
@@ -182,10 +186,12 @@ public class RestClient {
 		eventMap.put("systmId", systmId);
 		eventMap.put("logLevel", logLevel.toString());
 		eventMap.put("uuid", uuid);
+		LOGGER.debug("Calling the POST REST service on '{}'. eventMap: '{}'.", url, eventMap);
+
 		HttpEntity<?> requestEntity = buildRequestEntity(eventMap, HttpMethod.POST, url);
-		
+		LOGGER.debug("The request is '{}'.", requestEntity);
+
 		// calling the REST
-		LOGGER.debug("Calling the POST REST service on '{}'. The request is '{}'.", url, requestEntity);
 		ResponseEntity<String> response = restTemplate.exchange(url, 
 				              									HttpMethod.POST,
 				              									requestEntity,

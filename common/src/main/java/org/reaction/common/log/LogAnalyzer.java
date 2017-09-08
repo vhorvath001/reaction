@@ -1,14 +1,23 @@
 package org.reaction.common.log;
 
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.Month;
+import java.time.Year;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -197,7 +206,12 @@ public class LogAnalyzer {
 			return dateFormatRegExp.toString();
 		} if (key.startsWith(LogHeaderPatternTypeEnum.UNKNOWN.name() + ":")) {
 			String acceptedChars = key.replace(LogHeaderPatternTypeEnum.UNKNOWN.name() + ":", "");
-			return "[" + acceptedChars + "]+";
+			// if the accepted chars contain the '.' (matching any characters) then only the '.' will be taken into account -> I put this info to management web app / system admin / edit form / Log header pattern textfield
+			if (acceptedChars.contains(".")) {
+				return ".+";
+			} else {
+				return "[" + acceptedChars + "]+";
+			}
 		} if (key.equals(LogHeaderPatternTypeEnum.LOGLEVEL.name())) {
 			return LogHeaderPatternTypeEnum.valueOf(key).getRegExp();
 		} else {
@@ -237,8 +251,6 @@ public class LogAnalyzer {
 	}
 
 
-	
-	
 	private void setValue(String key, Object value) {
 		if (key.equals(LogHeaderPatternTypeEnum.LOGLEVEL.name())) {
 			this.logLevel = (String) value;
@@ -251,14 +263,24 @@ public class LogAnalyzer {
 			// 'DATE:dd-MMM-yyyy HH:mm:ss'
 			String dateFormatText = key.replace(LogHeaderPatternTypeEnum.DATE.name() + ":", "");
 			try {
-				DateTimeFormatter formatter = DateTimeFormatter.ofPattern(dateFormatText);
-				dateTime = LocalDateTime.parse((String)value, formatter);
+//				DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern(dateFormatText)
+//						                                                    .parseDefaulting(ChronoField.YEAR_OF_ERA, 1977)
+//						                                                    .parseDefaulting(ChronoField.MONTH_OF_YEAR, 9)
+//						                                                    .parseDefaulting(ChronoField.DAY_OF_MONTH, 13)
+//						                                                    .parseDefaulting(ChronoField.HOUR_OF_DAY, 0)
+//						                                                    .parseDefaulting(ChronoField.MINUTE_OF_HOUR, 0)
+//						                                                    .parseDefaulting(ChronoField.SECOND_OF_DAY, 0)
+//						                                                    .parseDefaulting(ChronoField.MILLI_OF_SECOND, 0)
+//						                                                    .toFormatter(Locale.ENGLISH);
+//				dateTime = LocalDateTime.parse((String)value, formatter);
+				Date date = new SimpleDateFormat(dateFormatText).parse((String)value);
+				dateTime = LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
 			} catch(IllegalArgumentException iae) {
 				LOGGER.warn("The dateformate string ({}) in DATE is not valid! The value won't be taken into account.", dateFormatText);
 				LOGGER.warn("The exception is", iae);
-			} catch(DateTimeParseException dtpe) {
+			} catch(ParseException pe) {
 				LOGGER.warn("The value ({}) cannot be parsed to date! The value won't be taken into account.", value);
-				LOGGER.warn("The exception is", dtpe);
+				LOGGER.warn("The exception is", pe);
 			}
 		}
 	}
@@ -296,5 +318,14 @@ public class LogAnalyzer {
 		this.systm = systm;
 	}
 
-
+	
+	public static void main(String[] args) {
+		String logHeaderPattern = "[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL][ +][[~UNKNOWN:.]] ([~UNKNOWN:.])";
+		LogAnalyzer la = new LogAnalyzer();
+		String logHeaderRegExpr = la.escapeSpecChars(logHeaderPattern
+				.replaceAll("[\\.\\*]", "\\\\$0")
+				.replaceAll(BRACKET_PATTERN, ".*")
+				);
+		System.out.println(logHeaderRegExpr);
+	}
 }
