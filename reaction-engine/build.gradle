@@ -64,6 +64,7 @@ war {
 
 task createTomcatWar(type: War, dependsOn: classes) {
 	baseName = 'reaction-engine-tomcat'
+	version = '1.0'
 	destinationDir = file("$buildDir/dist")
 	webXml = file('src/main/webapp/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-tomcat.xml')
@@ -73,6 +74,7 @@ task createTomcatWar(type: War, dependsOn: classes) {
 
 task createWildflyWar(type: War, dependsOn: classes) {
 	baseName = 'reaction-engine-wildfly'
+	version = '1.0'
 	destinationDir = file("$buildDir/dist")
     exclude('**/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-weblogic.xml')
@@ -81,6 +83,7 @@ task createWildflyWar(type: War, dependsOn: classes) {
 
 task createWeblogicWar(type: War, dependsOn: classes) {
 	baseName = 'reaction-engine-weblogic'
+	version = '1.0'
 	destinationDir = file("$buildDir/dist")
 	webXml = file('src/main/webapp/WEB-INF/web-weblogic.xml')
     exclude('**/WEB-INF/web-tomcat.xml')

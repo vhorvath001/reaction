@@ -59,7 +59,7 @@ rest_call:
 application:
     reader:
         # the reader waits for the specified number of seconds until it tries to get the system list again
-        sleeping: 3000
+        sleeping: 4
         # it is possible that the header doesn't exist at the beginning of each lines, eg.
         #          2017-02-14 16:34:00,203 default task-2  ch.adnovum.nevisidm.vasco.VascoWrapper   ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessable on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH
         #              java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path
@@ -80,15 +80,17 @@ application:
             #     - the back-end is online again
             #     - the event is too old (expired) -> it can configured
             #     - the number of events is higher than the capacity of the queue
-            queue_capacity: 2
+            # The capacity of the queue mustn't be too low as it can lead to loss events even if the back-end is online! The event is removed from the queue if the call is successful. If too many events arrive then the queue can be overflown.
+            #     (e.g. the capacity is 8, the REST call needs 0.5 sec to finish and 10 new events arrive in 0.5 then 2 events will be lost -> the following entry can be seen in the log: "The following record is not added to the queue as it hits the limit..."
+            queue_capacity: 10000
             # how long will an possible incident (event) be valid if the engine is offline (in sec)
             # ie. there is an OutOfMemoryException in the log so the server has to be restarted but the reaction engine is offline -> it is not a valid scenario that the server will be restarted 2 days later because the event is valid forever
             validity_interval: 60
             # if the reaction engine is offline the reader tries to resend the possible incident, the sleeping time can be set how much time to wait between two calls (in millisec)
-            sleeping: 5000
+            sleeping: 3000
     executor:
         # the executor waits for the specified number of seconds until it tries to get the commands to be executed
-        sleeping: 10
+        sleeping: 4
         # the maximum number of the running commands
         # The commands to be executed will run parallel in different threads. The settings tells how many threads can be started.
         max_nr_running_commands: 20
@@ -98,9 +100,10 @@ application:
             #     - the back-end is online again
             #     - the event is too old (expired) -> it can configured
             #     - the number of events is higher than the capacity of the queue
-            queue_capacity: 400
+            # The capacity of the queue mustn't be too low!
+            queue_capacity: 10000
             # after the execution of a command the result (successful, output, etc.) has to be sent back to the reaction engine; if the engine is offline then the result will be resent but it needs a validity interval (in sec)
             # similar to application.reader.call.validity_interval
             validity_interval: 3600
-            # the executor waits for the specified number of seconds until it tries to send the result of the executed command
-            sleeping: 5000
+            # the executor waits for the specified number of milliseconds until it tries to send the result of the executed command (in millisec)
+            sleeping: 3000

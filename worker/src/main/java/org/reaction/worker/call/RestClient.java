@@ -184,7 +184,7 @@ public class RestClient {
 		Map<String, Object> eventMap = new HashMap<>();
 		eventMap.put("message", message);
 		eventMap.put("systmId", systmId);
-		eventMap.put("logLevel", logLevel.toString());
+		eventMap.put("logLevel", logLevel == null ? null : logLevel.toString());
 		eventMap.put("uuid", uuid);
 		LOGGER.debug("Calling the POST REST service on '{}'. eventMap: '{}'.", url, eventMap);
 

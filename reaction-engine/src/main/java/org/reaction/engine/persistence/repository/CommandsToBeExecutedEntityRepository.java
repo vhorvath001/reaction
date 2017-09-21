@@ -12,8 +12,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface CommandsToBeExecutedEntityRepository extends JpaRepository<CommandsToBeExecutedEntity, Long> {
 
-//	// I had to add the sub SELECT due to H2 
-	@Query(value = "SELECT c FROM CommandsToBeExecutedEntity c WHERE c in (SELECT ce " +
+	// I had to add the sub SELECT due to H2
+	@Query(value = "SELECT DISTINCT c FROM CommandsToBeExecutedEntity c WHERE c in (SELECT ce " +
 		           "FROM CommandsToBeExecutedEntity ce LEFT JOIN ce.eventLifeEntity ele LEFT JOIN ele.taskEntity te " +
 			       "WHERE ce.executed = false AND " +
 		           "te.host = :host)")

@@ -47,6 +47,9 @@ public class SystmEntity {
 	@Column(name = "LOG_HEADER_PATTERN")
 	private String logHeaderPattern;
 
+	@Column(name = "LOG_HEADER_PATTERN_ENABLED")
+	private Boolean logHeaderPatternEnabled;
+
 	@Column(name = "DESCRIPTION")
 	private String description;
 

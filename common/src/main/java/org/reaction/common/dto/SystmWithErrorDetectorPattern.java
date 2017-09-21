@@ -24,10 +24,9 @@ public class SystmWithErrorDetectorPattern extends Systm {
 
 	private List<Map<Long,String>> pattern;
 	
-	public SystmWithErrorDetectorPattern(Long id, String name, String host, String logPath, String logHeaderPattern,
-			String description, SystemTypeEnum type, LogLevelEnum logLevel, MaintenanceWindow maintenanceWindow,
-			Systm parent, List<Map<Long, String>> pattern) {
-		super(id, name, host, logPath, logHeaderPattern, description, type, logLevel, maintenanceWindow, parent);
+	public SystmWithErrorDetectorPattern(Long id, String name, String host, String logPath, String logHeaderPattern, Boolean logHeaderPatternEnabled,
+			String description, SystemTypeEnum type, LogLevelEnum logLevel, MaintenanceWindow maintenanceWindow, Systm parent, List<Map<Long, String>> pattern) {
+		super(id, name, host, logPath, logHeaderPattern, logHeaderPatternEnabled, description, type, logLevel, maintenanceWindow, parent);
 		this.pattern = pattern;
 	}	
 	

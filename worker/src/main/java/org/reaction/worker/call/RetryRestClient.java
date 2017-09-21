@@ -1,22 +1,10 @@
 package org.reaction.worker.call;
 
-import java.io.UnsupportedEncodingException;
-import java.security.InvalidKeyException;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.UnrecoverableKeyException;
-import java.security.spec.InvalidKeySpecException;
-import java.security.spec.InvalidParameterSpecException;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Queue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
-
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
 
 import org.reaction.common.contants.LogLevelEnum;
 import org.slf4j.Logger;
@@ -47,7 +35,7 @@ public class RetryRestClient extends RestClient {
 
 	// if the sending thread runs already then this method won't do anything as all it has to be done is to put the entry to the queue
 	private volatile Boolean isLoopWorking = false;
-	private volatile Queue<Map<String,Object>> queue = new LinkedBlockingQueue<>();
+	private volatile LinkedBlockingQueue<Map<String,Object>> queue = new LinkedBlockingQueue<>();
 	private boolean shouldRun = true;
 	
 	
@@ -68,13 +56,18 @@ public class RetryRestClient extends RestClient {
 				         		 (Boolean)r.get("successful"),
 				         		 (String)r.get("output"),
 				         		 (String)r.get("extractedValue"));
-			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | UnsupportedEncodingException | InvalidKeySpecException | InvalidParameterSpecException e) {
+			//} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | UnsupportedEncodingException | InvalidKeySpecException | InvalidParameterSpecException e) {
+			} catch (Exception e) {
 				throw new RuntimeException("Exception occurred when sending the result!", e);
 			}				
 		};
 		
-		if (addToQueue(rec, queueCapacityExecutor)) {
-			sendIt(sender, sleepingExecutor, validIntervalExecutor);
+		try {
+			if (addToQueue(rec, queueCapacityExecutor)) {
+				sendIt(sender, sleepingExecutor, validIntervalExecutor);
+			}
+		} catch (InterruptedException ie) {
+			LOGGER.error("Warning, InterruptedException occured!", ie);
 		}
 	}
 	
@@ -96,12 +89,18 @@ public class RetryRestClient extends RestClient {
 				         		  (LogLevelEnum)r.get("logLevel"),
 				         		  (Long)r.get("systmId"),
 				         		  (String)r.get("uuid"));
-			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | UnsupportedEncodingException | InvalidKeySpecException | InvalidParameterSpecException e) {
-				throw new RuntimeException("Exception occurred when sending the result!", e);			}
+			//} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | UnsupportedEncodingException | InvalidKeySpecException | InvalidParameterSpecException e) {
+			} catch (Exception e) {
+				throw new RuntimeException("Exception occurred when reporting the event!", e);
+			}
 		};
 		
-		if (addToQueue(rec, queueCapacityReader)) {
-			sendIt(sender, sleepingReader, validIntervalReader);
+		try {
+			if (addToQueue(rec, queueCapacityReader)) {
+				sendIt(sender, sleepingReader, validIntervalReader);
+			}
+		} catch (InterruptedException ie) {
+			LOGGER.error("Warning, InterruptedException occured!", ie);
 		}
 	}
 
@@ -132,37 +131,52 @@ public class RetryRestClient extends RestClient {
 			Thread t = new Thread(() -> {
 				isLoopWorking = true;
 				boolean retry = true;
-				while (retry && shouldRun) {
-					Map<String, Object> rec = null;
-					try {
-						rec = queue.peek();
-						if (rec != null) {
-							// check if it is not too old
-							Calendar date = (Calendar)rec.get("date");
-							if ((Calendar.getInstance().getTimeInMillis() - date.getTimeInMillis()) / 1000 < validInterval) {
-								if (shouldRun) {
-									sender.accept(rec);
+				try {
+					while (retry && shouldRun) {
+						Map<String, Object> rec = null;
+						try {
+							// removing from the queue and in case of error will be put it back
+							synchronized (queue) {
+								rec = queue.poll();							
+							}
+							if (rec != null) {
+								// check if it is not too old
+								Calendar date = (Calendar)rec.get("date");
+								if ((Calendar.getInstance().getTimeInMillis() - date.getTimeInMillis()) / 1000 < validInterval) {
+									if (shouldRun) {
+										LOGGER.trace("Trying to send the following data: {}", rec);
+										sender.accept(rec);
+									}
+								} else {
+									LOGGER.warn("The following result of a command execution is too old so no need to send it anymore!\n\t{}", rec);
 								}
 							} else {
-								LOGGER.warn("The following result of a command execution is too old so no need to send it anymore!\n\t{}", rec);
+								retry = false;
 							}
-							// if the call was successful then remove it from the queue
-							queue.poll();
-						} else {
-							retry = false;
-						}
-					} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-						if ( !(e instanceof HttpClientErrorException) || (e instanceof HttpClientErrorException && ((HttpClientErrorException)e).getStatusCode().equals(HttpStatus.NOT_FOUND) ) ) {
+						} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
 							LOGGER.error("Warning! The server cannot be called! {} - {}", e.getMostSpecificCause().getClass().getName(), e.getMessage());
-							// waiting
-							if (shouldRun) {
-								try { Thread.sleep(sleeping); }    
-								catch (Exception e1) { }
+							if ( !(e instanceof HttpClientErrorException) || (e instanceof HttpClientErrorException && ((HttpClientErrorException)e).getStatusCode().equals(HttpStatus.NOT_FOUND) ) ) {
+								LOGGER.debug("The server will be called again.");
+								// in case of error the rec will be put back to the queue
+								try {
+									queue.put(rec);
+								} catch (InterruptedException ie) {
+									LOGGER.error("Warning, InterruptedException occured!", ie);
+								}
+								// waiting
+								if (shouldRun) {
+									try { Thread.sleep(sleeping); }    
+									catch (Exception e1) { }
+								}
 							}
+						} catch(Exception e2) {
+							LOGGER.error("Unknown error during the server call!", e2);
 						}
 					}
 				}
-				isLoopWorking = false;
+				finally {
+					isLoopWorking = false;
+				}
 			});
 			t.start();
 		}
@@ -170,9 +184,10 @@ public class RetryRestClient extends RestClient {
 
 	
 	// the queue has to be a FIFO
-	private boolean addToQueue(Map<String, Object> rec, int queueCapacity) {
+	private boolean addToQueue(Map<String, Object> rec, int queueCapacity) throws InterruptedException {
 		if (queue.size() < queueCapacity) {
-			queue.add(rec);
+			LOGGER.trace("The record is added to the queue.");
+			queue.put(rec);
 			return true;
 		} else {
 			LOGGER.warn("The following record is not added to the queue (ie. it won't be sent) as it hits the limit ({}) of the queue!\n\t{}", queueCapacity, rec);

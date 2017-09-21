@@ -39,14 +39,14 @@
 
 	<bean id="storage" class="org.reaction.worker.utils.Storage" scope="singleton"/>
 	
-	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="singleton">
+	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="prototype">
 		<property name="restTemplate" ref="restTemplate"/>
 		<property name="credentialLoader" ref="credentialLoader"/>
 		<property name="cryptoTool" ref="cryptoTool"/>
 		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
 	</bean>
 	
-	<bean id="retryRestClient" class="org.reaction.worker.call.RetryRestClient" scope="singleton" parent="restClient"/>
+	<bean id="retryRestClient" class="org.reaction.worker.call.RetryRestClient" scope="prototype" parent="restClient"/>
 
 	<bean id="threadManager" class="org.reaction.worker.thread.ThreadManager" scope="singleton"/>
 	

@@ -20,8 +20,11 @@ public class ExecutionFlow {
 	private Boolean confirmationNeeded;
 	private Integer executionTime;
 	private ExecutionFlowStatusEnum status;
-	private String accessGroup;
+	private List<String> accessGroups;
 	private Boolean errorMailSendingActive;
 	private List<String> errorMailSendingRecipients;
+	private Boolean startMailSendingActive;
+	private List<String> startMailSendingRecipients;
+	
 	
 }

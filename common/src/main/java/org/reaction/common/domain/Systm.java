@@ -24,6 +24,7 @@ public class Systm {
 	protected String host;
 	protected String logPath;
 	protected String logHeaderPattern;
+	protected Boolean logHeaderPatternEnabled;
 	private String description;
 	protected SystemTypeEnum type;
 	protected LogLevelEnum logLevel;

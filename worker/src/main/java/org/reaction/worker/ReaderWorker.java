@@ -73,6 +73,7 @@ public class ReaderWorker {
 					                                                                              !storage.getObservedSystem(s).getLogPath().equals(s.getLogPath()) ||
 					                                                                              !storage.getObservedSystem(s).getHost().equals(s.getHost()) ||
 					                                                                              !storage.getObservedSystem(s).getLogHeaderPattern().equals(s.getLogHeaderPattern()) ||
+					                                                                              !storage.getObservedSystem(s).getLogHeaderPatternEnabled().equals(s.getLogHeaderPatternEnabled()) ||
 					                                                                              !storage.getObservedSystem(s).getLogLevel().equals(s.getLogLevel()))
 															                        .collect(Collectors.toList());
 			LOGGER.debug("I removed those systems from the list that didn't change since the last refresh ie. no need to stop their thread and start a new one. The remaining systems are (that has to be processed, eg. start/stop them, etc.)\n{}", 
@@ -84,6 +85,7 @@ public class ReaderWorker {
 									                                                               (!storage.getObservedSystem(s).getLogPath().equals(s.getLogPath()) ||
 									                                                                !storage.getObservedSystem(s).getHost().equals(s.getHost()) ||
 									                                                                !storage.getObservedSystem(s).getLogHeaderPattern().equals(s.getLogHeaderPattern()) ||
+									                                                                !storage.getObservedSystem(s).getLogHeaderPatternEnabled().equals(s.getLogHeaderPatternEnabled()) ||
 									                                                                !storage.getObservedSystem(s).getLogLevel().equals(s.getLogLevel()) ) )
 						                                                               .collect(Collectors.toList());
 				systmsToBeRemoved.stream().forEach(s -> { storage.stopLogReader(s); 

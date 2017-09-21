@@ -74,6 +74,7 @@ class Systm(ParentModel):
 	host = models.CharField(max_length=100, blank=True, null=True)
 	log_path = models.CharField(max_length=1000, blank=True, null=True)
 	log_header_pattern = models.CharField(max_length=1000, blank=True, null=True)
+	log_header_pattern_enabled = models.BooleanField(default=False)
 	description = models.TextField(blank = True, null = True)
 	type = models.CharField(choices=ParentModel.SYSTM_TYPES, max_length=40)
 	log_level = models.CharField(choices=ParentModel.LOG_LEVELS, max_length=40, blank=True, null=True)

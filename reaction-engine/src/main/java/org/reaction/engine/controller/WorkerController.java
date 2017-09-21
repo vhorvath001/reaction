@@ -86,7 +86,7 @@ public class WorkerController extends ParentController {
 		// searching for an ErrorDetector record -> checking if the error is registered in the database and action (executionFlow) should be taken
 		String message = get("message", eventMap, String.class);
 		Long systmId = get("systmId", eventMap, Long.class);
-		LogLevelEnum logLevel = LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
+		LogLevelEnum logLevel = eventMap.get("logLevel") == null ? null : LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
 		String uuid = get("uuid", eventMap, String.class);
 
 		if (isInCache(uuid)) {
@@ -123,19 +123,16 @@ public class WorkerController extends ParentController {
 		// querying and updating (executed=true) the CommandsToBeExecuted for the specific host
 		List<CommandsToBeExecuted> listCommandsToBeExecuted = commandsToBeExecutedService.processCommandsToBeExecuted(host);
 		LOGGER.debug("Commands to be executed are \n{}", listCommandsToBeExecuted.stream().map(CommandsToBeExecuted::toString).collect(Collectors.joining(", ")));
-		// updating the status of EventLife to STARTED
-		// TODO if there is an exception then the worker won't get records that were set to EXECUTION_STARTED but they are already in the EXECUTION_STARTED state => all the records have to be altered in one transaction!
-		listCommandsToBeExecuted.stream().forEach(c -> {
+		// updating the event life and building the list of maps to be sent back
+		List<Map<String,String>> result = listCommandsToBeExecuted.stream().map(c -> {
 			EventLife eventLife = c.getEventLife();
-			//   and then altering the EventLife
+			// updating the status of EventLife to STARTED
+			// TODO if there is an exception then the worker won't get records that were set to EXECUTION_STARTED but they are already in the EXECUTION_STARTED state => all the records have to be altered in one transaction!
 			eventLife.setDate(Calendar.getInstance());
 			eventLife.setEventStatus(EventStatusEnum.EXECUTION_STARTED);
 			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
 			LOGGER.debug("The following eventLife is stored : {}", eventLife);
-		});
-		// building the list of maps to be sent back
-		List<Map<String,String>> result = listCommandsToBeExecuted.stream().map(c -> {
 			// creating a map from CommandsToBeExecuted 
 			Map<String,String> m = new HashMap<>();
 			m.put("eventLifeId", Long.toString(c.getEventLife().getId()));
@@ -151,7 +148,7 @@ public class WorkerController extends ParentController {
 	
 	
 	// the external tasks are executed asynchronously -> the worker can send back the result of the external task via this endpoint
-	// TODO using PUT instead of POST!!!! this call has to be made to be idempotent!!!!
+	// TODO using PUT instead of POST!!!! this call has to be made idempotent!!!!
 	@RequestMapping(value = "/command/result", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionExecutionFlowException {
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
@@ -201,7 +198,14 @@ public class WorkerController extends ParentController {
 			        context.setVariable("event_id", eventLife.getEvent().getId());
 			        context.setVariable("web_gui_url", managementWebAppEndpoint);
 			        // sending the mail
-			        String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+			        String[] recipients = null;
+			        if (executionFlow.getErrorMailSendingActive()) {
+			        	// if the error mail sending is checked in the get recipients from there
+			        	recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+			        } else {
+			        	// otherwise the recipients are the members of the access groups assigned to the flow
+			        	???
+			        }
 					mailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 				} else {
 					LOGGER.info("The event was cancelled so no mail will be sent. event identifier = {}", event.getIdentifier());					
@@ -245,8 +249,8 @@ public class WorkerController extends ParentController {
 				}
 				LOGGER.trace("patterns: {}", patterns);
 				// create the SystmWithPattern
-				systmWithPatternList.add(new SystmWithErrorDetectorPattern(systm.getId(), systm.getName(), systm.getHost(), systm.getLogPath(), systm.getLogHeaderPattern(), systm.getDescription(), 
-						systm.getType(), systm.getLogLevel(), null, null, patterns));
+				systmWithPatternList.add(new SystmWithErrorDetectorPattern(systm.getId(), systm.getName(), systm.getHost(), systm.getLogPath(), systm.getLogHeaderPattern(), systm.getLogHeaderPatternEnabled(),
+						systm.getDescription(), systm.getType(), systm.getLogLevel(), null, null, patterns));
 			}
 		}
 		LOGGER.debug("Systm records to be sent back: \n{}", systmWithPatternList.stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));

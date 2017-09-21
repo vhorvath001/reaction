@@ -156,9 +156,14 @@ public class LogReader implements Runnable, FileAlterationListener {
 			LOGGER.debug("The previous position is bigger then the file size, likely new file is created. file size = {}; previous position = {}", fileSize, previousPos);
 			previousPos = 0;
 		}
+		LOGGER.debug("+++++++++++++++++++++++++++++++++++++++++++++++++++++");
 		LOGGER.debug("The onFileChange is fired. {}; previous position = {}", file, previousPos);
 		
-		readLogFile(file);
+		try {
+			readLogFile(file);
+		} catch(Exception e) {
+			LOGGER.error("Error occurred while trying to process the incoming line(s) in the log file!", e);
+		}
 	}
 
 
@@ -171,19 +176,12 @@ public class LogReader implements Runnable, FileAlterationListener {
 		//       open the file
 		try (FileInputStream is = new FileInputStream(file) ) {
 			//is.getChannel().lock();
-//			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, logCharset)) ) {
 			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, logCharset)) ) {
 				//       go to the previous position
 				reader.skip(previousPos);
 				
 				//       reading till the end of file
 				List<String> lines = new ArrayList<>();
-				long readChars = 0;
-				
-				
-//				ok, the readline now working
-//				the read() has to be used and split by lines somehow
-
 				int r = -1;
 				char ch;
 				String line = new String();
@@ -203,6 +201,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 						switch (ch) {
 							case '\n': 
 							case '\r': if (line.length() > 0) {
+								           LOGGER.debug("Read the following line:\n\t{}", line);
 								           lines.add(line);
 							           }
 							           line = new String();
@@ -227,24 +226,9 @@ public class LogReader implements Runnable, FileAlterationListener {
 						
 				} while (r != -1);
 				
-				
-				
-				
-//				while ( (line = reader.readLine()) != null) {
-//					if (line.length() > 0) {
-//						lines.add(line);
-//						// calculating the number of the read characters, adding the lenght of the line break too 
-//						readChars += line.length() + System.getProperty("line.separator").length();
-//					}
-//				}
-				
 				//       give the read content to the LogAnalyzer
 				processLines(lines);
-						
-				//       store the current position as previous one
-				// perhaps counting the read characters
-				//previousPos = file.length();
-//				previousPos += readChars; 
+				
 			} catch(IOException ioe) {
 				LOGGER.error("Problem occured while handling the file " + file.getName(), ioe);
 			}
@@ -255,6 +239,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	
 	private void processLines(List<String> lines) {
+		LOGGER.trace("Processing the following lines:\n\t{}", lines);
 		if (lines.size() == 0) {
 			return;
 		}
@@ -262,26 +247,43 @@ public class LogReader implements Runnable, FileAlterationListener {
 		LogLevelEnum logLevel = null;
 		logAnalyzer.setSystm(systm);
 		for(String line : lines) {
-			boolean isHeaderExist = logAnalyzer.process(line);
-			if (isHeaderExist) {
-				logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
-			}
-			LOGGER.trace("isHeaderExist = {}, logLevel = {}, multilineErrorSupported = {}", isHeaderExist, logLevel, multilineErrorSupported);
-			
-			if ((!multilineErrorSupported && isHeaderExist) || (multilineErrorSupported && logLevel != null)) {
-				LOGGER.debug("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
-				if (logLevel != null && logLevel.isHigerOrEqual(systm.getLogLevel())) {
-					String uuid = UUID.randomUUID().toString();
-					// before reporting the event check if the line matches one of the Error Detector patterns that relates to the system 
-					for(Map<Long,String> rec : systm.getPattern()) {
-						String patternText = rec.values().iterator().next();
-						LOGGER.trace("patternText: {}\nline: {}", patternText, line);
-						if (Pattern.compile(patternText).matcher(line).find()) {
-							// send it to the engine
-							retryRestClient.reportEvent(line, logLevel, systm.getId(), uuid);
-						}
+			if (!systm.getLogHeaderPatternEnabled()) {
+				reportEventIfMatches(logLevel, line);
+			} else {
+				boolean isHeaderExist = logAnalyzer.process(line);
+				if (isHeaderExist) {
+					logLevel = LogLevelEnum.convert(logAnalyzer.getLogLevel().toUpperCase());
+				}
+				LOGGER.trace("isHeaderExist = {}, logLevel = {}, multilineErrorSupported = {}", isHeaderExist, logLevel, multilineErrorSupported);
+				// if the multi line log is not supported and the header exists in the line then ... 
+				//     ... report it if the current log level is equal to or higher than system's log level
+				if (!multilineErrorSupported && isHeaderExist) {
+					LOGGER.trace("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
+					if (logLevel != null && logLevel.isHigerOrEqual(systm.getLogLevel())) {
+						reportEventIfMatches(logLevel, line);
+					}				
+				}
+				// if multi line is supported then use the log level determined previously
+				else if (multilineErrorSupported && logLevel != null) {
+					LOGGER.trace("{} isHigerOrEqual {}", logLevel, systm.getLogLevel());
+					if (logLevel != null && logLevel.isHigerOrEqual(systm.getLogLevel())) {
+						reportEventIfMatches(logLevel, line);
 					}
 				}
+			}
+		}
+	}
+
+
+	private void reportEventIfMatches(LogLevelEnum logLevel, String line) {
+		String uuid = UUID.randomUUID().toString();
+		// before reporting the event check if the line matches one of the Error Detector patterns that relates to the system 
+		for(Map<Long,String> rec : systm.getPattern()) {
+			String patternText = rec.values().iterator().next();
+			LOGGER.debug("\npatternText:\t{}\nline:\t{}", patternText, line);
+			if (Pattern.compile(patternText).matcher(line).find()) {
+				// send it to the engine
+				retryRestClient.reportEvent(line, logLevel, systm.getId(), uuid);
 			}
 		}
 	}
@@ -291,8 +293,4 @@ public class LogReader implements Runnable, FileAlterationListener {
 		this.logAnalyzer = logAnalyzer;
 	}
 	
-	public static void main(String[] args) {
-		System.out.println("-"+System.getProperty("line.separator")+"-");
-		System.out.println(System.getProperty("line.separator").length());
-	}
 }

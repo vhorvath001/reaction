@@ -95,6 +95,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) ||
 					(system.getMaintenanceWindow() == null || system.getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) ) {
 				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
+				sendMailAboutStart(executionFlow, event);
 				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
 				if (!executionFlow.getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
 					executionFlow.setStatus(ExecutionFlowStatusEnum.FROZEN);
@@ -232,11 +233,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		//           - to all the users who has can_use_approval permission if the access group property of the flow is empty
 		try {
 			List<String> permissions = Collections.singletonList(PermissionEnum.CAN_USE_APPROVAL.getCodename());
-			List<String> accessGroups = executionFlow.getAccessGroup() == null ? null :
-					                    Arrays.asList(executionFlow.getAccessGroup().split(",")).stream()
-					                                                                            .map(r -> r.trim())
-					                                                                            .collect(Collectors.toList());
-			List<String> emailAddresses = authQuery.getEmailsByPermissionsAndAccesGroups(permissions, accessGroups);
+			List<String> emailAddresses = authQuery.getEmailsByPermissionsAndAccesGroups(permissions, executionFlow.getAccessGroups());
 			// setting the values for the template
 	        final Context context = new Context(Locale.UK);
 	        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
@@ -256,5 +253,25 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		}
 	}
 
+
+	private void sendMailAboutStart(ExecutionFlow executionFlow, Event event) {
+		List<String> emailAddresses = null;
+		// get the recipients from the flow
+		if (executionFlow.getStartMailSendingActive()) {
+			emailAddresses = executionFlow.getStartMailSendingRecipients();
+		}
+		// if no recipients then get the recipients by the access group(s) of the flow
+		if (emailAddresses == null || emailAddresses.isEmpty() || !executionFlow.getStartMailSendingActive()) {
+			emailAddresses = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
+		}
+		// send the mail
+        if (emailAddresses != null && emailAddresses.size() > 0) {
+			reactionMailSender.sendMail(emailAddresses.toArray(new String[0]), 
+					                    "Confirmation needed for the flow '" + executionFlow.getName() + "'",
+					                    eventLife.getEvent(),
+					                    context,
+					                    "startedFlowMailTemplate");
+        }
+	}
 
 }

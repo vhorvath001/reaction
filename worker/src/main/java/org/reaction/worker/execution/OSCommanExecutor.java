@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 import org.reaction.common.queue.LimitedList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 
 public class OSCommanExecutor {
 

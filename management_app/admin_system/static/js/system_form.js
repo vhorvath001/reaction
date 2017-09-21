@@ -23,6 +23,13 @@ $( function() {
                 $('#b_check_pattern').removeAttr('disabled');
             }
         });
+
+        // ---------------------- enable/disable log header pattern ----------------------
+        disable_log_header_pattern($("#id_log_header_pattern_enabled"));
+        $('#id_log_header_pattern_enabled').on('change', function() {
+            disable_log_header_pattern($(this));
+        });
+
     });
 
     // ---------------------- jQuery for configuring the dialog to build the log header pattern ----------------------
@@ -83,6 +90,18 @@ $( function() {
             }
         }
         return true;
+    }
+
+    function disable_log_header_pattern(obj) {
+        if (obj.is(':checked')) {
+            $("#id_log_header_pattern").removeAttr("disabled");
+            $("#b_open_build_pattern").removeAttr("disabled");
+            $("#b_open_check_pattern").removeAttr("disabled");
+        } else {
+            $("#id_log_header_pattern").attr('disabled', true);
+            $("#b_open_build_pattern").attr('disabled', true);
+            $("#b_open_check_pattern").attr('disabled', true);
+        }
     }
 
     // ---------------------- jQuery for building the log header accordion ----------------------

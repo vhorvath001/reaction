@@ -127,18 +127,16 @@ public abstract class SuperNextCommand extends SuperCommand {
 		        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
 		        // sending the mail
 		        try {
-		        	if (executionFlow.getErrorMailSendingActive()) {
-		        		List<String> recipients = executionFlow.getErrorMailSendingRecipients();
-		        		if (recipients != null && recipients.size() > 0) {
-		        			reactionMailSender.sendMail(recipients.toArray(new String[0]), 
-		        					                    "Error occured when running the execution flow!", 
-		        					                    eventLife.getEvent(), 
-		        					                    context, 
-		        					                    "externalErrorMailTemplate");
-		        		} else {
-		        			LOGGER.warn("An email should be sent in case of error but no recipients are specified for the execution flow '{}'", executionFlow.getName());
-		        		}
-		        	}
+			        // sending the mail
+			        String[] recipients = null;
+			        if (executionFlow.getErrorMailSendingActive()) {
+			        	// if the error mail sending is checked in the get recipients from there
+			        	recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+			        } else {
+			        	// otherwise the recipients are the members of the access groups assigned to the flow
+			        	???
+			        }
+        			reactionMailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 				} catch(Exception e2) {
 					LOGGER.error("The error mail cannot be sent out!", e2);
 				}

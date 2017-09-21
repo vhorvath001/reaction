@@ -68,6 +68,12 @@ public class ExecutionFlowEntity {
 	@Column(name = "ERROR_MAIL_SENDING_RECIPIENTS")
 	private String errorMailSendingRecipients;
 	
+	@Column(name = "START_MAIL_SENDING_ACTIVE")
+	private Boolean startMailSendingActive;
+
+	@Column(name = "START_MAIL_SENDING_RECIPIENTS")
+	private String startMailSendingRecipients;
+
 	@Column(name = "HOSTS")
 	private String hosts;
 	

@@ -26,7 +26,8 @@ dependencies {
 }
 
 jar {
-    archiveName 'reaction-worker.jar'
+    baseName 'reaction-worker'
+    version = 1.0
 }
 
 // the task copies all the dependencieas (spring JARs, etc. to build/dependencies

@@ -146,7 +146,7 @@
         {% for event in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %} {% if event.is_in_future %}future_event{% endif %}">
                 <td style="width: 165px;">{{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
-                <td style="width: 145px;">{{ event.end_date|date:'Y-m-d H:i'|default_if_none:"" }}</td>
+                <td style="width: 145px;">{{ event.end_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td>{{ event.identifier }}</td>
                 <td>{{ event.log_level|default_if_none:"" }}</td>
                 <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% elif event.status == 'CANCELLED' %}style="color:brown"{% elif event.status == 'STARTED' %}style="color:gray"{% elif event.status == 'REJECTED' %}style="color:brown"{% endif %}>

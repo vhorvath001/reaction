@@ -3,8 +3,8 @@ import datetime
 from django.views.generic import ListView
 from common.view_utils import FilteredListView
 from .models import Event, EventLife
-from admin_execution_flow.models import Task
 from monitoring.service_clients import *
+from monitoring.models import CommandsToBeExecuted
 from django.shortcuts import get_object_or_404, redirect
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -17,7 +17,6 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from common.utils import *
 from django.db import transaction
-from scheduler.models import ScheduledExecutionFlow
 from common.rest_utils import login_required_for_rest
 
 
@@ -25,7 +24,7 @@ logger = logging.getLogger('root')
 
 
 class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListView):
-    paginate_by = 17
+    paginate_by = 20
     template_name = 'monitoring/list.html'
     permission_required = 'auth.can_use_monitoring'
 
@@ -88,9 +87,9 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             context['by_date'] = self.request.GET.get('by_date')
         if 'nr_future_events' in self.request.GET:
             context['nr_future_events'] = self.request.GET.get('nr_future_events')
-        if 'start_date' in self.request.GET and self.request.GET.get('by_date') == 'BETWEEN':
+        if 'start_date' in self.request.GET and self.request.GET.get('by_date') == 'STARTED_BETWEEN':
             context['start_date'] = self.request.GET.get('start_date')
-        if 'end_date' in self.request.GET and self.request.GET.get('by_date') == 'BETWEEN':
+        if 'end_date' in self.request.GET and self.request.GET.get('by_date') == 'STARTED_BETWEEN':
             context['end_date'] = self.request.GET.get('end_date')
         # context['hosts'] = self.build_hosts()
         context['filter_log_level'] = self.request.GET.getlist('filter_log_level')
@@ -264,11 +263,9 @@ def cancel_event(request, pk):
                                  ordr = 9999,
                                  by_whom = request.user.username,
                                  status = 'CANCELLED')
-        # disable the scheduled exec flow if there is any
-        scheduled_execution_flow = event.scheduled_execution_flow
-        if scheduled_execution_flow:
-            scheduled_execution_flow.scheduled_already = False;
-            scheduled_execution_flow.save()
+        # update the 'is_executed' field of the relating CommandsToBeExecuted entities to true (not to process them anymore)
+        event_life_list = EventLife.objects.filter(event = event)
+        CommandsToBeExecuted.objects.filter(event_life__in = event_life_list).update(is_executed = True)
     return redirect('monitoring_details', pk = pk)
 
 

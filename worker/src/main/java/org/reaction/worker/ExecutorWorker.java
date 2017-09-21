@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.call.RetryRestClient;
@@ -64,28 +65,37 @@ public class ExecutorWorker {
 
 	void execute() throws InterruptedException {
 		// getting the commands to be executed for this host
-		List<Map<String,String>> commands = getCommands();
+		//List<Map<String,String>> commands =getCommands();
+		Map<String,List<Map<String, String>>> commands = group(getCommands());
 		
-		// executing the commands parallel
-		commands.stream().forEach(c -> {
-			threadPool.submit(() -> {
-				// 2.1 calling the OS command
-				String eventLifeId = c.get("eventLifeId");
-				Map<String,Object> result = null;
-				try {
-					result = osCommandExecutor.execute(c.get("command"), c.get("osUser"), c.get("outputPattern"));
-				}
-				catch (Throwable t) {
-					LOGGER.error("Error occurred!", t);
-					// sending back the error message
-					retryRestClient.sendResult(eventLifeId, false, t.getMessage(), null);
-				}
-				if (result != null) {
-					// sending back the result
-					retryRestClient.sendResult(eventLifeId, 
-				   			                   (Boolean)result.get("successful"),
-				   			                   (String)result.get("output"),
-				   			                   (String)result.get("extractedValue"));
+		// executing the different commands parallel; the same commands will be executed serially
+		//    for example: arrives the following commands (command-C, user-U, pattern-P): (C1, U1, P1) and (C2, U1, P2) and (C1, U1, P1) => 2 threads will be started and one of the threads will execute 2 commands
+		commands.values().stream().forEach(l -> {
+			threadPool.submit(new Runnable() {
+				@Override
+				public void run() {
+					// executing the same commands one after another
+					for(Map<String, String> c : l) {
+						LOGGER.info("Executing the command\n\t{}\nby the user '{}' and the output pattern is\n\t{}", c.get("command"), c.get("osUser"), c.get("outputPattern"));
+						// calling the OS command
+						String eventLifeId = c.get("eventLifeId");
+						Map<String,Object> result = null;
+						try {
+							result = osCommandExecutor.execute(c.get("command"), c.get("osUser"), c.get("outputPattern"));
+						}
+						catch (Throwable t) {
+							LOGGER.error("Error occurred!", t);
+							// sending back the error message
+							retryRestClient.sendResult(eventLifeId, false, t.getMessage(), null);
+						}
+						if (result != null) {
+							// sending back the result
+							retryRestClient.sendResult(eventLifeId, 
+						   			                   (Boolean)result.get("successful"),
+						   			                   (String)result.get("output"),
+						   			                   (String)result.get("extractedValue"));
+						}
+					}
 				}
 			});
 		});
@@ -93,6 +103,35 @@ public class ExecutorWorker {
 	}
 
 	
+	// it groups the list by the command, user and pattern
+	private Map<String,List<Map<String, String>>> group(List<Map<String, String>> commands) {
+		return commands.stream().collect(Collectors.groupingBy(r -> r.get("command") + "-" + r.get("osUser") + "-" + r.get("outputPattern")));
+	}
+
+	
+//	public static void main(String[] args) {
+//		List<Map<String,String>> commands = new ArrayList<>();
+//		Map<String, String> rec = new HashMap<>();
+//		rec.put("command", "c1");
+//		rec.put("osUser", "u1");
+//		rec.put("outputPattern", "p1");
+//		rec.put("eventLifeId", "1");
+//		commands.add(rec);
+//		rec = new HashMap<>();
+//		rec.put("command", "c2");
+//		rec.put("osUser", "u2");
+//		rec.put("outputPattern", "p2");
+//		rec.put("eventLifeId", "2");
+//		commands.add(rec);
+//		rec = new HashMap<>();
+//		rec.put("command", "c1");
+//		rec.put("osUser", "u1");
+//		rec.put("outputPattern", "p15");
+//		rec.put("eventLifeId", "3");
+//		commands.add(rec);
+//		System.out.println(new ExecutorWorker().group(commands));
+//	}
+
 	private void shutdownThreadPool() {
 		try {
 		    threadPool.shutdown();

@@ -4,7 +4,7 @@ info:
         description: Reaction Engine
         verison: 1.0
 
-debug: true
+debug: false
 
 server:
     contextPath: reaction-engine
@@ -30,7 +30,10 @@ spring:
             ddl-auto: update
             naming:
                 strategy: org.hibernate.cfg.ImprovedNamingStrategy
-        show-sql: true
+        properties:
+            hibernate:
+                show_sql: false
+                format_sql: true
         # the database dialect for Java; the dialects are enlisted in https://docs.jboss.org/hibernate/orm/3.5/api/org/hibernate/dialect/package-summary.html; e.g. org.hibernate.dialect.MySQL5Dialect
         database-platform: org.hibernate.dialect.MySQL5Dialect
 # ==============================================================================        

@@ -167,12 +167,16 @@
                 $('#id_access_group').val(access_group).trigger('change');
             }
 
-            // ---------------------- enable/disable error handling recipients textarea ----------------------
+            // ---------------------- enable/disable error/start handling recipients textarea ----------------------
             disable_error_mail_sending($("#id_error_mail_sending_active"));
             $('#id_error_mail_sending_active').on('change', function() {
                 disable_error_mail_sending($(this));
             });
-            
+            disable_start_mail_sending($("#id_start_mail_sending_active"));
+            $('#id_start_mail_sending_active').on('change', function() {
+                disable_start_mail_sending($(this));
+            });
+
             // ---------------------- handling the change event on the 's_insert_new_task_type' dropdown ----------------------
             $("#s_insert_new_task_type").change(function() {
                 if ($(this).val() == "IF_ELSE") {
@@ -211,6 +215,16 @@
             } else {
                 $("#id_error_mail_sending_recipients").attr('disabled', true);
                 $("#id_label_error_mail_sending_recipients").addClass("disabled_label");
+            }
+        }
+
+        function disable_start_mail_sending(obj) {
+            if (obj.is(':checked')) {
+                $("#id_start_mail_sending_recipients").removeAttr("disabled");
+                $("#id_label_start_mail_sending_recipients").removeClass("disabled_label");
+            } else {
+                $("#id_start_mail_sending_recipients").attr('disabled', true);
+                $("#id_label_start_mail_sending_recipients").addClass("disabled_label");
             }
         }
 
@@ -511,7 +525,6 @@
 
         <form method="post">
             {% csrf_token %}
-            {{ form.errors }}
             {{ form.non_field_errors }}
 
             <div class="form-group">
@@ -581,16 +594,32 @@
             <div class="row">
                 <div class="col-md-2">
                     <div class="form-group">
-                        <label for="{{ form.error_mail_sending_active.id_for_label }}">If error occurs </label>
+                        <label for="{{ form.error_mail_sending_active.id_for_label }}">If an error occurs </label>
                     </div>
                 </div>
                 <div class="col-md-10">
                     <div class="form-group" style="vertical-align: text-top;">
                         {{ form.error_mail_sending_active }}
-                        <label id="id_label_error_mail_sending_recipients" for="{{ form.error_mail_sending_recipients.id_for_label }}">then send mail to the following email adresses</label>
+                        <label id="id_label_error_mail_sending_recipients" for="{{ form.error_mail_sending_recipients.id_for_label }}">then send mail to the following email adress(es)</label>
                         <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma."></span>
                         {{ form.error_mail_sending_recipients }}
                         {{ form.error_mail_sending_recipients.errors }}
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="{{ form.start_mail_sending_active.id_for_label }}">If the flow is started (automatically) by a log event</label>
+                    </div>
+                </div>
+                <div class="col-md-10">
+                    <div class="form-group" style="vertical-align: text-top;">
+                        {{ form.start_mail_sending_active }}
+                        <label id="id_label_start_mail_sending_recipients" for="{{ form.start_mail_sending_recipients.id_for_label }}">then send mail to the following email adress(es)</label>
+                        <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma."></span>
+                        {{ form.start_mail_sending_recipients }}
+                        {{ form.start_mail_sending_recipients.errors }}
                     </div>
                 </div>
             </div>

@@ -83,7 +83,7 @@ public class RepositorySystmService implements SystmService {
 		LOGGER.trace("The method 'dig' is called for the following NOT log file systms: \n{}", notLogFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		List<Systm> children = new ArrayList<>();
 		if (notLogFiles != null && notLogFiles.size() > 0) {
-			// the systms list contains not LOG_FILE Systems only so find all their children and put them in the children list
+			// the notLogFiles list contains not LOG_FILE Systems only so find all their children and put them in the children list
 			// the children have to inherit properties from their parent if the property is null
 			for (Systm s : notLogFiles) {
 				List<Systm> childrenSystms = converter.convertToList(systmEntityRepository.findByParent( SystmEntity.builder().id(s.getId()).build() ));
@@ -115,11 +115,22 @@ public class RepositorySystmService implements SystmService {
 
 
 	private void fillIfNull(Systm systm) {
+		LOGGER.trace("fillIfNull - systm:\n{}", systm);
+		Boolean logHeaderPatternEnabled = systm.getLogHeaderPatternEnabled();
 		if (systm.getHost() == null || systm.getHost().length() == 0) {
 			systm.setHost(getHostFromParentSystm(systm.getParent()));
 		}
+		if (systm.getLogHeaderPatternEnabled() == null) {
+			logHeaderPatternEnabled = getLogHeaderPatternEnabledFromParentSystm(systm.getParent());
+			systm.setLogHeaderPatternEnabled(logHeaderPatternEnabled);
+		}
 		if (systm.getLogHeaderPattern() == null || systm.getLogHeaderPattern().length() == 0) {
-			systm.setLogHeaderPattern(getLogHeaderPatternFromParentSystm(systm.getParent()));
+			String logHeaderPattern = getLogHeaderPatternFromParentSystm(systm.getParent());
+			// only throw exception if the logHeaderPatternEnabled is true but the logHeaderPattern is null
+			if (logHeaderPatternEnabled && logHeaderPattern == null) {
+				throw new ReactionRuntimeException("The LogHeaderPattern value is not defined!");
+			}
+			systm.setLogHeaderPattern(logHeaderPattern);
 		}
 		if (systm.getLogLevel() == null) {
 			systm.setLogLevel(getLogLevelFromParentSystm(systm.getParent()));
@@ -132,6 +143,14 @@ public class RepositorySystmService implements SystmService {
 		}
 	}
 	
+	
+	private Boolean getLogHeaderPatternEnabledFromParentSystm(Systm parent) {
+		if (parent == null) {
+			throw new ReactionRuntimeException("The log header pattern enabled value is not defined!");
+		}
+		return parent.getLogHeaderPatternEnabled() == null ? getLogHeaderPatternEnabledFromParentSystm(parent.getParent()) : parent.getLogHeaderPatternEnabled();
+	}
+
 	private String getHostFromParentSystm(Systm parent) {
 		if (parent == null) {
 			throw new ReactionRuntimeException("The host value is not defined!");
@@ -141,7 +160,7 @@ public class RepositorySystmService implements SystmService {
 
 	private String getLogHeaderPatternFromParentSystm(Systm parent) {
 		if (parent == null) {
-			throw new ReactionRuntimeException("The LogHeaderPattern value is not defined!");
+			return null;
 		}
 		return parent.getLogHeaderPattern() == null ? getLogHeaderPatternFromParentSystm(parent.getParent()) : parent.getLogHeaderPattern();
 	}

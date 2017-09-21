@@ -6,12 +6,14 @@ from django.db.models import Q
 
 
 class SystemForm(forms.ModelForm):
+    error_css_class = 'model_form_error'
+
     maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
     parent = forms.ModelChoiceField(queryset=Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'), required=False)
 
     class Meta:
         model = Systm
-        fields = ['name', 'host', 'log_path', 'log_header_pattern', 'description', 'type', 'log_level', 'maintenance_window', 'parent']
+        fields = ['name', 'host', 'log_path', 'log_header_pattern', 'log_header_pattern_enabled', 'description', 'type', 'log_level', 'maintenance_window', 'parent']
 
     def __init__(self, *args, **kwargs):
         super(SystemForm, self).__init__(*args, **kwargs)
@@ -21,7 +23,7 @@ class SystemForm(forms.ModelForm):
         self.fields['name'].widget.attrs['class'] = 'form-control'
         self.fields['host'].widget.attrs['class'] = 'form-control'
         self.fields['log_path'].widget.attrs['class'] = 'form-control'
-        self.fields['log_header_pattern'].widget.attrs['class'] = 'form-control'
+        self.fields['log_header_pattern'].widget.attrs['class'] = 'form-control model_form_error'
         self.fields['description'].widget.attrs['class'] = 'form-control'
         self.fields['description'].widget.attrs['style'] = 'height: 100px;'
         self.fields['type'].widget.attrs['class'] = 'form-control'
@@ -46,6 +48,14 @@ class SystemForm(forms.ModelForm):
         if len(self.data.get('maint_w_sunday')) > 0:
             maintenance_window['Sun'] = split_and_strip(self.data.get('maint_w_sunday'))
         return json.dumps(maintenance_window)
+
+    def clean(self):
+        cleaned_data = super(SystemForm, self).clean()
+        log_header_pattern_enabled = cleaned_data.get('log_header_pattern_enabled')
+        log_header_pattern = cleaned_data.get('log_header_pattern')
+        if log_header_pattern_enabled and not log_header_pattern:
+            error_msg = 'The log header pattern cannot be empty if the ''Enabled'' is on!'
+            self.add_error('log_header_pattern', error_msg)
 
     @staticmethod
     def label_from_instance(obj):

@@ -4,20 +4,14 @@ package org.reaction.common.log;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.time.Month;
-import java.time.Year;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.DateTimeParseException;
-import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -46,6 +40,11 @@ public class LogAnalyzer {
 	
 	
 	public boolean process(String line) {
+		// if the log header pattern is disabled
+		if (!systm.getLogHeaderPatternEnabled()) {
+			return true;
+		}
+		
 		final String logHeaderPattern = systm.getLogHeaderPattern();
 		// 1. check if the line contains the header
 		// <23-Jun-2014 15:10:34 o'clock BST> <Error> <oracle.soa.adapter> <BEA-000000> <JCABinding=>  CaseDataBamUtil:LPCaseWorkflowTasksDO_BamAdapter [ writetoBAM_ptt::write
@@ -59,7 +58,7 @@ public class LogAnalyzer {
 				.replaceAll("[\\.\\*]", "\\\\$0")
 				.replaceAll(BRACKET_PATTERN, ".*")
 				);
-		LOGGER.debug("Processing the following line:\n\t{}\nThe reg expression of the header is \n\t{}\nThe log header pattern is\n\t{}", line, logHeaderRegExpr, logHeaderPattern);
+		LOGGER.debug("\nProcessing the following line:\n\t{}\nThe reg expression of the header is \n\t{}\nThe log header pattern is\n\t{}", line, logHeaderRegExpr, logHeaderPattern);
 		Pattern pattern = Pattern.compile( logHeaderRegExpr + ".*" );
 		if (pattern.matcher(line).matches()) {
 			LOGGER.trace("I might have found the header in the line...");
@@ -263,16 +262,6 @@ public class LogAnalyzer {
 			// 'DATE:dd-MMM-yyyy HH:mm:ss'
 			String dateFormatText = key.replace(LogHeaderPatternTypeEnum.DATE.name() + ":", "");
 			try {
-//				DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern(dateFormatText)
-//						                                                    .parseDefaulting(ChronoField.YEAR_OF_ERA, 1977)
-//						                                                    .parseDefaulting(ChronoField.MONTH_OF_YEAR, 9)
-//						                                                    .parseDefaulting(ChronoField.DAY_OF_MONTH, 13)
-//						                                                    .parseDefaulting(ChronoField.HOUR_OF_DAY, 0)
-//						                                                    .parseDefaulting(ChronoField.MINUTE_OF_HOUR, 0)
-//						                                                    .parseDefaulting(ChronoField.SECOND_OF_DAY, 0)
-//						                                                    .parseDefaulting(ChronoField.MILLI_OF_SECOND, 0)
-//						                                                    .toFormatter(Locale.ENGLISH);
-//				dateTime = LocalDateTime.parse((String)value, formatter);
 				Date date = new SimpleDateFormat(dateFormatText).parse((String)value);
 				dateTime = LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
 			} catch(IllegalArgumentException iae) {
@@ -318,14 +307,4 @@ public class LogAnalyzer {
 		this.systm = systm;
 	}
 
-	
-	public static void main(String[] args) {
-		String logHeaderPattern = "[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL][ +][[~UNKNOWN:.]] ([~UNKNOWN:.])";
-		LogAnalyzer la = new LogAnalyzer();
-		String logHeaderRegExpr = la.escapeSpecChars(logHeaderPattern
-				.replaceAll("[\\.\\*]", "\\\\$0")
-				.replaceAll(BRACKET_PATTERN, ".*")
-				);
-		System.out.println(logHeaderRegExpr);
-	}
 }

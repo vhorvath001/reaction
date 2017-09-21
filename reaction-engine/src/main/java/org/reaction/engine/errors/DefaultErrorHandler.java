@@ -50,7 +50,15 @@ public class DefaultErrorHandler implements ErrorHandler {
         context.setVariable("event_id", _event.getId());
         context.setVariable("web_gui_url", managementWebAppEndpoint);
         // sending the mail
-        String[] recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+        // sending the mail
+        String[] recipients = null;
+        if (executionFlow.getErrorMailSendingActive()) {
+        	// if the error mail sending is checked in the get recipients from there
+        	recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+        } else {
+        	// otherwise the recipients are the members of the access groups assigned to the flow
+        	???
+        }
 		mailSender.sendMail(recipients, "Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");
 
 		// if the event hasn't been saved yet then save it

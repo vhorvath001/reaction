@@ -6,9 +6,6 @@ import javax.mail.internet.MimeMessage;
 
 import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.engine.persistence.service.ErrorDetectorService;
-import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +25,10 @@ public class ReactionMailSender {
 
     
 	public void sendMail(String[] recipients, String subject, Event event, Context context, String emailTemplate) {
+		if (recipients == null || recipients.length == 0) {
+			LOGGER.warn("An email should be sent but no recipients are specified!\n\tSubject:{}\n\tEvent:{}", subject, event);
+			return;
+		}
 		try {
 	        // building the message
 			ErrorMailBuilder errorMailBuilder = applicationContext.getBean("errorMailBuilder", ErrorMailBuilder.class);

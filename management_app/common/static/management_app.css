@@ -204,3 +204,8 @@ body > .container {
 .hide {
     display: none;
 }
+
+.errorlist {
+    font-weight: bold;
+    color: red;
+}

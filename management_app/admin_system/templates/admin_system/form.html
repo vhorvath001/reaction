@@ -102,17 +102,23 @@
                 {{ form.log_path.errors }}
             </div>
             <div class="form-group">
-                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!"></span>
+                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!&#10;If the length of a character (i.e. space) can vary then you can use the ~UNKNOWN there (e.g. [~UNKNOWN: ])."></span>
                 <div class="row">
-                    <div class="col-md-10">
+                    <div class="col-md-1">
+                        <div class="checkbox" style="position:relative; top:-5px; color:#555;">
+                            <!--<label for="{{ form.log_header_pattern_enabled.id_for_label }}">Enabled&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ form.log_header_pattern_enabled }}</label>-->
+                            Enabled&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ form.log_header_pattern_enabled }}
+                        </div>
+                    </div>
+                    <div class="col-md-9">
                         {{ form.log_header_pattern }}
                         {{ form.log_header_pattern.errors }}
                     </div>
                     <div class="col-md-1">
-                        <button id="b_open_build_pattern" type="button" class="btn btn-info">Build</button>
+                        <button id="b_open_build_pattern" type="button" class="btn btn-info" style="width:100%">Build</button>
                     </div>
                     <div class="col-md-1">
-                        <button id="b_open_check_pattern" type="button" class="btn btn-info">Check</button>
+                        <button id="b_open_check_pattern" type="button" class="btn btn-info" style="width:100%">Check</button>
                     </div>
                 </div>
             </div>

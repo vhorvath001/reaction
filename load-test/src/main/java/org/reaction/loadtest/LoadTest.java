@@ -1,6 +1,7 @@
 package org.reaction.loadtest;
 
 import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -16,32 +17,39 @@ public class LoadTest {
 	
 	static {
 		irrelevantMessages.put(0, "org.acme.super.ExportExpection: There was a problem in Melius export!");
-		irrelevantMessages.put(1, "java.lang.NullPointerException");
-		irrelevantMessages.put(2, "Everything is alright!");
-		irrelevantMessages.put(3, "Everything is doomed...");
+		irrelevantMessages.put(1, "java.lang.NullPointerException ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------");
+		irrelevantMessages.put(2, "Everything is alright!aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+		irrelevantMessages.put(3, "Everything is doomed...\n-------------------------------no hope...\nmisery....");
 	}
 	
 	
 	public static void main(String[] args) throws InterruptedException {
 		// the length of the load test (in sec)
-		int testLength = 60;
+		int testLength = 60 * 90;
 //		// the number of the flows that will be initiated (it doesn't mean that they will be started...)
 //		int startedAllFlows = 100;
 //		// the number of the flows that will be started
 //		//   startedAllFlows >= startedRealFlows  - it is because the timeperiod between executions can be set for the execution
 //		//      flow so the same flow won't be started if it is in this period
 //		int startedRealFlows = 60;
-		String logMessage = "org.acme.super.ExportExpection: There was a problem in Ares export!";
-		int periodBetweenExecutions = 5000; // 5 sec
+		String logMessage = "WFLYSRV0027: Starting deployment of \"bea_wls_cluster_internal.war\"";
+		LOGGER.error(logMessage);
+		System.exit(-1);
+		int periodBetweenExecutions = 000; // 5 sec
 		
 		int nrOfStartedFlows = 1;
 		
 		long startingTime = Calendar.getInstance().getTimeInMillis();
+		System.out.println("START!   "+new Date(startingTime));
 		// the loop below will log the logmessage and "wait" (it means that it will write irrelevant log messages to the file) 
 		//    for a random number millisec
+		
+		boolean forward = true;
+		long modifier = 0;
+		
 		while (Calendar.getInstance().getTimeInMillis() < startingTime + testLength*1000) {
 			LOGGER.error(logMessage);
-			long waitingPeriod = ThreadLocalRandom.current().nextLong(10, 10000); // random number between 10 and 10000
+			long waitingPeriod = ThreadLocalRandom.current().nextLong(700+100*modifier, 1000+2000*modifier);
 			//
 			long loopStartingTime = Calendar.getInstance().getTimeInMillis();
 			while(Calendar.getInstance().getTimeInMillis() < loopStartingTime + waitingPeriod) {
@@ -50,16 +58,29 @@ public class LoadTest {
 				} else {
 					LOGGER.info(getIrrelevantMessage());
 				}
-//				Thread.sleep(ThreadLocalRandom.current().nextLong(10, 200));
-				Thread.sleep(ThreadLocalRandom.current().nextLong(400, 2000));
+				Thread.sleep(ThreadLocalRandom.current().nextLong(60+30*modifier, 200+100*modifier));
 			}
 			// count how many flow will be started 
 			if (Calendar.getInstance().getTimeInMillis() - loopStartingTime > periodBetweenExecutions) {
 				nrOfStartedFlows++;
 			}
+			
+			if (forward) {
+				modifier += 0.0001;
+			} else {
+				modifier -= 0.0001;
+			}
+			if (modifier > 2) {
+				forward = false;
+			}
+			if (modifier <= 0) {
+				forward = true;
+			}
+			
 		}
 			
-		System.out.println("The number of started flows: " + nrOfStartedFlows);
+		System.out.println("The number of the possible started flows: " + nrOfStartedFlows);
+		System.out.println("END...   "+new Date(Calendar.getInstance().getTimeInMillis()));
 		
 		
 		

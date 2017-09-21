@@ -6,7 +6,7 @@ public class LdapAuthQuery implements AuthQuery {
 
 	@Override
 	public List<String> getEmailsByPermissionsAndAccesGroups(List<String> permissions, List<String> accessGroups) {
-		throw new RuntimeException();
+		throw new RuntimeException("Not implemented yet!");
 	}
 
 }

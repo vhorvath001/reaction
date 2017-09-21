@@ -1,6 +1,5 @@
 package org.reaction.engine.scheduling.impl;
 
-import java.util.Calendar;
 import java.util.Date;
 
 import javax.annotation.Resource;

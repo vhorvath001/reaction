@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+	<body>
+		<h2>Error occurred when executed the execution flow '<span th:text="${executionFlow_name}"></span>'!</h2>
+		
+		<div style="font-weight: bold;">Event identifier:</div>
+		<div> <a href="${web_gui_url}/monitoring/${event_id}/details">${event_identifier}</a> </div>
+		
+		<div style="font-weight: bold;">The name of the executed task:</div>
+		<div><span th:text="${task_name}"></span></div>
+
+		<div style="font-weight: bold;">The type of the executed task:</div>
+		<div><span th:text="${task_type}"></span></div>
+
+		<div style="font-weight: bold;">The host where the error occurred:</div>
+		<div><span th:text="${task_host}"></span></div>
+
+		<div style="font-weight: bold;">The command that caused the error:</div>
+		<div><span th:text="${task_command}"></span></div>
+		
+		<div style="font-weight: bold;">The output of the command:</div>
+		<div><span th:text="${eventLife_output}"></span></div>
+		
+	</body>
+</html>

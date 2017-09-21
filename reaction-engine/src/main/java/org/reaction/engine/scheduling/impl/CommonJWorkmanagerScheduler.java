@@ -1,7 +1,5 @@
 package org.reaction.engine.scheduling.impl;
 
-import java.util.Calendar;
-
 import org.reaction.common.domain.Event;
 import org.reaction.engine.scheduling.ScheduledRunnable;
 import org.reaction.engine.scheduling.SuperScheduler;
