@@ -98,12 +98,11 @@
                         <a href="{% url 'scheduler_stop' pk=scheduled_execution_flow.id %}" onclick="return confirm('Are you sure to deschedule the scheduled execution flow?')" title="Deschedule it!"> <span class="glyphicon glyphicon-minus-sign"></span> </a>
                     {% endif %}
                 </td>
-        </a>
             </tr>
         {% endfor %}
             <tr>
                 {# .... **Now the pagination section** .... #}
-                <td colspan="5">
+                <td colspan="9">
                 {% if is_paginated %}
                     <span class="pagination">
                         <span class="page-links">

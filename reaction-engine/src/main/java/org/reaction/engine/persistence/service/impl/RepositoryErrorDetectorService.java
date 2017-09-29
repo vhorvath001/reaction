@@ -42,7 +42,7 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	public ErrorDetector search(Event event) throws ReactionExecutionFlowException {
 		// loading the error detector records from the database
 		//    the error detector might be attached to a higher level systm (why? see RepositorySystmService.getSystmByHost)
-		//    so query all the systms from LOG_FILE (what exists in event.systmId) to APPLICATION
+		//    so get all the systms from LOG_FILE (what exists in event.systmId) to APPLICATION
 		List<Long> systmIds = getSystmsFromLowToTop(event);
 		LOGGER.trace("The systmIds after calling the method 'getSystmsFromLowToTop': {}\nThe event is {}", 
 				systmIds.stream().map(id -> id.toString()).collect(Collectors.joining(", ")), event);

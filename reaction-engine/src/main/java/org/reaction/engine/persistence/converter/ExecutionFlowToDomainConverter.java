@@ -44,9 +44,7 @@ public class ExecutionFlowToDomainConverter<A, B> implements SuperConverter<Exec
                                                              .executionTime(e.getExecutionTime())
                                                              .status(e.getStatus())
                                                              .accessGroups(accessGroups)
-                                                             .errorMailSendingActive(e.getErrorMailSendingActive())
                                                              .errorMailSendingRecipients(errorMailSendingRecipients)
-                                                             .startMailSendingActive(e.getStartMailSendingActive())
                                                              .startMailSendingRecipients(startMailSendingRecipients)
                                                              .name(e.getName()).build();
 		return executionFlow;

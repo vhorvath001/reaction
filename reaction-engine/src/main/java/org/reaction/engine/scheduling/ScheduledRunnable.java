@@ -10,13 +10,16 @@ import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledExecutionFlow;
+import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.errors.ErrorHandler;
+import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.support.CronSequenceGenerator;
 
 public class ScheduledRunnable implements Runnable {
@@ -37,7 +40,9 @@ public class ScheduledRunnable implements Runnable {
 	private EventService eventService;
 	@Autowired
 	private Scheduler scheduler;
-	
+	@Autowired
+	private ReactionMailSender reactionMailSender;
+
 	
 	@Transactional
 	@Override
@@ -81,9 +86,7 @@ public class ScheduledRunnable implements Runnable {
 				//       calculating the future date when the execution flow will run
 				CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(event.getScheduledExecutionFlow().getCronExpression());
 				Calendar next = Calendar.getInstance();
-LOGGER.trace("date: {}",date);
 				Date nextDate = cronSequenceGenerator.next(date);
-LOGGER.trace("nextDate: {}",nextDate);
 				next.setTime(nextDate);
 				//       event
 				Event nextEvent = Event.builder()
@@ -114,6 +117,9 @@ LOGGER.trace("nextDate: {}",nextDate);
 			}
 			return;
 		}
+		
+		// send a mail about the start
+		reactionMailSender.sendMailAboutStart(event.getExecutionFlow(), event);
 		
 		// start the executionFlow
 		try {

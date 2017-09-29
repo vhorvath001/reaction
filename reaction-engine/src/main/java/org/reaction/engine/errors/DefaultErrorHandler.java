@@ -3,6 +3,7 @@ package org.reaction.engine.errors;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 import javax.transaction.Transactional;
@@ -11,6 +12,7 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
@@ -34,6 +36,9 @@ public class DefaultErrorHandler implements ErrorHandler {
 	private ReactionMailSender mailSender;
     @Autowired
     private ExecutionFlowService executionFlowService;
+	@Autowired
+	private AuthQuery authQuery;
+
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
 	
@@ -50,14 +55,13 @@ public class DefaultErrorHandler implements ErrorHandler {
         context.setVariable("event_id", _event.getId());
         context.setVariable("web_gui_url", managementWebAppEndpoint);
         // sending the mail
-        // sending the mail
-        String[] recipients = null;
-        if (executionFlow.getErrorMailSendingActive()) {
+        List<String> recipients = null;
+        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
         	// if the error mail sending is checked in the get recipients from there
-        	recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+        	recipients = executionFlow.getErrorMailSendingRecipients();
         } else {
         	// otherwise the recipients are the members of the access groups assigned to the flow
-        	???
+        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
         }
 		mailSender.sendMail(recipients, "Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");
 

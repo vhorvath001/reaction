@@ -21,9 +21,7 @@ public class ExecutionFlow {
 	private Integer executionTime;
 	private ExecutionFlowStatusEnum status;
 	private List<String> accessGroups;
-	private Boolean errorMailSendingActive;
 	private List<String> errorMailSendingRecipients;
-	private Boolean startMailSendingActive;
 	private List<String> startMailSendingRecipients;
 	
 	

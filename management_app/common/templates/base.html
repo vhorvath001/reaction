@@ -64,7 +64,7 @@
  	<nav class="navbar navbar-inverse navbar-fixed-top">
 		<div class="container-fluid">
 			<div class="navbar-header">
-				<a class="navbar-brand" href="#">Reaction Engine Administration</a>
+				<a class="navbar-brand" href="#" style="color:#e6e6e6;">Reaction Engine Administration</a>
     		</div>
     		<ul class="nav navbar-nav">
 				{% if perms.auth.can_use_monitoring %}
@@ -98,13 +98,24 @@
 				<li><a href="{% url 'approval_list' %}">Approval</a></li>
 				{% endif %}
 				{% if perms.auth.can_use_statistics %}
-      			<li><a href="#">Statistics</a></li>
+      			<li class="dropdown">
+        			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Statistics
+        				<span class="caret"></span>
+					</a>
+        			<ul class="dropdown-menu">
+          				<li><a href="{% url 'stat_by_flow' %}">Incidents by flow</a></li>
+          				<li><a href="{% url 'stat_by_system' %}">Incidents by system</a></li>
+        			</ul>
+      			</li>
 				{% endif %}
+				<li><a href="{% url 'worker_status' %}">Worker status</a></li>
+			</ul>
+			<ul class="nav navbar-nav navbar-right">
 				<li>
 				{% if user.is_authenticated %}
-					<a href="{% url 'logout'%}?next={{request.path}}">Logout</a>
+					<a href="{% url 'logout'%}?next={{request.path}}"><span class="glyphicon glyphicon-log-out"></span> Logout</a>
 				{% else %}
-					<a href="{% url 'login'%}?next={{request.path}}">Login</a>
+					<a href="{% url 'login'%}?next={{request.path}}"><span class="glyphicon glyphicon-log-in"></span> Login</a>
    				{% endif %}
 				</li>
     		</ul>
@@ -124,10 +135,9 @@
 
 	<!-- --------------------------- FOOTER --------------------------- -->
 	<footer class="footer">
-		Using breadcumbs for navigation! https://www.smashingmagazine.com/2009/03/breadcrumbs-in-web-design-examples-and-best-practices/
 		<div class="container-fluid">
-			<div class="row">
- 				<div class="col-md-6"><b>User:</b> {{user.get_username }}</div>
+			<div class="row" style="padding-top:15px;">
+ 				<div class="col-md-6"> <span class="glyphicon glyphicon-user"></span>: {{user.get_username }}</div>
   				<div class="col-md-6"><p class="pull-right"><b>Last refresh:</b> {% now "jS F Y H:i:s" %}</p></div>
 			</div>
 		</div>

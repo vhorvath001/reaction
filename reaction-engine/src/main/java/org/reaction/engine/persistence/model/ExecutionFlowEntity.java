@@ -62,15 +62,9 @@ public class ExecutionFlowEntity {
 	@Column(name = "ACCESS_GROUP")
 	private String accessGroup;
 
-	@Column(name = "ERROR_MAIL_SENDING_ACTIVE")
-	private Boolean errorMailSendingActive;
-
 	@Column(name = "ERROR_MAIL_SENDING_RECIPIENTS")
 	private String errorMailSendingRecipients;
 	
-	@Column(name = "START_MAIL_SENDING_ACTIVE")
-	private Boolean startMailSendingActive;
-
 	@Column(name = "START_MAIL_SENDING_RECIPIENTS")
 	private String startMailSendingRecipients;
 

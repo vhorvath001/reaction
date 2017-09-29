@@ -9,8 +9,8 @@ import datetime
 # ################################## Event ##################################
 class Event(ParentModel):
 	identifier = models.CharField(max_length = 40, unique=True, db_index=True)
-	log_level = models.CharField(choices = ParentModel.LOG_LEVELS, max_length = 40, blank = True, null = True)
-	initiated_by = models.CharField(choices = ParentModel.INITIATORS, max_length = 40, default='BY_LOG')
+	log_level = models.CharField(choices = ParentModel.LOG_LEVELS, max_length = 40, blank = True, null = True, db_index=True)
+	initiated_by = models.CharField(choices = ParentModel.INITIATORS, max_length = 40, default='BY_LOG', db_index=True)
 	status = models.CharField(choices = ParentModel.EVENT_STATUSES, max_length = 40, db_index=True)
 	message = models.TextField(blank = True, null = True)
 	start_date = models.DateTimeField(blank = True, null = True, db_index=True)
@@ -18,9 +18,9 @@ class Event(ParentModel):
 	first_event_arrived = models.DateTimeField(blank = True, null = True)
 	multiple_events_counter = models.IntegerField(blank = True, null = True)
 	reason = models.TextField(blank=True, null=True)
-	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True)
-	error_detector = models.ForeignKey("admin_errordetector.ErrorDetector", on_delete=models.DO_NOTHING, blank=True, null=True)
-	systm = models.ForeignKey(Systm, on_delete=models.DO_NOTHING, blank = True, null = True)
+	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True, db_index=True)
+	error_detector = models.ForeignKey("admin_errordetector.ErrorDetector", on_delete=models.DO_NOTHING, blank=True, null=True, db_index=True)
+	systm = models.ForeignKey(Systm, on_delete=models.DO_NOTHING, blank = True, null = True, db_index=True)
 	scheduled_execution_flow = models.ForeignKey(ScheduledExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True)
 
 	class Meta:

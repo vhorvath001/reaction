@@ -128,12 +128,17 @@ public class RepositorySystmService implements SystmService {
 			String logHeaderPattern = getLogHeaderPatternFromParentSystm(systm.getParent());
 			// only throw exception if the logHeaderPatternEnabled is true but the logHeaderPattern is null
 			if (logHeaderPatternEnabled && logHeaderPattern == null) {
-				throw new ReactionRuntimeException("The LogHeaderPattern value is not defined!");
+				throw new ReactionRuntimeException("The LogHeaderPattern is enabled and LogHeaderPattern value is not defined!");
 			}
 			systm.setLogHeaderPattern(logHeaderPattern);
 		}
 		if (systm.getLogLevel() == null) {
-			systm.setLogLevel(getLogLevelFromParentSystm(systm.getParent()));
+			LogLevelEnum logLevel = getLogLevelFromParentSystm(systm.getParent());
+			// only throw exception if the logHeaderPatternEnabled is true but the logLevel is null
+			if (logHeaderPatternEnabled && logLevel == null) {
+				throw new ReactionRuntimeException("The LogHeaderPattern is enabled and logLevel value is not defined!");
+			}
+			systm.setLogLevel(logLevel);
 		}
 		if (systm.getLogPath() == null || systm.getLogPath().length() == 0) {
 			systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));

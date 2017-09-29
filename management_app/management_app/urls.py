@@ -31,6 +31,9 @@ urlpatterns = [
     url(r'^',      include('scheduler.urls')),
     url(r'^',      include('executor.urls')),
     url(r'^',      include('approval.urls')),
+    url(r'^',      include('stat_by_flow.urls')),
+    url(r'^',      include('stat_by_system.urls')),
+    url(r'^',      include('worker_status.urls')),
 
     url(r'^admin/',         admin.site.urls),
     
@@ -43,8 +46,8 @@ urlpatterns = [
     
 ]
 
-# if settings.DEBUG:
-#     import debug_toolbar
-#     urlpatterns = [
-#         url(r'^__debug__/', include(debug_toolbar.urls)),
-#     ] + urlpatterns
+if settings.DEBUG:
+    import debug_toolbar
+    urlpatterns = [
+        url(r'^__debug__/', include(debug_toolbar.urls)),
+    ] + urlpatterns

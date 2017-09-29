@@ -31,13 +31,28 @@
             refreshNextRun();
         });
 
+        function csrfSafeMethod(method) {
+            // these HTTP methods do not require CSRF protection
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
+
         function refreshNextRun() {
-            var url = '{% url "scheduler_get_next_run" cron="f7256g3tks5b856384th62sh75j8s3h" %}';
             var cron = $("#id_cron_expression").val();
             if (cron){
+                // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+                var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+                $.ajaxSetup({
+                    beforeSend: function(xhr, settings) {
+                        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                        }
+                    }
+                });
+
                 $.ajax({
-                    type: 'GET',
-                    url: url = url.replace('f7256g3tks5b856384th62sh75j8s3h', cron),
+                    type: 'POST',
+                    url: '{% url "scheduler_get_next_run" %}',
+                    data: {'cron':cron},
                     timeout: 20000,
                     accepts: {
                         text: "application/json"

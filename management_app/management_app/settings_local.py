@@ -37,8 +37,8 @@ DATABASES = {
 
 # Endpoint URL of the reaction engine REST
 # REACTION_ENGINE_REST_URL = 'http://10.20.213.149:8070/reaction-engine-0.1'
-REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine-wildfly'
-#REACTION_ENGINE_REST_URL = 'http://localhost:7003/reaction-engine-weblogic'
+# REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine-wildfly'
+REACTION_ENGINE_REST_URL = 'http://localhost:7003/reaction-engine-weblogic-1.0'
 
 
 # The list of the access groups

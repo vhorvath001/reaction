@@ -51,11 +51,29 @@ class SystemForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super(SystemForm, self).clean()
+        # if 'log_header_pattern_enabled' is on then 'log_header_pattern' must have value
         log_header_pattern_enabled = cleaned_data.get('log_header_pattern_enabled')
         log_header_pattern = cleaned_data.get('log_header_pattern')
+        log_level = cleaned_data.get('log_level')
         if log_header_pattern_enabled and not log_header_pattern:
             error_msg = 'The log header pattern cannot be empty if the ''Enabled'' is on!'
             self.add_error('log_header_pattern', error_msg)
+        if log_header_pattern_enabled and not log_level:
+            error_msg = 'The log level cannot be empty if the ''Enabled'' is on!'
+            self.add_error('log_level', error_msg)
+        # the 'host' , 'log_path' mustn't be empty on this system (if the current is a LOG_FILE) or any its parents
+        if cleaned_data.get('type') == 'LOG_FILE':
+            fields = ['host', 'log_path']
+            invalid_fields = self.check_hier(cleaned_data, fields)
+            for field in invalid_fields:
+                self.add_error(field, 'Not having value on this system or any its parents!')
+
+    def check_hier(self, system, f):
+        fields = [x for x in f if not system.get(x)]
+        if system.get('parent'):
+            return self.check_hier(system.get('parent').__dict__, fields)
+        else:
+            return fields
 
     @staticmethod
     def label_from_instance(obj):

@@ -14,5 +14,5 @@ urlpatterns = [
     url(r'^scheduler/(?P<pk>[0-9]+)/stop$',               views.stop_scheduling,                  name='scheduler_stop'),
     
     # for REST service
-    url(r'^scheduler/(?P<cron>.+)/getNextRun$',           views.get_next_run,                     name='scheduler_get_next_run'),
+    url(r'^scheduler/getNextRun$',                        views.get_next_run,                     name='scheduler_get_next_run'),
 ]

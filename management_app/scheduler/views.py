@@ -125,12 +125,12 @@ def stop_scheduling(request, pk):
 
 @login_required_for_rest
 @permission_required('auth.can_use_scheduler')
-@api_view(['GET'])
-def get_next_run(request, cron):
-    logger.debug('Getting the next run date of a cron expression - cron={}'.format(cron))
+@api_view(['POST'])
+def get_next_run(request):
+    logger.debug('Getting the next run date of a cron expression - request.data={}'.format(request.data))
     # call the REST of reaction engine
     try:
-        rest_response = call_get_next_run(cron)
+        rest_response = call_get_next_run(request.data.get('cron'))
         if rest_response.successful:
             return Response(rest_response.message, status=status.HTTP_200_OK)
         else:

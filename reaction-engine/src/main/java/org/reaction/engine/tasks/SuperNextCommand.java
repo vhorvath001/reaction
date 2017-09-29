@@ -15,6 +15,7 @@ import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.SuperTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
@@ -43,6 +44,8 @@ public abstract class SuperNextCommand extends SuperCommand {
     private ExecutionFlowService executionFlowService;
 	@Autowired
 	private ScheduledExecutionFlowService scheduledExecutionFlowService;
+	@Autowired
+	private AuthQuery authQuery;
 	
 	
 	// if the taskId is not null it means that the next is called from if-else task and the next task is determined there
@@ -128,13 +131,13 @@ public abstract class SuperNextCommand extends SuperCommand {
 		        // sending the mail
 		        try {
 			        // sending the mail
-			        String[] recipients = null;
-			        if (executionFlow.getErrorMailSendingActive()) {
+			        List<String> recipients = null;
+			        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
 			        	// if the error mail sending is checked in the get recipients from there
-			        	recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+			        	recipients = executionFlow.getErrorMailSendingRecipients();
 			        } else {
 			        	// otherwise the recipients are the members of the access groups assigned to the flow
-			        	???
+			        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
 			        }
         			reactionMailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 				} catch(Exception e2) {

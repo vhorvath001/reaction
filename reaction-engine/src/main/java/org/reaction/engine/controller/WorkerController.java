@@ -23,6 +23,7 @@ import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.queue.LimitedSet;
+import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
@@ -31,6 +32,7 @@ import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.SystmService;
+import org.reaction.engine.persistence.service.WorkerStatusService;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.slf4j.Logger;
@@ -54,8 +56,8 @@ public class WorkerController extends ParentController {
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkerController.class);
 	
-	// max 4000 identifiers can be in the cache
-	public List<String> identifierCache = Collections.synchronizedList(new LimitedSet<String>(4000));
+	// max 1000 identifiers can be in the cache
+	public List<String> identifierCache = Collections.synchronizedList(new LimitedSet<String>(1000));
 	
 	@Autowired
 	private ErrorDetectorService errorDetectorService;
@@ -75,6 +77,11 @@ public class WorkerController extends ParentController {
 	private ReactionMailSender mailSender;
     @Autowired
     private ExecutionFlowService executionFlowService;
+	@Autowired
+	private AuthQuery authQuery;
+	@Autowired
+	private WorkerStatusService workerStatusService;
+    
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
 	
@@ -88,6 +95,8 @@ public class WorkerController extends ParentController {
 		Long systmId = get("systmId", eventMap, Long.class);
 		LogLevelEnum logLevel = eventMap.get("logLevel") == null ? null : LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
 		String uuid = get("uuid", eventMap, String.class);
+
+		workerStatusService.refreshReaderReportEvent(systmId);
 
 		if (isInCache(uuid)) {
 			return;
@@ -120,6 +129,8 @@ public class WorkerController extends ParentController {
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "A request has just arrived from the host '{}' to check if there is any command to be executed."+
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);
+		workerStatusService.refreshExecutorCheckCommands(host);
+		
 		// querying and updating (executed=true) the CommandsToBeExecuted for the specific host
 		List<CommandsToBeExecuted> listCommandsToBeExecuted = commandsToBeExecutedService.processCommandsToBeExecuted(host);
 		LOGGER.debug("Commands to be executed are \n{}", listCommandsToBeExecuted.stream().map(CommandsToBeExecuted::toString).collect(Collectors.joining(", ")));
@@ -153,7 +164,7 @@ public class WorkerController extends ParentController {
 	public void setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionExecutionFlowException {
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "A command result has arrived! \n{}"+		
-		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", commandResult);		
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", commandResult);
 		EventLife eventLife = null;
 		try {
 			// get the date from the req and retrieve the EventLife
@@ -162,6 +173,9 @@ public class WorkerController extends ParentController {
 			String extractedValue = commandResult.get("extractedValue");
 			boolean successful = get("successful", commandResult, String.class).toUpperCase().equals("TRUE");
 			eventLife = eventLifeService.getEventLife(eventLifeId);
+			
+			workerStatusService.refreshExecutorSendCommandResult(eventLife);
+			
 			// save the result of the command and update the status of EventLife record
 			eventLife.setOutput(output);
 			eventLife.setExtractedValue(extractedValue);
@@ -198,13 +212,13 @@ public class WorkerController extends ParentController {
 			        context.setVariable("event_id", eventLife.getEvent().getId());
 			        context.setVariable("web_gui_url", managementWebAppEndpoint);
 			        // sending the mail
-			        String[] recipients = null;
-			        if (executionFlow.getErrorMailSendingActive()) {
+			        List<String> recipients = null;
+			        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
 			        	// if the error mail sending is checked in the get recipients from there
-			        	recipients = executionFlow.getErrorMailSendingRecipients().toArray(new String[0]);
+			        	recipients = executionFlow.getErrorMailSendingRecipients();
 			        } else {
 			        	// otherwise the recipients are the members of the access groups assigned to the flow
-			        	???
+			        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
 			        }
 					mailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 				} else {
@@ -228,6 +242,8 @@ public class WorkerController extends ParentController {
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "The host '{}' wants to refresh its system cache."+
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);		
+		workerStatusService.refreshReaderRefreshSystems(host);
+		
 		List<Systm> systms = systmService.getSystmByHost(host);
 		// get the pattern of the error detectors of the systems or their parents or ...
 		List<SystmWithErrorDetectorPattern> systmWithPatternList = new ArrayList<>();

@@ -3,7 +3,7 @@
 host_name: ADNLT653
 rest_call:
     # the endpoint of the engine that is used by the REST client
-    engine_endpoint: http://localhost:7003/reaction-engine-weblogic
+    engine_endpoint: http://localhost:7003/reaction-engine-weblogic-1.0
     # the read timeout in millisec that is used by the REST client
     # The read timeout is the timeout on waiting to read data. Specifically, if the server fails to send a byte <timeout> seconds after the last byte, a read timeout error will be raised.
     url_read_timeout: 5000

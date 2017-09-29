@@ -71,7 +71,7 @@ class ParentModel(models.Model):
 # ################################## Systm ##################################
 class Systm(ParentModel):
 	name = models.CharField(max_length=200, blank=False, unique=True)
-	host = models.CharField(max_length=100, blank=True, null=True)
+	host = models.CharField(max_length=200, blank=True, null=True)
 	log_path = models.CharField(max_length=1000, blank=True, null=True)
 	log_header_pattern = models.CharField(max_length=1000, blank=True, null=True)
 	log_header_pattern_enabled = models.BooleanField(default=False)
