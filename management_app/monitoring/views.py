@@ -117,7 +117,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             event_row = [event.identifier, event.start_date, event.end_date, event.log_level, event.status, event.initiated_by, event.first_event_arrived, event.multiple_events_counter,  execution_flow.name, execution_flow.confirmation_needed, execution_flow.status, error_detector_name, systm_name, systm_log_path, systm_type, systm_log_level, ','.join(hosts)]
             if include:
                 # query the event_life
-                event_life_records = EventLife.objects.filter(event=event).order_by('date')
+                event_life_records = EventLife.objects.filter(event=event).order_by('event_date')
                 for event_life in event_life_records:
                     task_name = '' if event_life.task is None else event_life.task.name
                     task_internal_task = '' if event_life.task is None else event_life.task.internal_task
@@ -127,7 +127,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
                     task_output_pattern = '' if event_life.task is None else event_life.task.output_pattern
                     task_if_operation = '' if event_life.task is None else event_life.task.if_operation
                     task_if_value = '' if event_life.task is None else event_life.task.if_value
-                    event_life_row = [event_life.date, task_name, task_internal_task, event_life.status, task_host, task_os_user, task_command, task_output_pattern, task_if_operation, task_if_value, event_life.extracted_value, event_life.ext_command_successful]
+                    event_life_row = [event_life.event_date, task_name, task_internal_task, event_life.status, task_host, task_os_user, task_command, task_output_pattern, task_if_operation, task_if_value, event_life.extracted_value, event_life.ext_command_successful]
                     writer.writerow(event_row + event_life_row)
             else:
                 writer.writerow(event_row)
@@ -212,7 +212,7 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
     def get_queryset(self):
         event_id = self.kwargs.get('pk')
         logger.debug('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
-        return EventLife.objects.filter(event__id=event_id).order_by('date', 'ordr')
+        return EventLife.objects.filter(event__id=event_id).order_by('event_date', 'ordr')
 
     def get_context_data(self, **kwargs):
         context = super(MonitoringDetailsView, self).get_context_data(**kwargs)
@@ -258,7 +258,7 @@ def cancel_event(request, pk):
         event.status = 'CANCELLED'
         event.save()
         # create an event life record for the CANCEL operation
-        EventLife.objects.create(date = datetime.datetime.now(),
+        EventLife.objects.create(event_date = datetime.datetime.now(),
                                  event = event,
                                  ordr = 9999,
                                  by_whom = request.user.username,
@@ -266,6 +266,11 @@ def cancel_event(request, pk):
         # update the 'is_executed' field of the relating CommandsToBeExecuted entities to true (not to process them anymore)
         event_life_list = EventLife.objects.filter(event = event)
         CommandsToBeExecuted.objects.filter(event_life__in = event_life_list).update(is_executed = True)
+        # disable the scheduled exec flow if there is any
+        scheduled_execution_flow = event.scheduled_execution_flow
+        if scheduled_execution_flow:
+            scheduled_execution_flow.scheduled_already = False;
+            scheduled_execution_flow.save()
     return redirect('monitoring_details', pk = pk)
 
 

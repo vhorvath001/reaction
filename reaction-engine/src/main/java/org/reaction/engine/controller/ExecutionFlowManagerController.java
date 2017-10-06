@@ -204,7 +204,7 @@ public class ExecutionFlowManagerController extends ParentController {
 			eventService.save(event);
 			// save an event life record with CONFIRMED
 			EventLife eventLife = EventLife.builder()
-					   .date(Calendar.getInstance())
+					   .eventDate(Calendar.getInstance())
 					   .event(event)
 					   .eventStatus(status)
 					   .byWhom(user)

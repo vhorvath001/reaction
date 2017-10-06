@@ -19,8 +19,7 @@ public class EventLifeToEntityConverter<A, B> implements SuperConverter<EventLif
 		}
 		EventEntity eventEntity = EventEntity.builder().id(d.getEvent().getId()).build();
 		EventLifeEntity e = EventLifeEntity.builder()
-				 					 .date(d.getDate())
-									 .date(d.getDate())
+				 					 .eventDate(d.getEventDate())
 									 .eventEntity(eventEntity)
 									 .eventStatus(d.getEventStatus())
 									 .id(d.getId())

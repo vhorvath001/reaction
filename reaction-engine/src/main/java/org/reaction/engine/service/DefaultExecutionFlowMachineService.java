@@ -114,7 +114,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					doFinalCheck(savedEvent);
 					// and storing an eventLifeEntity
 					EventLife eventLife = EventLife.builder()
-												   .date(now)
+												   .eventDate(now)
 												   .event(savedEvent)
 												   .task(command)
 												   .eventStatus(EventStatusEnum.STARTED)
@@ -143,7 +143,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				savedEvent = eventService.save(event);
 				LOGGER.debug("The event below is going to run on {}\n{}", Constants.getDateFormat().format(next.getTime()), savedEvent);
 				EventLife eventLife = EventLife.builder()
-						                       .date(now)
+						                       .eventDate(now)
 						                       .event(savedEvent)
 						                       .eventStatus(EventStatusEnum.SCHEDULED)
 						                       .order(-1).build();
@@ -161,7 +161,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			event.setStartDate(Calendar.getInstance());
 			savedEvent = eventService.save(event);
 			EventLife eventLife = EventLife.builder()
-										   .date(now)
+										   .eventDate(now)
 										   .event(savedEvent)
 										   .eventStatus(EventStatusEnum.CONFIRMATION_NEEDED)
 										   .order(-2).build();
@@ -184,7 +184,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		Event savedEvent = eventService.save(event);
 		
 		// set & save the failed event life
-		eventLife.setDate(Calendar.getInstance());
+		eventLife.setEventDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FAILED_AND_RESTARTED);
 		eventLife.setByWhom(user);
 		eventLife.addToHistory();
@@ -192,7 +192,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		
 		// storing an EventLife record for the next task
 		EventLife newEventLife = EventLife.builder()
-				   					   .date(Calendar.getInstance())
+				   					   .eventDate(Calendar.getInstance())
 				   					   .event(savedEvent)
 				   					   .task(eventLife.getTask())
 				   					   .eventStatus(EventStatusEnum.STARTED)

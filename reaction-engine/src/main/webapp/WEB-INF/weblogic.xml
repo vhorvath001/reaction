@@ -19,4 +19,7 @@
 	    </wls:prefer-application-packages>
 	    <wls:show-archived-real-path-enabled>true</wls:show-archived-real-path-enabled>
     </wls:container-descriptor>
+    
+    <wls:context-root>/reaction-engine</wls:context-root>
+    
 </wls:weblogic-web-app>

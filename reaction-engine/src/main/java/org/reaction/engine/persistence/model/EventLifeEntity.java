@@ -35,9 +35,9 @@ public class EventLifeEntity {
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	private Long id;
 	
-	@Column(name = "DATE")
+	@Column(name = "EVENT_DATE")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Calendar date;
+	private Calendar eventDate;
 	
 	@Column(name = "ORDR")
 	private Integer order;

@@ -34,13 +34,13 @@ class Event(ParentModel):
 	
 # ################################## EventLife ##################################
 class EventLife(ParentModel):
-	date = models.DateTimeField(blank = True, null = True)
+	event_date = models.DateTimeField(blank = True, null = True)
 	ordr = models.IntegerField(default=1)
 	output = models.TextField(blank = True, null = True)
 	extracted_value = models.CharField(max_length = 500, blank = True, null = True)
 	ext_command_successful = models.NullBooleanField(blank = True, null = True)
 	status = models.CharField(choices = ParentModel.EVENT_STATUSES, max_length = 40)
-	history = models.CharField(max_length=8000, blank = True, null = True)
+	history = models.TextField(blank = True, null = True)
 	error_message = models.TextField(blank = True, null = True)
 	by_whom = models.CharField(max_length=200, blank = True, null = True)
 	event = models.ForeignKey(Event, on_delete = models.CASCADE)

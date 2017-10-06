@@ -48,7 +48,7 @@ public class ExternalTaskCommand extends SuperNextCommand {
 		commandsToBeExecutedService.save(d);
 		
 		// updating the EventLife to WAITING_FOR_EXECUTION
-		eventLife.setDate(Calendar.getInstance());
+		eventLife.setEventDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.WAITING_FOR_EXECUTION);
 		eventLife.addToHistory();
 		EventLife savedEventLife = eventLifeService.save(eventLife);

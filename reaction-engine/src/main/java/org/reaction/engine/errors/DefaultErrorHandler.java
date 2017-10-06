@@ -79,7 +79,7 @@ public class DefaultErrorHandler implements ErrorHandler {
 		StringWriter sw = new StringWriter();
 		t.printStackTrace(new PrintWriter(sw));
 		EventLife eventLife = EventLife.builder()
-									   .date(now)
+									   .eventDate(now)
 									   .event(savedEvent)
 									   .errorMessage(sw.toString())
 									   .order(9999)

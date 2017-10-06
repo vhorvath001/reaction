@@ -7,7 +7,7 @@ info:
 debug: false
 
 server:
-    contextPath: reaction-engine
+    contextPath: /reaction-engine
     
 spring:
     jmx:
@@ -17,7 +17,8 @@ spring:
 # ==============================================================================
     datasource:
         # the JDBC URL of the reaction database; e.g. jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
-        url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
+        #url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
+        url: jdbc:oracle:thin:@localhost:1521:xe
         # the database user that contains the tables of the reaction application
         username: reaction
         # the password of the database user

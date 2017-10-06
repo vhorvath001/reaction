@@ -59,7 +59,7 @@ rest_call:
 application:
     reader:
         # the reader waits for the specified number of seconds until it tries to get the system list again
-        sleeping: 4
+        sleeping: 400
         # it is possible that the header doesn't exist at the beginning of each lines, eg.
         #          2017-02-14 16:34:00,203 default task-2  ch.adnovum.nevisidm.vasco.VascoWrapper   ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessable on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH
         #              java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path
@@ -68,7 +68,7 @@ application:
         #          2017-02-14 16:34:01,298 INFO  [stdout] (default task-2) 16:34:01,298 ERROR [VascoWrapper] current java.library.path=${LD_LIBRARY_PATH}:/usr/java/packages/lib/amd64:/usr/lib64:/lib64:/lib:/usr/lib
         # values: - true  : the above scenario will be supported; disadvantage: if more than one applicaton uses the same log file with different heaeder pattern then they cannot be differentiated
         #         - false : won't be supported
-        multiline_error_supported: true
+        multiline_error_supported: false
         # The amount of time in miliseconds to wait between checks of the file system when monitoring the log file to check if it changed
         file_system_check_interval: 800
         # The charset of the log file, eg.US-ASCII

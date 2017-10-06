@@ -51,7 +51,7 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
         javaMailSender.send(message);
         
 		// updating the EventLife with FINISHED
-		eventLife.setDate(Calendar.getInstance());
+		eventLife.setEventDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
 		eventLife.addToHistory();
 		eventLifeService.save(eventLife);

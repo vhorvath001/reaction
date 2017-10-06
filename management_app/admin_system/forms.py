@@ -3,6 +3,7 @@ import json
 from .models import Systm
 from common.utils import split_and_strip
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 
 
 class SystemForm(forms.ModelForm):
@@ -51,29 +52,40 @@ class SystemForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super(SystemForm, self).clean()
-        # if 'log_header_pattern_enabled' is on then 'log_header_pattern' must have value
-        log_header_pattern_enabled = cleaned_data.get('log_header_pattern_enabled')
-        log_header_pattern = cleaned_data.get('log_header_pattern')
-        log_level = cleaned_data.get('log_level')
-        if log_header_pattern_enabled and not log_header_pattern:
-            error_msg = 'The log header pattern cannot be empty if the ''Enabled'' is on!'
-            self.add_error('log_header_pattern', error_msg)
-        if log_header_pattern_enabled and not log_level:
-            error_msg = 'The log level cannot be empty if the ''Enabled'' is on!'
-            self.add_error('log_level', error_msg)
+        # # if 'log_header_pattern_enabled' is on then 'log_header_pattern' must have value
+        # log_header_pattern_enabled = cleaned_data.get('log_header_pattern_enabled')
+        # log_header_pattern = cleaned_data.get('log_header_pattern')
+        # log_level = cleaned_data.get('log_level')
+        # if log_header_pattern_enabled and not log_header_pattern:
+        #     error_msg = 'The log header pattern cannot be empty if the ''Enabled'' is on!'
+        #     self.add_error('log_header_pattern', error_msg)
+        # if log_header_pattern_enabled and not log_level:
+        #     error_msg = 'The log level cannot be empty if the ''Enabled'' is on!'
+        #     self.add_error('log_level', error_msg)
         # the 'host' , 'log_path' mustn't be empty on this system (if the current is a LOG_FILE) or any its parents
         if cleaned_data.get('type') == 'LOG_FILE':
-            fields = ['host', 'log_path']
-            invalid_fields = self.check_hier(cleaned_data, fields)
-            for field in invalid_fields:
-                self.add_error(field, 'Not having value on this system or any its parents!')
+            fields = ['host', 'log_path', 'log_level', 'log_header_pattern', 'log_header_pattern_enabled']
+            cleaned_data['parent_id'] = cleaned_data['parent'].id
+            values = self.check_hier(cleaned_data, fields, {})
+            # check if the log header pattern is enabled but no pattern is defined
+            if values['log_header_pattern_enabled'] and not values.get('log_header_pattern'):
+                self.add_error('log_header_pattern', 'The log header pattern is enabled but no pattern is defines on this system or on any its parents')
+            for field in ['host', 'log_path', 'log_level']:
+                if not values.get(field):
+                    self.add_error(field, 'Not having value on this system or on any its parents!')
 
-    def check_hier(self, system, f):
-        fields = [x for x in f if not system.get(x)]
-        if system.get('parent'):
-            return self.check_hier(system.get('parent').__dict__, fields)
+    def check_hier(self, system, fields, values):
+        # first add the new dictionary (just mined from the current system) and add the 'values' parameter (mined previously) => the parent value won't overwrite its child
+        values = {**dict((x, system.get(x)) for x in fields if system.get(x) is not None), **values}
+        # if the values of all the fields are found then return them
+        if len(values) == len(fields):
+            return values
         else:
-            return fields
+            if system.get('parent_id'):
+                return self.check_hier(get_object_or_404(Systm, pk=system.get('parent_id')).__dict__, fields, values)
+            else:
+                return values
+
 
     @staticmethod
     def label_from_instance(obj):

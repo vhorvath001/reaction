@@ -139,7 +139,7 @@ public class WorkerController extends ParentController {
 			EventLife eventLife = c.getEventLife();
 			// updating the status of EventLife to STARTED
 			// TODO if there is an exception then the worker won't get records that were set to EXECUTION_STARTED but they are already in the EXECUTION_STARTED state => all the records have to be altered in one transaction!
-			eventLife.setDate(Calendar.getInstance());
+			eventLife.setEventDate(Calendar.getInstance());
 			eventLife.setEventStatus(EventStatusEnum.EXECUTION_STARTED);
 			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
@@ -179,7 +179,7 @@ public class WorkerController extends ParentController {
 			// save the result of the command and update the status of EventLife record
 			eventLife.setOutput(output);
 			eventLife.setExtractedValue(extractedValue);
-			eventLife.setDate(Calendar.getInstance());
+			eventLife.setEventDate(Calendar.getInstance());
 			eventLife.setExtCommandSuccesful(successful);
 			eventLife.setEventStatus(successful ? EventStatusEnum.FINISHED : EventStatusEnum.FAILED);
 			eventLife.addToHistory();

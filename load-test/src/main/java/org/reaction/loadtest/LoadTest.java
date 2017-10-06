@@ -32,7 +32,18 @@ public class LoadTest {
 //		//   startedAllFlows >= startedRealFlows  - it is because the timeperiod between executions can be set for the execution
 //		//      flow so the same flow won't be started if it is in this period
 //		int startedRealFlows = 60;
-		String logMessage = "WFLYSRV0027: Starting deployment of \"bea_wls_cluster_internal.war\"";
+		//String logMessage = "WFLYSRV0027: Starting deployment of \"bea_wls_cluster_internal.war\"";
+		String logMessage = 
+				"Servlet.service() for servlet rest-jersey-servlet threw exception\r\n" + 
+				"ch.adnovum.nevisidm.service.util.NevisidmBusinessException: ch.nevis.idm.policy.PolicyViolation: Policy failed:\r\n" + 
+				"ch.nevis.idm.policy.element.PolicyElementViolation<element=ch.nevis.idm.policy.element.RegexpCheck@5a5b9c53<displayName=idNoSpecialChars, limitProperty=null, comparisonFactor=1, regexpString=[^-a-zA-Z0-9@./_:(){}\\[\\]=!~+]>, actualValue=1>\r\n" + 
+				"    at ch.adnovum.nevisidm.service.plainspring.UnitsServiceHelper.createUnit(UnitsServiceHelper.java:211)\r\n" + 
+				"    at ch.adnovum.nevisidm.service.plainspring.UnitsServiceHelper.createUnit(UnitsServiceHelper.java:98)\r\n" + 
+				"Caused by: ch.nevis.idm.policy.PolicyViolation: Policy failed:\r\n" + 
+				"ch.nevis.idm.policy.element.PolicyElementViolation<element=ch.nevis.idm.policy.element.RegexpCheck@5a5b9c53<displayName=idNoSpecialChars, limitProperty=null, comparisonFactor=1, regexpString=[^-a-zA-Z0-9@./_:(){}\\[\\]=!~+]>, actualValue=1>\r\n" + 
+				"    at ch.nevis.idm.policy.PolicyPluginImpl.checkPolicy(PolicyPluginImpl.java:41)\r\n" + 
+				"    at ch.nevis.idm.policy.PolicyModuleImpl.checkPolicy(PolicyModuleImpl.java:47)\r\n" + 
+				"";
 		LOGGER.error(logMessage);
 		System.exit(-1);
 		int periodBetweenExecutions = 000; // 5 sec

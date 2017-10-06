@@ -108,7 +108,9 @@
         			</ul>
       			</li>
 				{% endif %}
+				{% if user.is_authenticated %}
 				<li><a href="{% url 'worker_status' %}">Worker status</a></li>
+				{% endif %}
 			</ul>
 			<ul class="nav navbar-nav navbar-right">
 				<li>

@@ -16,23 +16,23 @@
 
 
 	<!-- for logging everything -->
-	<logger name="org.reaction" level="TRACE"/>
+	<logger name="org.reaction" level="INFO"/>
 	
 	<!-- for logging when the log file is modified -->
-<!-- 	<logger name="org.reaction.worker.log.LogReader" level="DEBUG"/> -->
+	<logger name="org.reaction.worker.log.LogReader" level="DEBUG"/>
 
 	<!-- for logging the lines to be processed -->
 <!-- 	<logger name="org.reaction.common.log.LogAnalyzer" level="DEBUG"/> -->
 
 	<!-- for logging OS command execution -->
-<!-- 	<logger name="org.reaction.worker.execution.OSCommanExecutor" level="DEBUG"/> -->
+	<logger name="org.reaction.worker.execution.OSCommanExecutor" level="DEBUG"/>
 	
 	<!-- for logging the commands to be executed -->
-<!-- 	<logger name="org.reaction.worker.ExecutorWorker" level="INFO"/>	 -->
+	<logger name="org.reaction.worker.ExecutorWorker" level="INFO"/>	
 
 	<!-- for logging the REST calls -->
-<!-- 	<logger name="org.reaction.worker.call.RetryRestClient" level="DEBUG"/>	 -->
-<!-- 	<logger name="org.reaction.worker.call.RestClient" level="DEBUG"/> -->
+	<logger name="org.reaction.worker.call.RetryRestClient" level="DEBUG"/>	
+	<logger name="org.reaction.worker.call.RestClient" level="DEBUG"/>
 
 	
 	<root level="INFO">

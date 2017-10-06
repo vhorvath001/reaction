@@ -90,7 +90,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 		if (command != null) {
 			// storing an EventLife record for the next task
 			EventLife newEventLife = EventLife.builder()
-					   					   .date(Calendar.getInstance())
+					   					   .eventDate(Calendar.getInstance())
 					   					   .event(eventLife.getEvent())
 					   					   .task(command)
 					   					   .eventStatus(EventStatusEnum.STARTED)
@@ -153,7 +153,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 				Calendar now = Calendar.getInstance();
 				StringWriter sw = new StringWriter();
 				e.printStackTrace(new PrintWriter(sw));
-				eventLife.setDate(now);
+				eventLife.setEventDate(now);
 				eventLife.setErrorMessage(sw.toString());
 				eventLife.setEventStatus(EventStatusEnum.FAILED);
 				eventLife.addToHistory();

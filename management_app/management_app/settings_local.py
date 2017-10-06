@@ -21,24 +21,35 @@ DATABASES = {
     #     'ENGINE': 'django.db.backends.sqlite3',
     #     'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
     # }
+    # 'default': {
+    #     'NAME': 'reactionstore',
+    #     'ENGINE': 'django.db.backends.mysql',
+    #     'USER': 'root',
+    #     'PASSWORD': 'root',
+    #     'HOST': '127.0.0.1',
+    #     'PORT': '3306',
+    #     'OPTIONS': {
+    #         'autocommit': False,
+    #      },
+    # }
     'default': {
-        'NAME': 'reactionstore',
-        'ENGINE': 'django.db.backends.mysql',
-        'USER': 'root',
-        'PASSWORD': 'root',
+        'NAME': 'xe',
+        'ENGINE': 'django.db.backends.oracle',
+        'USER': 'reaction',
+        'PASSWORD': 'reaction',
         'HOST': '127.0.0.1',
-        'PORT': '3306',
-        'OPTIONS': {
-            'autocommit': False,
-         },
+        'PORT': '1521',
     }
 }
 
 
 # Endpoint URL of the reaction engine REST
-# REACTION_ENGINE_REST_URL = 'http://10.20.213.149:8070/reaction-engine-0.1'
-# REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine-wildfly'
-REACTION_ENGINE_REST_URL = 'http://localhost:7003/reaction-engine-weblogic-1.0'
+# Tomcat
+# REACTION_ENGINE_REST_URL = 'http://localhost:8070/reaction-engine-tomcat-1.0'
+# Wildfly
+#REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine-wildfly'
+# Weblogic
+REACTION_ENGINE_REST_URL = 'http://10.20.213.149:7003/reaction-engine'
 
 
 # The list of the access groups

@@ -21,7 +21,7 @@ import lombok.Data;
 public class EventLife {
 
 	private Long id;
-	private Calendar date;
+	private Calendar eventDate;
 	private Integer order;
 	private String output;
 	private String extractedValue;
@@ -53,7 +53,7 @@ public class EventLife {
 		// get the current history
 		List<EventLifeHistory> history = convertHistory();
 		// add the date and eventStatus of the current EventLife to it
-		history.add(EventLifeHistory.builder().date(this.date)
+		history.add(EventLifeHistory.builder().date(this.eventDate)
 											  .eventStatus(this.eventStatus).build());
 		// serialize it and put it back to history property		
 		ObjectMapper mapper = new ObjectMapper();
@@ -69,6 +69,6 @@ public class EventLife {
 	@Override
 	public String toString() {
 		return String.format("EventLife(id=%d, date=%s, order=%d, output=%s, extractedValue=%s, extCommandSuccesful=%s, eventStatus=%s, history=%s, errorMessage=%s, byWhom=%s, task=%s, event=%s)", 
-				id, Utils.format(date), order, output, extractedValue, extCommandSuccesful, eventStatus, history, errorMessage, byWhom, event, task);
+				id, Utils.format(eventDate), order, output, extractedValue, extCommandSuccesful, eventStatus, history, errorMessage, byWhom, event, task);
 	}
 }
