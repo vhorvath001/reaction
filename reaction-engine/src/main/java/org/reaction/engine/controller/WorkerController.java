@@ -204,8 +204,8 @@ public class WorkerController extends ParentController {
 			        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
 			        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
 			        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
-			        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : "");
-			        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : "");
+			        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : null);
+			        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : null);
 			        context.setVariable("eventLife_output", eventLife.getOutput());
 			        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
 			        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
@@ -220,7 +220,7 @@ public class WorkerController extends ParentController {
 			        	// otherwise the recipients are the members of the access groups assigned to the flow
 			        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
 			        }
-					mailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
+					mailSender.sendMail(recipients, "Reaction Engine - Error occured when running an execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 				} else {
 					LOGGER.info("The event was cancelled so no mail will be sent. event identifier = {}", event.getIdentifier());					
 				}

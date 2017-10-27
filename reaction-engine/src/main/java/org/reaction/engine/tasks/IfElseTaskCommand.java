@@ -35,7 +35,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	
 	@Override
 	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
-		LOGGER.debug("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
+		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
 		             "\n  COMMAND EXECUTION: Executing an if-else command. eventLife: {}"+
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
 		// if the task is an if-else then the previous task has to provide a value that can be used to evaluate the condition in if-else => at this moment the value has to be ready to evaluate the condition in 'if'
@@ -65,9 +65,11 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	}
 	
 	
-	private boolean evaluate(String value) {
+	private boolean evaluate(final String _value) {
+		String value = _value;
 		if (value == null || value.length() == 0) {
-			throw new ReactionRuntimeException("The response value in Task entity is null or empty (it might mean that the previous external command didn't respond with a value for the current if-else task)! Please check the output of the previous task!");
+			//throw new ReactionRuntimeException("The response value in Task entity is null or empty (it might mean that the previous external command didn't respond with a value for the current if-else task)! Please check the output of the previous task!");
+			value = "";
 		}
 		// converting the values to their type
 		Object convertedValue = convert(value);

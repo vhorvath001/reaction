@@ -10,7 +10,9 @@ import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.domain.Systm;
 import org.reaction.engine.auth.AuthQuery;
+import org.reaction.engine.persistence.service.SystmService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,8 @@ public class ReactionMailSender {
     public JavaMailSender emailSender;
 	@Autowired
 	private AuthQuery authQuery;
+	@Autowired
+	private SystmService systmService;
 
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
@@ -71,6 +75,9 @@ public class ReactionMailSender {
 		        context.setVariable("executionFlow_name", executionFlow.getName());
 		        context.setVariable("event_id", event.getId());
 		        context.setVariable("web_gui_url", managementWebAppEndpoint);
+		        String host = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId()).getHost();
+		        context.setVariable("host", host);
+		        context.setVariable("message", event.getMessage());
 		        // getting the recipients to send the mail to
 		        List<String> recipients = null;
 		        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {

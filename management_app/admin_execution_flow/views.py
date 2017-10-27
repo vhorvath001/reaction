@@ -107,8 +107,19 @@ class ExecutionFlowCreate(ExecutionFlowUpdateCreateView, CreateView):
 @permission_required('auth.can_use_admin_execution_flow')
 def delete_execution_flow(request, pk):
     logger.debug('delete_execution_flow is called - pk={}'.format(pk))
+    # delete the tasks of the flow first
+    for task in Task.objects.filter(execution_flow=get_object_or_404(ExecutionFlow, pk=pk)):
+        recursive_delete(task)
+    # delete the flow
     ExecutionFlow.objects.filter(id=pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_execution_flow_list'))
+
+def recursive_delete(task):
+    for t in Task.objects.filter(primary_task=task):
+        recursive_delete(t)
+    for t in Task.objects.filter(secondary_task=task):
+        recursive_delete(t)
+    task.delete()
 
 
 def deactivate_error_detectors(execution_flow):
@@ -253,6 +264,10 @@ def insert_or_move_task(request, pk):
     if request.data['operation'] == 'MOVE':
         task_source = get_object_or_404(Task, pk=pk)
     elif request.data['operation'] == 'INSERT':
+        # check if at INSERT the mandatory fields exist in the new task
+        ok, errors = check_incoming_data(request.data.get('newTask'))
+        if not ok:
+            return Response(status=status.HTTP_400_BAD_REQUEST, data=errors), None
         task_source = Task(name = request.data.get('newTask').get('name'),
                            internal_task = request.data.get('newTask').get('internal_task'),
                            if_operation=request.data.get('newTask').get('if_operation'),
@@ -361,6 +376,32 @@ def insert_or_move_task(request, pk):
             empty_task_false.save()
     return Response(status=status.HTTP_200_OK), task_source
 
+def check_incoming_data(new_task):
+    ok = True
+    errors = {}
+    if new_task.get('internal_task') == 'EMAIL_SENDING':
+        if not new_task.get('mail_recipients'):
+            ok = False
+            errors['mail_recipients'] = 'This field may not be blank.'
+        if not new_task.get('mail_subject'):
+            ok = False
+            errors['mail_subject'] = 'This field may not be blank.'
+        if not new_task.get('mail_content'):
+            ok = False
+            errors['mail_content'] = 'This field may not be blank.'
+    elif new_task.get('internal_task') == 'EXTERNAL':
+        if not new_task.get('command'):
+            ok = False
+            errors['command'] = 'This field may not be blank.'
+        if not new_task.get('host'):
+            ok = False
+            errors['host'] = 'This field may not be blank.'
+    elif new_task.get('internal_task') == 'IF_ELSE':
+        if not new_task.get('if_value'):
+            ok = False
+            errors['if_value'] = 'This field may not be blank.'
+    return ok, errors
+
 
 def validate_execution_flow(request, pk):
     logger.debug('validate_execution_flow is called - pk={}'.format(pk))
@@ -426,6 +467,7 @@ def copy_tasks(parent_id, new_parent_obj, parent_type):
         task_for_one_floor.execution_flow = new_parent_obj if parent_type == ParentType.execution_flow else None
         task_for_one_floor.primary_task = new_parent_obj if parent_type == ParentType.primary_task else None
         task_for_one_floor.secondary_task = new_parent_obj if parent_type == ParentType.secondary_task else None
+        logger.debug('                  task_for_one_floor={}'.format(task_for_one_floor.name + '  ,  ' + str(task_for_one_floor.execution_flow) + '  ,  ' + str(task_for_one_floor.primary_task) + '  ,  ' + str(task_for_one_floor.secondary_task)))
         task_for_one_floor.save()
         # at IF-ELSE recursion is needed
         if task_for_one_floor.internal_task == 'IF_ELSE':

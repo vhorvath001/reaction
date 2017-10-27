@@ -1,12 +1,69 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-	<body>
-		<h2>Unknown error occurred when executed the execution flow '[[${executionFlow_name}]]'!</h2>
-		
-		<div style="font-weight: bold;">Unknown error:</div>
-		<div>[[${exceptionText}]]</div>
-
-		<div style="font-weight: bold;">Event identifier:</div>
-		<div> <a href="${web_gui_url}/monitoring/${event_id}/details">${event_identifier}</a> </div>
-	</body>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <body style="color: #333333; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.429"> 
+        <table id="background-table" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #f5f5f5; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt" bgcolor="#f5f5f5"> 
+            <!-- header here --> 
+            <tbody>
+                <tr> 
+                    <td style="padding: 0px; border-collapse: collapse; padding: 10px 20px"> 
+                        <table cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt"> 
+                            <tbody>
+                                <tr> 
+                                    <td valign="middle" style="padding-left: 20px; border-collapse: collapse; vertical-align: middle; font-family: Arial, sans-serif; font-size: 18px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 1px"> 
+										Unknown error occurred when executed the execution flow <strong><span th:text="${executionFlow_name}"></span></strong>!
+									</td> 
+                                </tr> 
+                            </tbody>
+                        </table> </td> 
+                </tr> 
+                <tr> 
+                    <td style="padding: 0px; border-collapse: collapse; padding: 0 20px"> 
+                        <table cellspacing="0" cellpadding="0" border="0" width="100%" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; border-spacing: 0; border-collapse: separate"> 
+                            <tbody>
+                                <tr> 
+                                    <!-- there needs to be content in the cell for it to render in some clients --> 
+                                    <td class="email-content-rounded-top mobile-expand" style="padding: 0px; border-collapse: collapse; color: #ffffff; padding: 0 15px 0 16px; height: 15px; background-color: #ffffff; border-left: 1px solid #cccccc; border-top: 1px solid #cccccc; border-right: 1px solid #cccccc; border-bottom: 0; border-top-right-radius: 5px; border-top-left-radius: 5px; height: 10px; line-height: 10px; padding: 0 15px 0 16px; mso-line-height-rule: exactly" height="10" bgcolor="#ffffff">&nbsp;</td> 
+                                </tr> 
+                                <tr> 
+                                    <td class="email-content-main mobile-expand " style="padding: 0px; border-collapse: collapse; border-left: 1px solid #cccccc; border-right: 1px solid #cccccc; border-top: 0; border-bottom: 0; padding: 0 15px 0 16px; background-color: #ffffff" bgcolor="#ffffff"> 
+                                        <table id="actions-pattern" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 1px"> 
+                                            <tbody>
+                                                <tr> 
+                                                    <td id="actions-pattern-container" valign="middle" style="padding: 0px; border-collapse: collapse; padding: 10px 0 10px 24px; vertical-align: middle; padding-left: 0"> 
+                                                        <table align="left" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt"> 
+                                                            <tbody>
+                                                                <tr> 
+                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">Event identifier:</td> 
+                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><a href="${web_gui_url}/monitoring/${event_id}/details"><span th:text="${event_identifier}"></span></a></td> 
+                                                                </tr>
+                                                                <tr> 
+                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">Unknown error:</td> 
+                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><span th:text="${exceptionText}"></span></td> 
+                                                                </tr>
+                                                            </tbody>
+                                                        </table> 
+													</td> 
+                                                </tr> 
+                                            </tbody>
+                                        </table> </td> 
+                                </tr> 
+                                <tr> 
+                                    <td class="email-content-rounded-bottom mobile-expand" style="padding: 0px; border-collapse: collapse; color: #ffffff; padding: 0 15px 0 16px; height: 5px; line-height: 5px; background-color: #ffffff; border-top: 0; border-left: 1px solid #cccccc; border-bottom: 1px solid #cccccc; border-right: 1px solid #cccccc; border-bottom-right-radius: 5px; border-bottom-left-radius: 5px; mso-line-height-rule: exactly" height="5" bgcolor="#ffffff">&nbsp;</td> 
+                                </tr> 
+                            </tbody>
+                        </table> </td> 
+                </tr> 
+                <tr> 
+                    <td id="footer-pattern" style="padding: 0px; border-collapse: collapse; padding: 12px 20px"> 
+                        <table id="footer-pattern-container" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt"> 
+                            <tbody>
+                                <tr> 
+                                    <td id="footer-pattern-text" class="mobile-resize-text" width="100%" style="padding: 0px; border-collapse: collapse; color: #999999; font-size: 12px; line-height: 18px; font-family: Arial, sans-serif; mso-line-height-rule: exactly; mso-text-raise: 2px"> This message was sent by Reaction Engine v1.0</span> </td> 
+                                </tr> 
+                            </tbody>
+                        </table> </td> 
+                </tr> 
+            </tbody>
+        </table>   
+    </body>
 </html>

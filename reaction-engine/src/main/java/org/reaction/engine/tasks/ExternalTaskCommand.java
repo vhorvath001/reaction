@@ -38,7 +38,7 @@ public class ExternalTaskCommand extends SuperNextCommand {
 	@Override
 	// the external commands are executed asynchronously => only save the CommandsToBeExecuted to DB here and the worker will poll the WorkerController.checkCommand(...)
 	protected void _execute(EventLife eventLife) {
-		LOGGER.debug("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
+		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
 		             "\n  COMMAND EXECUTION: Executing an external command, i.e. storing the record to database. \n{}"+
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
 		// storing the external task in the COMMANDS_TO_BE_EXECUTED table -> the record will be read in WorkerController.checkCommand(...)

@@ -68,7 +68,7 @@ class SystemForm(forms.ModelForm):
             cleaned_data['parent_id'] = cleaned_data['parent'].id
             values = self.check_hier(cleaned_data, fields, {})
             # check if the log header pattern is enabled but no pattern is defined
-            if values['log_header_pattern_enabled'] and not values.get('log_header_pattern'):
+            if cleaned_data['log_header_pattern_enabled'] and not values.get('log_header_pattern'):
                 self.add_error('log_header_pattern', 'The log header pattern is enabled but no pattern is defines on this system or on any its parents')
             for field in ['host', 'log_path', 'log_level']:
                 if not values.get(field):
@@ -76,7 +76,7 @@ class SystemForm(forms.ModelForm):
 
     def check_hier(self, system, fields, values):
         # first add the new dictionary (just mined from the current system) and add the 'values' parameter (mined previously) => the parent value won't overwrite its child
-        values = {**dict((x, system.get(x)) for x in fields if system.get(x) is not None), **values}
+        values = {**dict((x, system.get(x)) for x in fields if system.get(x) is not None and str(system.get(x))), **values}
         # if the values of all the fields are found then return them
         if len(values) == len(fields):
             return values

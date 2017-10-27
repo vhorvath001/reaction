@@ -1,5 +1,6 @@
 package org.reaction.engine.persistence.converter;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -61,7 +62,8 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 				command = (IfElseTaskCommand) context.getBean("ifElseTaskCommand", internalIfElseTask);
 				break;
 			case EMAIL_SENDING:
-				List<String> recipients = Arrays.asList(t.getMailRecipients().split(",")).stream()
+				List<String> recipients = t.getMailRecipients() == null ? new ArrayList<>() :
+				                          Arrays.asList(t.getMailRecipients().split(",")).stream()
 																						 .map(r -> r.trim())
 																						 .collect(Collectors.toList());
 				EmailSendingTask emailSendingTask = EmailSendingTask.builder()

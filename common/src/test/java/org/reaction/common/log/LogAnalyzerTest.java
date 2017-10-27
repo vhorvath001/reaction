@@ -182,4 +182,14 @@ public class LogAnalyzerTest {
 		
 		assertFalse(b);
 	}
+	
+	
+	@Test
+	public void testBuildRegExpOfKey_successful() {
+		String key = "DATE:___ MMM dd, yyyy HH:mm:ss,SSS a";
+		String changed = instance.buildRegExpOfKey(key);
+		
+		assertEquals("___ [a-zA-Z]{2,4} [0-9]{2,3}, [0-9]{4} [0-9]{2,3}:[0-9]{2,3}:[0-9]{2,3},[0-9]{3} [A-Z]{2}", changed);
+	}
+	
 }

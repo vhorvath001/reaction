@@ -116,7 +116,7 @@ public class LogAnalyzer {
 			}
 			
 			// extract the values with the build reg exp
-			LOGGER.trace("The values will be extracted from the line.\n\tline: {}\n\tbuiltRegExp: {}", line, builtRegExp);
+			LOGGER.debug("The values will be extracted from the line.\n\tline: {}\n\tbuiltRegExp: {}", line, builtRegExp);
 			pattern = Pattern.compile( builtRegExp );
 			matcher = pattern.matcher(line);
 			if (matcher.find()) {
@@ -187,22 +187,41 @@ public class LogAnalyzer {
 	}
 
 
-	private String buildRegExpOfKey(String key) {
+	String buildRegExpOfKey(String key) {
 		if (key.startsWith(LogHeaderPatternTypeEnum.DATE.name() + ":")) {
 			// checking if the date format is valid
 			String dateFormatText = key.replace(LogHeaderPatternTypeEnum.DATE.name() + ":", "");
 			try {
 				DateTimeFormatter.ofPattern(dateFormatText);
 			} catch(IllegalArgumentException iae) {
-				LOGGER.warn("The dateformate string ({}) in DATE is not valid! The value won't be taken into account.", dateFormatText);
+				LOGGER.warn("The dateformate string ({}) in DATE is not valid! The line won't be taken into account.", dateFormatText);
 				LOGGER.warn("The exception is", iae);
 			}
-			// looping through the date format and building the reg exp from each character
-			StringBuffer dateFormatRegExp = new StringBuffer();
-			dateFormatText.chars().forEach(c -> dateFormatRegExp.append(
-					getRegExpOfOneDateFormatChar( (char)c )
-			));
-			return dateFormatRegExp.toString();
+			// looping through the date format text and 
+			//   - if the examined char is in a valid date format pattern then loop while the same char is found (e.g. __ yyyy MMM    -> the first loop starts from the 1st occurrence of 'y' and stops at the last occurrence of 'y') and
+			//       replace it with the reg exp from DateFormatPatternEnum
+			//   - if it is not then just append the character to the result
+			String dateFormatCharacters = "MEyDHkKhmdFuwWSsaGzZ";
+			StringBuffer result = new StringBuffer();
+			int start = 0;
+			
+			if (dateFormatText.length() > 0) {
+				for(int ind = 0; ind < dateFormatText.length(); ind++) {
+					char c = dateFormatText.charAt(ind);
+					if (dateFormatCharacters.indexOf(c) == -1) {
+						result.append(c);
+					} else {
+						start = ind;
+						for(;ind < dateFormatText.length() && dateFormatText.charAt(ind) == c; ind++) { }
+						result.append(DateFormatPatternEnum.getPatternToBeReplaced(dateFormatText.substring(start, ind)));
+						if (ind < dateFormatText.length()) {
+							result.append(dateFormatText.substring(ind, ind+1));
+						}
+					}
+				}
+			}
+
+			return result.toString();
 		} if (key.startsWith(LogHeaderPatternTypeEnum.UNKNOWN.name() + ":")) {
 			String acceptedChars = key.replace(LogHeaderPatternTypeEnum.UNKNOWN.name() + ":", "");
 			// if the accepted chars contain the '.' (matching any characters) then only the '.' will be taken into account -> I put this info to management web app / system admin / edit form / Log header pattern textfield
@@ -219,37 +238,31 @@ public class LogAnalyzer {
 	}
 
 
-	// see in https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html
-	private String getRegExpOfOneDateFormatChar(char c) {
-		switch (c) {
-			case 'y': 
-			case 'Y': 
-			case 'H': 
-			case 'k': 
-			case 'K': 
-			case 's': 
-			case 'u': 
-			case 'd': 
-			case 'D': 
-			case 'F': 
-			case 'm': 
-			case 'S': 
-			case 'w': 
-			case 'W': 
-			case 'h': return "[0-9]";
-			case 'G': return "[a-zA-Z ]";
-			case 'M': return "[a-zA-Z0-9]";
-			case 'E': return "[a-zA-Z]";
-			case 'a': return "[ampAMP]";
-			case 'z': return "[a-zA-Z 0-9\\-\\:\\+]";
-			case 'Z': return "[a-zA-Z0-9\\-\\:\\+]";
-			case 'X': return "[0-9\\-\\:\\+]";
-			case 'x': return "[0-9\\-\\:\\+]";
-			default: return  escapeSpecChars2( Character.toString(c) );
+	public static void main(String[] args) {
+		String dateFormatText = "___ MMM dd, yyyy HH:mm:ss,SSS a";
+		String dateFormatCharacters = "MEyDHkKhmdFuwWSsaGzZ";
+		StringBuffer result = new StringBuffer();
+		int start = 0;
+		
+		if (dateFormatText.length() > 0) {
+			for(int ind = 0; ind < dateFormatText.length(); ind++) {
+				char c = dateFormatText.charAt(ind);
+				if (dateFormatCharacters.indexOf(c) == -1) {
+					result.append(c);
+				} else {
+					start = ind;
+					for(;ind < dateFormatText.length() && dateFormatText.charAt(ind) == c; ind++) { }
+					result.append(DateFormatPatternEnum.getPatternToBeReplaced(dateFormatText.substring(start, ind)));
+					if (ind < dateFormatText.length()) {
+						result.append(dateFormatText.substring(ind, ind+1));
+					}
+				}
+			}
 		}
+		
+		System.out.println(result.toString());
 	}
-
-
+	
 	private void setValue(String key, Object value) {
 		if (key.equals(LogHeaderPatternTypeEnum.LOGLEVEL.name())) {
 			this.logLevel = (String) value;

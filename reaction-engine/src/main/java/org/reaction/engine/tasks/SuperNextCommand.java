@@ -25,6 +25,7 @@ import org.reaction.engine.persistence.service.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.thymeleaf.context.Context;
 
 public abstract class SuperNextCommand extends SuperCommand {
@@ -46,6 +47,8 @@ public abstract class SuperNextCommand extends SuperCommand {
 	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	@Autowired
 	private AuthQuery authQuery;
+	@Value("${reaction.management_web_app.endpoint}")
+	private String managementWebAppEndpoint;
 	
 	
 	// if the taskId is not null it means that the next is called from if-else task and the next task is determined there
@@ -128,6 +131,8 @@ public abstract class SuperNextCommand extends SuperCommand {
 		        context.setVariable("eventLife_output", e.getMessage());
 		        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
 		        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
+		        context.setVariable("event_id", eventLife.getEvent().getId());
+		        context.setVariable("web_gui_url", managementWebAppEndpoint);		        
 		        // sending the mail
 		        try {
 			        // sending the mail
@@ -139,7 +144,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 			        	// otherwise the recipients are the members of the access groups assigned to the flow
 			        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
 			        }
-        			reactionMailSender.sendMail(recipients, "Error occured when running the execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
+        			reactionMailSender.sendMail(recipients, "Reaction Engine - Error occured when running an execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 				} catch(Exception e2) {
 					LOGGER.error("The error mail cannot be sent out!", e2);
 				}
@@ -151,10 +156,10 @@ public abstract class SuperNextCommand extends SuperCommand {
 				LOGGER.debug("The following Even is saved: \n{}", savedEvent);
 				// altering the event life
 				Calendar now = Calendar.getInstance();
-				StringWriter sw = new StringWriter();
-				e.printStackTrace(new PrintWriter(sw));
+//				StringWriter sw = new StringWriter();
+//				e.printStackTrace(new PrintWriter(sw));
 				eventLife.setEventDate(now);
-				eventLife.setErrorMessage(sw.toString());
+				eventLife.setErrorMessage(e.getLocalizedMessage());
 				eventLife.setEventStatus(EventStatusEnum.FAILED);
 				eventLife.addToHistory();
 				EventLife savedEventLife = eventLifeService.save( eventLife );

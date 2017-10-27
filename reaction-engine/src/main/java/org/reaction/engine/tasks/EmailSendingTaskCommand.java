@@ -37,7 +37,7 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
 	
 	@Override
 	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
-		LOGGER.debug("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
+		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
 		             "\n  COMMAND EXECUTION: Executing an email sending command. eventLife: {}"+
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
 		// building the message to be sent
@@ -48,6 +48,11 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
         message.setText(emailSendingTask.getContent());
         
         // send the message
+        LOGGER.debug("Sending the message to '{}' from '{}' with the subject '{}' and the content is\n{}", 
+        		emailSendingTask.getRecipients() == null ? "" : emailSendingTask.getRecipients().toArray(new String[0]), 
+        		Constants.MAIL_FROM, 
+        		emailSendingTask.getSubject(), 
+        		emailSendingTask.getContent());
         javaMailSender.send(message);
         
 		// updating the EventLife with FINISHED

@@ -168,6 +168,8 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+STATIC_ROOT = os.path.join(BASE_DIR, "static/")
+
 
 # Loading the environment specific variables
 # try:

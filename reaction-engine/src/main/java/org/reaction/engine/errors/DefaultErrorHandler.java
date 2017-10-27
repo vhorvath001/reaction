@@ -76,12 +76,12 @@ public class DefaultErrorHandler implements ErrorHandler {
 		LOGGER.debug("The following Even is saved: \n{}", savedEvent);
 		// adding an INTERNAL_ERROR EventLife at the end
 		Calendar now = Calendar.getInstance();
-		StringWriter sw = new StringWriter();
-		t.printStackTrace(new PrintWriter(sw));
+//		StringWriter sw = new StringWriter();
+//		t.printStackTrace(new PrintWriter(sw));
 		EventLife eventLife = EventLife.builder()
 									   .eventDate(now)
 									   .event(savedEvent)
-									   .errorMessage(sw.toString())
+									   .errorMessage(t.getLocalizedMessage())
 									   .order(9999)
 									   .eventStatus(EventStatusEnum.INTERNAL_ERROR).build();
 		eventLife.addToHistory();

@@ -260,6 +260,10 @@ $( function() {
         } else {
             var new_log_header_text = log_header_text.substr(0, start) + '[~' + targetId.substr(4).toUpperCase() + ']' + log_header_text.substr(end);
         }
+        // escape the < and > characters
+        new_log_header_text = new_log_header_text.replace(/<|>/ig,function(m){
+        return '&'+(m=='>'?'g':'l')+'t;';
+        })
         // adding the <kbd> to highlight
         //new_log_header_text = new_log_header_text.replace(/\[~UNKNOWN:[^\]]*\]/g, replaceIfNotPrecededBy('<kbd>', '<kbd>[~UNKNOWN:' + accepted_chars + ']</kbd>'))
         new_log_header_text = new_log_header_text.replace(/\[~LOGLEVEL\]/g, '<kbd>[~LOGLEVEL]</kbd>')

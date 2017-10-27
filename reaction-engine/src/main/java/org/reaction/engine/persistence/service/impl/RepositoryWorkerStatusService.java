@@ -6,10 +6,12 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.Systm;
+import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.engine.persistence.model.WorkerStatusEntity;
 import org.reaction.engine.persistence.repository.WorkerStatusEntityRepository;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.persistence.service.WorkerStatusService;
+import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,11 +49,6 @@ public class RepositoryWorkerStatusService implements WorkerStatusService {
 	}
 
 	
-	private String getHostName(Systm systm) {
-		return systm.getHost() != null ? systm.getHost() : getHostName(systm.getParent());
-	}
-
-
 	@Transactional
 	@Override
 	public void refreshExecutorCheckCommands(String host) {
@@ -75,8 +72,8 @@ public class RepositoryWorkerStatusService implements WorkerStatusService {
 	@Override
 	public void refreshExecutorSendCommandResult(EventLife eventLife) {
 		try {
-			// getting the host (recursive call is needed as the host name might be on its parent)
-			String hostName = getHostName(systmService.getSystm(eventLife.getEvent().getSystmId()));
+			// getting the host name
+			String hostName = ( (ExternalTask)((ExternalTaskCommand)eventLife.getTask()).getSuperTask()).getHost();
 			// insert / update the WorkerStatusEntity
 			WorkerStatusEntity entity = workerStatusEntityRepository.findByHost(hostName);
 			if (entity == null) {
@@ -110,4 +107,8 @@ public class RepositoryWorkerStatusService implements WorkerStatusService {
 		}
 	}
 
+
+	private String getHostName(Systm systm) {
+		return systm.getHost() != null ? systm.getHost() : getHostName(systm.getParent());
+	}
 }
