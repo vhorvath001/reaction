@@ -6,3 +6,11 @@ def call_restart_eventlife(pk, username):
     payload = {'eventLifeId': pk,
                'byWhom': username}
     return call_rest(payload, url, 'POST')
+
+
+def call_skip_eventlife(pk, value, username):
+    url = '/executionflow/skip/eventlife'
+    payload = {'eventLifeId': pk,
+               'byWhom': username,
+               'value': value}
+    return call_rest(payload, url, 'POST')

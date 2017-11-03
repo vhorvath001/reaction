@@ -7,6 +7,7 @@ import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.SuperTask;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.slf4j.Logger;
@@ -41,6 +42,7 @@ public class ExternalTaskCommand extends SuperNextCommand {
 		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
 		             "\n  COMMAND EXECUTION: Executing an external command, i.e. storing the record to database. \n{}"+
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
+		checkCommandProperties();
 		// storing the external task in the COMMANDS_TO_BE_EXECUTED table -> the record will be read in WorkerController.checkCommand(...)
 		CommandsToBeExecuted d = CommandsToBeExecuted.builder()
 													 .executed(false)
@@ -56,6 +58,16 @@ public class ExternalTaskCommand extends SuperNextCommand {
 	}
 
 
+	private void checkCommandProperties() {
+        if (externalTask.getCommand() == null || externalTask.getCommand().length() == 0) {
+			throw new ReactionRuntimeException("Command of the external task is not defined!");
+        }
+        if (externalTask.getHost() == null || externalTask.getHost().length() == 0) {
+			throw new ReactionRuntimeException("Host of the external task is not defined!");
+        }
+	}
+
+	
 	@Override
 	public SuperTask getSuperTask() {
 		return externalTask;

@@ -32,16 +32,16 @@ class FlowNodes:
         return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'\
             .format(id,
                     operation,
-                    html.escape(html.escape(value)))
+                    html.escape(html.escape(value)).replace('&#x27;','&apos;'))
 
     @staticmethod
     def clickandtooltip_external(id, command, host, order, os_user, output_pattern):
         return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
             .format(id,
-                    html.escape(html.escape(host)),
-                    html.escape(html.escape(command)),
+                    html.escape(html.escape(host).replace('&#x27;','&apos;')),
+                    html.escape(html.escape(command).replace('&#x27;','&apos;')), # the apostrophe was displayed in tooltip like &&x27; -> replace the hex code to HTML entity
                     '' if os_user is None else os_user,
-                    '' if output_pattern is None else html.escape(html.escape(output_pattern)))
+                    '' if output_pattern is None else html.escape(html.escape(output_pattern)).replace('&#x27;','&apos;'))
 
     @staticmethod
     def clickandtooltip_sending_mail(id, recipients, subject, content):

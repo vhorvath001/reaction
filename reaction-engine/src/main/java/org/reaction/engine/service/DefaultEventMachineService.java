@@ -158,12 +158,12 @@ public class DefaultEventMachineService implements EventMachineService {
 		} else {
 			// this exception is the n-times one in the given period
 			//    check if it is in the given period: now - firstEventArrived < multipleEventsTimeframe*1000
-			LOGGER.trace("Is {} smaller than {} ?", Calendar.getInstance().getTimeInMillis() - latestWaitingEvent.getFirstEventArrived().getTimeInMillis(), (latestWaitingEvent.getErrorDetector().getExecutionFlow().getMultipleEventsTimeframe() * 1000));
-			if ( Calendar.getInstance().getTimeInMillis() - latestWaitingEvent.getFirstEventArrived().getTimeInMillis() < (latestWaitingEvent.getErrorDetector().getExecutionFlow().getMultipleEventsTimeframe() * 1000) ) {
+			LOGGER.trace("Is {} smaller than {} ?", Calendar.getInstance().getTimeInMillis() - latestWaitingEvent.getFirstEventArrived().getTimeInMillis(), (latestWaitingEvent.getErrorDetector().getMultipleEventsTimeframe() * 1000));
+			if ( Calendar.getInstance().getTimeInMillis() - latestWaitingEvent.getFirstEventArrived().getTimeInMillis() < (latestWaitingEvent.getErrorDetector().getMultipleEventsTimeframe() * 1000) ) {
 				LOGGER.debug("The event is in the given period.");
 				//    check if it is the n-times one
 				int counterCurrent = latestWaitingEvent.getMultipleEventsCounter() == null ? 0 : latestWaitingEvent.getMultipleEventsCounter();				
-				int multipleEventsCnt = latestWaitingEvent.getErrorDetector().getExecutionFlow().getMultipleEventsCnt();
+				int multipleEventsCnt = latestWaitingEvent.getErrorDetector().getMultipleEventsCnt();
 				LOGGER.debug("The count of the eventLife records (without the current one) is {} and the count needed to start the executionFlow is {}.", counterCurrent, multipleEventsCnt);
 				if (counterCurrent == multipleEventsCnt - 1) {
 					LOGGER.debug("The current one is the n-th event so the executionFlow has to start.");
@@ -227,7 +227,7 @@ public class DefaultEventMachineService implements EventMachineService {
 
 
 	private boolean isOneEventNeeded(Event event) {
-		return event.getErrorDetector().getExecutionFlow().getMultipleEventsCnt() == null;
+		return event.getErrorDetector().getMultipleEventsCnt() == null;
 	}
 	
 

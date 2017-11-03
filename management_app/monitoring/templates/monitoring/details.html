@@ -52,6 +52,20 @@
                 modal: true
             });
 
+            $("#skip_task_dialog").dialog({
+                autoOpen: false,
+                height: 250,
+                width: 700,
+                modal: true,
+                buttons: {
+                    "Skip the task": skipTask,
+                    Cancel: function() {
+                        $("#skip_task_dialog").dialog("close");
+                    }
+                }
+
+            });
+
             // highlighting the tasks in the mermaid flow that were executed
             var eventLifeIds = {{event_life_ids}};
             $('[id^=execution_flow_node_').css('opacity', '0.4');
@@ -70,7 +84,7 @@
         });
 
         function showFull(eventLifeId, what) {
-            //      displaying the loading DIV
+            // displaying the loading DIV
             $("#loadingDiv").show();
             // getting the output / extracted value / error message
             var url = '{% url "monitoring_event_life_full" pk="972563956385638462754838" what="ahfkvbnrzkdbvgeeidmqomyortyxdehf"%}';
@@ -132,14 +146,89 @@
                 }
             });
         }
+
+
+        function openSkipTaskDialog(eventLifeId) {
+            // opening the dialog
+            $( "#skip_task_dialog" ).dialog( "open" );
+            $( "#skip_task_dialog" ).removeClass("hide");
+            $( "#skip_task_dialog" ).data("eventLifeId",eventLifeId);
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // calling the REST to check if the next task is an IF-ELSE
+            var url = '{% url "monitoring_check_next_task" pk="92364568282897562872346747857772426" %}';
+            $.ajax({
+                type: 'GET',
+                url: url = url.replace('92364568282897562872346747857772426', eventLifeId),
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (nextTask, result) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    if (nextTask == 'IF_ELSE') {
+                        $("#skip_task_dialog").dialog("option", "height", 250);
+                        $("#d_next_is_if_else").removeClass("hide");
+                        $("#d_next_is_if_else").show();
+                    } else {
+                        $("#d_next_is_if_else").hide();
+                        $("#skip_task_dialog").dialog("option", "height", 180);
+                    }
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+
+        function skipTask() {
+            var value = $("#i_value_for_if_else").val();
+            var eventLifeId = $( "#skip_task_dialog" ).data("eventLifeId");
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+            var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                        xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                    }
+                }
+            });
+            // calling the REST to skip the task
+            var url = '{% url "monitoring_skip_task" pk="1992643124628894745637383876473874" %}';
+            $.ajax({
+                type: 'POST',
+                url: url = url.replace('1992643124628894745637383876473874', eventLifeId ),
+                data: {'value':  value},
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (nextTask, result) {
+                    location.reload();
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+        function csrfSafeMethod(method) {
+            // these HTTP methods do not require CSRF protection
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
+
     </script>
 
-
+    {% csrf_token %}
     <div class="container-fluid">
         <h2>Monitoring details</h2>
         Please see below the life and the details of the event
 
-        <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary pull-right" style="margin-top:15px">Back</a>
+        <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary pull-right" style="margin-top:15px; margin-bottom: 5px;">Back</a>
         {% if event.status in 'CONFIRMED, SCHEDULED, WAITING_FOR_OTHERS, STARTED'|slice:',' %}
         <a href="{% url 'monitoring_cancel' pk=event.id %}" onclick="return confirm('Are you sure to stop the flow?')" class="pull-right" title="Cancel the flow! (please be aware the currently running task won't be stopped...)" style="padding: 10px">
             <span class="glyphicon glyphicon-thumbs-down" style="font-size: 40px"/>
@@ -249,7 +338,7 @@
                     {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
                 <td {% if event_life.ext_command_successful == True %}style="color:green"{% else %}style="color:red"{% endif %}>{{ event_life.ext_command_successful|default_if_none:"" }}</td>
-                <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' %}style="color:red"{% elif event_life.status == 'FINISHED' %}style="color:green"{% endif %}>
+                <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' or event_life.status == 'FAILED_AND_SKIPPED' %}style="color:red"{% elif event_life.status == 'FINISHED' %}style="color:green"{% endif %}>
                     {{ event_life.status }}
                 </td>
                 <td>{{ event_life.by_whom|default_if_none:"" }}</td>
@@ -260,6 +349,9 @@
                 <td>
                     {% if event_life.status == 'FAILED' %}
                         <a href="{% url 'monitoring_restart' pk=event_life.id %}#" style="display:inline;"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task" onclick="return confirm('Are you sure to restart it?')"></span> </a>
+                    {% endif %}
+                    {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' %}
+                        <a onclick="openSkipTaskDialog({{event_life.id}})" style="display:inline;"> <span class="glyphicon glyphicon-step-forward" title="Skip the failed task (i.e. continue with the next task in the flow)."></span> </a>
                     {% endif %}
                     <a onclick="openHistoryDialog({{event_life.id}});return false;" href="#" style="display:inline;"> <span class="glyphicon glyphicon-search" title="View the history of event life"></span> </a>
                 </td>
@@ -305,5 +397,18 @@
 
         </table>
     </div>
+
+
+    <!-- the div element for displaying the skip_task_dialog -->
+    <div id="skip_task_dialog" title="Confirm to skip the task!" class="hide">
+        <div class="form-group">
+            <span>Are you sure you want to skip the task?</span>
+        </div>
+        <div class="form-group" id="d_next_is_if_else" class="hide">
+            <label>The following task is an IF-ELSE so please specify a value to evaluate it!</label>
+            <input type="text" id="i_value_for_if_else" class="form-control" style="width: 100%">
+        </div>
+    </div>
+
 
 {% endblock %}

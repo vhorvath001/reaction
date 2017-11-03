@@ -12,6 +12,8 @@ class ErrorDetector(ParentModel):
     name = models.CharField(max_length=200, blank=False, unique=True)
     message_pattern = models.CharField(max_length=200)
     activated = models.BooleanField(default=False)
+    multiple_events_cnt = models.IntegerField(blank=True, null=True)
+    multiple_events_timefr = models.IntegerField(blank=True, null=True)
     execution_flow = models.ForeignKey("admin_execution_flow.ExecutionFlow", on_delete=models.DO_NOTHING)
     systm = models.ForeignKey(Systm, on_delete=models.DO_NOTHING)
 

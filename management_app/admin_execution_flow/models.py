@@ -9,8 +9,6 @@ from admin_system.models import ParentModel, Systm
 class ExecutionFlow(ParentModel):
 	name = models.CharField(max_length=200, unique=True)
 	time_between_exec = models.IntegerField(blank = True, null = True)
-	multiple_events_cnt = models.IntegerField(blank = True, null = True)
-	multiple_events_timefr = models.IntegerField(blank = True, null = True)
 	confirmation_needed = models.BooleanField(default=False)
 	execution_time = models.IntegerField(blank = True, null = True)
 	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40, blank = True, null = True)

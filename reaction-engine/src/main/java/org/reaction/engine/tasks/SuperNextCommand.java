@@ -63,29 +63,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 		}
 		// searching for the next task to be executed
 		if (taskId == null) {
-			boolean stopCycles = false;
-			SuperTask task = getSuperTask();
-			while (!stopCycles) {
-				// based on the parent task id (primaryTaskEntity or secondaryTaskEntity) and the order of the current task (-> getTaskId() ) the next task can be queried
-				// if there isn't next task on this level then keep going up one level until finds the next task
-				List<SuperCommand> commands = taskService.getNextTask(task.getPrimaryTaskId(), 
-						                                              task.getSecondaryTaskId(), 
-						                                              task.getExecutionFlow() == null ? null : task.getExecutionFlow().getId(), 
-						                                              task.getOrder());
-				if (commands.size() > 0) {
-					stopCycles = true;
-					command = commands.get(0);
-				} else {
-					// if we are at the top level but didn't find the next then we are at the end of the executionFlow
-					if (task.getExecutionFlow() != null) {
-						stopCycles = true;
-					}
-					// else going up one level
-					else {
-						task = taskService.getCommandById(task.getPrimaryTaskId() == null ? task.getSecondaryTaskId() : task.getPrimaryTaskId()).getSuperTask();
-					}
-				}
-			}
+			command = taskService.getNextTaskRecursively( getSuperTask() );
 		} else {
 			command = taskService.getCommandById(taskId);
 		}

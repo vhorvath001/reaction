@@ -34,7 +34,7 @@
                                                             <tbody>
                                                                 <tr> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">Event identifier:</td> 
-                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><a href="${web_gui_url}/monitoring/${event_id}/details"><span th:text="${event_identifier}"></span></a></td> 
+                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><a th:href="@{${web_gui_url} + '/monitoring/' + ${event_id} + '/details'}"><span th:text="${event_identifier}"></span></a></td> 
                                                                 </tr>
                                                                 <tr> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">The name of the executed task:</td> 
@@ -44,11 +44,11 @@
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">The type of the executed task:</td> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><span th:text="${task_type}"></span></td> 
                                                                 </tr> 
-                                                                <tr th:if="${task_host} != null}"> 
+                                                                <tr th:if="${task_host != null}"> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">The host where the error occurred:</td> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><span th:text="${task_host}"></span></td> 
                                                                 </tr> 
-                                                                <tr th:if="${task_command} != null}"> 
+                                                                <tr th:if="${task_command != null}"> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">The command that caused the error:</td> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><span th:text="${task_command}"></span></td> 
                                                                 </tr> 
@@ -75,7 +75,7 @@
                         <table id="footer-pattern-container" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt"> 
                             <tbody>
                                 <tr> 
-                                    <td id="footer-pattern-text" class="mobile-resize-text" width="100%" style="padding: 0px; border-collapse: collapse; color: #999999; font-size: 12px; line-height: 18px; font-family: Arial, sans-serif; mso-line-height-rule: exactly; mso-text-raise: 2px"> This message was sent by Reaction Engine v1.0</span> </td> 
+                                    <td id="footer-pattern-text" class="mobile-resize-text" width="100%" style="padding: 0px; border-collapse: collapse; color: #999999; font-size: 12px; line-height: 18px; font-family: Arial, sans-serif; mso-line-height-rule: exactly; mso-text-raise: 2px"> This message was sent by Reaction Engine v1.0 </td> 
                                 </tr> 
                             </tbody>
                         </table> </td> 

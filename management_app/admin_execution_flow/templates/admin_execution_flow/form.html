@@ -510,22 +510,6 @@
             <div class="row">
                 <div class="col-md-5 .col-md-offset-1">
                     <div class="form-group">
-                        <label for="{{ form.multiple_events_cnt.id_for_label }}">The number of events needed to start the execution: <span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the number of the error can be specified here."></span> </label>
-                        {{ form.multiple_events_cnt }}
-                        {{ form.multiple_events_cnt.errors }}
-                    </div>
-                </div>
-                <div class="col-md-5">
-                    <div class="form-group">
-                        <label for="{{ form.multiple_events_timefr.id_for_label }}">Timeframe while the events have to arrive (sec): <span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the time frame of the errors can be specified here (i.e. 3 NullPointerExceptions have to arrive in 10 minutes)."></span> </label>
-                        {{ form.multiple_events_timefr }}
-                        {{ form.multiple_events_timefr.errors }}
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-5 .col-md-offset-1">
-                    <div class="form-group">
                         <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec): <span class="glyphicon glyphicon-question-sign" title="How many seconds does the engine have to wait to run the same flow again. Sometimes it is not recommended to execute the same flow in every minute..."></span> </label>
                         {{ form.time_between_exec }}
                         {{ form.time_between_exec.errors }}
@@ -719,7 +703,7 @@
                 <hr class="tight-hr">
             </div>
             <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
-                <span class="glyphicon glyphicon-import" style="padding-right: 10px;"></span>
+                <span class="glyphicon glyphicon-move" style="padding-right: 10px;"></span>
                 <label>Move the current task
                     <select id="s_move_where" class="form-control-static">
                         <option value="AFTER">after</option>
@@ -734,7 +718,7 @@
                 <hr class="tight-hr">
             </div>
             <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
-                <span class="glyphicon glyphicon-export" style="padding-right: 10px;"></span>
+                <span class="glyphicon glyphicon-import" style="padding-right: 10px;"></span>
                 <label style="display:inline;">Insert a new
                     <select id="s_insert_new_task_type" class="form-control-static">
                         <option value="EXTERNAL">External</option>

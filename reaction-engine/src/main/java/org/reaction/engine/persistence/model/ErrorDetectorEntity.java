@@ -36,6 +36,15 @@ public class ErrorDetectorEntity {
 	@Column(name = "ACTIVATED")
 	private boolean activated;
 	
+	// multiple exceptions (events) are needed to start the executionFlow -> how many?
+	@Column(name = "MULTIPLE_EVENTS_CNT")
+	private Integer multipleEventsCnt;
+	
+	// multiple exceptions (events) are needed to start the executionFlow -> in what time frame? e.g. 3 exceptions in 20 mins
+	// in seconds
+	@Column(name = "MULTIPLE_EVENTS_TIMEFR")
+	private Integer multipleEventsTimeframe;
+	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EXECUTION_FLOW_ID")
 	private ExecutionFlowEntity executionFlowEntity;

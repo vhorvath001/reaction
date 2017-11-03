@@ -31,6 +31,7 @@ import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.scheduling.Scheduler;
+import org.reaction.engine.tasks.IfElseTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -204,6 +205,51 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	}
 
 
+	@Override
+	@Transactional
+	public void skipEventLife(EventLife eventLife, String user, String value) throws ReactionExecutionFlowException {
+		// search for the next task after the one belongs to the current eventLife
+		SuperCommand nextCommand = taskService.getNextTaskRecursively( eventLife.getTask().getSuperTask() );
+		
+		
+		// if there is then ...
+		if (nextCommand != null) {
+			// set & save the event 
+			Event event = eventLife.getEvent();
+			event.setEndDate(null);
+			event.setStatus(EventStatusEnum.STARTED);
+			Event savedEvent = eventService.save(event);
+			
+			// set & save the failed event life
+			eventLife.setEventDate(Calendar.getInstance());
+			eventLife.setEventStatus(EventStatusEnum.FAILED_AND_SKIPPED);
+			eventLife.setByWhom(user);
+			//     if the next command is an IF_ELSE then put the value to the current eventLife
+			if (nextCommand instanceof IfElseTaskCommand) {
+				if (value != null && !value.isEmpty()) {
+					eventLife.setExtractedValue(value);
+				} else {
+					throw new ReactionRuntimeException("The event life has to be skipped but the next task is an IF-ELSE and no value was provided to evaluate the IF-ELSE condition!");
+				}
+			}
+			eventLife.addToHistory();
+			eventLifeService.save(eventLife);
+			
+			// storing an EventLife record for the next task
+			EventLife newEventLife = EventLife.builder()
+					   					      .eventDate(Calendar.getInstance())
+					   					      .event(savedEvent)
+					   					      .task(nextCommand)
+					   					      .eventStatus(EventStatusEnum.STARTED)
+					   					      .order(eventLife.getOrder() + 1).build();
+			eventLife.addToHistory();
+			EventLife savedNewEventLife = eventLifeService.save( newEventLife );
+			// executing the execute() method of the next task
+			nextCommand.execute( savedNewEventLife );
+		}
+	}
+	
+	
 	private boolean isConfirmationNeeded(ExecutionFlow executionFlow) {
 		Boolean confirmationNeeded = executionFlow.getConfirmationNeeded();
 		return confirmationNeeded == null ? false : confirmationNeeded;

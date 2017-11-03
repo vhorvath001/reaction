@@ -32,6 +32,7 @@
 	<bean id="logReader" class="org.reaction.worker.log.LogReader" scope="prototype">
 		<property name="retryRestClient" ref="retryRestClient"/>
 		<property name="logAnalyzer" ref="logAnalyzer"/>
+		<property name="storage" ref="storage"/>
 	</bean>
 
 	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype">

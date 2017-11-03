@@ -8,6 +8,7 @@ import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.EmailSendingTask;
 import org.reaction.common.domain.task.SuperTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +41,7 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
 		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
 		             "\n  COMMAND EXECUTION: Executing an email sending command. eventLife: {}"+
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
+		checkCommandProperties();
 		// building the message to be sent
 		SimpleMailMessage message = new SimpleMailMessage(); 
 		message.setFrom(Constants.MAIL_FROM);
@@ -49,7 +51,7 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
         
         // send the message
         LOGGER.debug("Sending the message to '{}' from '{}' with the subject '{}' and the content is\n{}", 
-        		emailSendingTask.getRecipients() == null ? "" : emailSendingTask.getRecipients().toArray(new String[0]), 
+        		emailSendingTask.getRecipients().toArray(new String[0]), 
         		Constants.MAIL_FROM, 
         		emailSendingTask.getSubject(), 
         		emailSendingTask.getContent());
@@ -66,6 +68,19 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
 	}
 
 	
+	private void checkCommandProperties() {
+        if (emailSendingTask.getRecipients() == null || emailSendingTask.getRecipients().size() == 0) {
+			throw new ReactionRuntimeException("Recipients of the mail are not defined!");
+        }
+        if (emailSendingTask.getSubject() == null || emailSendingTask.getSubject().length() == 0) {
+			throw new ReactionRuntimeException("Subject of the mail is not defined!");
+        }
+        if (emailSendingTask.getContent() == null || emailSendingTask.getContent().length() == 0) {
+			throw new ReactionRuntimeException("Content of the mail is not defined!");
+        }
+	}
+
+
 	@Override
 	public SuperTask getSuperTask() {
 		return emailSendingTask;

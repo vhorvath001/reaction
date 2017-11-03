@@ -38,6 +38,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
 		             "\n  COMMAND EXECUTION: Executing an if-else command. eventLife: {}"+
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
+		checkCommandProperties();
 		// if the task is an if-else then the previous task has to provide a value that can be used to evaluate the condition in if-else => at this moment the value has to be ready to evaluate the condition in 'if'
 		// the 'value' has to be retrieved from EventLife
 		// TODO but it is stored in the previous eventLife record (at the external command)
@@ -68,7 +69,6 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	private boolean evaluate(final String _value) {
 		String value = _value;
 		if (value == null || value.length() == 0) {
-			//throw new ReactionRuntimeException("The response value in Task entity is null or empty (it might mean that the previous external command didn't respond with a value for the current if-else task)! Please check the output of the previous task!");
 			value = "";
 		}
 		// converting the values to their type
@@ -109,6 +109,16 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	}
 	
 
+	private void checkCommandProperties() {
+        if (internalIfElseTask.getIfOperation() == null) {
+			throw new ReactionRuntimeException("Operation of the IF-ELSE condition is not defined!");
+        }
+        if (internalIfElseTask.getIfValue() == null || internalIfElseTask.getIfValue().length() == 0) {
+			throw new ReactionRuntimeException("Value of the IF-ELSE condition is not defined!");
+        }
+	}
+
+	
 	public InternalIfElseTask getInternalIfElseTask() {
 		return internalIfElseTask;
 	}

@@ -38,15 +38,6 @@ public class ExecutionFlowEntity {
 	@Column(name = "TIME_BETWEEN_EXEC")
 	private Integer timeBetweenExecutions;
 	
-	// multiple exceptions (events) are needed to start the executionFlow -> how many?
-	@Column(name = "MULTIPLE_EVENTS_CNT")
-	private Integer multipleEventsCnt;
-	
-	// multiple exceptions (events) are needed to start the executionFlow -> in what time frame? e.g. 3 exceptions in 20 mins
-	// in seconds
-	@Column(name = "MULTIPLE_EVENTS_TIMEFR")
-	private Integer multipleEventsTimeframe;
-
 	@Column(name = "CONFIRMATION_NEEDED")
 	private Boolean confirmationNeeded;
 	

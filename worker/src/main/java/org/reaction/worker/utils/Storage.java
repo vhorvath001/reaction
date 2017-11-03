@@ -11,6 +11,7 @@ public class Storage {
 	
 	private volatile Map<Long, SystmWithErrorDetectorPattern> observedSystems = new ConcurrentHashMap<>();
 	private volatile Map<Long, LogReader> logReaders = new ConcurrentHashMap<>();
+	private volatile Map<String, Long> previousPositionInLogFile = new ConcurrentHashMap<>();
 	
 	
 	public SystmWithErrorDetectorPattern getObservedSystem(SystmWithErrorDetectorPattern s) {
@@ -54,6 +55,14 @@ public class Storage {
 
 	public void setLogReaders(Map<Long, LogReader> logReaders) {
 		this.logReaders = logReaders;
+	}
+
+	public Long getPreviousPositionInLogFile(String logFileLocation) {
+		return previousPositionInLogFile.get(logFileLocation);
+	}
+
+	public void setPreviousPositionInLogFile(String logFileLocation, Long previousPosition) {
+		this.previousPositionInLogFile.put(logFileLocation, previousPosition);
 	}
 
 }

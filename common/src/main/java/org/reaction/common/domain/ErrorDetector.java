@@ -15,8 +15,10 @@ public class ErrorDetector {
 	private Long id;
 	private String name;
 	private String messagePattern;
+	private Boolean activated;
+	private Integer multipleEventsCnt;
+	private Integer multipleEventsTimeframe;
 	private ExecutionFlow executionFlow;
 	private Systm system;
-	private Boolean activated;
 	
 }

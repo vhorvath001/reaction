@@ -1,40 +1,5 @@
-<configuration debug="false" scan="true" scanPeriod="5 seconds">
+<configuration debug="false" scan="true" scanPeriod="10 seconds">
 
-
-	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-		<encoder>
-			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] - %msg %n</pattern>
-		</encoder>
-	</appender>
-
-
-    <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>reaction-engine.log</file>
-        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <!-- daily rollover -->
-            <fileNamePattern>reaction-engine.%d{yyyy-MM-dd}.log</fileNamePattern>
-            <!-- keep 30 days' worth of history -->
-            <maxHistory>30</maxHistory>
-        </rollingPolicy>
-        <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] - %msg %n</pattern>
-        </encoder>
-    </appender>
-
-
-	<logger name="org.reaction" level="TRACE"/>
-	
-    <logger name="org.hibernate" level="INFO"/>
-<!-- 	<logger name="org.hibernate.SQL" level="DEBUG"/> -->
-<!-- 	<logger name="org.hibernate.type" level="TRACE"/> -->
-<!--     <logger name="org.springframework.security" level="DEBUG"/> -->
-<!--     <logger name="org.springframework.web" level="DEBUG"/> -->
-
-<!-- 	<logger name="org.reaction.engine.controller.WorkerController" level="DEBUG"/> -->
-	
-	<root level="INFO">
-		<appender-ref ref="STDOUT" />
-		<appender-ref ref="ROLLING_FILE" />
-	</root>
+    <include file="${reaction.logback.config}"/>
 
 </configuration>

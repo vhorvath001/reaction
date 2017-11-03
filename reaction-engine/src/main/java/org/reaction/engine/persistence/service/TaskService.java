@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.SuperCommand;
+import org.reaction.common.domain.task.SuperTask;
 
 public interface TaskService {
 
@@ -16,5 +17,7 @@ public interface TaskService {
 	public List<SuperCommand> getBySecondaryTaskOrderBy(Long taskId);
 	
 	public SuperCommand getTopByExecutionFlowEntityOrderByOrderAsc(ExecutionFlow executionFlow);
+
+	public SuperCommand getNextTaskRecursively(SuperTask _task);
 	
 }

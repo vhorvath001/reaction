@@ -15,6 +15,7 @@
         <security:intercept-url pattern="/utils/maintenancewindow/next/**" access="authenticated" />
         <security:intercept-url pattern="/executionflow/start/manual" access="authenticated" />
         <security:intercept-url pattern="/executionflow/start/eventlife" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/skip/eventlife" access="authenticated" />
         <security:intercept-url pattern="/executionflow/start/scheduled" access="authenticated" />
         <security:intercept-url pattern="/utils/cron/nextrun" access="authenticated" />
     	<!-- HMAC and encryption (set in encryptionFilter) -->

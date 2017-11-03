@@ -117,7 +117,7 @@ public class WorkerController extends ParentController {
 			event.setErrorDetector(errorDetector);
 			eventMachineService.processEvent(event);
 		} else {
-			LOGGER.info("No ErrorDetector record belongs to arrived event => it cannot be processed, it will be ignored.");
+			LOGGER.warn("No ErrorDetector record belongs to arrived event => it cannot be processed, it will be ignored.");
 		}
 	}
 	
@@ -126,7 +126,7 @@ public class WorkerController extends ParentController {
 	//    i.e. no server has to be set up in the worker)
 	@RequestMapping(value = "/command/{host}", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<Map<String,String>> checkCommand(@PathVariable String host) {
-		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		LOGGER.warn("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "A request has just arrived from the host '{}' to check if there is any command to be executed."+
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);
 		workerStatusService.refreshExecutorCheckCommands(host);
@@ -143,7 +143,7 @@ public class WorkerController extends ParentController {
 			eventLife.setEventStatus(EventStatusEnum.EXECUTION_STARTED);
 			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
-			LOGGER.debug("The following eventLife is stored : {}", eventLife);
+			LOGGER.trace("The following eventLife is stored : {}", eventLife);
 			// creating a map from CommandsToBeExecuted 
 			Map<String,String> m = new HashMap<>();
 			m.put("eventLifeId", Long.toString(c.getEventLife().getId()));
@@ -184,7 +184,7 @@ public class WorkerController extends ParentController {
 			eventLife.setEventStatus(successful ? EventStatusEnum.FINISHED : EventStatusEnum.FAILED);
 			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
-			LOGGER.debug("The following eventLife is stored : {}", eventLife);
+			LOGGER.trace("The following eventLife is stored : {}", eventLife);
 			// call the next() method of the current Command if successful
 			if (eventLife.getExtCommandSuccesful()) {
 				LOGGER.debug("The command was executed successfully so calling the next command.");
@@ -198,7 +198,7 @@ public class WorkerController extends ParentController {
 					event.setStatus(EventStatusEnum.FAILED);
 					event.setEndDate(Calendar.getInstance());
 					Event savedEvent = eventService.save(event);
-					LOGGER.debug("The following Even is saved: \n{}", savedEvent);
+					LOGGER.trace("The following Even is saved: \n{}", savedEvent);
 					// setting the values for the template
 			        final Context context = new Context(Locale.UK);
 			        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
@@ -230,7 +230,7 @@ public class WorkerController extends ParentController {
 			if (eventLife != null) {
 				errorHandler.handleError(eventLife.getEvent(), t);
 			} else {
-				LOGGER.error("The event cannot be retrieved from the database so the error won't be attached to the any of the events!", t);
+				LOGGER.warn("The event cannot be retrieved from the database so the error won't be attached to the any of the events!", t);
 			}
 		}
 	}
@@ -239,7 +239,7 @@ public class WorkerController extends ParentController {
 	// it is called by the worker every X sec to refresh its cache 
 	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<SystmWithErrorDetectorPattern> refreshSystem(@PathVariable String host) {
-		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		LOGGER.warn("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "The host '{}' wants to refresh its system cache."+
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);		
 		workerStatusService.refreshReaderRefreshSystems(host);

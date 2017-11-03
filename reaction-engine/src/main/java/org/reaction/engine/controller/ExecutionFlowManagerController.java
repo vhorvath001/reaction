@@ -173,6 +173,23 @@ public class ExecutionFlowManagerController extends ParentController {
 	}	
 
 
+	@RequestMapping(value = "/skip/eventlife", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
+	public void skipEventLife(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
+		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		            "A request arrived to skip a failed event life. request={}"+
+		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", request);		
+		
+		// getting the event life id and the user from the request
+		Long eventLifeId = get("eventLifeId", request, Long.class);
+		String value = get("value", request, String.class);
+		String user = get("byWhom", request, String.class);
+		// getting the event life DO and ...
+		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
+		// skip the it
+		executionFlowMachineService.skipEventLife(eventLife, user, value);
+	}	
+
+	
 	@RequestMapping(value = "/approve", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	public void approve(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {

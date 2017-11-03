@@ -4,8 +4,10 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
+import java.io.FilePermission;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.security.AccessController;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,8 +20,10 @@ import org.apache.commons.io.monitor.FileAlterationMonitor;
 import org.apache.commons.io.monitor.FileAlterationObserver;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.log.LogAnalyzer;
 import org.reaction.worker.call.RetryRestClient;
+import org.reaction.worker.utils.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,10 +34,11 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	private RetryRestClient retryRestClient = null;
 	private volatile SystmWithErrorDetectorPattern systm = null;
-	private long previousPos = 0;
+	private Long previousPos = null;
 
 	private FileAlterationMonitor monitor;
 	private LogAnalyzer logAnalyzer;
+	private Storage storage = null;
 	
 	@Value("${application.reader.multiline_error_supported}")
 	private boolean multilineErrorSupported;
@@ -51,8 +56,19 @@ public class LogReader implements Runnable, FileAlterationListener {
 		
 		// http://stackoverflow.com/questions/37442784/java-file-tailer-implementation
 		try {
-			// before start watching store the previous position
-			previousPos = new File(systm.getLogPath()).length();
+			File logFile = new File(systm.getLogPath());
+			// check if the file is readable
+			//AccessController.checkPermission(new FilePermission(systm.getLogPath(), "read"));
+			if (!logFile.canRead()) {
+				throw new ReactionRuntimeException("The file '" + systm.getLogPath() + "' cannot be read (it doesn't exist or permission missing)!");
+			}
+			// before start watching get the previous position: if it is in the storage then retrieve it and if it is not then it is the end position of the file; 
+			//       if the stored prev position is bigger then the file size then use the file size
+			previousPos = storage.getPreviousPositionInLogFile(systm.getLogPath());
+			LOGGER.trace("previousPos : {}", previousPos);
+			Long fileSize = new Long(logFile.length());
+			LOGGER.trace("fileSize : {}", fileSize);
+			previousPos = previousPos == null ? fileSize : (previousPos > fileSize ? fileSize : previousPos);
 			LOGGER.debug("The previous position is {}", previousPos);
 			
 			// checking if the file is changed
@@ -93,11 +109,16 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	public void stop() {
 		// stop the FileAlterationMonitor
-		try {
-			monitor.stop();
-		} catch (Exception e) {
-			LOGGER.error("I cannot stop the file monitoring!", e);
+		if (monitor != null) {
+			try {
+				monitor.stop();
+			} catch (Exception e) {
+				LOGGER.error("I cannot stop the file monitoring!", e);
+			}
 		}
+		// record the previous position (which is the end position of file)  
+		Long previousPosition = new Long(new File(systm.getLogPath()).length());
+		storage.setPreviousPositionInLogFile(systm.getLogPath(), previousPosition);
 		// stop the retryRestClient
 		retryRestClient.stop();
 	}
@@ -134,7 +155,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 	@Override
 	public void onFileCreate(File file) {
 		LOGGER.trace("The onFileCreate is fired. {}", file);
-		previousPos = 0;
+		previousPos = 0l;
 		
 		readLogFile(file);
 	}
@@ -154,7 +175,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 		long fileSize = new File(systm.getLogPath()).length();
 		if (fileSize < previousPos) {
 			LOGGER.debug("The previous position is bigger then the file size, likely new file is created. file size = {}; previous position = {}", fileSize, previousPos);
-			previousPos = 0;
+			previousPos = 0l;
 		}
 		LOGGER.debug("+++++++++++++++++++++++++++++++++++++++++++++++++++++");
 		LOGGER.debug("The onFileChange is fired. {}; previous position = {}", file, previousPos);
@@ -293,4 +314,8 @@ public class LogReader implements Runnable, FileAlterationListener {
 		this.logAnalyzer = logAnalyzer;
 	}
 	
+	public void setStorage(Storage storage) {
+		this.storage = storage;
+	}
+
 }

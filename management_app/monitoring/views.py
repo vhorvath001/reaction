@@ -2,7 +2,7 @@ import logging
 import datetime
 from django.views.generic import ListView
 from common.view_utils import FilteredListView
-from .models import Event, EventLife
+from .models import Event, EventLife, Task
 from monitoring.service_clients import *
 from monitoring.models import CommandsToBeExecuted
 from django.shortcuts import get_object_or_404, redirect
@@ -306,3 +306,42 @@ def get_history_of_event_life(request, pk):
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The history of the event life({}) is not a valid JSON!'.format(pk))
     else:
         return Response(h, status=status.HTTP_200_OK)
+
+
+# get the type of the next task -> it is needed to be able to skip the task
+@api_view(['GET'])
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
+def get_next_task_type(request, pk):
+    logger.debug('get_next_task_type / GET is called - pk={}'.format(pk))
+    event_life = get_object_or_404(EventLife, id=pk)
+    # creating the filter
+    filter = {}
+    if event_life.task.execution_flow is not None:
+        filter['execution_flow'] = event_life.task.execution_flow
+    elif event_life.task.primary_task is not None:
+        filter['primary_task'] = event_life.task.primary_task
+    elif event_life.task.secondary_task is not None:
+        filter['secondary_task'] = event_life.task.secondary_task
+    filter['ordr'] = event_life.task.ordr + 1
+    # getting the next task on this level
+    next_task = Task.objects.filter(**filter)
+    if next_task.exists():
+        return Response(next_task.first().internal_task, status=status.HTTP_200_OK)
+    else:
+        return Response('', status=status.HTTP_200_OK)
+
+
+# skip the task
+@api_view(['POST'])
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
+def skip_task(request, pk):
+    logger.debug('skip_task / POST is called - pk={}, request={}'.format(pk, request))
+    # calling the REST service
+    rest_response = call_skip_eventlife(pk, request.data.get('value'), request.user.username)
+    # checking if it was successful
+    if not rest_response.successful:
+        return Response(status=rest_response.error_code, data=rest_response.message)
+    else:
+        return Response(status=status.HTTP_200_OK, data='')
