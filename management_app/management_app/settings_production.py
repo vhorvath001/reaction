@@ -1,27 +1,50 @@
-# https://code.djangoproject.com/wiki/SplitSettings
-# http://stackoverflow.com/questions/10664244/django-how-to-manage-development-and-production-settings
-
-
 import sys
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
 
 
-# SECURITY WARNING: don't run with debug turned on in production!
-# !!!!!!!!!!!!!!!!!!!!!!!! With debug turned off Django won't handle static files for you any more - your production web server (Apache or something) should take care of that. !!!!!!!!!!!!!!!!!!!!!!!!
-#             If you still need to server static locally (e.g. for testing without debug) you can run devserver in insecure mode:   manage.py runserver --insecure
+# configuring logging
+LOGGING = {
+    'version' : 1,
+    'disable_existing_loggers' : False,
+    'formatters' : {
+        'standard' : {
+            'format' : '%(asctime)s [%(levelname)s] %(name)s: %(message)s'
+        }
+    },
+    'handlers' : {
+        'file' : {
+            'level' : 'INFO',
+            'class' : 'logging.handlers.RotatingFileHandler',
+            'filename' : 'reaction_debug.log',
+            'maxBytes': 1024*1024*20, # 20 MB
+            'backupCount': 20,
+            'formatter': 'standard'
+        },
+        'console' : {
+            'level' : 'INFO',
+            'class' : 'logging.StreamHandler',
+            'formatter': 'standard'
+        }
+    },
+    'loggers' : {
+        'root' : {
+            'handlers' : ['file', 'console'],
+            'level' : 'INFO',
+            'propagate' : True
+        }
+    }
+}
+
+
 DEBUG = False
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 
 # Database
-# https://docs.djangoproject.com/en/1.9/ref/settings/#databases
+# https://docs.djangoproject.com/en/1.11/ref/settings/#databases
 DATABASES = {
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.sqlite3',
-    #     'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    # }
     'default': {
         'NAME': 'reactionstore',
         'ENGINE': 'django.db.backends.mysql',
@@ -55,4 +78,9 @@ TIME_ZONE = 'Europe/Budapest'
 
 
 # The age of session cookies, in seconds.
-SESSION_COOKIE_AGE = 10 * 60
+SESSION_COOKIE_AGE = 15 * 60
+
+
+# public/private key for authenticating the request that is sent to the Reaction Engine REST
+REACTION_REST_AUTH_PUBLIC_KEY = 'reaction-management-web-app'
+REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'

@@ -2,11 +2,43 @@ import sys
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
 
-
 # enable requests debugging
 import http.client as http_client
 http_client.HTTPConnection.debuglevel = 1
 
+
+# configuring logging
+LOGGING = {
+    'version' : 1,
+    'disable_existing_loggers' : False,
+    'formatters' : {
+        'standard' : {
+            'format' : '%(asctime)s [%(levelname)s] %(name)s: %(message)s'
+        }
+    },
+    'handlers' : {
+        'file' : {
+            'level' : 'DEBUG',
+            'class' : 'logging.handlers.RotatingFileHandler',
+            'filename' : 'reaction_debug.log',
+            'maxBytes': 1024*1024*10, # 10 MB
+            'backupCount': 10,
+            'formatter': 'standard'
+        },
+        'console' : {
+            'level' : 'DEBUG',
+            'class' : 'logging.StreamHandler',
+            'formatter': 'standard'
+        }
+    },
+    'loggers' : {
+        'root' : {
+            'handlers' : ['file', 'console'],
+            'level' : 'DEBUG',
+            'propagate' : True
+        }
+    }
+}
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -14,24 +46,10 @@ DEBUG = True
 ALLOWED_HOSTS = []
 INTERNAL_IPS='127.0.0.1'
 
+
 # Database
-# https://docs.djangoproject.com/en/1.9/ref/settings/#databases
+# https://docs.djangoproject.com/en/1.11/ref/settings/#databases
 DATABASES = {
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.sqlite3',
-    #     'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    # }
-    # 'default': {
-    #     'NAME': 'reactionstore',
-    #     'ENGINE': 'django.db.backends.mysql',
-    #     'USER': 'root',
-    #     'PASSWORD': 'root',
-    #     'HOST': '127.0.0.1',
-    #     'PORT': '3306',
-    #     'OPTIONS': {
-    #         'autocommit': False,
-    #      },
-    # }
     'default': {
         'NAME': 'xe',
         'ENGINE': 'django.db.backends.oracle',
@@ -67,7 +85,7 @@ TIME_ZONE = 'Europe/Budapest'
 
 
 # The age of session cookies, in seconds.
-SESSION_COOKIE_AGE = 15 * 60
+SESSION_COOKIE_AGE = 60 * 60
 
 
 # public/private key for authenticating the request that is sent to the Reaction Engine REST
