@@ -96,8 +96,10 @@ public class WorkerController extends ParentController {
 		LogLevelEnum logLevel = eventMap.get("logLevel") == null ? null : LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
 		String uuid = get("uuid", eventMap, String.class);
 
+		// refreshing the status of the specific worker
 		workerStatusService.refreshReaderReportEvent(systmId);
 
+		// check if the event was submitted already (sometimes the same event came here twice... not sure why but with this it can be ruled out)
 		if (isInCache(uuid)) {
 			return;
 		}
@@ -115,6 +117,7 @@ public class WorkerController extends ParentController {
 			LOGGER.debug("I have found the following ErrorDetector for the event: \n{}", errorDetector);
 			
 			event.setErrorDetector(errorDetector);
+			event.setExecutionFlow(errorDetector.getExecutionFlow());
 			eventMachineService.processEvent(event);
 		} else {
 			LOGGER.warn("No ErrorDetector record belongs to arrived event => it cannot be processed, it will be ignored.");
@@ -126,9 +129,9 @@ public class WorkerController extends ParentController {
 	//    i.e. no server has to be set up in the worker)
 	@RequestMapping(value = "/command/{host}", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<Map<String,String>> checkCommand(@PathVariable String host) {
-		LOGGER.warn("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
-		            "A request has just arrived from the host '{}' to check if there is any command to be executed."+
-		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);
+		LOGGER.debug("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		             "A request has just arrived from the host '{}' to check if there is any command to be executed."+
+		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);
 		workerStatusService.refreshExecutorCheckCommands(host);
 		
 		// querying and updating (executed=true) the CommandsToBeExecuted for the specific host
@@ -239,9 +242,9 @@ public class WorkerController extends ParentController {
 	// it is called by the worker every X sec to refresh its cache 
 	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<SystmWithErrorDetectorPattern> refreshSystem(@PathVariable String host) {
-		LOGGER.warn("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
-		            "The host '{}' wants to refresh its system cache."+
-		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);		
+		LOGGER.debug("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+		             "The host '{}' wants to refresh its system cache."+
+		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);		
 		workerStatusService.refreshReaderRefreshSystems(host);
 		
 		List<Systm> systms = systmService.getSystmByHost(host);

@@ -29,6 +29,7 @@ public class ErrorDetectorToDomainConverter<A, B> implements SuperConverter<Erro
 				                   .executionFlow(executionFlowToDomainConverter.convert(e.getExecutionFlowEntity()))
 				                   .system(systmToDomainConverter.convert(e.getSystmEntity()))
 				                   .activated(e.isActivated())
+				                   .confirmationNeeded(e.isConfirmationNeeded())
 				                   .multipleEventsCnt(e.getMultipleEventsCnt())
 				                   .multipleEventsTimeframe(e.getMultipleEventsTimeframe())
 				                   .build();

@@ -109,12 +109,13 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             # build the event row
             execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
             error_detector_name = '' if event.error_detector is None else event.error_detector.name
+            error_detector_confirmation_needed = '' if event.error_detector is None else event.error_detector.confirmation_needed
             systm_name = '' if event.systm is None else event.systm.name
             systm_log_path = '' if event.systm is None else event.systm.log_path
             systm_type = '' if event.systm is None else event.systm.type
             systm_log_level = '' if event.systm is None else event.systm.log_level
             hosts = '' if execution_flow.hosts is None else execution_flow.hosts
-            event_row = [event.identifier, event.start_date, event.end_date, event.log_level, event.status, event.initiated_by, event.first_event_arrived, event.multiple_events_counter,  execution_flow.name, execution_flow.confirmation_needed, execution_flow.status, error_detector_name, systm_name, systm_log_path, systm_type, systm_log_level, ','.join(hosts)]
+            event_row = [event.identifier, event.start_date, event.end_date, event.log_level, event.status, event.initiated_by, event.first_event_arrived, event.multiple_events_counter,  execution_flow.name, error_detector_confirmation_needed, execution_flow.status, error_detector_name, systm_name, systm_log_path, systm_type, systm_log_level, hosts]
             if include:
                 # query the event_life
                 event_life_records = EventLife.objects.filter(event=event).order_by('event_date')
@@ -182,8 +183,8 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             else:
                 # get all the future events and sort them by start_date
                 now = datetime.datetime.now()
-                future_events = sorted([e for e in events if e.start_date > now], key = lambda x: x.start_date)
-                not_future_events = [e for e in events if e.start_date <= now]
+                future_events = sorted([e for e in events if e.start_date and e.start_date > now], key = lambda x: x.start_date)
+                not_future_events = [e for e in events if not e.start_date or e.start_date <= now]
                 # add the closest N events to the events list that doesn't contain any future events
                 return future_events[:int(nr_future_events)] + not_future_events
         else:

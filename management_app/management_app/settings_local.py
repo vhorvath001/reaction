@@ -72,4 +72,4 @@ SESSION_COOKIE_AGE = 15 * 60
 
 # public/private key for authenticating the request that is sent to the Reaction Engine REST
 REACTION_REST_AUTH_PUBLIC_KEY = 'reaction-management-web-app'
-REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'# + '1'
+REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'

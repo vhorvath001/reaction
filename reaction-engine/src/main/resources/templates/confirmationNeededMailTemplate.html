@@ -10,7 +10,7 @@
                             <tbody>
                                 <tr> 
                                     <td valign="middle" style="padding-left: 20px; border-collapse: collapse; vertical-align: middle; font-family: Arial, sans-serif; font-size: 18px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 1px"> 
-										The execution flow <strong><span th:text="${executionFlow_name}"></span></strong> has to be approved or rejected before starting it.
+										The execution flow <strong><span th:text="${executionFlow_name}"></span></strong> has to be approved before starting it.
 									</td> 
                                 </tr> 
                             </tbody>
@@ -35,7 +35,7 @@
                                                             <tbody>
                                                                 <tr> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">Event identifier:</td> 
-                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><a th:href="@{${web_gui_url} + '/monitoring/' + ${event_id} + '/details'}"><span th:text="${event_identifier}"></span></a></td>
+                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;"><a th:href="@{${web_gui_url} + '/approval/' + ${event_id} + '/details'}"><span th:text="${event_identifier}"></span></a></td>
                                                                 </tr>
                                                             </tbody>
                                                         </table> 

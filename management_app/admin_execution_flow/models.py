@@ -1,31 +1,27 @@
 from django.db import models
+from concurrency.fields import IntegerVersionField
 from admin_system.models import ParentModel, Systm
-
-# https://docs.djangoproject.com/en/1.9/topics/db/models/#automatic-primary-key-fields
-# https://docs.djangoproject.com/en/1.9/ref/models/fields/#field-types
-
 
 # ################################## ExecutionFlow ##################################
 class ExecutionFlow(ParentModel):
 	name = models.CharField(max_length=200, unique=True)
 	time_between_exec = models.IntegerField(blank = True, null = True)
-	confirmation_needed = models.BooleanField(default=False)
 	execution_time = models.IntegerField(blank = True, null = True)
 	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40, blank = True, null = True)
 	access_group = models.CharField(max_length=1000, blank = True, null = True)
 	error_mail_sending_recipients = models.TextField(blank = True, null = True)
 	start_mail_sending_recipients = models.TextField(blank = True, null = True)
 	hosts  = models.TextField(blank = True, null = True)
+	version = IntegerVersionField()
 	
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
 		default_permissions = ()
 		
 	def __str__(self):
-		return "Name: {}\nConfirmation needed: {}\nExecution Time: {}\nStatus: {}".format(self.name,
-		                                                                                  self.confirmation_needed,
-		                                                                                  "" if self.execution_time is None else self.execution_time,
-		                                                                                  self.status)
+		return "Name: {}\nExecution Time: {}\nStatus: {}".format(self.name,
+																 "" if self.execution_time is None else self.execution_time,
+																 self.status)
 
 
 # ################################## Task ##################################
@@ -46,6 +42,7 @@ class Task(ParentModel):
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE, blank = True, null = True)
 	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task', blank = True, null = True)
 	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task', blank = True, null = True)
+	version = IntegerVersionField()
 
 	class Meta:
 		db_table = 'TASK'

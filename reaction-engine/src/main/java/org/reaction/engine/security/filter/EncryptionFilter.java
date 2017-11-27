@@ -113,10 +113,15 @@ public class EncryptionFilter extends OncePerRequestFilter {
 	    	// ***************************** encrypting *****************************
 			try {
     			// encrypt the response body
+				String host = request.getHeader(Constants.HTTP_HEADER_SECURITY_HOST);
+				if (host == null || host.isEmpty()) {
+					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_HOST + " cannot be found in the request!");
+				}
 				Map<String, byte[]> encrypted = cryptoTool.encrypt(dataResponse, 
 						                                           encryptionType,
 						                                           credentialLoader.getPrivateKey(authHeader.getApiKey()).toCharArray(),
-						                                           keySize);
+						                                           keySize,
+						                                           host);
 				response.addHeader(Constants.HTTP_HEADER_SECURITY_IV, new String(encrypted.get("IV"), StandardCharsets.UTF_8));
 				byte[] encryptedDataResponse = encrypted.get("data");
 				LOGGER.trace("encrypted response: " + new String(encryptedDataResponse, StandardCharsets.UTF_8));

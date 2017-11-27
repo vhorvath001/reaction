@@ -34,7 +34,14 @@
                                                             <tbody>
                                                                 <tr> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">Event identifier:</td> 
-                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><a th:href="@{${web_gui_url} + '/monitoring/' + ${event_id} + '/details'}"><span th:text="${event_identifier}"></span></a></td> 
+                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle">
+                                                                    	<span th:if="${event_id != null}"> 
+                                                                    		<a th:href="@{${web_gui_url} + '/monitoring/' + ${event_id} + '/details'}"><span th:text="${event_identifier}"></span></a>
+                                                                    	</span>
+                                                                    	<span th:if="${event_id == null}">
+                                                                    		The event couldn't be saved, please check the server log for further information!
+                                                                    	</span>
+                                                                    </td> 
                                                                 </tr>
                                                                 <tr> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">Unknown error:</td> 

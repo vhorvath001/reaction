@@ -9,12 +9,14 @@ import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.domain.task.EmailSendingTask;
 import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.domain.task.FailureTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.domain.task.SuperTask;
 import org.reaction.engine.persistence.model.TaskEntity;
 import org.reaction.engine.persistence.service.TaskService;
 import org.reaction.engine.tasks.EmailSendingTaskCommand;
 import org.reaction.engine.tasks.ExternalTaskCommand;
+import org.reaction.engine.tasks.FailureTaskCommand;
 import org.reaction.engine.tasks.IfElseTaskCommand;
 import org.reaction.engine.tasks.SuperNextCommand;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,6 +75,12 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 setBasicProperties(emailSendingTask, t, executionFlow);
 				command = (EmailSendingTaskCommand) context.getBean("emailSendingTaskCommand", emailSendingTask);
 				break;
+			case FAILURE:
+				FailureTask failureTask = FailureTask.builder().build();
+				setBasicProperties(failureTask, t, executionFlow);
+				command = (FailureTaskCommand) context.getBean("failureTaskCommand", failureTask);
+				break;
+				
 		}
 		return command;
 	}

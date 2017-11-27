@@ -32,6 +32,9 @@
 	<bean id="emailSendingTaskCommand" class="org.reaction.engine.tasks.EmailSendingTaskCommand" scope="prototype">
 		<constructor-arg name="emailSendingTask" value="" />
 	</bean>
+	<bean id="failureTaskCommand" class="org.reaction.engine.tasks.FailureTaskCommand" scope="prototype">
+		<constructor-arg name="failureTask" value="" />
+	</bean>
 	
 	<!-- ************** auth ************** -->
 	<bean id="djangoAuthQuery" class="org.reaction.engine.auth.DjangoAuthQuery" scope="singleton" />
@@ -56,7 +59,6 @@
 		<property name="truststoreLocation" value="${reaction.security.encryption.truststore.location:''}"/>
 		<property name="truststorePassword" value="${reaction.security.encryption.truststore.password:''}"/>
 		<property name="truststoreType" value="${reaction.security.encryption.truststore.type:''}"/>
-		<property name="truststoreAlias" value="${reaction.security.encryption.truststore.key_alias:''}"/>
 		<property name="transformation" value="${reaction.security.encryption.transformation:''}"/>
 	</bean>
 		

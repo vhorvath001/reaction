@@ -108,7 +108,7 @@
         			</ul>
       			</li>
 				{% endif %}
-				{% if user.is_authenticated %}
+				{% if perms.auth.can_use_worker_status %}
 				<li><a href="{% url 'worker_status' %}">Worker status</a></li>
 				{% endif %}
 			</ul>

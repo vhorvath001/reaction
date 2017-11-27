@@ -36,6 +36,9 @@ public class ErrorDetectorEntity {
 	@Column(name = "ACTIVATED")
 	private boolean activated;
 	
+	@Column(name = "CONFIRMATION_NEEDED")
+	private boolean confirmationNeeded;
+	
 	// multiple exceptions (events) are needed to start the executionFlow -> how many?
 	@Column(name = "MULTIPLE_EVENTS_CNT")
 	private Integer multipleEventsCnt;

@@ -192,7 +192,8 @@
 
         function replaceUrl() {
             var href = $("#b_reject").attr('href');
-            href = href.replace('43659387ghfu478gj438hf874hf64j3498r', $("#i_reason").val());
+            var reason = $("#i_reason").val() ? $("#i_reason").val() : "None";
+            href = href.replace('43659387ghfu478gj438hf874hf64j3498r', reason);
             $("#b_reject").attr("href", href);
             return true;
         }

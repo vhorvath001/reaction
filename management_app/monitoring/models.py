@@ -29,7 +29,10 @@ class Event(ParentModel):
 	
 	@property
 	def is_in_future(self):
-		return datetime.datetime.now() < self.start_date
+		if self.start_date:
+			return datetime.datetime.now() < self.start_date
+		else:
+			return False
 	
 	
 # ################################## EventLife ##################################

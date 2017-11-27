@@ -1,14 +1,15 @@
 import logging
 from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from .models import WorkerStatus
 from dateutil.relativedelta import relativedelta
-from datetime import datetime
+from datetime import datetime, timedelta
 
 logger = logging.getLogger('root')
 
 
 @login_required
+@permission_required('auth.can_use_worker_status')
 def index(request):
     logger.debug('Getting the status of the workers. {}'.format(request))
 
@@ -16,8 +17,10 @@ def index(request):
     worker_status = WorkerStatus.objects.order_by('host')
     for ws in worker_status:
         rec = {'refresh_systems': [ws.refresh_systems, get_date_diff_desc(ws.refresh_systems)]}
+        rec['is_reader_old'] = ws.refresh_systems + timedelta(hours=9) < datetime.now()
         rec['report_event'] = [ws.report_event, get_date_diff_desc(ws.report_event)]
         rec['check_commands'] = [ws.check_commands, get_date_diff_desc(ws.check_commands)]
+        rec['is_executor_old'] = ws.check_commands + timedelta(hours=2) < datetime.now()
         rec['send_command_result'] = [ws.send_command_result, get_date_diff_desc(ws.send_command_result)]
         result.append([ws.host, rec])
     context = {'result': result}

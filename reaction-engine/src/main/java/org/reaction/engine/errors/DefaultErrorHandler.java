@@ -49,19 +49,18 @@ public class DefaultErrorHandler implements ErrorHandler {
 		// setting the values for the mail template
         final Context context = new Context(Locale.UK);
         context.setVariable("exceptionText", t.getMessage());
-        ExecutionFlow executionFlow = _event.getErrorDetector() != null ? _event.getErrorDetector().getExecutionFlow() : _event.getExecutionFlow();
-        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
+        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(_event.getExecutionFlow().getId()).getName());
         context.setVariable("event_identifier", _event.getIdentifier());
         context.setVariable("event_id", _event.getId());
         context.setVariable("web_gui_url", managementWebAppEndpoint);
         // sending the mail
         List<String> recipients = null;
-        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
+        if (_event.getExecutionFlow().getErrorMailSendingRecipients() != null && _event.getExecutionFlow().getErrorMailSendingRecipients().size() > 0) {
         	// if the error mail sending is checked in the get recipients from there
-        	recipients = executionFlow.getErrorMailSendingRecipients();
+        	recipients = _event.getExecutionFlow().getErrorMailSendingRecipients();
         } else {
         	// otherwise the recipients are the members of the access groups assigned to the flow
-        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
+        	recipients = authQuery.getEmailsByAccesGroups(_event.getExecutionFlow().getAccessGroups());
         }
 		mailSender.sendMail(recipients, "Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");
 

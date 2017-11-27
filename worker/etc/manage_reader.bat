@@ -10,12 +10,15 @@ SET BASE_FOLDER=c:/work/reaction/src/reaction/worker/etc
 REM The path to the folder containing the java runtime
 REM SET JAVA_HOME="/usr/lib/jvm/java-oracle"
 
+REM The name of the host that is used in the execution flows
+SET HOST=ADNLT653
+
 REM ########################################################################################################
 REM ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 REM ########################################################################################################
 
-SET NAME=reaction-worker-reader-daemon
-SET DESC="Reaction Reader Daemon service"
+SET NAME=reaction-worker-reader-daemon-%HOST%
+SET DESC="Reaction Reader Daemon service - %HOST%"
 
 REM Our classpath including our jar file and the Apache Commons Daemon library
 SET LIB_PATH=%BASE_FOLDER%/lib

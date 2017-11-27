@@ -38,7 +38,6 @@ public class ExecutionFlowToDomainConverter<A, B> implements SuperConverter<Exec
 		// setting the basic properties
 		ExecutionFlow executionFlow = ExecutionFlow.builder().id(e.getId())
                                                              .timeBetweenExecutions(e.getTimeBetweenExecutions())
-                                                             .confirmationNeeded(e.getConfirmationNeeded())
                                                              .executionTime(e.getExecutionTime())
                                                              .status(e.getStatus())
                                                              .accessGroups(accessGroups)

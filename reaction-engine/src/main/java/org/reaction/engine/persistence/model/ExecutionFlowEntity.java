@@ -38,9 +38,6 @@ public class ExecutionFlowEntity {
 	@Column(name = "TIME_BETWEEN_EXEC")
 	private Integer timeBetweenExecutions;
 	
-	@Column(name = "CONFIRMATION_NEEDED")
-	private Boolean confirmationNeeded;
-	
 	// the average execution time of the flow )
 	// in minutes
 	@Column(name = "EXECUTION_TIME")

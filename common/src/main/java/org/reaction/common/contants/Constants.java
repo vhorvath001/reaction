@@ -10,6 +10,7 @@ public class Constants {
 	public static final String MAIL_FROM = "Reaction-admin@NOREPLY";
 	public static final String HTTP_HEADER_SECURITY_SETTING = "Reaction-Security-Encryption-Setting";
 	public static final String HTTP_HEADER_SECURITY_KEY = "Reaction-Security-Encryption-Key";
+	public static final String HTTP_HEADER_SECURITY_HOST = "Reaction-Security-Encryption-Host";
 	public static final String KEY_GENERATION_ALGORYTHM = "AES";
 	public static final String KEY_GENERATION_TRANSFORMATION = "AES/CBC/PKCS5Padding";
 	public static final String HTTP_HEADER_SECURITY_IV = "Reaction-Security-Encryption-IV";

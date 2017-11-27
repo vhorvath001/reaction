@@ -1,11 +1,9 @@
 from django.db import models
+from concurrency.fields import IntegerVersionField
 import json
-# https://docs.djangoproject.com/en/1.9/topics/db/models/#automatic-primary-key-fields
-# https://docs.djangoproject.com/en/1.9/ref/models/fields/#field-types
 
 
 class ParentModel(models.Model):
-	
 	LOG_LEVELS = (
 		('TRACE', 'TRACE'),
 		('DEBUG', 'DEBUG'),
@@ -28,6 +26,7 @@ class ParentModel(models.Model):
 		('IF_ELSE', 'If-else internal task'),
 		('EXTERNAL' , 'External task'),
 		('EMAIL_SENDING', 'Email sending task'),
+        ('FAILURE', 'Failure task'),
 	)
 	OPERATIONS = (
 		('GREATER_THAN', '>'),
@@ -80,6 +79,7 @@ class Systm(ParentModel):
 	log_level = models.CharField(choices=ParentModel.LOG_LEVELS, max_length=40, blank=True, null=True)
 	maintenance_window = models.CharField(max_length=1000, blank=True, null=True)
 	parent = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True, related_name="children")
+	version = IntegerVersionField()
 
 	class Meta:
 		db_table = 'SYSTM'

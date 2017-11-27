@@ -15,7 +15,6 @@ public class ExecutionFlow {
 	private Long id;
 	private String name;
 	private Integer timeBetweenExecutions;
-	private Boolean confirmationNeeded;
 	private Integer executionTime;
 	private ExecutionFlowStatusEnum status;
 	private List<String> accessGroups;

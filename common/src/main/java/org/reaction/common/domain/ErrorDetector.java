@@ -16,6 +16,7 @@ public class ErrorDetector {
 	private String name;
 	private String messagePattern;
 	private Boolean activated;
+	private Boolean confirmationNeeded;	
 	private Integer multipleEventsCnt;
 	private Integer multipleEventsTimeframe;
 	private ExecutionFlow executionFlow;

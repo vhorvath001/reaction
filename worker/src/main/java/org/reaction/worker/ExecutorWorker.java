@@ -66,7 +66,7 @@ public class ExecutorWorker {
 	void execute() throws InterruptedException {
 		// getting the commands to be executed for this host
 		//List<Map<String,String>> commands =getCommands();
-		Map<String,List<Map<String, String>>> commands = group(getCommands());
+		Map<String,List<Map<String, String>>> commands = group( restClient.getCommands() );
 		
 		// executing the different commands parallel; the same commands will be executed serially
 		//    for example: arrives the following commands (command-C, user-U, pattern-P): (C1, U1, P1) and (C2, U1, P2) and (C1, U1, P1) => 2 threads will be started and one of the threads will execute 2 commands
@@ -109,29 +109,6 @@ public class ExecutorWorker {
 	}
 
 	
-//	public static void main(String[] args) {
-//		List<Map<String,String>> commands = new ArrayList<>();
-//		Map<String, String> rec = new HashMap<>();
-//		rec.put("command", "c1");
-//		rec.put("osUser", "u1");
-//		rec.put("outputPattern", "p1");
-//		rec.put("eventLifeId", "1");
-//		commands.add(rec);
-//		rec = new HashMap<>();
-//		rec.put("command", "c2");
-//		rec.put("osUser", "u2");
-//		rec.put("outputPattern", "p2");
-//		rec.put("eventLifeId", "2");
-//		commands.add(rec);
-//		rec = new HashMap<>();
-//		rec.put("command", "c1");
-//		rec.put("osUser", "u1");
-//		rec.put("outputPattern", "p15");
-//		rec.put("eventLifeId", "3");
-//		commands.add(rec);
-//		System.out.println(new ExecutorWorker().group(commands));
-//	}
-
 	private void shutdownThreadPool() {
 		try {
 		    threadPool.shutdown();
@@ -150,11 +127,6 @@ public class ExecutorWorker {
 	}
 	
 
-	private List<Map<String, String>> getCommands() {
-		return restClient.getCommands();
-	}
-
-	
 	public void stop() {
 		this.shouldRun = false;
 	}

@@ -34,7 +34,9 @@
                                                             <tbody>
                                                                 <tr> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">Event identifier:</td> 
-                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle"><a th:href="@{${web_gui_url} + '/monitoring/' + ${event_id} + '/details'}"><span th:text="${event_identifier}"></span></a></td> 
+                                                                    <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle">
+                                                                    	<a th:href="@{${web_gui_url} + '/monitoring/' + ${event_id} + '/details'}"><span th:text="${event_identifier}"></span></a>
+                                                                    </td> 
                                                                 </tr>
                                                                 <tr> 
                                                                     <td class="actions-pattern-action-icon-container" style="padding: 0px; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; mso-line-height-rule: exactly; mso-text-raise: 0; vertical-align: middle; color: #3b73af; text-decoration: none; padding-bottom:10px;">The name of the executed task:</td> 

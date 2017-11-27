@@ -64,6 +64,7 @@ public class ScheduledRunnable implements Runnable {
 					LOGGER.warn("Also the event won't be rescheduled!");
 					event.setStatus(EventStatusEnum.IGNORED);
 					event.setReason("The event was ignored as the scheduled execution flow (name='"+currentScheduledExecutionFlow.getName()+"') in the scheduler was stopped meanwhile (manually or an error occurred on the previous event).");
+					event.setEndDate(Calendar.getInstance());
 					eventService.save(event);
 					return;
 				}

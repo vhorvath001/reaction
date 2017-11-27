@@ -31,7 +31,9 @@ MODELS_TO_HIDE_STD_PERMISSIONS = (
     ("contenttype"),
     ("session"),
     ("common"),
-    ("person")
+    ("person"),
+    ("workerstatus"),
+    ("token")
 )
 
 

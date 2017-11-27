@@ -6,9 +6,6 @@ info:
 
 debug: false
 
-server:
-    contextPath: /reaction-engine
-    
 spring:
     jmx:
         enabled: false
@@ -28,15 +25,16 @@ spring:
 # ==============================================================================
     jpa:
         hibernate:
-            ddl-auto: update
+            ddl-auto: none
             naming:
                 strategy: org.hibernate.cfg.ImprovedNamingStrategy
         properties:
             hibernate:
+                # the SQL command can be logged to the log file by switching this on
                 show_sql: false
                 format_sql: true
         # the database dialect for Java; the dialects are enlisted in https://docs.jboss.org/hibernate/orm/3.5/api/org/hibernate/dialect/package-summary.html; e.g. org.hibernate.dialect.MySQL5Dialect
-        database-platform: org.hibernate.dialect.MySQL5Dialect
+        database-platform: org.hibernate.dialect.Oracle10gDialect
 # ==============================================================================        
 # =================================== MAIL  ====================================
 # ==============================================================================
@@ -54,8 +52,8 @@ spring:
         #password:
         password: Marcius29
         properties:
-            # settung if authorization is needed to send a mail
-            mail.smtp.auth: true       # true for gmail, false for adnovum mail
+            # set the following if authorization is needed to send a mail
+            mail.smtp.auth: true              # true for gmail, false for adnovum mail
             mail.smtp.starttls.enable: true   # only needed for gmail
             mail.transport.protocol: smtp     # only needed for gmail
 # ==============================================================================
@@ -64,8 +62,6 @@ spring:
     thymeleaf:
         check-template-location: true
         prefix: classpath:/templates/
-        #excluded-view-names: # comma-separated list of view names   that should be excluded from resolution
-        #view-names= # comma-separated list of view names that can be resolved
         suffix: .html
         mode: HTML5
         encoding: UTF-8
@@ -109,5 +105,3 @@ reaction:
                 password: password
                 # the type of the truststore, e.g. JCEKS
                 type: JCEKS
-                # the alias in the truststore that points to the certificate
-                key_alias: client

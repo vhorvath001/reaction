@@ -224,6 +224,8 @@
                         $("#l_internal_task").html("Sending an email");
                     } else if (task.internal_task == 'EXTERNAL') {
                         $("#l_internal_task").html("Executing an external command");
+                    } else if (task.internal_task == 'FAILURE') {
+                        $("#l_internal_task").html("Failing the flow");
                     } else {
                         $("#l_internal_task").html("Evaluating an IF-ELSE condition");
                     }
@@ -529,22 +531,7 @@
                 {{ form.access_group.errors }}
             </div>
 
-            <div class="form-group">
-                <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed: <span class="glyphicon glyphicon-question-sign" title="The flow to be executed has to be approved manually first. It will be only applied for events initiated by the log file (i.e. if a flow is executed manually or by the scheduler then it doesn't have to be confirmed)."></span> </label>
-                {% if object.status != 'FROZEN' %}
-                No
-                <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
-                    {{ form.confirmation_needed }}
-                    <div class="slider"></div>
-                </label>
-                Yes
-                {% else %}
-                    {{ object.confirmation_needed }}
-                {% endif %}
-                {{ form.confirmation_needed.errors }}
-            </div>
             <br>
-
 
             <div class="form-group">
                 <label for="{{ form.error_mail_sending_recipients.id_for_label }}">If an error occurs then send mail to the following email address(es) :</label>
@@ -724,6 +711,7 @@
                         <option value="EXTERNAL">External</option>
                         <option value="IF_ELSE">If-Else</option>
                         <option value="EMAIL_SENDING">Email sending</option>
+                        <option value="FAILURE">Failure</option>
                     </select> task &nbsp;
                     <select id="s_insert_if_else_type" class="hide form-control-static">
                         <option value="WITH_TRUE_AND_FALSE" title="Creating a new IF-ELSE task with empty TRUE and FALSE branches">with empty TRUE and FALSE branches</option>

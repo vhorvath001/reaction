@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.LockModeType;
 
+import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.engine.persistence.model.EventEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,22 +16,24 @@ import org.springframework.data.repository.query.Param;
 
 public interface EventEntityRepository extends JpaRepository<EventEntity, Long> {
 	
+	
 	@Query(value = "SELECT ee " +
 	               "FROM EventEntity ee " +
-			       "WHERE ee.status in ('STARTED','FINISHED') AND " +
-	               "ee.endDate in " +
-			       "(SELECT MAX(ee.endDate) " +
-                   "FROM EventEntity ee LEFT JOIN ee.errorDetectorEntity ese " +
-			       "WHERE ese.executionFlowEntity = :executionFlowEntity AND " +
-                   "ee.status in ('STARTED','FINISHED')) " +
+			       "WHERE ee.status in (:statuses) AND " +
+	               "ee.startDate in " +
+			       "(SELECT MAX(ee.startDate) " +
+                   "FROM EventEntity ee " +
+			       "WHERE ee.executionFlowEntity = :executionFlowEntity AND " +
+                   "ee.status in (:statuses)) " +
                    "ORDER BY ee.id")
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	public List<EventEntity> findLatestStartedEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
+	public List<EventEntity> findLatestEventEntitiesByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity, @Param("statuses")List<EventStatusEnum> statuses);
 	
 	
 	@Query(value = "SELECT ee " +
                    "FROM EventEntity ee " +
-                   "WHERE ee.firstEventArrived in " +
+                   "WHERE ee.status = 'WAITING_FOR_OTHERS' AND " +
+                   "ee.firstEventArrived in " +
                    "(SELECT MAX(ee.firstEventArrived) " +
                    "FROM EventEntity ee LEFT JOIN ee.errorDetectorEntity ese " +
                    "WHERE ese.executionFlowEntity = :executionFlowEntity AND " +
@@ -39,6 +42,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
                    "ORDER BY ee.id")
 	public List<EventEntity> findLatestWaitingEventEntityByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
 
+	
 	@Query(value =  "SELECT e.* " +
 		            "FROM event e " +
 		            "WHERE e.id = :id AND " +
@@ -54,6 +58,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 		            "FOR UPDATE",
            nativeQuery = true)
 	public List<EventEntity> getScheduledEventsNotBeingExecuted();
+	
 	
 	public EventEntity findByIdentifier(String identifier);
 

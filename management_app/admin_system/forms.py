@@ -52,27 +52,25 @@ class SystemForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super(SystemForm, self).clean()
-        # # if 'log_header_pattern_enabled' is on then 'log_header_pattern' must have value
-        # log_header_pattern_enabled = cleaned_data.get('log_header_pattern_enabled')
-        # log_header_pattern = cleaned_data.get('log_header_pattern')
-        # log_level = cleaned_data.get('log_level')
-        # if log_header_pattern_enabled and not log_header_pattern:
-        #     error_msg = 'The log header pattern cannot be empty if the ''Enabled'' is on!'
-        #     self.add_error('log_header_pattern', error_msg)
-        # if log_header_pattern_enabled and not log_level:
-        #     error_msg = 'The log level cannot be empty if the ''Enabled'' is on!'
-        #     self.add_error('log_level', error_msg)
-        # the 'host' , 'log_path' mustn't be empty on this system (if the current is a LOG_FILE) or any its parents
         if cleaned_data.get('type') == 'LOG_FILE':
             fields = ['host', 'log_path', 'log_level', 'log_header_pattern', 'log_header_pattern_enabled']
-            cleaned_data['parent_id'] = cleaned_data['parent'].id
+
+            if not cleaned_data['log_header_pattern_enabled']:
+                fields.remove('log_level')
+            if cleaned_data['parent']:
+                cleaned_data['parent_id'] = cleaned_data['parent'].id
             values = self.check_hier(cleaned_data, fields, {})
             # check if the log header pattern is enabled but no pattern is defined
             if cleaned_data['log_header_pattern_enabled'] and not values.get('log_header_pattern'):
                 self.add_error('log_header_pattern', 'The log header pattern is enabled but no pattern is defines on this system or on any its parents')
             for field in ['host', 'log_path', 'log_level']:
                 if not values.get(field):
-                    self.add_error(field, 'Not having value on this system or on any its parents!')
+                    # if the log_header_pattern_enabled is false then no need to check if the log_level is defined as it won't be used anyway
+                    if not field == 'log_level':
+                        self.add_error(field, 'Not having value on this system or on any of its parents!')
+                    else:
+                        if cleaned_data['log_header_pattern_enabled']:
+                            self.add_error(field, 'Not having value on this system or on any of its parents!')
 
     def check_hier(self, system, fields, values):
         # first add the new dictionary (just mined from the current system) and add the 'values' parameter (mined previously) => the parent value won't overwrite its child

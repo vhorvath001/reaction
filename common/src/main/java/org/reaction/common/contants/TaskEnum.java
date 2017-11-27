@@ -4,7 +4,8 @@ public enum TaskEnum {
 
 	IF_ELSE("If-else internal task"),
 	EXTERNAL("External task"),
-	EMAIL_SENDING("Email sending task");
+	EMAIL_SENDING("Email sending task"),
+	FAILURE("Failing the flow task");
 	
 	private String desc;
 	

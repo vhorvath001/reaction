@@ -2,6 +2,9 @@ package org.reaction.engine.tasks;
 
 import java.util.Calendar;
 
+import javax.mail.MessagingException;
+import javax.mail.internet.MimeMessage;
+
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.EventLife;
@@ -15,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 
 import lombok.ToString;
 
@@ -43,11 +47,16 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
 		checkCommandProperties();
 		// building the message to be sent
-		SimpleMailMessage message = new SimpleMailMessage(); 
-		message.setFrom(Constants.MAIL_FROM);
-        message.setTo( emailSendingTask.getRecipients().toArray(new String[0]) );
-        message.setSubject(emailSendingTask.getSubject()); 
-        message.setText(emailSendingTask.getContent());
+		MimeMessage message = javaMailSender.createMimeMessage();
+		try {
+			MimeMessageHelper helper = new MimeMessageHelper(message, false, "utf-8");
+			message.setContent(emailSendingTask.getContent(), "text/html");
+			helper.setTo(emailSendingTask.getRecipients().toArray(new String[0]));
+			helper.setSubject(emailSendingTask.getSubject());
+			helper.setFrom(Constants.MAIL_FROM);
+		} catch(MessagingException e) {
+			throw new ReactionExecutionFlowException("Exception when tried to create the mail to be sent!", e);
+		}
         
         // send the message
         LOGGER.debug("Sending the message to '{}' from '{}' with the subject '{}' and the content is\n{}", 

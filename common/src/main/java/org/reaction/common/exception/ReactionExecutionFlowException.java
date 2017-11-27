@@ -7,5 +7,9 @@ public class ReactionExecutionFlowException extends Exception {
 	public ReactionExecutionFlowException(String message) {
 		super(message);
 	}
+
+	public ReactionExecutionFlowException(String message, Throwable t) {
+		super(message, t);
+	}
 	
 }

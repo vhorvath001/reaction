@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.exception.ReactionRuntimeException;
@@ -42,9 +43,9 @@ public class RepositoryEventService implements EventService {
 
 	@Override
 	@Transactional
-	public Event getLatestStartedEventByExecutionFlow(ExecutionFlow executionFlow) {
+	public Event getLatestEventsByExecutionFlow(ExecutionFlow executionFlow, List<EventStatusEnum> statuses) {
 		ExecutionFlowEntity executionFlowEntity = executionFlowToEntityConverter.convert(executionFlow);
-		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestStartedEventEntityByExecutionFlow(executionFlowEntity);
+		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestEventEntitiesByExecutionFlow(executionFlowEntity, statuses);
 		if (latestEventEntities.size() == 0) {
 			return null;
 		} else {
@@ -100,5 +101,6 @@ public class RepositoryEventService implements EventService {
 		EventEntity eventEntity = eventEntityRepository.findByIdentifier(identifier);
 		return eventToDomainConverter.convert(eventEntity);
 	}
+
 
 }

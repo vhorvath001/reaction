@@ -197,7 +197,7 @@ def reject(request, pk, reason):
     event.reason = reason
     event.save()
     # save an event life record with REJECTED
-    EventLife.objects.create(date = datetime.datetime.now(),
+    EventLife.objects.create(event_date = datetime.datetime.now(),
                              event = event,
                              ordr = -2,
                              status = 'REJECTED',

@@ -1,6 +1,8 @@
 package org.reaction.engine.service;
 
+import java.util.Arrays;
 import java.util.Calendar;
+import java.util.List;
 
 import javax.transaction.Transactional;
 
@@ -57,14 +59,15 @@ public class DefaultEventMachineService implements EventMachineService {
 		
 		try {
 			// get the latest finished event and latest event
-			// SELECT ... FOR UPDATE when I check if the same flow is already running
-			Event latestStartedEvent = eventService.getLatestStartedEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
-			LOGGER.trace("latestStartedEvent = {}", latestStartedEvent);
-			Event latestWaitingEvent = eventService.getLatestWaitingEventByExecutionFlow(event.getErrorDetector().getExecutionFlow());
+			// SELECT ... FOR UPDATE when I check if the same flow is not started, scheduled, under confirmation or finished already
+			List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.SCHEDULED, EventStatusEnum.FINISHED);
+			Event latestEvent = eventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+			LOGGER.trace("latestEvent = {}", latestEvent);
+			Event latestWaitingEvent = eventService.getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 			LOGGER.trace("latestWaitingEvent = {}", latestWaitingEvent);
 			
 			// getting the status for the executionFlow start
-			Status status = getStatus(Status.THE_BEGINNING, event, latestWaitingEvent, latestStartedEvent);
+			Status status = getStatus(Status.THE_BEGINNING, event, latestWaitingEvent, latestEvent);
 			
 			// start the executionFlow
 			switch(status) {
@@ -83,7 +86,38 @@ public class DefaultEventMachineService implements EventMachineService {
 	}
 	
 
-	private Status getStatus(final Status status, final Event event, final Event latestWaitingEvent, final Event latestStartedEvent) throws ReactionExecutionFlowException {
+	// the same executionFlow hasn't been started,confirmed,scheduled recently (the same executionFlow started/finished recently + ExecutionFlowEntity.timeBetweenExecutions > current time)
+	// it can be called for
+	//   - FINISHED - endDate is not null
+	//   - STARTED, CONFIRMATION_NEEDED, SCHEDULED - endDate is null
+	@Override
+	@Transactional
+	public boolean isSameExecutionFlowNotOperated(Event event, Event latestStartedEvent) {
+		if (latestStartedEvent == null) {
+			LOGGER.trace("There isn't a latest event yet.");
+			return true;
+		} else {
+			int timeBetweenExecutions = event.getExecutionFlow().getTimeBetweenExecutions() == null ? 0 : event.getExecutionFlow().getTimeBetweenExecutions();
+			// if the type is STARTED, CONFIRMATION_NEEDED or SCHEDULED then false has to be retrieved
+			if (latestStartedEvent.getStatus().equals(EventStatusEnum.STARTED) || latestStartedEvent.getStatus().equals(EventStatusEnum.CONFIRMATION_NEEDED) ||
+					latestStartedEvent.getStatus().equals(EventStatusEnum.SCHEDULED)) {
+				LOGGER.trace("There is a latest event with the same exec flow whose status is " + latestStartedEvent.getStatus());
+				return false;
+			} 
+			// the type is FINISHED or FAILED then calculate then 'the same executionFlow finished recently' + ExecutionFlowEntity.timeBetweenExecutions has to be greater than current time
+			else if (latestStartedEvent.getStatus().equals(EventStatusEnum.FINISHED) || latestStartedEvent.getStatus().equals(EventStatusEnum.FAILED)) {
+				boolean b = latestStartedEvent.getEndDate().getTimeInMillis() + (timeBetweenExecutions * 1000) < Calendar.getInstance().getTimeInMillis();
+				LOGGER.trace("The endDate of the same sarted executionFlow is {}, the time needed between executions is {} sec and the value of the isSameExecutionFlowNotStarted is {}.", 
+						Constants.getDateFormat().format(latestStartedEvent.getEndDate().getTime()), timeBetweenExecutions, b);
+				return b;
+			} else {
+				return true;
+			}	
+		}
+	}
+
+	
+	private Status getStatus(final Status status, final Event event, final Event latestWaitingEvent, final Event latestEvent) throws ReactionExecutionFlowException {
 		LOGGER.debug("++++++++++++++++++ {} - {}", status.name(), status.getDescription());
 
 		switch(status) {
@@ -94,20 +128,20 @@ public class DefaultEventMachineService implements EventMachineService {
 					if (isOneEventNeeded(event)) {
 						LOGGER.trace("The executionFlow needs only one event to start");
 						// the same executionFlow isn't started recently (the same executionFlow started/finished recently + ExecutionFlowEntity.timeBetweenExecutions < current time)
-						if (isSameExecutionFlowNotStarted(event, latestStartedEvent)) {
+						if (isSameExecutionFlowNotOperated(event, latestEvent)) {
 							LOGGER.trace("The same executionFlow isn't started recently.");
 							//start it
 							return Status.START_SINGLE;
 						}
 						else {
 							// ignore the error
-							return ignoreEvent(event, latestStartedEvent);
+							return ignoreEvent(event, latestEvent);
 						}
 					}
 					// the executionFlow needs more events to be started
 					else {
 						LOGGER.trace("The executionFlow needs more events to start");
-						return getStatus(Status.START_MULTIPLE, event, latestWaitingEvent, latestStartedEvent);
+						return getStatus(Status.START_MULTIPLE, event, latestWaitingEvent, latestEvent);
 					}
 
 			// **************** case 2 ****************
@@ -116,13 +150,13 @@ public class DefaultEventMachineService implements EventMachineService {
 					// this exception is the n-times one in the given period
 					if (isTheEventTheNTimes(event, latestWaitingEvent)) {
 						// the same executionFlow isn't started recently (the same executionFlow started/finished recently + ExecutionFlowEntity.timeBetweenExecutions < current time)
-						if (isSameExecutionFlowNotStarted(event, latestStartedEvent)) {
+						if (isSameExecutionFlowNotOperated(event, latestEvent)) {
 							LOGGER.trace("The same executionFlow isn't started recently.");
 							//start it
 							return Status.START_MULTIPLE;
 						}
 						else {
-							return ignoreEvent(event, latestStartedEvent);
+							return ignoreEvent(latestWaitingEvent, latestEvent);
 						}
 					} else {
 						return Status.END_OF_PROCESSING;
@@ -135,12 +169,16 @@ public class DefaultEventMachineService implements EventMachineService {
 	}
 
 
-	private Status ignoreEvent(final Event event, final Event latestStartedEvent) {
-		LOGGER.warn("The event will be ignored as the same worklow has been started already!");
+	private Status ignoreEvent(final Event event, final Event latestEvent) {
+		LOGGER.warn("The event will be ignored as the same execution flow has been started already!");
 		event.setStatus(EventStatusEnum.IGNORED);
-		event.setReason("The event will be ignored as the same worklow has been started already! The identifier of the event started lately is " + latestStartedEvent.getIdentifier() + ".");
-		event.setStartDate(Calendar.getInstance());
-		event.setEndDate(event.getStartDate());
+		event.setReason("The event will be ignored as a same execution flow is (was recently) under operation already! The identifier of this other event is " + latestEvent.getIdentifier() + 
+				" (its status is " + latestEvent.getStatus().toString() + ").");
+		Calendar now = Calendar.getInstance();
+		if (event.getStartDate() == null) {
+			event.setStartDate(now);
+		}
+		event.setEndDate(now);
 		Event savedNewEvent = eventService.save(event);
 		LOGGER.debug("The following Event is saved: \n{}", savedNewEvent);
 		return Status.END_OF_PROCESSING;
@@ -148,11 +186,13 @@ public class DefaultEventMachineService implements EventMachineService {
 
 	
 	private boolean isTheEventTheNTimes(Event event, Event latestWaitingEvent) {
+		Calendar now = Calendar.getInstance();
 		// there isn't latest event yet
 		if (latestWaitingEvent == null) {
 			LOGGER.debug("There isn't latest event yet -> creating a new Event + EventLife record");
 			// creating a new Event + EventLife record
-			event.setFirstEventArrived( Calendar.getInstance() );
+			event.setFirstEventArrived( now );
+			event.setStartDate(now);
 			saveEvent(event, 1);
 			return false;
 		} else {
@@ -173,7 +213,7 @@ public class DefaultEventMachineService implements EventMachineService {
 				} else if (counterCurrent > multipleEventsCnt - 1) {
 					LOGGER.debug("The latest stored Event has all the necessary EventLife records to start the executionFlow (likely it has started already) so new Event (with WAITING_FOR_OTHERS status) record has to be stored.");
 					// creating a new Event with WAITING_FOR_OTHERS status
-					event.setFirstEventArrived( Calendar.getInstance() );
+					event.setFirstEventArrived( now );
 					saveEvent(event, 1);
 					return false;
 				} else {
@@ -186,7 +226,8 @@ public class DefaultEventMachineService implements EventMachineService {
 				LOGGER.debug("The event has arrived too late so it cannot be used for the latest event. Creating a new Event record.");
 				// the event has arrived too late so it cannot be used for the latest event
 				// however it doesn't mean that we have to leave it to be lost => creating a new Event record with WAITING_FOR_OTHERS status and counter=1 
-				event.setFirstEventArrived( Calendar.getInstance() );
+				event.setFirstEventArrived( now );
+				event.setStartDate(now);
 				saveEvent(event, 1);
 				return false;
 			}
@@ -204,28 +245,6 @@ public class DefaultEventMachineService implements EventMachineService {
 	}
 
 	
-	// the same executionFlow hasn't been started recently (the same executionFlow started/finished recently + ExecutionFlowEntity.timeBetweenExecutions > current time)
-	private boolean isSameExecutionFlowNotStarted(Event event, Event latestStartedEvent) {
-		if (latestStartedEvent == null) {
-			LOGGER.trace("There isn't latest event yet.");
-			return true;
-		} else {
-			ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
-			int timeBetweenExecutions = executionFlow.getTimeBetweenExecutions() == null ? 0 : executionFlow.getTimeBetweenExecutions();
-			// if the type is STARTED (endDate is null) or endDate is null otherwise then false has to be retrieved
-			if (latestStartedEvent.getEndDate() == null) {
-				LOGGER.trace("The endDate of the latest started event is null so the same execution flow is started i.e. false has to be retrieved from isSameExecutionFlowNotStarted.");
-				return false;
-			} else {
-				boolean b = latestStartedEvent.getEndDate().getTimeInMillis() + (timeBetweenExecutions * 1000) < Calendar.getInstance().getTimeInMillis();
-				LOGGER.trace("The endDate of the same sarted executionFlow is {}, the time needed between executions is {} sec and the value of the isSameExecutionFlowNotStarted is {}.", 
-						Constants.getDateFormat().format(latestStartedEvent.getEndDate().getTime()), timeBetweenExecutions, b);
-				return b;
-			}
-		}
-	}
-
-
 	private boolean isOneEventNeeded(Event event) {
 		return event.getErrorDetector().getMultipleEventsCnt() == null;
 	}

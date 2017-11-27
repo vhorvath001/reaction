@@ -81,13 +81,13 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	public Event startIt(Event event) throws ReactionExecutionFlowException {
 		Event savedEvent = null;
 		Calendar now = Calendar.getInstance();
-		ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
+		ExecutionFlow executionFlow = event.getExecutionFlow();
 		// if confirmation is needed to start the execution flow then it mustn't be started
 		//     ONLY if the initiator is the LOG (scheduled and manual execution will be started immediately even if the confirmation needed flag is true)
 		//          or if the event was just confirmed then it must go through
-		//          or if the status is SCHEDULED (not occurring the following: CONFIRMATION_NEEDED -> SCHEDULED -> CONFIRMATION_NEEDED -> ...)
+		//          or if the status is SCHEDULED (avoiding the following scenario: CONFIRMATION_NEEDED -> SCHEDULED -> CONFIRMATION_NEEDED -> ...)
 		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) || event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) || event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
-				( !(isConfirmationNeeded(executionFlow) && event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) ) {
+				( !(isConfirmationNeeded(event.getErrorDetector()) && event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) ) {
 			// ok, when the worker reports an event then it will send the id of a LOG_FILE and this system (LOG_FILE) has to be used
 			// the event.getErrorDetector().getSystem() can be an APPLICATION => not all the properties of the APPLCATION system can be determined (as there are some that are specified on the deeper level)
 			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
@@ -95,10 +95,9 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			// if status is CONFIRMED_AND_FORCED_START then start it
 			// if it is started manually or by the scheduler or maintenance window is set for the system and we are in this window then start it			
 			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) ||
-					(system.getMaintenanceWindow() == null || system.getMaintenanceWindow().isInMaintenanceWindow(event.getErrorDetector().getExecutionFlow().getExecutionTime())) ) {
+					(system.getMaintenanceWindow() == null || system.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime())) ) {
 				LOGGER.info("A executionFlow will be started for the following event\n{}.", event);
-				reactionMailSender.sendMailAboutStart(executionFlow, event);
-				// if the execution flow is not frozen yet (ie. making sure that it cannot be modified) then freeze it
+				// if the execution flow is not frozen yet (i.e. making sure that it cannot be modified) then freeze it
 				if (!executionFlow.getStatus().equals(ExecutionFlowStatusEnum.FROZEN)) {
 					executionFlow.setStatus(ExecutionFlowStatusEnum.FROZEN);
 					executionFlowService.changeStatus(executionFlow, ExecutionFlowStatusEnum.FROZEN);
@@ -126,6 +125,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					// starting the first task of the executionFlow
 					eventLife.setId(savedEventLife.getId());
 					command.execute( eventLife );
+					// send a mail about the start
+					reactionMailSender.sendMailAboutStart(executionFlow, event);
 				} else {
 					// no task in the execution flow but it means that it was successful... (the start and end date will be the same)
 					savedEvent.setStatus(EventStatusEnum.FINISHED);
@@ -155,7 +156,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 				scheduler.schedule(savedEvent);
 			}
 		}
-		// manual confirmation needed on the web application
+		// manual confirmation needed on the web application only ...
 		else {
 			// save a eventLife
 			event.setStatus(EventStatusEnum.CONFIRMATION_NEEDED);
@@ -250,9 +251,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	}
 	
 	
-	private boolean isConfirmationNeeded(ExecutionFlow executionFlow) {
-		Boolean confirmationNeeded = executionFlow.getConfirmationNeeded();
-		return confirmationNeeded == null ? false : confirmationNeeded;
+	private boolean isConfirmationNeeded(ErrorDetector errorDetector) {
+		return errorDetector == null ? false : (errorDetector.getConfirmationNeeded() == null ? false : errorDetector.getConfirmationNeeded());
 	}
 
 
@@ -266,7 +266,6 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			executionFlow = errorDetector.getExecutionFlow();
 		}
 		LOGGER.trace("doFinalCheck - executionFlow : {}", executionFlow);
-		//ExecutionFlow executionFlow = event.getErrorDetector() != null ? event.getErrorDetector().getExecutionFlow() : event.getExecutionFlow();
 		executionFlow = executionFlowService.getExecutionFlow(executionFlow.getId());
 		if (ExecutionFlowStatusEnum.INVALID.equals(executionFlow.getStatus())) {
 			throw new ReactionRuntimeException("The execution flow (" + executionFlow.getName() + ") is not valid, it cannot be started!");

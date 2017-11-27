@@ -46,8 +46,8 @@ public class OSCommanExecutor {
 		}
 		String line = null;
 
-		// Only store the last 30 lines in the output!
-		LimitedList<String> limitedQueue = new LimitedList<>(30);
+		// Only store the last 15 lines in the output!
+		LimitedList<String> limitedQueue = new LimitedList<>(15);
 		while ((line = stdInput.readLine()) != null) {
 			limitedQueue.add(line);
 			if (successful) {

@@ -17,7 +17,6 @@ public class ExecutionFlowToEntityConverter<A, B> implements SuperConverter<Exec
 		ExecutionFlowEntity executionFlowEntity = ExecutionFlowEntity.builder()
                                                       .id(d.getId())
                                                       .timeBetweenExecutions(d.getTimeBetweenExecutions())
-                                                      .confirmationNeeded(d.getConfirmationNeeded())
                                                       .executionTime(d.getExecutionTime())
                                                       .status(d.getStatus())
                                                       .name(d.getName()).build();

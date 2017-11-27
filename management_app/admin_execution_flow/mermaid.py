@@ -28,6 +28,10 @@ class FlowNodes:
         return '  execution_flow_node_{0}(({1}))'.format(id, FlowNodes.wrap(name))
 
     @staticmethod
+    def node_failure(id, name):
+        return '  execution_flow_node_{0}>{1}]'.format(id, FlowNodes.wrap(name))
+
+    @staticmethod
     def clickandtooltip_if_else(id, operation, value, order):
         return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'\
             .format(id,
@@ -52,6 +56,18 @@ class FlowNodes:
                     content.replace('<','&lt;').replace('>','&gt;'))
 
     @staticmethod
+    def style_if_else(id):
+        return '  style execution_flow_node_{} fill:#f7f6b4'.format(id)
+
+    @staticmethod
+    def style_sending_email(id):
+        return '  style execution_flow_node_{} fill:#cececa'.format(id)
+
+    @staticmethod
+    def style_failure(id):
+        return '  style execution_flow_node_{} fill:#f4bfbe'.format(id)
+
+    @staticmethod
     def wrap(name):
         aa = '<br>'.join( textwrap.wrap(name, width=26) )
         return aa
@@ -65,7 +81,8 @@ class FlowBuilder:
         diagram = FlowBuilder.build_one_floor(id, ParentType.execution_flow)
         return FlowNodes.definition() + '\n' + \
                (diagram['diagramText'] if diagram['diagramText'] != '' else FlowNodes.node_start()) + \
-                diagram['clickAndTooltipText']
+                diagram['clickAndTooltipText'] + \
+               (diagram['styleText'] if diagram['styleText'] != '' else '')
 
     @staticmethod
     # parent_type can be 'execution_flow', 'primary_task', 'secondary_task'
@@ -76,6 +93,7 @@ class FlowBuilder:
         prev_node = FlowNodes.node_start() if parent_type == ParentType.execution_flow else 'execution_flow_node_'+str(parent_id)
         diagram_text = ''
         click_and_tooltip_text = ''
+        style_text = ''
         prev_task_type = ''
         last_nodes = []
         arrow_type = FlowBuilder.get_arrow(parent_type)
@@ -85,13 +103,18 @@ class FlowBuilder:
             # specifying the current node
             if task_for_one_floor.internal_task == 'EXTERNAL':
                 current_node = FlowNodes.node_external(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_external(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
+                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_external(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
             elif task_for_one_floor.internal_task == 'IF_ELSE':
                 current_node = FlowNodes.node_if_else(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_operation, task_for_one_floor.if_value, task_for_one_floor.ordr)
+                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_operation, task_for_one_floor.if_value, task_for_one_floor.ordr)
+                style_text += '\n' + FlowNodes.style_if_else(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'EMAIL_SENDING':
                 current_node = FlowNodes.node_sending_email(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += "\n" + FlowNodes.clickandtooltip_sending_mail(task_for_one_floor.id, task_for_one_floor.mail_recipients, task_for_one_floor.mail_subject, task_for_one_floor.mail_content)
+                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_sending_mail(task_for_one_floor.id, task_for_one_floor.mail_recipients, task_for_one_floor.mail_subject, task_for_one_floor.mail_content)
+                style_text += '\n' + FlowNodes.style_sending_email(task_for_one_floor.id)
+            elif task_for_one_floor.internal_task == 'FAILURE':
+                current_node = FlowNodes.node_failure(task_for_one_floor.id, task_for_one_floor.name)
+                style_text += '\n' + FlowNodes.style_failure(task_for_one_floor.id)
             # adding the prev node + arrow + current node
             if prev_task_type == 'IF_ELSE':
                 # if the previous task an IF-ELSE was then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node
@@ -111,6 +134,7 @@ class FlowBuilder:
                 diagram_part = FlowBuilder.build_one_floor(task_for_one_floor.id, ParentType.primary_task)
                 diagram_text += diagram_part['diagramText']
                 click_and_tooltip_text += diagram_part['clickAndTooltipText']
+                style_text += diagram_part['styleText']
                 if not diagram_part['diagramText']:
                     last_nodes.append(current_node + FlowBuilder.get_arrow(ParentType.primary_task));
                 else:
@@ -119,6 +143,7 @@ class FlowBuilder:
                 diagram_part = FlowBuilder.build_one_floor(task_for_one_floor.id, ParentType.secondary_task)
                 diagram_text += diagram_part['diagramText']
                 click_and_tooltip_text += diagram_part['clickAndTooltipText']
+                style_text += diagram_part['styleText']
                 if not diagram_part['diagramText']:
                     last_nodes.append(current_node + " " + FlowBuilder.get_arrow(ParentType.secondary_task))
                 else:
@@ -131,6 +156,7 @@ class FlowBuilder:
             last_nodes.append(prev_node + " " + FlowBuilder.get_arrow(ParentType.execution_flow))
         return {'diagramText': diagram_text,
                 'clickAndTooltipText': click_and_tooltip_text,
+                'styleText': style_text,
                 'lastNodes': last_nodes}
 
     @staticmethod

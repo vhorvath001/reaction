@@ -1,5 +1,5 @@
 @ECHO OFF
-
+	
 REM ########################################################################################################
 REM ##################################### VALUES TO BE CHANGED #############################################
 REM ########################################################################################################
@@ -10,12 +10,15 @@ SET BASE_FOLDER=c:/work/reaction/src/reaction/worker/etc
 REM The path to the folder containing the java runtime
 REM SET JAVA_HOME=c:/Program Files/Java/jdk1.8.0_111/jre
 
+REM The name of the host that is used in the execution flows
+SET HOST=ADNLT653
+
 REM ########################################################################################################
 REM ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 REM ########################################################################################################
 
-SET NAME=reaction-worker-executor-daemon
-SET DESC="Reaction Executor Daemon service"
+SET NAME=reaction-worker-executor-daemon-%HOST%
+SET DESC="Reaction Executor Daemon service - %HOST%"
 
 REM Our classpath including our jar file and the Apache Commons Daemon library
 SET LIB_PATH=%BASE_FOLDER%/lib
@@ -40,7 +43,7 @@ SET EXEC=%BASE_FOLDER%/prunsrv.exe
 REM Service startup mode can be either auto or manual
 SET STARTUP_MODE=manual
 
-REM Form JMX: https://stackoverflow.com/questions/856881/how-to-activate-jmx-on-my-jvm-for-access-with-jconsole
+REM For JMX: https://stackoverflow.com/questions/856881/how-to-activate-jmx-on-my-jvm-for-access-with-jconsole
 
 REM for details see at https://commons.apache.org/proper/commons-daemon/procrun.html
 IF "%1" == "install" (

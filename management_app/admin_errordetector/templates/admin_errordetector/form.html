@@ -70,16 +70,30 @@
                     </div>
                 </div>
             </div>
-            <div class="form-group">
-                <label for="{{ form.activated.id_for_label }}">Activated :</label>
-                No
-                <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
-                    {{ form.activated }}
-                    <div class="slider"></div>
-                </label>
-                Yes
-                {{ form.activated.errors }}
+            <div class="row">
+                <div class="col-md-6">
+                        <label for="{{ form.activated.id_for_label }}">Activated :</label>
+                        No
+                        <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
+                            {{ form.activated }}
+                            <div class="slider"></div>
+                        </label>
+                        Yes
+                        {{ form.activated.errors }}
+                    </div>
+                <div class="col-md-6">
+                        <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed: <span class="glyphicon glyphicon-question-sign" title="The flow to be executed has to be approved manually first. It will be only applied for events initiated by the log file (i.e. if a flow is executed manually or by the scheduler then it doesn't have to be confirmed)."></span> </label>
+                        No
+                        <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
+                            {{ form.confirmation_needed }}
+                            <div class="slider"></div>
+                        </label>
+                        Yes
+                        {{ form.confirmation_needed.errors }}
+                </div>
             </div>
+
+            <br>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>

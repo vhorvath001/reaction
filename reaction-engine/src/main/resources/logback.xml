@@ -1,4 +1,4 @@
-<configuration debug="false" scan="true" scanPeriod="10 seconds">
+<configuration debug="false" scan="true" scanPeriod="30 seconds">
 
     <include file="${reaction.logback.config}"/>
 

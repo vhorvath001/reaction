@@ -45,12 +45,12 @@ public class CryptoTool {
 	private EncryptionEnvironmentLoader encryptionEnvironmentLoader;
 
 	
-	public Map<String, byte[]> encrypt(byte[] raw, char[] password, Integer keySize) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException, InvalidParameterSpecException {
-		return encrypt(raw, encryptionEnvironmentLoader.getEncryptionType(), password, keySize);
+	public Map<String, byte[]> encrypt(byte[] raw, char[] password, Integer keySize, String trustStoreAlias) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException, InvalidParameterSpecException {
+		return encrypt(raw, encryptionEnvironmentLoader.getEncryptionType(), password, keySize, trustStoreAlias);
 	}
 
 	
-	public Map<String, byte[]> encrypt(byte[] raw, EncryptionTypeEnum type, char[] password, Integer keySize) throws IllegalBlockSizeException, BadPaddingException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidKeySpecException, InvalidParameterSpecException {
+	public Map<String, byte[]> encrypt(byte[] raw, EncryptionTypeEnum type, char[] password, Integer keySize, String trustStoreAlias) throws IllegalBlockSizeException, BadPaddingException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidKeySpecException, InvalidParameterSpecException {
 		Map<String, byte[]> result = new HashMap<>();
 		Cipher cipher;
 		if (raw.length == 0) {
@@ -97,11 +97,11 @@ public class CryptoTool {
 				// 3. Encrypt the symmetric key with public key
 				//     getting the public key
 				Key key = null;
-				if (encryptionEnvironmentLoader.getTruststore().isCertificateEntry(encryptionEnvironmentLoader.getTruststoreAlias())) {
-					Certificate cert = encryptionEnvironmentLoader.getTruststore().getCertificate(encryptionEnvironmentLoader.getTruststoreAlias());
+				if (encryptionEnvironmentLoader.getTruststore().isCertificateEntry(trustStoreAlias)) {
+					Certificate cert = encryptionEnvironmentLoader.getTruststore().getCertificate(trustStoreAlias);
 					key = cert.getPublicKey();
 				} else {
-					key = encryptionEnvironmentLoader.getTruststore().getKey(encryptionEnvironmentLoader.getTruststoreAlias(), encryptionEnvironmentLoader.getTruststorePassword().toCharArray());
+					key = encryptionEnvironmentLoader.getTruststore().getKey(trustStoreAlias, encryptionEnvironmentLoader.getTruststorePassword().toCharArray());
 				}
 				result.put("IV", Base64.getEncoder().encode(cipher.getIV()));
 				LOGGER.trace("IV: {}", Arrays.toString( cipher.getIV() ));

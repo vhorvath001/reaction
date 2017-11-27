@@ -216,11 +216,13 @@ public class RestClient {
 		// encrypting the request body if needed
 		Map<String, byte[]> encrypted = cryptoTool.encrypt(jsonString == null ? new byte[0] : jsonString.getBytes(StandardCharsets.UTF_8),
 														   credentialLoader.getPrivateKey().toCharArray(),
-														   keySize);
+														   keySize,
+														   encryptionEnvironmentLoader.getTruststoreAlias());
 		// add the encryption key, the IV parameter and the key size to the header if needed
 		if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
 			if (EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.CERTIFICATE_BASED)) {
 				httpHeaders.add(Constants.HTTP_HEADER_SECURITY_KEY, new String(encrypted.get("key"), StandardCharsets.UTF_8));
+				httpHeaders.add(Constants.HTTP_HEADER_SECURITY_HOST, host);
 			}
 			httpHeaders.add(Constants.HTTP_HEADER_SECURITY_IV, new String(encrypted.get("IV"), StandardCharsets.UTF_8));
 			httpHeaders.add(Constants.HTTP_HEADER_SECURITY_KEY_SIZE, keySize.toString());
