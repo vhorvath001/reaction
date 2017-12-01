@@ -32,12 +32,12 @@ def get_date_diff_desc(timestamp):
     diff_text = ''
     if diff.minutes != 0:
         diff_text = str(diff.minutes) + " minutes ago"
-        if diff.hours != 0:
-            diff_text = str(diff.hours) + " hour(s) " + diff_text
-            if diff.days != 0:
-                diff_text = str(diff.days) + " day(s) " + diff_text
-                if diff.months != 0:
-                    diff_text = str(diff.months) + " month(s) " + diff_text
-                    if diff.years != 0:
-                        diff_text = str(diff.years) + " year(s) " + diff_text
+    if diff.hours != 0:
+        diff_text = str(diff.hours) + " hour(s) " + diff_text
+    if diff.days != 0:
+        diff_text = str(diff.days) + " day(s) " + diff_text
+    if diff.months != 0:
+        diff_text = str(diff.months) + " month(s) " + diff_text
+    if diff.years != 0:
+        diff_text = str(diff.years) + " year(s) " + diff_text
     return diff_text

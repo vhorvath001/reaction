@@ -85,7 +85,7 @@ application:
             queue_capacity: 10000
             # how long will an possible incident (event) be valid if the engine is offline (in sec)
             # ie. there is an OutOfMemoryException in the log so the server has to be restarted but the reaction engine is offline -> it is not a valid scenario that the server will be restarted 2 days later because the event is valid forever
-            validity_interval: 60
+            validity_interval: 1200
             # if the reaction engine is offline the reader tries to resend the possible incident, the sleeping time can be set how much time to wait between two calls (in millisec)
             sleeping: 3000
     executor:

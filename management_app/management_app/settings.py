@@ -123,5 +123,9 @@ STATIC_ROOT = os.path.join(BASE_DIR, "static/")
 django_environment = os.environ.get('reaction.environment', 'local')
 if django_environment == 'local':
     from .settings_local import *
+if django_environment == 'development':
+    from .settings_development import *
+if django_environment == 'test':
+    from .settings_test import *
 elif django_environment == 'production':
     from .settings_production import *
