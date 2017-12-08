@@ -12,6 +12,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.InvalidParameterSpecException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -56,7 +57,7 @@ public class EncryptionFilter extends OncePerRequestFilter {
     	LOGGER.debug("EncryptionFilter is in action.");
     	
         // check if the request is encrypted (examine the HTTP header)
-		// if no SECURITY_SETTING is provided then the request is a suspicious one so use the strictest encryption
+		// if no SECURITY_SETTING is provided then the request is a suspicious one so use the strictest (CERTIFICATE_BASED) encryption
         EncryptionTypeEnum encryptionType = request.getHeader(Constants.HTTP_HEADER_SECURITY_SETTING) == null ? EncryptionTypeEnum.CERTIFICATE_BASED :
         	EncryptionTypeEnum.findByCode(Integer.valueOf(request.getHeader(Constants.HTTP_HEADER_SECURITY_SETTING)));
 
@@ -95,28 +96,27 @@ public class EncryptionFilter extends OncePerRequestFilter {
 						                                     encryptionType, 
 						                                     encryptedSecurityKey == null ? null : encryptedSecurityKey.getBytes(StandardCharsets.UTF_8),
 						                                     parameterIV == null ? null : parameterIV.getBytes(StandardCharsets.UTF_8),
-				                                    		 credentialLoader.getPrivateKey(authHeader.getApiKey()).toCharArray(),
-				                                    		 keySize);
-				LOGGER.trace("decryptedContentAsBytes: " + new String(decryptedContentAsBytes, StandardCharsets.UTF_8));
+				                                    		 credentialLoader.getPrivateKey(authHeader.getApiKey()).toCharArray());
+				String decryptedContentAsBytesAsString = new String(decryptedContentAsBytes, StandardCharsets.UTF_8);
+				LOGGER.trace("decryptedContentAsBytesAsString: {}, its size is {}", decryptedContentAsBytesAsString, decryptedContentAsBytesAsString!=null?-1:decryptedContentAsBytesAsString.length());
+				LOGGER.trace("decryptedContentAsBytes: {}", Arrays.toString(decryptedContentAsBytes));
 			} catch (UnrecoverableKeyException | InvalidKeyException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | IllegalBlockSizeException | BadPaddingException | InvalidAlgorithmParameterException | InvalidKeySpecException e) {
 				throw new RuntimeException("Error occurred while decrypting!", e);
 			}
 	        // it has to be reset as the position of the ByteArrayInputStream is at the end -> the reset will get to the beginning so the subsequent filters / service can read the content
 	        requestWrapper.resetInputStream(decryptedContentAsBytes);	
 	    	
-	    	
+	    	// execute the subsequent filters
 	    	ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
 	        filterChain.doFilter(requestWrapper, responseWrapper);
 	        byte[] dataResponse = responseWrapper.getDataStream();
 			LOGGER.trace("response: " + new String(dataResponse, StandardCharsets.UTF_8));
-	
+			// if all the filters and the service are called then ...
+			
 	    	// ***************************** encrypting *****************************
 			try {
     			// encrypt the response body
 				String host = request.getHeader(Constants.HTTP_HEADER_SECURITY_HOST);
-				if (host == null || host.isEmpty()) {
-					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_HOST + " cannot be found in the request!");
-				}
 				Map<String, byte[]> encrypted = cryptoTool.encrypt(dataResponse, 
 						                                           encryptionType,
 						                                           credentialLoader.getPrivateKey(authHeader.getApiKey()).toCharArray(),

@@ -11,7 +11,7 @@ logger = logging.getLogger('root')
 @login_required
 @permission_required('auth.can_use_worker_status')
 def index(request):
-    logger.debug('Getting the status of the workers. {}'.format(request))
+    logger.info('Getting the status of the workers. {}'.format(request))
 
     result = []
     worker_status = WorkerStatus.objects.order_by('host')

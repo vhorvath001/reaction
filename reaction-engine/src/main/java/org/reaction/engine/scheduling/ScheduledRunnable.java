@@ -119,8 +119,10 @@ public class ScheduledRunnable implements Runnable {
 			return;
 		}
 		
-		// send a mail about the start
-		reactionMailSender.sendMailAboutStart(event.getExecutionFlow(), event);
+		// send a mail about the start //if initiated BY_LOG and confirmation was not needed
+		//if (event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG) && event.getErrorDetector() != null && !event.getErrorDetector().getConfirmationNeeded()) {
+			reactionMailSender.sendMailAboutStart(event.getExecutionFlow(), event);
+		//}
 		
 		// start the executionFlow
 		try {

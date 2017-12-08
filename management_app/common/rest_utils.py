@@ -14,7 +14,6 @@ from requests import Request
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
-from django.utils.six.moves.urllib.parse import urlparse, urlunparse
 from django.utils.decorators import available_attrs
 from functools import wraps
 
@@ -48,9 +47,9 @@ def call_rest(payload, url, verb):
 	# calling the REST service
 	header = {'Authorization': token, 'Date': date}
 	if payload:
-		logger.debug('Sending a {} request to {},\nthe payload is {}\nthe header is {}'.format(verb, url, payload, header))
+		logger.info('Sending a {} request to {},\nthe payload is {}\nthe header is {}'.format(verb, url, payload, header))
 	else:
-		logger.debug('Sending a {} request to {}\nthe header is {}'.format(verb, url, header))
+		logger.info('Sending a {} request to {}\nthe header is {}'.format(verb, url, header))
 
 	try:
 		if verb == 'POST':

@@ -52,7 +52,7 @@ public class OSCommanExecutor {
 			limitedQueue.add(line);
 			if (successful) {
 				// if the output pattern is null (no reg expr) then retrieve only the last line
-				if (outputPattern == null || outputPattern.isEmpty()) {
+				if (outputPattern == null || outputPattern.trim().isEmpty()) {
 					extractedOutput = line;
 				} else {
 					Matcher matcher = pattern.matcher(line);
@@ -63,8 +63,7 @@ public class OSCommanExecutor {
 			}
 		}
 		for(String s : limitedQueue) {
-			output.append(output.length() == 0 ? "" : "\n")
-			      .append(s);
+			output.append(output.length() == 0 ? "" : "\n").append(s);
 		}
 		
 		// read any errors from the attempted command

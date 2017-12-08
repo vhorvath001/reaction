@@ -25,7 +25,7 @@ class ErrorDetectorList(LoginRequiredMixin, PermissionRequiredMixin, FilteredLis
     def get_queryset(self):
         filter = self.build_filter()
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order') , 'id']
-        logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
+        logger.info('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         return ErrorDetector.objects.filter(**filter).order_by(*order)
 
 
@@ -66,6 +66,6 @@ class ErrorDetectorCreate(ErrorDetectorUpdateCreateView, CreateView):
 @login_required
 @permission_required('auth.can_use_admin_errordetector')
 def delete_errordetector(request, pk):
-    logger.debug('delete_errordetector is called - request={}; pk={}'.format(request,pk))
+    logger.info('delete_errordetector is called - request={}; pk={}'.format(request,pk))
     ErrorDetector.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_errordetector_list'))

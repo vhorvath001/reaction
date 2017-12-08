@@ -37,7 +37,7 @@ class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredList
         self.build_filter_date(filter, self.request.GET.get('by_date'), self.request.GET.get('start_date'), self.request.GET.get('end_date'))
         # build the order
         order = ['-start_date' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
-        logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
+        logger.info('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         # querying only the confirmation_needed events
         filter['status__exact'] = 'CONFIRMATION_NEEDED'
         # build the access_groups filter
@@ -48,12 +48,11 @@ class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredList
         if filter_hosts is not None:
             conditions.add( Q(**{'error_detector__execution_flow__hosts__contains': filter_hosts}) | Q(**{'execution_flow__hosts__contains': filter_hosts}), Q.AND)
         # execute the query result and add it to kwargs for the build_host
-        events = Event.objects.select_related('error_detector__execution_flow')\
-                              .select_related('execution_flow') \
-                              .select_related('systm') \
-                              .filter(conditions, **filter)\
-                              .order_by(*order)
-        self.kwargs['events'] = events
+        self.kwargs['events'] = Event.objects.select_related('error_detector__execution_flow')\
+                                             .select_related('execution_flow') \
+                                             .select_related('systm') \
+                                             .filter(conditions, **filter)\
+                                             .order_by(*order)
         return self.kwargs['events']
 
     def get_context_data(self, **kwargs):
@@ -120,7 +119,7 @@ class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredList
 @login_required
 @permission_required('auth.can_use_approval')
 def details(request, pk):
-    logger.debug('Getting the details for approval. request={}'.format(request))
+    logger.info('Getting the details for approval. request={}'.format(request))
     # adding the event details
     event = Event.objects.get(pk=pk)
     context = {'event': event}
@@ -159,7 +158,7 @@ def get_maintenance_window_recursive(s):
 @login_required
 @permission_required('auth.can_use_approval')
 def approve(request, pk):
-    logger.debug('Approve the event id={},{}'.format(pk,request))
+    logger.info('Approve the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
     rest_response = call_approve(pk, request.user.username,)
     if rest_response.successful:
@@ -174,7 +173,7 @@ def approve(request, pk):
 @login_required
 @permission_required('auth.can_use_approval')
 def approve_and_forced_start(request, pk):
-    logger.debug('Approve and force start the event id={},{}'.format(pk,request))
+    logger.info('Approve and force start the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
     rest_response = call_approve_and_forced_start(pk, request.user.username)
     if rest_response.successful:
@@ -190,7 +189,7 @@ def approve_and_forced_start(request, pk):
 @permission_required('auth.can_use_approval')
 @transaction.atomic
 def reject(request, pk, reason):
-    logger.debug('Reject the event id={},{}'.format(pk, request))
+    logger.info('Reject the event id={},{}'.format(pk, request))
     # set the status of the event to REJECTED
     event = Event.objects.get(pk=pk)
     event.status = 'REJECTED'

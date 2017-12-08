@@ -3,7 +3,7 @@
 host_name: ADNLT653
 rest_call:
     # the endpoint of the engine that is used by the REST client
-    engine_endpoint: http://localhost:7003/reaction-engine
+    engine_endpoint: http://localhost:8080/reaction-engine
     # the read timeout in millisec that is used by the REST client
     # The read timeout is the timeout on waiting to read data. Specifically, if the server fails to send a byte <timeout> seconds after the last byte, a read timeout error will be raised.
     url_read_timeout: 5000
@@ -12,7 +12,7 @@ rest_call:
     url_connection_timeout: 1000
     credential:
         # the location of the credential file that contains the username / password for authenticating against the REST service of the Reaction Engine
-        file: /local/vikhor/reaction/worker/ADNLT653/security/credential
+        file: c:\work\reaction\src\reaction\worker\etc\security\credential
     encryption:
         # specifying if the encryption will be symmetric (credential-based) or asymmetric (certificate-based)
         # values: - CREDENTIAL_BASED  : symmetric encryption, only a string key will be the base of the encryption; the key will be taken from 
@@ -20,41 +20,43 @@ rest_call:
         #                               keystore and trustore don't have to be defined
         #         - CERTIFICATE_BASED : asymmetric encryption ie. public and private keys are used to encrypt the REST call
         #         - NONE              : no encryption is needed
-        type: NONE
+        type: CERTIFICATE_BASED
         # the key size in bits
         #   - for CREDENTIAL_BASED the key for encryption will be generated from the credential
         #   - for CERTIFICATE_BASED first a key is generated (its size can be specified here) to encrypt the content and the public key in trustore will be used to encrypt this key and send it to the other side
         # The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google)
         # If AES 256 or AES 512 is used than the server mus be ready too! i.e. the JDK on the server has to be updated too
+        # only required if 'CERTIFICATE_BASED' encryption is used
         key_size: 128
         # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
+        # only required if 'CERTIFICATE_BASED' encryption is used
         # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
         transformation: RSA/ECB/PKCS1Padding
         keystore:
             # the location of the keystore where the private key of the Reaction Worker is to decrypt the message
-            # only required if 'credential-based' encryption is used
-            location: /local/vikhor/reaction/worker/ADNLT653/security/clientkeystore.jck
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_keystore.jck
             # the password of the keystore
-            # only required if 'credential-based' encryption is used
+            # only required if 'CERTIFICATE_BASED' encryption is used
             password: password
             # the type of the keystore, e.g. JCEKS
-            # only required if 'credential-based' encryption is used
+            # only required if 'CERTIFICATE_BASED' encryption is used
             type: JCEKS
             # the alias in the keystore that points to the certificate
-            # only required if 'credential-based' encryption is used
-            key_alias: client
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            key_alias: ADNLT653
         truststore:
             # the location of the truststore where the public key of the Reaction Engine is to encrypt the message
-            # only required if 'credential-based' encryption is used
-            location: /local/vikhor/reaction/worker/ADNLT653/security/clienttruststore.jck
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_truststore.jck
             # the password of the truststore
-            # only required if 'credential-based' encryption is used
+            # only required if 'CERTIFICATE_BASED' encryption is used
             password: password
             # the type of the truststore, e.g. JCEKS
-            # only required if 'credential-based' encryption is used
+            # only required if 'CERTIFICATE_BASED' encryption is used
             type: JCEKS
             # the alias in the truststore that points to the certificate
-            # only required if 'credential-based' encryption is used
+            # only required if 'CERTIFICATE_BASED' encryption is used
             key_alias: server
 application:
     reader:
@@ -68,7 +70,7 @@ application:
         #          2017-02-14 16:34:01,298 INFO  [stdout] (default task-2) 16:34:01,298 ERROR [VascoWrapper] current java.library.path=${LD_LIBRARY_PATH}:/usr/java/packages/lib/amd64:/usr/lib64:/lib64:/lib:/usr/lib
         # values: - true  : the above scenario will be supported; disadvantage: if more than one applicaton uses the same log file with different heaeder pattern then they cannot be differentiated
         #         - false : won't be supported
-        multiline_error_supported: false
+        multiline_error_supported: true
         # The amount of time in miliseconds to wait between checks of the file system when monitoring the log file to check if it changed
         file_system_check_interval: 800
         # The charset of the log file, eg.US-ASCII

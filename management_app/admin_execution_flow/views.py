@@ -43,7 +43,7 @@ class ExecutionFlowList(LoginRequiredMixin, PermissionRequiredMixin, FilteredLis
         filter.pop('access_groups__contains', None)
         # building the order
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
-        logger.debug('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
+        logger.info('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
         # execute the query result and add it to kwargs for the build_host
         execution_flows = ExecutionFlow.objects.filter(**filter).order_by(*order)
         return execution_flows
@@ -94,7 +94,7 @@ class ExecutionFlowUpdate(ExecutionFlowUpdateCreateView, UpdateView):
         context['object'] = ExecutionFlow.objects.get(pk=self.object.id)
         # deactivate error detectors if necessary
         if context['validation_error'] is not None:
-            logger.debug('There was validation error in the flow so the activated error detectors will be deactivated. validation_error={}'.format(context['validation_error']))
+            logger.warn('There was validation error in the flow so the activated error detectors will be deactivated. validation_error={}'.format(context['validation_error']))
             context['deactivated_error_detectors'] = deactivate_error_detectors(context['object'])
         return context
 
@@ -106,7 +106,7 @@ class ExecutionFlowCreate(ExecutionFlowUpdateCreateView, CreateView):
 @login_required
 @permission_required('auth.can_use_admin_execution_flow')
 def delete_execution_flow(request, pk):
-    logger.debug('delete_execution_flow is called - pk={}'.format(pk))
+    logger.info('delete_execution_flow is called - pk={}'.format(pk))
     # delete the tasks of the flow first
     for task in Task.objects.filter(execution_flow=get_object_or_404(ExecutionFlow, pk=pk)):
         recursive_delete(task)
@@ -153,7 +153,7 @@ def unfreeze_execution_flow(request, pk):
 def copy_execution_flow(request):
     orig_id = request.POST['orig_id']
     new_name = request.POST['new_name']
-    logger.debug('copy_execution_flow (POST) is called - original execution flow id = {}, new name={}'.format(orig_id, new_name))
+    logger.info('copy_execution_flow (POST) is called - original execution flow id = {}, new name={}'.format(orig_id, new_name))
     # getting the original execution flow
     new_execution_flow = get_object_or_404(ExecutionFlow, pk=orig_id)
     # create the new execution flow
@@ -173,14 +173,14 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
     permission_required = 'auth.can_use_admin_execution_flow'
     
     def get(self, request, pk, format=None, ):
-        logger.debug('Getting a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
+        logger.info('Getting a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
         serializer = TaskSerializer(task, many=False)
         return Response(serializer.data)
 
     # for updating
     def put(self, request, pk, format=None):
-        logger.debug('Updating (PUT) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
+        logger.info('Updating (PUT) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
         serializer = TaskSerializer(task, data=request.data, many=False)
         if serializer.is_valid():
@@ -193,7 +193,7 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
 
     @transaction.atomic
     def delete(self, request, pk, format=None):
-        logger.debug('Deleting (DELETE) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
+        logger.info('Deleting (DELETE) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         # get the record and delete it
         task = get_object_or_404(Task, pk=pk)
         task.delete()
@@ -214,7 +214,7 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
 @permission_required('auth.can_use_admin_execution_flow')
 @api_view(['GET'])
 def get_tasks_of_execution_flow(request, pk):
-    logger.debug('Getting all the tasks of an execution_flow / GET is called - execution flow id={}, request={}'.format(pk, request.data))
+    logger.info('Getting all the tasks of an execution_flow / GET is called - execution flow id={}, request={}'.format(pk, request.data))
     tasks_entities = Task.objects.filter(execution_flow=pk).order_by('ordr')
     serializer = TaskSerializer(tasks_entities, many=True)
     tasks = []
@@ -228,7 +228,7 @@ def get_tasks_of_execution_flow(request, pk):
 @api_view(['POST'])
 @transaction.atomic
 def insert_task(request):
-    logger.debug('Inserting (POST) a new task to the execution flow request.data={}'.format(request.data))
+    logger.info('Inserting (POST) a new task to the execution flow request.data={}'.format(request.data))
     resp, task = insert_or_move_task(request, None)
     # updating the hosts of the execution flow
     if task is not None:
@@ -241,7 +241,7 @@ def insert_task(request):
 @api_view(['PUT'])
 @transaction.atomic
 def move_task(request, pk):
-    logger.debug('Moving (PUT) a task in the execution flow pk={}, request.data={}'.format(pk, request.data))
+    logger.info('Moving (PUT) a task in the execution flow pk={}, request.data={}'.format(pk, request.data))
     resp, task = insert_or_move_task(request, pk)
     return resp
 
@@ -251,7 +251,7 @@ def move_task(request, pk):
 @api_view(['PUT'])
 @transaction.atomic
 def copy_task(request, pk):
-    logger.debug('Copying (PUT) a task in the execution flow pk={}, request.data={}'.format(pk, request.data))
+    logger.info('Copying (PUT) a task in the execution flow pk={}, request.data={}'.format(pk, request.data))
     resp, task = insert_or_move_task(request, pk)
     return resp
 

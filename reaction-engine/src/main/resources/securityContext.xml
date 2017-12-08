@@ -22,7 +22,7 @@
         <security:intercept-url pattern="/worker/command/**" access="authenticated" />
         <security:intercept-url pattern="/worker/event" access="authenticated" />
         <security:intercept-url pattern="/worker/system/**" access="authenticated" />
-    	<!-- deny all others -->        
+    	<!-- deny all others -->
         <security:intercept-url pattern="/**" access="denyAll" />
         
         <security:csrf disabled="true" />

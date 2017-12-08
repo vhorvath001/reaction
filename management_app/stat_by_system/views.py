@@ -17,7 +17,7 @@ logger = logging.getLogger('root')
 @permission_required('auth.can_use_statistics')
 @csrf_protect
 def index(request):
-    logger.debug('Statistics - incidents by system is called')
+    logger.info('Statistics - incidents by system is called')
     # building the system list
     systems = Systm.objects.order_by('name')
     context = { 'systems': systems }

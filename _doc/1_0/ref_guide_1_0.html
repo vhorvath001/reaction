@@ -96,7 +96,7 @@
 <li><a href="#2_3_4_7_Executor">2.3.4.7. Executor</a></li>
 <li><a href="#2_3_4_8_Approval">2.3.4.8. Approval</a></li>
 <li><a href="#2_3_4_9_Statistics">2.3.4.9. Statistics</a></li>
-<li><a href="#2_3_4_10_Worker status">2.3.4.10. Worker status</a></li>
+<li><a href="#2_3_4_10_Worker_status">2.3.4.10. Worker status</a></li>
 <li><a href="#2_3_4_11_User_management">2.3.4.11.User management</a></li>
 </ul>
 </li>
@@ -104,8 +104,15 @@
 </ul>
 </ul>
 </li>
+<li><a href="#appendix">APPENDIX</a>
+<ul>
+<li><a href="#A_1">1. Creating certificates</a></li>
+<li><a href="#"></a></li>
+</ul>
+</li>
 </ul>
 </div>
+
 <h1 id="1_Introduction">1. Introduction</h1>
 <p>We love softwares. They really make our live easier ... if they work.</p>
 <p>If it it happens (i.e. the application doesn't work) then we have to call / send a mail to somebody and ... wait. For a firm it is definitely not a good news as the people cannot work and it can cost a lot of money.</p>
@@ -663,8 +670,8 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <p>Before deploying the file the following 3 system property must exist in the the JVM of the application server:</p>
 <ul>
 <li>spring.profiles.active: It has to be set for the scheduling in engine (when an event is not started immediately but in a specific time; e.g. the event is not in the maintenance window so it has to be scheduled). <br />The possible values are: <br />&nbsp;&nbsp;&nbsp; - commonjWorkmanager: if the engine is deployed to Weblogic then this value has to be chosen<br />&nbsp;&nbsp;&nbsp; - threadPool: for Tomcat <br />&nbsp;&nbsp;&nbsp; - wildfly: for Wildfly <br />sample value: <em>-Dspring.profiles.active=commonjWorkmanager </em></li>
-<li>spring.config.location: The locations of the config file <br />sample value: <em>/local/reaction/reaction-engine/reaction-engine-application.yml </em></li>
-<li>reaction.logback.config: The location of the logback configuration file. The logging can be changed runtime by altering this file. <br />sample value: <em>/local/reaction/reaction-engine/logback-include.xml </em></li>
+<li>spring.config.location: The locations of the config file <br />sample value: <em>-Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml </em></li>
+<li>reaction.logback.config: The location of the logback configuration file. The logging can be changed runtime by altering this file. <br />sample value: <em>-Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml </em></li>
 </ul>
 <p>In Weblogic these system properties have to be added to the managed server where the engine has been deployed to ([managed server] -&gt; Configuration -&gt; Server Start -&gt; Arguments).<br />sample values: <em>-Dspring.profiles.active=commonjWorkmanager -Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml<br /></em> For Wildfly please see https://docs.jboss.org/author/display/WFLY10/Command+line+parameters and for Tomcat add them to setenv.sh / setenv.bat.</p>
 <p>The default URL for Weblogic and Wildfly is [host]:[port]/reaction-engine. In order to have the same URL for Tomcat I recommend to rename the WAR file to 'reaction-engine.war' before deploying it.</p>
@@ -675,7 +682,7 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <ul>
 <li>included logback config: the logging (logback) can be configured, it is defined with the <em>reaction.logback.config</em> system porperty <br />it is important to note that the logging can be configured runtime without redeploying the application or restarting the application server; the logback config is refreshed in every 30 sec</li>
 <li>engine config file: the configuration file for the engine, it is defined with the <em>spring.config.location</em> system porperty <br />I enlist only those properties that should be changed. The description of the properties can be found here: <a href="https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html">https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html</a><br /><br />
-<table>
+<table class="t_config_file">
 <tbody>
 <tr>
 <td>spring.datasource.url</td>
@@ -687,7 +694,7 @@ In case of heavy load the engine can be clustered or just use more instances wit
 </tr>
 <tr>
 <td>spring.datasource.password</td>
-<td>the name of the database user to connect to the database<br />sample value: reaction</td>
+<td>the password of the database user to connect to the database<br />sample value: reaction</td>
 </tr>
 <tr>
 <td>spring.jpa.database-platform</td>
@@ -711,7 +718,10 @@ In case of heavy load the engine can be clustered or just use more instances wit
 </tr>
 <tr>
 <td>spring.mail.properties</td>
-<td>additional JavaMail session properties can be defined to connect to the mail server<br />the full list can be found here: <a href="https://javaee.github.io/javamail/docs/api/com/sun/mail/smtp/package-summary.html">https://javaee.github.io/javamail/docs/api/com/sun/mail/smtp/package-summary.html</a><br />for example the following 3 can be used for gmail (if you use a company mail server then you might not need these):<br />&nbsp;&nbsp;&nbsp; mail.smtp.auth: true<br />&nbsp;&nbsp;&nbsp; mail.smtp.starttls.enable: true<br />&nbsp;&nbsp;&nbsp; mail.transport.protocol: smtp</td>
+<td>additional JavaMail session properties can be defined to connect to the mail server<br />the full list can be found here: <a href="https://javaee.github.io/javamail/docs/api/com/sun/mail/smtp/package-summary.html">https://javaee.github.io/javamail/docs/api/com/sun/mail/smtp/package-summary.html</a><br />for example the following 3 can be used for gmail (if you use a company mail server then you might not need these):<br />
+<em>&nbsp;&nbsp;&nbsp; mail.smtp.auth: true<br />
+&nbsp;&nbsp;&nbsp; mail.smtp.starttls.enable: true<br />
+&nbsp;&nbsp;&nbsp; mail.transport.protocol: smtp</em></td>
 </tr>
 <tr>
 <td>reaction.management_web_app.endpoint</td>
@@ -782,7 +792,7 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>initialize the database (create tables and load the initial data)</li>
 <li>create superuser to be able log in to the user management and create the users in the user management</li>
 </ol>
-<p>I will describe a possible scenario to install Apache with mod_wsgi and deploy the application on Red Hat 7 with Oracle client using the existing httpd and by default python 2 is on Linux so pyhton 3 has to be installed to a virtual environment:</p>
+<p>I will describe a possible scenario to install Apache with mod_wsgi and deploy the application on Red Hat 7 with Oracle client using the existing httpd and by default python 2 is on Linux so pyhton 3 has to be installed and use a virtual environment:</p>
 <ol>
 <li>install Apache (http://httpd.apache.org/docs/2.4/install.html) or use the existing httpd (I used the existing httpd on Red Hat 7)</li>
 <li>install python 3 <br />I used the following page to install python 3: <a href="https://www.digitalocean.com/community/tutorials/how-to-install-python-3-and-set-up-a-local-programming-environment-on-centos-7">https://www.digitalocean.com/community/tutorials/how-to-install-python-3-and-set-up-a-local-programming-environment-on-centos-7</a>
@@ -820,7 +830,8 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>download and unzip the source of management app to the host of Apache (I stored it to /local/reaction/management-app)</li>
 <li>configure the settings_[$REACTION_ENVIRONMENT].properties config file (DATABASES, REACTION_ENGINE_REST_URL, etc.)</li>
 <li>set the log location to a folder where there is write permission (management-app/settings.py -&gt; LOGGING / handlers / filename)</li>
-<li>after having created the database create superuser to be able log in to the user management and create the users in the user management<br />1. First run the following command to create a superuser that can be used to login to the user management app (http://localhost/reaction-management/admin)<br />&nbsp; &nbsp; <em>python manage.py createsuperuser<br /></em>2.&nbsp;Then in the user management application you can create users (with permissions) to use the management app web GUI. Be aware if you log in to the management app web GUI with the super user and just open the reaction management app then 'User has no profile.' error will occur =&gt; log out from Django admin</li>
+<li>after having created the database (see in 2.3.3. Database) create superuser to be able log in to the user management and create the users in the user management<br />1. First run the following command (activate the virtual environment first) to create a superuser that can be used to login to the user management app (http://localhost/reaction-management/admin)<br />&nbsp; &nbsp; <em>python manage.py createsuperuser<br /></em>2.&nbsp;Then in the user management application you can create users (with permissions) to use the management app web GUI.<br/>
+Be aware if you log in to the management app web GUI with the super user and just open the reaction management app then 'User has no profile.' error will occur =&gt; log out from Django admin</li>
 </ol>
 </li>
 </ol>
@@ -831,14 +842,15 @@ In case of heavy load the engine can be clustered or just use more instances wit
 </ol>
 <p>&nbsp;</p>
 <h3 id="2_3_3_Database">2.3.3. Database</h3>
-<p><br />Python-Django commands are used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide different SQL scripts per database type.</p>
+<p><br />Python-Django commands can be used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide different SQL scripts per database type.</p>
 <p>However if needed I am more than happy to provide an SQL script that can build the schema and load the initial data. Please open an issue in <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
 <ol>
 <li>create a user in the database and set the settings (DATABASES in <em>settings_[$REACTION_ENVIRONMENT].properties</em> config file)</li>
-<li>go to [APP_ROOT]/management-app<br /><em>cd /local/reaction/management-app</em></li>
+<li>go to [APP_ROOT]/management-app<br />
+for example: <em>cd /local/reaction/management-app</em></li>
 <li>make migrations<br />before doing so the virtual environment has to be activated (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and execute the following command in the <em>management_app</em> folder<br /> <em>python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status</em></li>
 <li>migrate the changes to the database<br />execute the following command in the <em>management_app</em> folder<br /><em> python manage.py migrate</em></li>
-<li>execute auth.sql</li>
+<li>execute reaction.sql</li>
 </ol>
 <p>It is important not to remove the 'migrations' folder that are created durint the migration! If the database needs to be changed then these migrations will be used only to apply the changes to the database.</p>
 <h3 id="2_3_4_Modules"><br /> <br /> 2.3.4. Modules</h3>
@@ -864,23 +876,24 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>on forms there are marks next to the labels
 <ul style="list-style-type: circle;">
 <li>question mark: help is provided how to fill the field</li>
-<li>exclamation mar: warning message abiut the field</li>
+<li>exclamation mark: warning message about the field</li>
 <li>star: the field is mandatory</li>
 </ul>
 </li>
 <li>the lists can be filtered by the textfields being put above the columns<br />the values are checked if they are in the specific field and 'AND' operation is applied if more values are specified</li>
 </ul>
 <h4 id="2_3_4_1_Login">2.3.4.1. Log in</h4>
-<p>Before using the application the user has to log in with his / her credentials (user name and password). The password. If the user forgets the password then he / she can reset the password by clicking on the <em>Lost password?</em> link.</p>
+<p>Before using the application the user has to log in with his / her credentials (user name and password). If the user forgets the password then he / she can reset the password by clicking on the <em>Lost password?</em> link.</p>
 <span style="display: inline-block;text-align:center;"><img src="img/screen_login.png" style="width: 80%;"/></span>
 <p>The user is redirected to this page if the session expired. After the successful login he / she will be forwarded to the same page where they were before.</p>
 <h4 id="2_3_4_2_Monitoring">2.3.4.2. Monitoring</h4>
 <p>The events (started, failed, finished, etc. execution flows) can be monitored here.</p>
 <p><strong>List</strong></p>
 <span style="display: inline-block;text-align:center;"><img src="img/screen_monitoring.png" style="width: 100%;"/></span>
-<p>The drop-down list (next to the label <em>Event</em>) is for filtering the event by the start date. The labels are self-explanatory, when choosing the <em>Started between </em>a date from and to can be defined for the filtering.</p>
-<p>Below this The drop-down list there is another one which is for defining if the future (scheduled) events should be displayed.</p>
-<p>By clicking on the <em>Export</em> button the events can be exported to a CSV file. It can be set if the CSV file contains the event life (whicxh are basically the statuses of the tasks of the execution flow) records.</p>
+<p>The drop-down list (next to the label <em>Event</em>) is for filtering the events by the start date. The labels are self-explanatory, when choosing the <em>Started between </em>a date from and to can be defined for the filtering.</p>
+<p>Below this drop-down list there is another one which is for defining if the future (scheduled) events should be displayed.</p>
+<p>By clicking on the <em>Export</em> button the events can be exported to a CSV file. It can be set if the CSV file contains the event life (which are basically the statuses of the tasks of the execution flow) records.</p>
+<p>Auto refresh can be turned on, the page will be refreshed in every 3 seconds. The progress of the flow can be followed.</p>
 <p>At the end of every line there is a <em>Details </em>link which navigates the user to the Details page.</p>
 <p><strong>Details</strong></p>
 <span style="display: inline-block;text-align:center;"><img src="img/screen_monitoring_details.png" style="width: 100%;"/></span>
@@ -897,16 +910,16 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <p><strong>List</strong></p>
 <p>In the system list page the existing systems can be viewed.</p>
 <span style="display: inline-block;text-align:center;"><img src="img/screen_system-list.png" style="width: 100%;"/></span>
-<p>Hierarchy of systems can be built so not all the systems can be seen here but those which are on the highest level. At the end of every system line there is a <em>Jump to the children</em> link which can be used to jump the children list of the system. <br />Above the list (in the middle) the current path of the system is displayed and it can be used to navigate.</p>
-<p>Also the a tree list a provided where all the systems are displayed in a tree. If the system's type is group or appplication then the <em>Jump to the children of the system</em> link will appear next to it. By clicking on the <em>Edit the system</em> button the edit page can be jumped to.</p>
+<p>Hierarchy of systems can be built so not all the systems can be seen here but those which are on the highest level (or depending on whichever level we are on). <br />Above the list (in the middle) the current path of the system is displayed and it can be used to navigate.</p>
+<p>Also the a tree list a provided where all the systems are displayed in a tree. At the end of every system line there is a <em>Jump to the children</em> link which can be used to jump the children list of the system.  If the system's type is group or appplication then the <em>Jump to the children of the system</em> link will appear next to it. By clicking on the <em>Edit the system</em> button the edit page can be jumped to.</p>
 <p><strong>Edit</strong></p>
 <p>An existing system can be edited or a new one can be created.</p>
 <span style="display: inline-block;text-align:center;"><img src="img/screen_system-details.png" style="width: 100%;"/></span>
-<p>It is important to note that the current system's type is log file than the following properties (the name ane the type properties are mandatory for every system) have to be specified on this system or on one of its parents:</p>
+<p>It is important to note that the current system's type is <em>Log file</em> than the following properties (the name and the type properties are mandatory for every system) have to be specified on this system or on one of its parents:</p>
 <ul>
 <li>host</li>
 <li>log file path</li>
-<li>log header pattern<br />If the log header pattern is disabled then the log header pattern doesn't have to and cannot be specified. In this case the log level of the system doesn't have to be specified either as it won't be used.<br />If the log header pattern is enabled then the log header pattern <br />&nbsp;&nbsp; - either has to be filled if it is not set on any of the parents of this system<br />&nbsp;&nbsp; - or doesn't have to be (just leave the log header pattern enabled checkbox on) set if it is set on any of the parents of this system (however it can still be specified which will overwrite the other value). In this case the log level of the system must present on this system or on one of its parents.</li>
+<li>log header pattern<br />If the log header pattern is disabled then the log header pattern doesn't have to and cannot be specified. In this case the log level of the system doesn't have to be specified either as it won't be used.<br />If the log header pattern is enabled then the log header pattern <br />&nbsp;&nbsp; - either has to be filled if it is not set on any of the parents of this system<br />&nbsp;&nbsp; - or doesn't have to be set (just leave the log header pattern enabled checkbox on) if it is already specified on any of the parents of this system (however it can still be specified which will overwrite the value of the parent). In this case the log level of the system must present on this system or on one of its parents.</li>
 <li>log level<br />See the rules at log header pattern</li>
 </ul>
 <p>The log header pattern can be built by clicking on the <em>Build</em> button (if the log doesn't contain a header then you don't have to specified the log header pattern).</p>
@@ -933,7 +946,7 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <p>On the top part of the page the fields of the execution flow can be edited / added (see at the reference data / execution flow).</p>
 <p>At the bottom the exection flow can be edited / created. It basically means that new tasks can be added to the flow, an existing one can be altered or deleted. <br />
 It is important to note when creating a new flow the flow has to be saved first before adding any task to it.</p>
-<p>If the execution flow was in use already then it has history (i.e. events saved that can be monitored) so it cannot be edited (the history couldn't be reviewed correctly in the monitroing page - i.e. deleting tasks then so the new flow will contain less tasks). In this case the execution flow is in read-only mode (FROZEN status).<br/>However a new version of this can be made by clicking on the <em>Copy</em> button in the List view. If this history is not needed and the current flow has to be modified then by clicking on the <em>Unfreeze it by deleting its history</em> -&gt; the full history of this flow will be deleted and the flow can be edited again (please be careful with this operation).</p>
+<p>If the execution flow was in use already then it has history (i.e. events saved that can be monitored) so it cannot be edited (otherwise the history couldn't be reviewed correctly in the monitroing page - i.e. if a task is deleted then the new flow will contain less tasks). In this case the execution flow is in read-only mode (FROZEN status).<br/>However a new version of this can be made by clicking on the <em>Copy</em> button in the List view. If this history is not needed and the current flow has to be modified then by clicking on the <em>Unfreeze it by deleting its history</em> -&gt; the full history of this flow will be deleted and the flow can be edited again (please be careful with this operation).</p>
 <p>There is one rule that will apply for the flow: before every if-else condition an external task command has to be executed (to get the value to evaluate the if-else). If this rule breaks then the flow becomes invalid (INVALID status) and it cannot be copied and it cannot be used in an error detector.</p>
 <p>When creating a new flow only the <em>Start</em> task can be seen. It is just the beginning point of the flow it doesn't do anything. When clicking on the <em>Start</em> button then a window will appear when the data of a new external task can be added and it will be inserted after the Start (i.e. it will be the first task). <br />All the other action (like add a new task, etc.) can be begun by clicking on an existing task. The window that will appear looks like as follows:</p>
 <span style="display: inline-block;text-align:center;"><img src="img/screen_executionflow_task-details.png" style="width: 80%;"/></span>
@@ -941,11 +954,12 @@ It is important to note when creating a new flow the flow has to be saved first 
 <p>In the bottom part operations can be done with a task:</p>
 <ul>
 <li>delete the current task - Warning, all the subtasks will be removed of an if-else condition!</li>
-<li>move the current task - The current task be moved in the flow by defining another task which the current one will be moved after. If the <em>to TRUE branch of</em> or the <em>to FALSE branch of</em> option is selected then the current task will be moved to be the 1st task on the true or false branch of the if-else condition.</li>
-<li>insert a new task - Insert a new task by selecting its type and place. If the <em>to the beginning of the TRUE branch of</em> or the <em>to the beginning of the FALSE branch of</em> option is selected then the current task will be moved to be the 1st task on the true or false branch of the if-else condition. <br />After clicking on the Insert button a new window is displayed to fill the data of the chosen task.<br />If the type is if-else condition then you can choose
+<li>move the current task - The current task can be moved in the flow by selecting another task which the current one will be moved after. If the <em>to TRUE branch of</em> or the <em>to FALSE branch of</em> option is selected then the current task will be moved to be the 1st task on the true or false branch of the if-else condition.</li>
+<li>insert a new task - Insert a new task by selecting its type and place. If the <em>to the beginning of the TRUE branch of</em> or the <em>to the beginning of the FALSE branch of</em> option is selected then the current task will be moved to be the 1st task on the true or false branch of the if-else condition. <br />
+After clicking on the Insert button a new window is displayed to fill the data of the chosen task.<br />If the type is if-else condition then you can choose
 <ul>
-<li>if inserting 'empty' TRUE and FALSE branches with the if-else task - it means that 1-1 dummy external task will be put to the 2 branches</li>
-<li>or add the subsequent existing tasks to the TRUE / FALSE branch of the new if-else condition<br />for example there are 2 external commands A and B and a new if-else condition has to be added to A and the B has to be execued only if the condition is true then this option can be used then</li>
+<li><em>with empty TRUE and FALSE branches</em> - it means that 1-1 dummy external task will be put to the 2 branches</li>
+<li><em>and add the subsequent existing tasks to the TRUE/FALSE branch</em><br />for example there are 2 external commands A and B that are executed sequentially; later it turns out that B has to be executed only if a condition is fulfilled so insert an if-else condition afer A with the <em>and add the subsequent existing tasks to the TRUE branch</em> option</li>
 </ul>
 </li>
 <li>copy and insert the current task - copy the current task after a specific task. This option cannot be used for if-else condition.</li>
@@ -962,7 +976,7 @@ It is important to note when creating a new flow the flow has to be saved first 
 <p><strong>List</strong></p>
 <p>The scheduled execution flows can be viewed on this page.</p>
 <span style="display: inline-block;text-align:center;"><img src="img/screen_scheduler-list.png" style="width: 80%;"/></span>
-<p>First the the scheduled execution flow (which is basically an execution flow and a crontab expression) has to be created but by default it won't be scheduled, it can be scheduled by clicking on <em>Schedule it!</em> button. <br />If the scheduled flow ran successfully then it will rescheduled based on the crontab expression. If it didn't run successfully then the scheduled task will be descheduled (i.e. won't be rescheduled). It can be scheduled again by clicking on the button again.</p>
+<p>First the scheduled execution flow (which is basically an execution flow and a crontab expression) has to be created but by default it won't be scheduled. It can be scheduled by clicking on <em>Schedule it!</em> button. <br />If the scheduled flow ran successfully then it will rescheduled based on the crontab expression. If it didn't run successfully then the scheduled task will be descheduled (i.e. won't be rescheduled). It can be scheduled again by clicking on the button again.</p>
 <p>The started instance of the scheduled execution flow can be monitored on the Monitoring page by filtering on the Scheduler column.</p>
 <p><strong>Edit</strong></p>
 <p>An existing scheduled execution flow can be edited or a new one can be created.</p>
@@ -1009,7 +1023,7 @@ The status of the event can be displayed as a separate column on the diagram (no
 <h4 id="2_3_4_10_Worker_status">2.3.4.10. Worker status</h4>
 <p>Whenever a reader worker refreshes its system list, reports an incident or an executor worker gets the commands to be executed, sends back the output/result of the executed command the Engine will store the timestamp of this last happening.</p>
 <span style="display: inline-block;text-align:center;"><img src="img/screen_workerstatus.png" style="width: 80%;"/></span>
-<p>On this page all the workers can be seen that has ever comunicated with the Engine and it can be checked when it happened. Possible errors with the workers can be examined.<br />The reader's activity is considered too old (i.e. likely it stopped on the host machine or not able to communicated -&gt; highlighted in red) if it got the system list 24 hours ago last. Similarly the executor is too old if no new REST call was sent to get the commands to be executed in the last 2 hours.</p>
+<p>On this page all the workers can be seen that has ever comunicated with the Engine and it can be checked when it happened. Possible errors with the workers can be found.<br />The reader's activity is considered too old (i.e. likely it stopped on the host machine or not able to communicated -&gt; highlighted in red) if it got the system list 24 hours ago last. Similarly the executor is too old if no new REST call was sent to get the commands to be executed in the last 2 hours.</p>
 <h4 id="2_3_4_11_User_management">2.3.4.11. User management</h4>
 <p>The users of the web management GUI can be administred on the following link: http://<em>[host]:[port]/[context root]/admin</em> (for example: <em><a href="http://localhost/reaction-management/admin/">http://localhost/reaction-management/admin/</a></em> if a web server is used on the port 80).<br />It is important to note that this application is part of the Django framework and not the Reaction application. Some minor changes are possible but no big alteration can be done.</p>
 <p>The users can be added to groups (not detailed).</p>
@@ -1037,9 +1051,9 @@ The status of the event can be displayed as a separate column on the diagram (no
 <p>Make sure the user is active and the management web GUI's users shouldn't be staff user or superuser.</p>
 <p>&nbsp;</p>
 <h3 id="2_3_5_Config file">2.3.5. Config file</h3>
-<p>The configuration file resides in the <em>management_app</em> folder. The application supports different configuration file per environment; e.g. a separate for the local environment (when the management app locally on your machine), for development (when it is deployed to the development server), etc. The environment can be specified by setting the <em>REACTION_ENVIRONMENT</em> system variable (see in 2.3.2.).<br />The following environments are supported at the moment: local, development, test, production. If more environments have to be supported then please edit the <em>management_app/setting.py</em> file (at the end of the python file).</p>
+<p>The configuration file resides in the <em>management_app</em> folder. The application supports different configuration file per environment; e.g. a separate file for the local environment (when the management app locally on your machine), for development (when it is deployed to the development server), etc. The environment can be specified by setting the <em>REACTION_ENVIRONMENT</em> system variable (see in 2.3.2.).<br />The following environments are supported at the moment: local, development, test, production. If more environments have to be supported then please edit the <em>management_app/setting.py</em> file (at the end of the python file).</p>
 <p>If you want to deploy the application to production the set <em>REACTION_ENVIRONMENT=production</em> and the <em>settings.py</em> and <em>settings_production.py</em> files must exist in the <em>management_app</em> folder.<br />The <em>settings_production.py</em> file contains those configuration which are environment-dependant so they have to be altered:</p>
-<table>
+<table class="t_config_file">
 <tbody>
 <tr>
 <td>LOGGING</td>
@@ -1083,3 +1097,118 @@ The status of the event can be displayed as a separate column on the diagram (no
 </tr>
 </tbody>
 </table>
+<h1 id="appendix">APPENDIX</h1>
+<h2 id="A_1">1. Creating certificates</h2>
+<p>If encryption between the worker and the engine is needed then there are 2 options:</p>
+<ul>
+<li>CREDENTIAL_BASED: symmetric encryption - using the the user/pasword that is used for HMAC authentication</li>
+<li>CERTIFICATE_BASED: asymmetric encryption ie. public and private keys are used to encrypt the REST call</li>
+</ul>
+<p>Here I will describe how to create self-signed certificates for the server and the workers.</p>
+<h3>creating the server's public / private key to serverkeystore.jck</h3>
+<p>Execute the following command:<br/><em>keytool -genkeypair -alias server -keyalg RSA -keysize 1024 -storetype jceks -validity 730 -keypass password -keystore serverkeystore.jck -storepass password</em></p>
+<p>The output is:</p>
+<p><em>What is your first and last name?<br/>
+  [Unknown]:  Reaction Engine<br/>
+What is the name of your organizational unit?<br/>
+  [Unknown]:  Unknown<br/>
+What is the name of your organization?<br/>
+  [Unknown]:  Reaction<br/>
+What is the name of your City or Locality?<br/>
+  [Unknown]:  Bournemouth<br/>
+What is the name of your State or Province?<br/>
+  [Unknown]:<br/>
+What is the two-letter country code for this unit?<br/>
+  [Unknown]:  UK<br/>
+Is CN=Reaction Engine, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK correct?<br/>
+  [no]:  yes</em></p>
+<h3>creating the ADNLT653 worker's (client) public / private key to client_ADNLT653_keystore.jck</h3>
+<p>Separate certificates have to be created for every worker. It is important the the alias name ('ADNLT653' in this sample) has to be the same as the host name (it is not necessarily the real host name of the machine) of the worker defined in the worker.yml configuration file!</p>
+<p>Execute the following command:<br/><em>keytool -genkeypair -alias ADNLT653 -keyalg RSA -keysize 1024 -storetype jceks -validity 730 -keypass password -keystore client_ADNLT653_keystore.jck -storepass password</em></p>
+<p>The output is:</p>
+<p><em>What is your first and last name?<br/>
+  [Unknown]:  Reaction Worker ADNLT653<br/>
+What is the name of your organizational unit?<br/>
+  [Unknown]:<br/>
+What is the name of your organization?<br/>
+  [Unknown]:  Reaction<br/>
+What is the name of your City or Locality?<br/>
+  [Unknown]:  Bournemouth<br/>
+What is the name of your State or Province?<br/>
+  [Unknown]:<br/>
+What is the two-letter country code for this unit?<br/>
+  [Unknown]:  UK<br/>
+Is CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK correct?<br/>
+  [no]:  yes</em></p>
+<h3>exporting the public key of ADNLT653 worker (client) from client_ADNLT653_keystore.jck to .crt file</h3>
+<p>All the workers' public keys have to be exported.</p>
+<p>Execute the following command:<br/><em>keytool -export -alias ADNLT653 -storetype jceks -keystore client_ADNLT653_keystore.jck -storepass password -file client_ADNLT653.crt</em></p>
+<p>The output is:</p>
+<p><em>Certificate stored in file client_ADNLT653.crt</em></p>
+<h3> exporting the public key of server from serverkeystore.jck to .crt file</h3>
+<p>Execute the following command:<br/><em>keytool -export -alias server -storetype jceks -keystore serverkeystore.jck -storepass password -file server.crt</em></p>
+<p>The output is:</p>
+<p><em>Certificate stored in file server.crt</em></p>
+<h3>importing the server's public key to the client's (ADNLT653 worker) trustore</h3>
+<p>Execute the following command:<br/><em>keytool -importcert -alias server -file server.crt -keystore client_ADNLT653_truststore.jck -keypass password -storepass password</em></p>
+<p>The output is:</p>
+<p><em>Owner: CN=Reaction Engine, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK<br/>
+Issuer: CN=Reaction Engine, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK<br/>
+Serial number: 731601f6<br/>
+Valid from: Wed Dec 06 20:57:38 CET 2017 until: Fri Dec 06 20:57:38 CET 2019<br/>
+Certificate fingerprints:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MD5:  42:A7:B1:AB:C5:C5:15:EE:25:69:17:74:43:AC:31:A7<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SHA1: FA:FF:71:38:1E:17:AE:58:55:7C:1E:D8:B2:53:CE:69:CA:CF:53:45<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SHA256: 0F:2B:EF:2D:21:14:B9:F1:FC:38:4F:83:5D:E7:8F:DB:93:4D:08:17:BC:AB:B2:2A:1F:69:B0:12:6F:CB:38:A0<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Signature algorithm name: SHA256withRSA<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Version: 3<br/>
+<br/>
+Extensions:<br/>
+<br/>
+#1: ObjectId: 2.5.29.14 Criticality=false<br/>
+SubjectKeyIdentifier [<br/>
+KeyIdentifier [<br/>
+0000: 45 51 88 74 ED 62 F1 2B   05 8E E7 6B 21 6F 11 5F  EQ.t.b.+...k!o._<br/>
+0010: 70 93 9D 84                                        p...<br/>
+]<br/>
+]<br/>
+<br/>
+Trust this certificate? [no]:  yes<br/>
+Certificate was added to keystore</em></p>
+<h3>importing the client's (ADNLT653 worker) public key to the server's trustore</h3>
+<p>The server's trustore must contain all the public keys of those workers where certificate based encryption should be used.</p>
+<p>Execute the following command:<br/><em>keytool -importcert -alias ADNLT653 -file client_ADNLT653.crt -keystore servertruststore.jck -keypass password -storepass password</em></p>
+<p>The output is:</p>
+<p><em>Owner: CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK<br/>
+Issuer: CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK<br/>
+Serial number: 12f6894<br/>
+Valid from: Wed Dec 06 21:04:05 CET 2017 until: Fri Dec 06 21:04:05 CET 2019<br/>
+Certificate fingerprints:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MD5:  B1:7B:78:B9:80:86:3B:26:EA:73:E1:82:7A:4A:81:DD<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SHA1: F8:C5:6C:A5:36:D2:39:DD:39:67:E5:1C:E5:A2:AC:3F:4F:6A:D7:7C<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SHA256: 5D:3A:60:84:D6:B0:CD:E6:88:2B:85:D6:2B:F0:67:12:1E:55:26:B8:0B:30:6B:67:81:A0:67:14:19:A8:9E:3D<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Signature algorithm name: SHA256withRSA<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Version: 3<br/>
+<br/>
+Extensions:<br/>
+<br/>
+#1: ObjectId: 2.5.29.14 Criticality=false<br/>
+SubjectKeyIdentifier [<br/>
+KeyIdentifier [<br/>
+0000: BE 5C 65 FD 46 40 9D 34   C9 F5 D4 59 BC F0 32 94  .\e.F@.4...Y..2.<br/>
+0010: 3C F0 77 AC                                        <.w.<br/>
+]<br/>
+]<br/>
+<br/>
+Trust this certificate? [no]:  yes<br/>
+Certificate was added to keystore</em></p>
+<h3>final result</h3>
+<p>After these commands the following files should exist in the folder:<p>
+<ul>
+<li>client_ADNLT653.crt</li>
+<li>client_ADNLT653_keystore.jck</li>
+<li>client_ADNLT653_truststore.jck</li>
+<li>server.crt</li>
+<li>serverkeystore.jck</li>
+<li>servertruststore.jck</li>
+</ul>

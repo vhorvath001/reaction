@@ -9,6 +9,7 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
     <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
+    <link rel="stylesheet" href="{% static 'switch.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
@@ -42,14 +43,16 @@
                 autoOpen: false,
                 height: 550,
                 width: 1000,
-                    modal: true
+                modal: true,
+                position: { my: 'top', at: 'top+100' }
             });
 
             $("#history_dialog").dialog({
                 autoOpen: false,
                 height: 550,
                 width: 1000,
-                modal: true
+                modal: true,
+                position: { my: 'top', at: 'top+100' }
             });
 
             $("#skip_task_dialog").dialog({
@@ -57,6 +60,7 @@
                 height: 250,
                 width: 700,
                 modal: true,
+                position: { my: 'top', at: 'top+100' },
                 buttons: {
                     "Skip the task": skipTask,
                     Cancel: function() {
@@ -221,12 +225,39 @@
             return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
         }
 
+
+        var reloading;
+
+        function checkReloading() {
+            if (window.location.hash=="#autoreload") {
+                reloading=setTimeout("window.location.reload();", 3000);
+                document.getElementById("reloadCB").checked=true;
+            }
+        }
+
+        function toggleAutoRefresh(cb) {
+            if (cb.checked) {
+                window.location.replace("#autoreload");
+                reloading=setTimeout("window.location.reload();", 3000);
+            } else {
+                window.location.replace("#");
+                clearTimeout(reloading);
+            }
+        }
+
+        window.onload=checkReloading;
     </script>
 
     {% csrf_token %}
     <div class="container-fluid">
         <h2>Monitoring details</h2>
-        Please see below the life and the details of the event
+        <p>Please see below the life and the details of the event</p>
+        <span style="padding-bottom: 20px">Auto refresh
+            <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
+                <input type="checkbox" onclick="toggleAutoRefresh(this);" id="reloadCB">
+                <div class="slider"></div>
+            </label>
+        </span>
 
         <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary pull-right" style="margin-top:15px; margin-bottom: 5px;">Back</a>
         {% if event.status in 'CONFIRMED, SCHEDULED, WAITING_FOR_OTHERS, STARTED'|slice:',' %}

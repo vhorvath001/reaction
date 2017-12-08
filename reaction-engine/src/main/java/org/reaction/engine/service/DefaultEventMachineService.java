@@ -98,9 +98,8 @@ public class DefaultEventMachineService implements EventMachineService {
 			return true;
 		} else {
 			int timeBetweenExecutions = event.getExecutionFlow().getTimeBetweenExecutions() == null ? 0 : event.getExecutionFlow().getTimeBetweenExecutions();
-			// if the type is STARTED, CONFIRMATION_NEEDED or SCHEDULED then false has to be retrieved
-			if (latestStartedEvent.getStatus().equals(EventStatusEnum.STARTED) || latestStartedEvent.getStatus().equals(EventStatusEnum.CONFIRMATION_NEEDED) ||
-					latestStartedEvent.getStatus().equals(EventStatusEnum.SCHEDULED)) {
+			// if the type is STARTED, CONFIRMATION_NEEDED then false has to be retrieved
+			if (latestStartedEvent.getStatus().equals(EventStatusEnum.STARTED) || latestStartedEvent.getStatus().equals(EventStatusEnum.CONFIRMATION_NEEDED)) {
 				LOGGER.trace("There is a latest event with the same exec flow whose status is " + latestStartedEvent.getStatus());
 				return false;
 			} 
@@ -170,7 +169,8 @@ public class DefaultEventMachineService implements EventMachineService {
 
 
 	private Status ignoreEvent(final Event event, final Event latestEvent) {
-		LOGGER.warn("The event will be ignored as the same execution flow has been started already!");
+		LOGGER.warn("The event will be ignored as the same execution flow has been started already!  The identifier of this other event is " + latestEvent.getIdentifier() +  
+				" (its status is " + latestEvent.getStatus().toString() + ").");
 		event.setStatus(EventStatusEnum.IGNORED);
 		event.setReason("The event will be ignored as a same execution flow is (was recently) under operation already! The identifier of this other event is " + latestEvent.getIdentifier() + 
 				" (its status is " + latestEvent.getStatus().toString() + ").");

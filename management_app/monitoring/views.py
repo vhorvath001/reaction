@@ -18,6 +18,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from common.utils import *
 from django.db import transaction
 from common.rest_utils import login_required_for_rest
+import copy
 
 
 logger = logging.getLogger('root')
@@ -54,24 +55,32 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         self.build_filter_date(filter, self.request.GET.get('by_date'), self.request.GET.get('start_date'), self.request.GET.get('end_date'))
         # build the order
         order = ['-start_date' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
-        logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
+        logger.info('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         # build the access_groups filter
         conditions = build_filter_access_groups(self.request.user.profile.access_groups, True, 'execution_flow__')
         #      remove the hosts related filter and build it correctly later
         filter.pop('hosts__contains', None)
         filter_hosts = self.request.GET.get('filter_hosts')
-        if filter_hosts is not None:
-            conditions.add( Q(**{'error_detector__execution_flow__hosts__contains': filter_hosts}) | Q(**{'execution_flow__hosts__contains': filter_hosts}), Q.AND)
-        # execute the query result (to make the query fast I prefetch the models(systm, ...) ie. there won't be SELECTs like SELECT * FROM error_detector WHERE id=... )
-        events = Event.objects.select_related('error_detector__execution_flow')\
-                              .select_related('execution_flow') \
-                              .select_related('systm') \
-                              .filter(conditions, **filter)\
-                              .order_by(*order)
-        # # ... and add it to kwargs for the build_host
-        # events = self.filter_by_hosts(events, self.request.GET.get('filter_hosts'))
-        self.kwargs['events'] = self.filter_closest_future_events(events, self.request.GET.get('nr_future_events'))
+        if filter_hosts:
+            conditions.add(Q(**{'execution_flow__hosts__contains': filter_hosts}), Q.AND)
+        # execute the query result (to make the query fast I prefetch the models(systm, ...) ie. there won't be SELECTs like SELECT * FROM system WHERE id=... )
+        # only querying the past events (all the events where the start_date < current date)
+        events = self.execute_event_query(conditions, filter, order, {'start_date__lt': datetime.datetime.now()}, 'past events')
+        # add the future (scheduled) events
+        self.kwargs['events'] = self.add_closest_future_events(events, self.request.GET.get('nr_future_events'), conditions, order, filter)
+        logger.debug('return the event list')
         return self.kwargs['events']
+
+    def execute_event_query(self, conditions, filter, order, c, logger_text):
+        logger.debug('start ' + logger_text + ' SELECT')
+        past_events_conditions = copy.deepcopy(conditions)
+        past_events_conditions.add(Q(**c), Q.AND)
+        events = Event.objects.select_related('execution_flow')\
+                              .select_related('systm') \
+                              .filter(past_events_conditions, **filter) \
+                              .order_by(*order)
+        logger.debug('end ' + logger_text + ' SELECT , size: ' + str(events.count()))
+        return events
 
     def get_context_data(self, **kwargs):
         context = super(MonitoringList, self).get_context_data(**kwargs)
@@ -176,20 +185,24 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             filter['start_date__lt'] = start_date
             filter['status'] = 'STARTED'
 
-    def filter_closest_future_events(self, events, nr_future_events):
-        if nr_future_events:
-            if nr_future_events == 'NULL':
-                return events
-            else:
-                # get all the future events and sort them by start_date
-                now = datetime.datetime.now()
-                future_events = sorted([e for e in events if e.start_date and e.start_date > now], key = lambda x: x.start_date)
-                not_future_events = [e for e in events if not e.start_date or e.start_date <= now]
-                # add the closest N events to the events list that doesn't contain any future events
-                return future_events[:int(nr_future_events)] + not_future_events
-        else:
+    def add_closest_future_events(self, events, nr_future_events, conditions, order, filter):
+        if nr_future_events and nr_future_events == '0':
+            # don't include the future events
             return events
-    
+        else:
+            # if the selected option is 'Include the X closest future events' then the order HAS TO START with start_date -> to pick the X closest events
+            if not nr_future_events or not nr_future_events == 'NULL':
+                order.insert(0, '-start_date')
+            # the future events
+            future_events = self.execute_event_query(conditions, filter, order, {'start_date__gte': datetime.datetime.now()}, 'past events')
+            # calculate how many have to be included
+            if not nr_future_events or nr_future_events == 'NULL':
+                # include all the future events
+                return future_events | events
+            else:
+                # include specific number of future events
+                return list(future_events)[-int(nr_future_events):] + list(events)
+
     def check_date(self, datetime_text):
         # sample: 2017.03.16 14:59:01
         try:
@@ -212,7 +225,7 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
 
     def get_queryset(self):
         event_id = self.kwargs.get('pk')
-        logger.debug('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
+        logger.info('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
         return EventLife.objects.filter(event__id=event_id).order_by('event_date', 'ordr')
 
     def get_context_data(self, **kwargs):
@@ -220,8 +233,7 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
         event = Event.objects.get(id=self.kwargs['pk'])
         context['event'] = event
         # building the text for mermaid flow
-        execution_flow_id = event.error_detector.execution_flow.id if event.error_detector is not None else event.execution_flow.id
-        mermaid_flow = FlowBuilder.build(execution_flow_id)
+        mermaid_flow = FlowBuilder.build(event.execution_flow.id)
         context['mermaid_flow'] = mermaid_flow
         # adding the task ids to highlight the executed tasks in the mermaid flow
         event_life_ids = set( EventLife.objects.filter(event=event).exclude(task__isnull=True).values_list('task__id', flat=True) )
@@ -280,7 +292,7 @@ def cancel_event(request, pk):
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 def get_full_text_of_event_life(request, pk, what):
-    logger.debug('get_full_text_of_event_life / GET is called - pk={}, what={}, request={}'.format(pk, what, request.data))
+    logger.info('get_full_text_of_event_life / GET is called - pk={}, what={}, request={}'.format(pk, what, request.data))
     event_life = get_object_or_404(EventLife, id=pk)
     if what == 'output':
         return Response(event_life.output, status=status.HTTP_200_OK)
@@ -297,7 +309,7 @@ def get_full_text_of_event_life(request, pk, what):
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 def get_history_of_event_life(request, pk):
-    logger.debug('get_history_of_event_life / GET is called - pk={}, request={}'.format(pk, request.data))
+    logger.info('get_history_of_event_life / GET is called - pk={}, request={}'.format(pk, request.data))
     event_life = get_object_or_404(EventLife, id=pk)
     if event_life.history is None:
         return Response(None, status=status.HTTP_200_OK)
@@ -314,7 +326,7 @@ def get_history_of_event_life(request, pk):
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 def get_next_task_type(request, pk):
-    logger.debug('get_next_task_type / GET is called - pk={}'.format(pk))
+    logger.info('get_next_task_type / GET is called - pk={}'.format(pk))
     event_life = get_object_or_404(EventLife, id=pk)
     # creating the filter
     filter = {}
@@ -338,7 +350,7 @@ def get_next_task_type(request, pk):
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 def skip_task(request, pk):
-    logger.debug('skip_task / POST is called - pk={}, request={}'.format(pk, request))
+    logger.info('skip_task / POST is called - pk={}, request={}'.format(pk, request))
     # calling the REST service
     rest_response = call_skip_eventlife(pk, request.data.get('value'), request.user.username)
     # checking if it was successful

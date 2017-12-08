@@ -15,7 +15,7 @@ logger = logging.getLogger('root')
 @permission_required('auth.can_use_executor')
 @csrf_protect
 def index(request):
-    logger.debug('Starting a flow / {} is called'.format(request.method))
+    logger.info('Starting a flow / {} is called'.format(request.method))
     # build the access_groups filter
     access_groups_conditions = build_filter_access_groups(request.user.profile.access_groups, False, '')
     # building the execution flow list

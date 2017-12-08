@@ -86,7 +86,7 @@ public class HmacSignatureBuilder {
 
     public HmacSignatureBuilder payload(byte[] payloadBytes) {
         this.payload = payloadBytes;
-        LOGGER.trace("payload - bytes: " + Arrays.toString(payload));
+        LOGGER.trace("payload - bytes: {}  -  {}", Arrays.toString(payload), new String(payloadBytes));
         return this;
     }
 

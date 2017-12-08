@@ -52,14 +52,15 @@
 	</bean>
 
 	<bean id="encryptionEnvironmentLoader" class="org.reaction.common.security.EncryptionEnvironmentLoader" scope="singleton">
-		<property name="keystoreLocation" value="${reaction.security.encryption.keystore.location:''}"/>
-		<property name="keystorePassword" value="${reaction.security.encryption.keystore.password:''}"/>
-		<property name="keystoreType" value="${reaction.security.encryption.keystore.type:''}"/>
-		<property name="keystoreAlias" value="${reaction.security.encryption.keystore.key_alias:''}"/>
-		<property name="truststoreLocation" value="${reaction.security.encryption.truststore.location:''}"/>
-		<property name="truststorePassword" value="${reaction.security.encryption.truststore.password:''}"/>
-		<property name="truststoreType" value="${reaction.security.encryption.truststore.type:''}"/>
-		<property name="transformation" value="${reaction.security.encryption.transformation:''}"/>
+		<property name="keystoreLocation" value="${reaction.security.encryption.keystore.location:}"/>
+		<property name="keystorePassword" value="${reaction.security.encryption.keystore.password:}"/>
+		<property name="keystoreType" value="${reaction.security.encryption.keystore.type:}"/>
+		<property name="keystoreAlias" value="${reaction.security.encryption.keystore.key_alias:}"/>
+		<property name="truststoreLocation" value="${reaction.security.encryption.truststore.location:}"/>
+		<property name="truststorePassword" value="${reaction.security.encryption.truststore.password:}"/>
+		<property name="truststoreType" value="${reaction.security.encryption.truststore.type:}"/>
+		<property name="transformation" value="${reaction.security.encryption.transformation:}"/>
+		<property name="usedBy" value="engine"/>
 	</bean>
 		
 	<!-- ************** scheduling ************** -->

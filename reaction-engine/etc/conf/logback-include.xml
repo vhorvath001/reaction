@@ -25,9 +25,12 @@
 	
 	<logger name="org.reaction.engine.controller.WorkerController" level="WARN"/>
 	
+	<logger name="org.thymeleaf.TemplateEngine" level="WARN"/>
+	
 	<!-- see: https://stackoverflow.com/questions/22712195/hibernate-warning-about-follow-on-locking-using-oracle-10g -->
 	<logger name="org.hibernate.loader.Loader" level="ERROR"/>
 	
+
 	<root level="INFO">
 		<appender-ref ref="STDOUT" />
 		<appender-ref ref="ROLLING_FILE" />

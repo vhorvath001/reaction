@@ -46,7 +46,11 @@ dependencies {
 
     providedCompile 'javax.enterprise.concurrent:javax.enterprise.concurrent-api:1.0'
     
+    // ----------------------------- database driver -----------------------------
+    // mysql driver
     runtime 'mysql:mysql-connector-java'
+    // oracle driver
+    runtime files('c:/work/reaction/ojdbc8.jar')
 
 	// ---------------------- TESTING ----------------------
     testCompile 'com.jayway.restassured:rest-assured:2.9.0'
@@ -70,6 +74,7 @@ task createTomcatWar(type: War, dependsOn: classes) {
     exclude('**/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-weblogic.xml')
     exclude('**/WEB-INF/weblogic.xml')
+    exclude('**/WEB-INF/jboss-web.xml')
 }
 
 task createWildflyWar(type: War, dependsOn: classes) {
@@ -88,6 +93,7 @@ task createWeblogicWar(type: War, dependsOn: classes) {
 	webXml = file('src/main/webapp/WEB-INF/web-weblogic.xml')
     exclude('**/WEB-INF/web-tomcat.xml')
     exclude('**/WEB-INF/web-weblogic.xml')
+    exclude('**/WEB-INF/jboss-web.xml')
 }
 
 task createDists(dependsOn: [createTomcatWar, createWildflyWar, createWeblogicWar])

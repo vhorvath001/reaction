@@ -80,16 +80,16 @@ public class ReactionMailSender {
 		        context.setVariable("message", event.getMessage());
 		        // getting the recipients to send the mail to
 		        List<String> recipients = null;
-		        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
-		        	// if the error mail sending is checked in the get recipients from there
-		        	recipients = executionFlow.getErrorMailSendingRecipients();
+		        if (executionFlow.getStartMailSendingRecipients() != null && executionFlow.getStartMailSendingRecipients().size() > 0) {
+		        	// if the start mail sending is checked in the get recipients from there
+		        	recipients = executionFlow.getStartMailSendingRecipients();
 		        } else {
 		        	// otherwise the recipients are the members of the access groups assigned to the flow
 		        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
 		        }
 				// send the mail
 				sendMail(recipients, 
-						 "Confirmation needed for the flow '" + executionFlow.getName() + "'",
+						 "The execution flow '" + executionFlow.getName() + "' has just started!",
 						 event,
 						 context,
 						 "startedFlowMailTemplate");

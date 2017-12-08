@@ -26,7 +26,7 @@ class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     def get_queryset(self):
         filter = self.build_filter()
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order') , 'id']
-        logger.debug('get_queryset - %s|  filter :%s,    order: %s' % (__name__,filter,order))
+        logger.info('get_queryset - %s|  filter :%s,    order: %s' % (__name__,filter,order))
         return Systm.objects.filter(**filter).order_by(*order)
 
     # building the filter for the query in get_queryset
@@ -136,7 +136,7 @@ class SystemCreate(SystemUpdateCreateView, CreateView):
 @login_required
 @permission_required('auth.can_use_admin_system')
 def delete_system(request, pk):
-    logger.debug('delete_system is called - %s' % __name__)
+    logger.info('delete_system is called - %s' % __name__)
     Systm.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_system_list'))
 
@@ -145,7 +145,7 @@ class SystemTreeList(LoginRequiredMixin, PermissionRequiredMixin, APIView):
     permission_required = 'auth.can_use_admin_system'
     
     def get(self, request, format=None):
-        logger.debug('System tree list is called.')
+        logger.info('System tree list is called.')
         queryset = Systm.objects.filter(parent=None).order_by('name')
         serializer = SystemSerializer(queryset, many=True)
         return Response(serializer.data)
@@ -155,7 +155,7 @@ class SystemTreeList(LoginRequiredMixin, PermissionRequiredMixin, APIView):
 @permission_required('auth.can_use_admin_system')
 @api_view(['GET'])
 def check_header_pattern(request, pk, logentry):
-    logger.debug('check_header_pattern / GET is called - pk={}, logentry={}, request={}'.format(pk, logentry, request.data))
+    logger.info('check_header_pattern / GET is called - pk={}, logentry={}, request={}'.format(pk, logentry, request.data))
     rest_response = call_check_pattern(pk, logentry)
     if rest_response.successful:
         return Response(rest_response.message, status=status.HTTP_200_OK)

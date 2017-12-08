@@ -126,7 +126,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					eventLife.setId(savedEventLife.getId());
 					command.execute( eventLife );
 					// send a mail about the start
-					reactionMailSender.sendMailAboutStart(executionFlow, event);
+					reactionMailSender.sendMailAboutStart(executionFlow, savedEvent);
 				} else {
 					// no task in the execution flow but it means that it was successful... (the start and end date will be the same)
 					savedEvent.setStatus(EventStatusEnum.FINISHED);

@@ -34,7 +34,7 @@ class SchedulerList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVie
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         # build the access_groups filter
         access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, False, 'execution_flow__')
-        logger.debug('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
+        logger.info('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         return ScheduledExecutionFlow.objects.filter(access_groups_conditions, **filter).order_by(*order)
 
     def get_context_data(self, **kwargs):
@@ -94,7 +94,7 @@ class SchedulerCreate(SchedulerUpdateCreateView, CreateView):
 @login_required
 @permission_required('auth.can_use_scheduler')
 def delete_scheduler(request, pk):
-    logger.debug('delete_scheduler is called - request={}; pk={}'.format(request,pk))
+    logger.info('delete_scheduler is called - request={}; pk={}'.format(request,pk))
     ScheduledExecutionFlow.objects.filter(id = pk).delete()
     return HttpResponseRedirect(reverse_lazy('scheduler_list'))
 
@@ -102,7 +102,7 @@ def delete_scheduler(request, pk):
 @login_required
 @permission_required('auth.can_use_scheduler')
 def start_scheduling(request, pk):
-    logger.debug('start_scheduling is called - request={}; pk={}'.format(request, pk))
+    logger.info('start_scheduling is called - request={}; pk={}'.format(request, pk))
     # call the REST of reaction engine
     rest_response = call_start_scheduling(pk)
     if rest_response.successful:
@@ -116,7 +116,7 @@ def start_scheduling(request, pk):
 @login_required
 @permission_required('auth.can_use_scheduler')
 def stop_scheduling(request, pk):
-    logger.debug('stop_scheduling is called - request={}; pk={}'.format(request, pk))
+    logger.info('stop_scheduling is called - request={}; pk={}'.format(request, pk))
     scheduled_execution_flow = get_object_or_404(ScheduledExecutionFlow, pk=pk)
     scheduled_execution_flow.scheduled_already = False
     scheduled_execution_flow.save()
@@ -127,7 +127,7 @@ def stop_scheduling(request, pk):
 @permission_required('auth.can_use_scheduler')
 @api_view(['POST'])
 def get_next_run(request):
-    logger.debug('Getting the next run date of a cron expression - request.data={}'.format(request.data))
+    logger.info('Getting the next run date of a cron expression - request.data={}'.format(request.data))
     # call the REST of reaction engine
     try:
         rest_response = call_get_next_run(request.data.get('cron'))

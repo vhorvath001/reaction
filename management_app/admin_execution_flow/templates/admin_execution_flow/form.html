@@ -82,6 +82,7 @@
                 height: 700,
                 width: 1020,
                 modal: true,
+                position: { my: 'top', at: 'top+70' },
                 buttons: {
                     "Save": saveTask,
                     Cancel: function() {
@@ -98,6 +99,7 @@
                 height: 350,
                 width: 950,
                 modal: true,
+                position: { my: 'top', at: 'top+70' },
                 buttons: {
                     "Execute the insertion": saveNewTask,
                     Cancel: function() {
@@ -375,6 +377,15 @@
         }
 
 
+        function unfreezeHistory() {
+            if (confirm('WARNING!!! Are you sure to delete the FULL history of the execution flow?')) {
+                $("#loadingDiv").show();
+                link = '{% url 'admin_execution_flow_unfreeze' pk=object.id %}';
+                window.location = link;
+            }
+        }
+
+
         function moveTask() {
             if (confirm('Are you sure to move the task?')) {
                 var data = new Object();
@@ -550,7 +561,7 @@
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
             {% if object.status == 'FROZEN' %}
-                <a href="{% url 'admin_execution_flow_unfreeze' pk=object.id %}" class="btn btn-danger pull-right" onclick="return confirm('Are you sure to delete the history?')" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow)">Unfreeze it by deleting its history</a>
+                <a href="{% url 'admin_execution_flow_unfreeze' pk=object.id %}" class="btn btn-danger pull-right" onclick="unfreezeHistory()" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow).&#10;If the history is big (i.e. lots of events are created) then the operation can last long (it might be worth to remove the records in database shell).">Unfreeze it by deleting its history</a>
             {% endif %}
         </form>
     </div>

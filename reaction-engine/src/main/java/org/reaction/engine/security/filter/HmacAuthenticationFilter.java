@@ -3,6 +3,7 @@ package org.reaction.engine.security.filter;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Objects;
 
 import javax.servlet.FilterChain;
@@ -15,6 +16,8 @@ import org.reaction.common.security.HmacSignatureBuilder;
 import org.reaction.engine.security.AuthHeader;
 import org.reaction.engine.security.HmacUtil;
 import org.reaction.engine.security.RequestWrapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Required;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -26,6 +29,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 public class HmacAuthenticationFilter extends OncePerRequestFilter {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(HmacAuthenticationFilter.class);
 	
     private UserDetailsService userDetailsService;
 
@@ -46,6 +50,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         final String username = authHeader.getApiKey();
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
         Objects.requireNonNull(userDetails);
+        logger.debug("username="+username+", userDetails="+userDetails.toString());
 
         // likely the EncryptionFilter is executed before the HmacAuthenticationFilter so the request is a RequestWrapper -> the RequestWrapper contains the byte array of the request body
         //      if it isn't then create the RequestWrapper
@@ -58,6 +63,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         	requestWrapper = (RequestWrapper)request;
         	contentAsByteArray = ((RequestWrapper)request).getRawData();
         }
+        LOGGER.trace("contentAsByteArray: {}", Arrays.toString(contentAsByteArray));
         // it has to be reset as the position of the ByteArrayInputStream is at the end -> the reset will get to the beginning so the subsequent filters / service can read the content
         requestWrapper.resetInputStream(contentAsByteArray);	
 
@@ -74,10 +80,11 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         
         // comparing the hash values
         if (!signatureBuilder.isHashEquals(authHeader.getDigest())) {
-            logger.error("HmacAccessFilter.badSignature: The hash values are not matching! The REST client cannot be authenticated.");
+            logger.error("HmacAccessFilter.badSignature: The hash values are not matching! The REST client cannot be authenticated. Check the credentials files if the passwords are matching");
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "HmacAccessFilter.badSignature: Invalid authorization data");            
         } 
         else {
+        	logger.debug("The hash values are matching.");
 	        final PreAuthenticatedAuthenticationToken authentication = new PreAuthenticatedAuthenticationToken(
 	                userDetails.getUsername(),
 	                null,

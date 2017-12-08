@@ -16,7 +16,7 @@ logger = logging.getLogger('root')
 @permission_required('auth.can_use_statistics')
 @csrf_protect
 def index(request):
-    logger.debug('Statistics - incidents by flow is called')
+    logger.info('Statistics - incidents by flow is called')
     # build the access_groups filter
     access_groups_conditions = build_filter_access_groups(request.user.profile.access_groups, False, '')
     # building the execution flow list

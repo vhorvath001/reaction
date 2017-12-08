@@ -68,6 +68,10 @@ public class CryptoTool {
 				if (encryptionEnvironmentLoader.getTruststore() == null || encryptionEnvironmentLoader.getKeystore() == null) {
 					throw new ReactionRuntimeSecurityException("The keystore / truststore configuration is not defined in the config file!");
 				}
+				if (trustStoreAlias == null || trustStoreAlias.isEmpty()) {
+					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_HOST + " cannot be found in the request!");
+				}
+				
 				// with clientTrustStore and "server" alias
 
 				// RSA and AES serve two different purposes. AES is a fast algorithm, suited to encrypt a whole conversation. But it has a problem: how to decide which key to use between two parties without the other ones knowing it?
@@ -140,21 +144,20 @@ public class CryptoTool {
 	}
 
 	
-	public <T> T decrypt(String encrypted, TypeReference<T> responseType, byte[] secretKeyBytes, byte[] parameterIV, char[] password, Integer keySize) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, JsonParseException, JsonMappingException, IOException, InvalidAlgorithmParameterException, InvalidKeySpecException {
+	public <T> T decrypt(String encrypted, TypeReference<T> responseType, byte[] secretKeyBytes, byte[] parameterIV, char[] password) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, JsonParseException, JsonMappingException, IOException, InvalidAlgorithmParameterException, InvalidKeySpecException {
 		// getting the byte array and convert them to String
 		byte[] decryptedAsBytes = decrypt(encrypted, 
 				                          encryptionEnvironmentLoader.getEncryptionType(), 
 				                          secretKeyBytes, 
 				                          parameterIV,
-				                          password,
-				                          keySize);
+				                          password);
 		String jsonString = new String( decryptedAsBytes, StandardCharsets.UTF_8 );
 		// converting the json string to java beans
 		return new ObjectMapper().readValue(jsonString, responseType);
 	}
 	
 	
-	public byte[] decrypt(String encrypted, EncryptionTypeEnum encryptionType, byte[] secretKeyBytes, byte[] parameterIV, char[] password, Integer keySize) throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException, JsonParseException, JsonMappingException, IOException, InvalidAlgorithmParameterException, InvalidKeySpecException {
+	public byte[] decrypt(String encrypted, EncryptionTypeEnum encryptionType, byte[] secretKeyBytes, byte[] parameterIV, char[] password) throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException, JsonParseException, JsonMappingException, IOException, InvalidAlgorithmParameterException, InvalidKeySpecException {
 		if (encrypted == null || encrypted.isEmpty()) {
 			return new byte[0];
 		}

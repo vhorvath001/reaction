@@ -6,7 +6,6 @@ globals().update(vars(sys.modules[modname]))
 import http.client as http_client
 http_client.HTTPConnection.debuglevel = 1
 
-
 # configuring logging
 LOGGING = {
     'version' : 1,
@@ -63,11 +62,11 @@ DATABASES = {
 
 # Endpoint URL of the reaction engine REST
 # Tomcat
-# REACTION_ENGINE_REST_URL = 'http://localhost:8070/reaction-engine-tomcat-1.0'
+REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine'
 # Wildfly
-#REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine-wildfly'
+#REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine'
 # Weblogic
-REACTION_ENGINE_REST_URL = 'http://10.20.213.149:7003/reaction-engine'
+# REACTION_ENGINE_REST_URL = 'http://10.20.213.149:7003/reaction-engine'
 
 
 # The list of the access groups

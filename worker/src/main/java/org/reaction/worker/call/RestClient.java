@@ -91,8 +91,7 @@ public class RestClient {
 						                      new TypeReference<List<Map<String, String>>>() { },
 						                      getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_KEY),
 						                      getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV),
-						                      credentialLoader.getPrivateKey().toCharArray(),
-						                      keySize);
+						                      credentialLoader.getPrivateKey().toCharArray());
 				LOGGER.debug("The encrypted commands are '{}'.", commands);
 			} else {
 				commands = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<Map<String, String>>>() { });
@@ -131,8 +130,7 @@ public class RestClient {
 						                    new TypeReference<List<SystmWithErrorDetectorPattern>>() { },
 						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_KEY),
 						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV),
-						                    credentialLoader.getPrivateKey().toCharArray(),
-						                    keySize);
+						                    credentialLoader.getPrivateKey().toCharArray());
 				LOGGER.debug("The encrypted systems are '{}'.", systms);
 			} else {
 				systms = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
