@@ -7,7 +7,14 @@
 		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd
 		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.3.xsd">
 
-	<context:component-scan base-package="org.reaction.engine.persistence.repository, org.reaction.engine.persistence.service.impl, org.reaction.engine.controller, org.reaction.engine.persistence.service, org.reaction.engine.persistence.converter, org.reaction.engine.service, org.reaction.engine.scheduling.utils" />
+	<context:component-scan base-package="org.reaction.engine.persistence.repository, 
+	                                      org.reaction.engine.persistence.service.impl, 
+	                                      org.reaction.engine.controller, 
+	                                      org.reaction.engine.persistence.service, 
+	                                      org.reaction.engine.persistence.converter, 
+	                                      org.reaction.engine.service, 
+	                                      org.reaction.engine.scheduling.utils,
+	                                      " />
 
 	<!-- ************** converters ************** -->
 	<bean id="errorDetectorToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter" scope="singleton"/>
@@ -54,6 +61,6 @@
 	<bean id="mockedThreadPoolTaskScheduler" class="org.mockito.Mockito" factory-method="mock">
         <constructor-arg value="org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"/>
     </bean>	
-    <bean id="threadPoolScheduler" class="org.reaction.engine.scheduling.ThreadPoolScheduler" scope="singleton" />
+    <bean id="threadPoolScheduler" class="org.reaction.engine.scheduling.impl.ThreadPoolScheduler" scope="singleton" />
     
 </beans>

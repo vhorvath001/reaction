@@ -2,10 +2,8 @@ import logging
 import datetime
 from common.view_utils import FilteredListView
 from monitoring.models import Event, EventLife
-from admin_execution_flow.models import Task
-from monitoring.service_clients import *
 from django.shortcuts import render
-from admin_execution_flow.mermaid import FlowNodes, FlowBuilder
+from admin_execution_flow.mermaid import FlowBuilder
 from django.http import HttpResponseRedirect
 from django.core.urlresolvers import reverse_lazy
 from approval.service_clients import *
@@ -15,8 +13,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from common.utils import *
 import json
 import sys
-from rest_framework import status
-from rest_framework.response import Response
+
 
 logger = logging.getLogger('root')
 

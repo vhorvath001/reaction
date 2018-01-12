@@ -204,6 +204,12 @@
         function open_details_dialog(taskId) {
             // displaying the loading DIV
             $("#loadingDiv").show();
+            // resetting the copy/move/insert values
+            $("#s_move_where").val($("#s_move_where option:first").val());
+            $("#s_copy_where").val($("#s_copy_where option:first").val());
+            $("#s_insert_where").val($("#s_insert_where option:first").val());
+            $("#s_insert_new_task_type").val($("#s_insert_new_task_type option:first").val());
+            $("#s_insert_if_else_type").val($("#s_insert_if_else_type option:first").val());
             // calling the REST service to fill the textfields for the task
             var url = '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}';
             $.ajax({
@@ -424,6 +430,16 @@
             $("#tr_new_mail_recipients").toggle(taskType == "EMAIL_SENDING");
             $("#tr_new_mail_subject").toggle(taskType == "EMAIL_SENDING");
             $("#tr_new_mail_content").toggle(taskType == "EMAIL_SENDING");
+            // cleaning the text fields
+            $("#i_new_name").val("");
+            $("#i_new_command").val("");
+            $("#i_new_os_user").val("");
+            $("#i_new_host").val("");
+            $("#i_new_output_pattern").val("");
+            $("#i_new_if_value").val("");
+            $("#i_new_mail_recipients").val("");
+            $("#i_new_mail_subject").val("");
+            $("#i_new_mail_content").val("");
         }
 
 
@@ -731,8 +747,8 @@
                     </select>
                     <select id="s_insert_where" class="form-control-static" style="margin-top: 5px; margin-left: 15px;">
                         <option value="AFTER">after</option>
-                        <option value="TO_TRUE">to the beginnging of the TRUE branch of</option>
-                        <option value="TO_FALSE">to the beginnging of the FALSE branch of</option>
+                        <option value="TO_TRUE">to the beginning of the TRUE branch of</option>
+                        <option value="TO_FALSE">to the beginning of the FALSE branch of</option>
                     </select> the following task
                     <select id="s_insert_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;
@@ -746,8 +762,8 @@
                 <label style="display:inline;">Copy and insert the current task &nbsp;
                     <select id="s_copy_where" class="form-control-static" style="margin-top: 5px; margin-left: 15px;">
                         <option value="AFTER">after</option>
-                        <option value="TO_TRUE">to the beginnging of the TRUE branch of</option>
-                        <option value="TO_FALSE">to the beginnging of the FALSE branch of</option>
+                        <option value="TO_TRUE">to the beginning of the TRUE branch of</option>
+                        <option value="TO_FALSE">to the beginning of the FALSE branch of</option>
                     </select> the following task
                     <select id="s_copy_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;

@@ -180,6 +180,8 @@ public class ScheduledRunnableTest {
 		verify(mockedEventService,times(1)).getEvent(instance.event.getId());
 		
 		verify(mockedScheduledExecutionFlowService, times(1)).getScheduledExecutionFlow(scheduledExecutionFlow.getId());
+		
+		verify(mockedEventService,times(1)).save(event);
 
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedErrorHandler, mockedScheduler, mockedScheduledExecutionFlowService);
 	}

@@ -107,7 +107,7 @@
 <li><a href="#appendix">APPENDIX</a>
 <ul>
 <li><a href="#A_1">1. Creating certificates</a></li>
-<li><a href="#"></a></li>
+<li><a href="#A_2">2. Install mysql database client for management web GUI</a></li>
 </ul>
 </li>
 </ul>
@@ -158,9 +158,9 @@
 <p>These 2 can be started / stopped separately. It is important to note that they will operate in the background, so all have to be done is to start them. Only the configuration file has to be set up correctly.<br />All the information (i.e. the location of the log file, etc.) will be synchronized automatically.</p>
 <h2 id="1_2_how_work">1.2. How does it work?</h2>
 <p>First of all have a look at the picture below.</p>
-<!--span><img src="img/architecture.png" style="width: 70%;display: block;margin: 0 auto;"/></span-->
-<span style="display: inline-block;text-align:center;"><img src="img/architecture.png" style="width: 70%;"/></span>
-<p>The Administration web application manages the reference data (see later) in database (JDBC) and maintain the started, scheduled exection flows. Also it communicates to the Reaction engine (start a flow manually, schedule it, etc. - REST).</p>
+<!--span><img src="images/architecture.png" style="width: 70%;display: block;margin: 0 auto;"/></span-->
+<span style="display: inline-block;text-align:center;"><img src="images/architecture.png" style="width: 70%;"/></span>
+<p>The Administration web application manages the reference data (see later) in database (JDBC) and the user can maintain the started, scheduled execution flows. Also it communicates to the Reaction engine (start a flow manually, schedule it, etc. - REST).</p>
 <p>The Reaction engine manages the events (started, scheduled execution flows) in database (JDBC), receives new incidents from the reader worker, waiting for the result of the executed OS commands on the executer worker, etc. (REST)</p>
 <p>The reader workers examines the log file and report incidents (REST), the executor worker execute OS commands and send its result to the Engine (REST).</p>
 <p>The Reaction Engine and the Administration web application have to deployed first. <br />The Engine is a Java application and tested on Tomcat 8, on Wildfly 10 and on Weblogic 12. The admin web application is a python web application and tested on Apache (with mod_wsgi).</p>
@@ -171,11 +171,15 @@
 <h3 id="2_1_1_Quic_introduction">2.1.1. Quick introduction</h3>
 <p>The workers are to monitor the log files, report an incident, execute an operation system command and send back the result of the command.</p>
 <h3 id="2_1_2_How_to_install">2.1.2. How to install</h3>
-<p>The installation is easy, just copy the zip to the host machine and extract it. <br />The configuration file (<em>conf/worker.yml</em>) has to be set up properly and add the credentials (<em>security/credential</em>) for the REST authentication.</p>
+<p>The installation is easy, just copy the zip to the host machine and extract it. </p>
+<p>The configuration file (<em>conf/worker.yml</em>) has to be set up properly and add the credentials (<em>security/credential</em>) for the REST authentication.<br/>
+Also please set the .sh / .bat files correctly. The values that have to be altered are at the beginning of the file (in the VALUES TO BE CHANGED section).</p>
+<p>The worker needs JDK8 to run.</p>
 <p>The worker can be used in Linux and in Windows. Both the reader and the executor have the same options so only describe the reader worker.</p>
 <h4 id="2_1_2_1_on_Linux">2.1.2.1. on Linux</h4>
-<p>The worker has to run as root.</p>
-<p>Executing the worker without paramters it will enlist the available options.</p>
+<p>The worker has to run as root. Please don't forget to change the owner of the worker directory and the files in it to root! (e.g. <em>chown -R root worker-1.0</em>)</p>
+<p>The jsvc (https://commons.apache.org/proper/commons-daemon/jsvc.html) has to be on the host machine and the path has to be set properly in <em>manage_executor.sh</em> and <em>manage_reader.sh </em>files.</p>
+<p>Executing the worker without parameters it will enlist the available options.</p>
 <em><p style="padding-left: 30px;">ric_flair@mylaptop:/local/reaction/worker&gt; sudo ./manage_reader.sh</p>
 <p style="padding-left: 30px;">[sudo] password for vikhor:</p>
 <p style="padding-left: 30px;">Usage: sudo ./manage_reader.sh {start|stop|restart|status}</p></em>
@@ -221,12 +225,12 @@
 <h3 id="2_1_4_Reader_worker">2.1.4. Reader worker</h3>
 <p>The reader gets the log file locations that have to be monitored from the engine, it constantly monitors the log file(s) and examines every line that are put to the file and if necessary (i.e. the pattern can be found in the line) an incident will be reported to the engine.</p>
 <p>It is important that the reader worker queries the active error detectors when trying to get the log file locations. So a log file will be monitored if an active error detector is created with the system (log file).</p>
-<span style="display: inline-block;text-align:center;"><img src="img/reader_worker-communication.png" style="width: 70%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/reader_worker-communication.png" style="width: 70%;"/></span>
 <p>The reader starts as many threads as the count of the log files are to be monitored.</p>
 <p>As I mentioned before the synchronization (getting the log file locations) is automatic (it can be configured how often the reaction engine is called by the reader). <br />When there was a change (i.e. the log file location is modified in the management web app) then the current thread that monitores the log file has to be stopped and a new one has to be started with the new location. No line in the log file will be lost while stopping the old thread and starting a new one.</p>
 <h3 id="2_1_5_Executor_worker">2.1.5. Executor worker</h3>
 <p>The executor executes the OS command (that is defined in the execution flow) and sends back the result to the engine. It is recommended to set the executor to call the engine regularly to check if there is a command to be executed so the flow execution will seem smooth.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/executor_worker-communication.png" style="width: 70%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/executor_worker-communication.png" style="width: 70%;"/></span>
 <p>It is possible that more than one command is sent by the engine to execute.<br />If the commands are different then they will be executed parallel. If 2 or more commands are the same then they will run sequentially. <br />For example: the following commands arrive (command-C, user-U, pattern-P): (C1, U1, P1) and (C2, U1, P2) and (C1, U1, P1) =&gt; 2 threads will be started and one of the threads will execute 2 commands.</p>
 <p>The executor performs command and usually every command has an output. The executor can do 2 things with the output:</p>
 <ol>
@@ -402,35 +406,44 @@ The logs can be configured runtime (without starting / stopping the worker) by a
 </ul>
 <h3 id="2_2_2_State_machine">2.2.2. State transition</h3>
 <p>The event of the execution flow can have different states while running. The state transition can be seen on the following diagram:</p>
-<span style="display: inline-block;text-align:center;"><img src="img/engine-state.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/engine-state.png" style="width: 80%;"/></span>
 <p>The process starts when the workers reports an incident (i.e. it finds a match to the pattern in the log file -&gt; the pattern is a regular expression like <em>.*OutOfMemoryError [0-9]+.*</em>). <br />
-The engines tries to find a matching error detector. More information about the eror detector see at the reference data. It basically means that it looks for a matching regular expression in the error detector records and that log file location (system) has to be assigned to the error detector where the pattern was found. Be aware that the system might have hierarchy so it might find an error detector with its parent system (there is the Hermes CRM system and it has 2 server instances, Hermes web 0 and Hermes web 1 -&gt; if the Hermes CRM system is assigned to the error detector then both servers will be examined).</p>
-<p>If it cannot find the matching error detector then the event won't processed (saved) but indicating in the log of the engine that it is ignored.</p>
+The engines tries to find a matching error detector. More information about the error detector see at the reference data. It basically means that it looks for a matching regular expression in the error detector records, the found error detector is assigned to a system and the log file location (system) has to be assigned to the error detector where the pattern was found. Be aware that the system might have hierarchy so it might find an error detector with its parent system (there is the <em>Hermes CRM</em> system and it has 2 server instances, <em>Hermes web 0</em> and <em>Hermes web 1</em> -&gt; if the <em>Hermes CRM</em> system is assigned to the error detector then both servers will be examined).</p>
+<p>If it cannot find the matching error detector then the event won't processed (saved) but indicating in the log of the engine that it is ignored (ne event will be created).</p>
 <p>If it finds an error detector record then one of the following scenarios can happen:</p>
 <ul>
 <li>the same execution flow is already in operation so this event will be ignored (however it will be stored to the database with IGNORED status) <br />
-the following logic will be applied:<br />&nbsp;&nbsp;&nbsp; IF [the status of the other execution flow which is in operation is FINISHED or FAILED] AND [(the end date of this other flow) + (timeBetweenExecutions (see reference data) of the current execution flow) &gt;= (current date)] THEN <br />
+the following logic will be applied:
+<p><code>
+&nbsp;&nbsp;&nbsp; IF [the status of the other flow which is in operation is FINISHED or FAILED] AND [(the end date of this other flow) + (timeBetweenExecutions (see reference data) of the current execution flow) &gt;= (current date)] THEN <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; the execution flow cannot be started as the time limit has already passed when a new flow cannot be started -&gt; IGNORED status <br />
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (for example: the application servers have been just restarted and we don't want to restarted them in every mninute (but max. in every 15 mins) but a new incident arrived in 15 mins then this incident will be ignored) <br />
-&nbsp;&nbsp;&nbsp; ELSE IF [the status of the other execution flow (in operation) is STARTED or CONFIRMATION_NEEDED or SCHEDULED] THEN <br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (for example: the application servers have been just restarted and we don't want to restarted them in every minute (but max. in every 15 mins) but a new incident arrived in 15 mins then this new incident will be ignored) <br />
+&nbsp;&nbsp;&nbsp; ELSE IF [the status of the other execution flow (in operation) is STARTED] THEN <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; the execution flow cannot be started -&gt; IGNORED status <br />
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (it doesn't make any sense to start, approve or schedule the same flow if another same flow is in the same status) <br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (it doesn't make any sense to start 2 flow parallel...) <br />
 &nbsp;&nbsp;&nbsp; ELSE <br />
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; processing goes on (start / schedule the flow)</li>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; processing goes on (start / schedule the flow)
+</code></p>
+ </li>
 <li>if multiple event is needed to start the flow and not enough event arrived yet then the status of the event will be WAITING_FOR_EVENT (i.e. 3 ImportException error is needed to start the flow and the current event (ImportExdception) was only the 1st or 2nd)</li>
 <li>if all the events arrived to start the flow or one event is needed only but the flow has to be approved manually before starting it then the event will have the CONFIRMATION_NEEDED status</li>
-<li>if no confirmation is needed but maintenance window is defined for the system and currently we are not in that windown then the flow has to be scheduled -&gt; SCHEDULED status</li>
+<li>if no confirmation is needed but maintenance window is defined for the system and currently we are not in that window then the flow has to be scheduled -&gt; SCHEDULED status</li>
 <li>if no maintenance window is defined for the system then the flow can be started -&gt; STARTED status</li>
 </ul>
 <p>As per the state diagram from the WAITING_FOR_OTHERS state the event can go to</p>
 <ul>
-<li>CONFORMATION_NEEDED : if the flow has to be approved</li>
+<li>CONFIRMATION_NEEDED : if the flow has to be approved</li>
 <li>SCHEDULED: if maintenance window is specified and we are not in it</li>
 <li>STARTED</li>
 </ul>
-<p>The flow can be rejected ( -&gt; REJECTED) or approved. If the normal approval is chosen on the web application then the event has to be scheduled (-&gt; not in the maintenance window) or started. If the flow is forced to start (CONFIRMED_AND_FORCED_START) then it will be started immediately regardless if we are in the maintenance window (if there is any defined at all).</p>
+<p>The flow can be rejected ( -&gt; REJECTED) or approved. If the normal approval is chosen on the web application then the event has to be scheduled (-&gt; not in the maintenance window) or started. If the flow is forced to start (CONFIRMED_AND_FORCED_START) then it will be started immediately regardless if we are in the maintenance window (if there is any defined at all).<br/>
+The CONFIRMED and CONFIRMED_AND_FORCED_START will be IGNORED if there is already a flow having STARTED status.</p>
+<p>A SCHEDULED flow will be started if the specific time arrived. Before starting the flow it will be checked if another instance of the same flow is started. If it is then this event will be IGNORED.<br/>
+The event to be scheduled will be IGNORED in that case too if there is another flow being scheduled for the same day. If it is scheduled for another day then the current event is going to be scheduled.<br/>
+It is important to note that the flow is not always to be scheduled to run at the beginning of the maintenance window. Let's say the window starts at 7PM, a flow ended at 6:45PM whose timeBetweenExecutions is 40 mins. An event (which would trigger the same flow) arrives at 6:55PM which will be scheduled to run at 7:25PM (and not 7PM!).</p>
 <p>If the flow is started (STARTED) then something can go wrong (FAILED) which might mean the end of the flow. The flow can go back to STARTED from FAILED if the failed task is restarted on the web application or the failed task is skipped.</p>
 <p>If everything went well then the event will have the FINISHED status which means that the flow ran successfully.</p>
+<p>Please be aware that the manually started flows (which have to be started now and not scheduled) wont be ever IGNORED!</p>
 <h3 id="2_2_3_Reference_data">2.2.3. Reference data</h3>
 <p>The reference data is the base information that the Reaction Engine can work from, it is managed by the Management Web GUI.<br/>
 There are 3 base data type: system, execution flow, error detector.<br/>
@@ -442,7 +455,9 @@ Other information is produced by the Reaction engine:
 </ul>
 </p>
 <h4 id="2_2_3_1_System"><strong>2.2.3.1 System </strong></h4>
-<p>Here the log file locations and the related information are stored.<br/>It is important that the reader worker won't get the log file location until there is an active error detector specified which is assigned to this system (i.e. if only a system is defined here which contains the host and the log file location but an error detector which has the system is not created then the reader worker won't get the location so it won't monitor the log file)! <br/>Hierarchy of systems can be built so a parent system can be created and attached the log file locations to it. <br />
+<p>Here the log file locations and the related information are stored.<br/>
+It is important that the reader worker won't get the log file location until there is an active error detector specified which is assigned to this system (i.e. if only a system is defined here which contains the host and the log file location but an error detector which has the system is not created then the reader worker won't get the location so it won't monitor the log file)! <br/>
+Hierarchy of systems can be built so a parent system can be created and attached the log file locations to it. <br />
 For example: the Hermes CRM application has 2 web application servers and 2 backend (REST, SOA, etc) servers and one log files to be monitored per server. So the following hierarchy can be built:</p>
 <p><em>Hermes <br />
 &nbsp;&nbsp;&nbsp;&nbsp; Hermes web <br />
@@ -451,7 +466,8 @@ For example: the Hermes CRM application has 2 web application servers and 2 back
 &nbsp;&nbsp;&nbsp;&nbsp; Hermes backend <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Hermes backend 0 <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Hermes backend 1</em></p>
-<p>The log file locations are specified in <em>Hermes web 0</em>, <em>Hermes web 1</em>, <em>Hermes backend 0</em> and <em>Hermes backend 1</em>. However all the other information can be set on higher level and the children will inherit them. <br />
+<p>The following properties can be set on higher level (on parent system) and the children will inherit them:<br />
+host, log header pattern enabled, log header pattern, log level, log file location, maintenace window<br />
 For example the log header pattern is the same for <em>Hermes web 0</em> and <em>Hermes web 1</em> so it can be added to <em>Hermes web</em> (the log header pattern has to leave empty at the children). The maintenance window is the same for all servers so it is defined Hermes only (the maintenance window has to leave empty at the children).</p>
 <table class="t_config_file">
 <tbody>
@@ -541,7 +557,7 @@ More email adresses can be specified separated by comma. If the field is left em
 </table>
 <h4 id="2_2_3_3_Execution_flow_task"><strong>2.2.3.3. Execution flow task</strong></h4>
 <p>The image below shows a sample execution flow that contains external (OS) commands (green rectangles), mail sending tasks (gray circles), if-else conditions (yellow diamonds) and failure tasks (the red ... something :) ). It is a detailed flow of restartting a Weblogic AdminServer.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/sample-flow.png" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/sample-flow.png" style="width: 100%;"/></span>
 <p>Every task must have a name. The names mustn't be the same on the same level.</p>
 <p>There 4 types of task:</p>
 <p><span style="text-decoration: underline;">1. external command execution </span></p>
@@ -667,21 +683,32 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>reaction-engine-weblogic-1.0.war</li>
 <li>reaction-engine-wildfly-1.0.war</li>
 </ul>
+<p>The application server has to support server 3.0 specification. It needs JDK8.</p>
 <p>Before deploying the file the following 3 system property must exist in the the JVM of the application server:</p>
 <ul>
 <li>spring.profiles.active: It has to be set for the scheduling in engine (when an event is not started immediately but in a specific time; e.g. the event is not in the maintenance window so it has to be scheduled). <br />The possible values are: <br />&nbsp;&nbsp;&nbsp; - commonjWorkmanager: if the engine is deployed to Weblogic then this value has to be chosen<br />&nbsp;&nbsp;&nbsp; - threadPool: for Tomcat <br />&nbsp;&nbsp;&nbsp; - wildfly: for Wildfly <br />sample value: <em>-Dspring.profiles.active=commonjWorkmanager </em></li>
 <li>spring.config.location: The locations of the config file <br />sample value: <em>-Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml </em></li>
 <li>reaction.logback.config: The location of the logback configuration file. The logging can be changed runtime by altering this file. <br />sample value: <em>-Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml </em></li>
 </ul>
-<p>In Weblogic these system properties have to be added to the managed server where the engine has been deployed to ([managed server] -&gt; Configuration -&gt; Server Start -&gt; Arguments).<br />sample values: <em>-Dspring.profiles.active=commonjWorkmanager -Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml<br /></em> For Wildfly please see https://docs.jboss.org/author/display/WFLY10/Command+line+parameters and for Tomcat add them to setenv.sh / setenv.bat.</p>
-<p>The default URL for Weblogic and Wildfly is [host]:[port]/reaction-engine. In order to have the same URL for Tomcat I recommend to rename the WAR file to 'reaction-engine.war' before deploying it.</p>
+<p>In Weblogic these system properties have to be added to the managed server where the engine has been deployed to ([managed server] -&gt; Configuration -&gt; Server Start -&gt; Arguments).<br />
+sample values: <em>-Dspring.profiles.active=commonjWorkmanager -Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml</em></p>
+<p>For Wildfly please see <a href="https://docs.jboss.org/author/display/WFLY10/Command+line+parameters">here</a></p>
+<p>For Tomcat add them to setenv.sh / setenv.bat.<br/>
+For example: <em>CATALINA_OPTS="-Dspring.profiles.active=threadPool -Dspring.config.location=/local/reaction/reaction-engine/conf/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/conf/logback-include.xml"</em><br/>
+Don't forget to add execute permission to setenv.sh if it is a new file.</p>
+<p>The <em>credentails</em> file (the location of this file has to specified in <em>reaction.security.credentials_file property</em> of the engine config file) has to be set up correctly before deploying the application.<br/>Sample content of the file:<br/>
+<em>localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c<br/>
+reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d</em>
+</p>
+<p>The default URL for Weblogic and Wildfly is <em>[host]:[port]/reaction-engine</em>. In order to have the same URL for Tomcat I recommend to rename the WAR file to 'reaction-engine.war' before deploying it.</p>
 <h3 id="2_2_6_Database">2.2.6. Database</h3>
 <p>The database design and building details will be discussed in 2.3.3.</p>
 <h3 id="2_2_7_Configuration">2.2.7. Configuration</h3>
 <p>The reaction engine has 2 files that can be configured:</p>
 <ul>
-<li>included logback config: the logging (logback) can be configured, it is defined with the <em>reaction.logback.config</em> system porperty <br />it is important to note that the logging can be configured runtime without redeploying the application or restarting the application server; the logback config is refreshed in every 30 sec</li>
-<li>engine config file: the configuration file for the engine, it is defined with the <em>spring.config.location</em> system porperty <br />I enlist only those properties that should be changed. The description of the properties can be found here: <a href="https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html">https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html</a><br /><br />
+<li>included logback config: the logging (logback) can be configured, it is defined with the <em>reaction.logback.config</em> system property <br />it is important to note that the logging can be configured runtime without redeploying the application or restarting the application server; the logback config is refreshed in every 30 sec</li>
+<li>engine config file: the configuration file for the engine, it is defined with the <em>spring.config.location</em> system property <br />
+I enlist only those properties that should be changed. The description of the properties can be found here: <a href="https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html">https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html</a><br /><br />
 <table class="t_config_file">
 <tbody>
 <tr>
@@ -822,34 +849,41 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>configure httpd
 <ol style="list-style-type: lower-alpha;">
 <li>Create a config file (django.conf) in /etc/httpd/conf.d with the following content<br /><em>LoadModule wsgi_module modules/mod_wsgi.so<br /></em><br /><em>Alias /${REACTION_SUBDOMAIN}/static /local/reaction/management-app/static</em><br /><em>&lt;Directory /local/reaction/management-app/static&gt;</em><br /><em>&nbsp; Allow from all</em><br /><em>&nbsp; Require all granted</em><br /><em>&lt;/Directory&gt;</em><br /><em>&lt;Directory /local/reaction/management-app/management-app&gt;</em><br /><em>&nbsp; &lt;Files wsgi.py&gt;</em><br /><em>&nbsp; &nbsp; Require all granted</em><br /><em>&nbsp; &lt;/Files&gt;</em><br /><em>&lt;/Directory&gt;<br /></em><br /><em>WSGIDaemonProcess management-app python-path=/local/reaction/management-app/management-app:/local/reaction/environments/venv/lib/python3.6/site-packages</em><br /><em>WSGIProcessGroup management-app</em><br /><em>WSGIScriptAlias /${REACTION_SUBDOMAIN} /local/reaction/management-app/management-app/wsgi.py process-group=management-app</em><br /><em>PassEnv LD_LIBRARY_PATH</em><br /><em>PassEnv REACTION_SUBDOMAIN</em><br /><em>PassEnv REACTION_ENVIRONMENT</em></li>
-<li>set the LD_LIBRARY_PATH, REACTION_ENVIRONMENT and REACTION_SUBDOMAIN system variables<br />I added them to /etc/sysconfig/httpd :&nbsp;<br /><em>LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH<br />REACTION_ENVIRONMENT=local</em> (specify which environment you are on; if it is in production then use the value 'production' but be aware that the settings_production.py file must exist in [APP_ROOT]/management-app; for example /local/reaction/management-app/management-app)<br /><em>REACTION_SUBDOMAIN=reaction-management</em> (the application can be accessed on <a href="http://localhost/reaction-management)">http://localhost/reaction-management)</a></li>
+<li>set the LD_LIBRARY_PATH, REACTION_ENVIRONMENT and REACTION_SUBDOMAIN system variables<br />
+I added them to /etc/sysconfig/httpd :&nbsp;<br />
+<em>LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH</em><br />
+<em>REACTION_ENVIRONMENT=local</em> (specify which environment you are on; if it is in production then use the value 'production' but be aware that the settings_production.py file must exist in [APP_ROOT]/management-app; for example /local/reaction/management-app/management-app;  possible values: local, development, test, production)<br />
+<em>REACTION_SUBDOMAIN=reaction-management</em> (the application can be accessed on <a href="http://localhost/reaction-management)">http://localhost/reaction-management)</a></li>
 </ol>
 </li>
 <li>configuring management app web GUI
 <ol style="list-style-type: lower-alpha;">
 <li>download and unzip the source of management app to the host of Apache (I stored it to /local/reaction/management-app)</li>
-<li>configure the settings_[$REACTION_ENVIRONMENT].properties config file (DATABASES, REACTION_ENGINE_REST_URL, etc.)</li>
+<li>configure the <em>settings_[$REACTION_ENVIRONMENT].properties</em> config file (DATABASES, REACTION_ENGINE_REST_URL, etc.)</li>
 <li>set the log location to a folder where there is write permission (management-app/settings.py -&gt; LOGGING / handlers / filename)</li>
 <li>after having created the database (see in 2.3.3. Database) create superuser to be able log in to the user management and create the users in the user management<br />1. First run the following command (activate the virtual environment first) to create a superuser that can be used to login to the user management app (http://localhost/reaction-management/admin)<br />&nbsp; &nbsp; <em>python manage.py createsuperuser<br /></em>2.&nbsp;Then in the user management application you can create users (with permissions) to use the management app web GUI.<br/>
 Be aware if you log in to the management app web GUI with the super user and just open the reaction management app then 'User has no profile.' error will occur =&gt; log out from Django admin</li>
 </ol>
 </li>
 </ol>
-<p>Note: if mysql has to be used (instead of Oracle) then use the following steps:</p>
-<ol>
-<li>install mysqlclient<br /> on Linux<br />&nbsp;&nbsp; 1. download the source of the mysqlclient from https://pypi.python.org/pypi/mysqlclient<br />&nbsp;&nbsp; 2. build the package: <em>python setup.py build</em> (weird but I had to do it twice...)<br />&nbsp;&nbsp; 3. activate python's virtual environment<br />&nbsp;&nbsp; 4. install it: <em>python setup.py install</em><br /> on Windows<br />&nbsp;&nbsp; 1. download the whl file from https://pypi.python.org/pypi/mysqlclient<br />&nbsp;&nbsp; 2. install it: <em>pip install mysqlclient-1.3.10-cp36-cp36m-win32.whl</em></li>
-<li>set up the settings-XXXX.py config file<br /> <em>DATABASES = {</em><br /><em>&nbsp;&nbsp;&nbsp; 'default': {</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'NAME': 'reactionstore',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'ENGINE': 'django.db.backends.mysql',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'USER': 'reaction',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'PASSWORD': 'reaction',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'HOST': 'localhost',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'PORT': '3306',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'OPTIONS': {</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'autocommit': False,</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; },</em><br /><em>&nbsp;&nbsp;&nbsp; }</em><br /><em> }</em></li>
-</ol>
-<p>&nbsp;</p>
 <h3 id="2_3_3_Database">2.3.3. Database</h3>
 <p><br />Python-Django commands can be used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide different SQL scripts per database type.</p>
 <p>However if needed I am more than happy to provide an SQL script that can build the schema and load the initial data. Please open an issue in <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
 <ol>
-<li>create a user in the database and set the settings (DATABASES in <em>settings_[$REACTION_ENVIRONMENT].properties</em> config file)</li>
+<li>create a user in the database and set the settings (the DATABASES variable in <em>settings_[$REACTION_ENVIRONMENT].properties</em> config file)</li>
 <li>go to [APP_ROOT]/management-app<br />
 for example: <em>cd /local/reaction/management-app</em></li>
-<li>make migrations<br />before doing so the virtual environment has to be activated (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and execute the following command in the <em>management_app</em> folder<br /> <em>python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status</em></li>
-<li>migrate the changes to the database<br />execute the following command in the <em>management_app</em> folder<br /><em> python manage.py migrate</em></li>
+<li>set the REACTION_ENVIRONMENT system variable based on the environment that has to be used<br/>
+for example: <em>export REACTION_ENVIRONMENT=production</em><br/>
+Hint: the same value of REACTION_ENVIRONMENT has to be used that is set for Apache; in my case it is set in the <em>/etc/sysconfig/httpd</em> file</li>
+<li>make migrations<br />
+before doing so the virtual environment has to be activated (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and execute the following command in the <em>management_app</em> folder<br />
+ <em>python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status</em><br/>
+(before making the migrations I had to set the LD_LIBRARY system variable to the Oracle client like: <em>export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH</em>)
+</li>
+<li>migrate the changes to the database<br />
+execute the following command in the <em>management_app</em> folder<br />
+<em> python manage.py migrate</em></li>
 <li>execute reaction.sql</li>
 </ol>
 <p>It is important not to remove the 'migrations' folder that are created durint the migration! If the database needs to be changed then these migrations will be used only to apply the changes to the database.</p>
@@ -884,19 +918,19 @@ for example: <em>cd /local/reaction/management-app</em></li>
 </ul>
 <h4 id="2_3_4_1_Login">2.3.4.1. Log in</h4>
 <p>Before using the application the user has to log in with his / her credentials (user name and password). If the user forgets the password then he / she can reset the password by clicking on the <em>Lost password?</em> link.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_login.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_login.png" style="width: 80%;"/></span>
 <p>The user is redirected to this page if the session expired. After the successful login he / she will be forwarded to the same page where they were before.</p>
 <h4 id="2_3_4_2_Monitoring">2.3.4.2. Monitoring</h4>
 <p>The events (started, failed, finished, etc. execution flows) can be monitored here.</p>
 <p><strong>List</strong></p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_monitoring.png" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_monitoring.png" style="width: 100%;"/></span>
 <p>The drop-down list (next to the label <em>Event</em>) is for filtering the events by the start date. The labels are self-explanatory, when choosing the <em>Started between </em>a date from and to can be defined for the filtering.</p>
 <p>Below this drop-down list there is another one which is for defining if the future (scheduled) events should be displayed.</p>
 <p>By clicking on the <em>Export</em> button the events can be exported to a CSV file. It can be set if the CSV file contains the event life (which are basically the statuses of the tasks of the execution flow) records.</p>
-<p>Auto refresh can be turned on, the page will be refreshed in every 3 seconds. The progress of the flow can be followed.</p>
+<p>Auto refresh can be turned on, the page will be refreshed in every 6 seconds. The progress of the flow can be followed.</p>
 <p>At the end of every line there is a <em>Details </em>link which navigates the user to the Details page.</p>
 <p><strong>Details</strong></p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_monitoring_details.png" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_monitoring_details.png" style="width: 100%;"/></span>
 <p>On top the details of the event can be found.</p>
 <p>In the middle the event life records are. Here the ouput of of the external command can be displayed (by clicking on the <em>Show the full output</em> button) or the extracted value (by clicking on the <em>Show the full extracted value</em>) which might be used in the next if-else condition.</p>
 <p>At the end of the line of the event life records the following icons might be seen:</p>
@@ -909,12 +943,12 @@ for example: <em>cd /local/reaction/management-app</em></li>
 <h4 id="2_3_4_3_Administration_system">2.3.4.3. Administration - system</h4>
 <p><strong>List</strong></p>
 <p>In the system list page the existing systems can be viewed.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_system-list.png" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_system-list.png" style="width: 100%;"/></span>
 <p>Hierarchy of systems can be built so not all the systems can be seen here but those which are on the highest level (or depending on whichever level we are on). <br />Above the list (in the middle) the current path of the system is displayed and it can be used to navigate.</p>
 <p>Also the a tree list a provided where all the systems are displayed in a tree. At the end of every system line there is a <em>Jump to the children</em> link which can be used to jump the children list of the system.  If the system's type is group or appplication then the <em>Jump to the children of the system</em> link will appear next to it. By clicking on the <em>Edit the system</em> button the edit page can be jumped to.</p>
 <p><strong>Edit</strong></p>
 <p>An existing system can be edited or a new one can be created.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_system-details.png" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_system-details.png" style="width: 100%;"/></span>
 <p>It is important to note that the current system's type is <em>Log file</em> than the following properties (the name and the type properties are mandatory for every system) have to be specified on this system or on one of its parents:</p>
 <ul>
 <li>host</li>
@@ -923,7 +957,7 @@ for example: <em>cd /local/reaction/management-app</em></li>
 <li>log level<br />See the rules at log header pattern</li>
 </ul>
 <p>The log header pattern can be built by clicking on the <em>Build</em> button (if the log doesn't contain a header then you don't have to specified the log header pattern).</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_system-build-1.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_system-build-1.png" style="width: 80%;"/></span>
 <p>First copy a part the log that contains the log header (it can have more lines) and click the end of the header in the text. The header will be highlighted (selected) automatically from the beginning of the line. Please click on the <em>Next</em> button.<br />On the next page the selected text can be seen on top and the pattern can be defined by clicking on the</p>
 <ul>
 <li>DATE - if the log header contains the timestamp then here you can define it<br />by hovering over the question mark next to the Date pattern label help will be displayed about the date-time format<br />More information : <a href="https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html">https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html</a></li>
@@ -931,25 +965,25 @@ for example: <em>cd /local/reaction/management-app</em></li>
 <li>UNKNOWN - any field in the log header can be specified that can change<br />also a pattern has to be defined what what characters can be in theat value (for example if the value can have only numbers then add <em>0-9</em>, if it can contain letters, number and space then please write <em>a-zA-Z 0-9</em>)</li>
 </ul>
 <p>buttons. First please select the text with the mouse where the date / loglevel / unknown value is then click on the specific button. The text will be replaced with that patter field.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_system-build-2.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_system-build-2.png" style="width: 80%;"/></span>
 <p>For example: you selected the following text from the log as header<br /><em>2017-11-24 08:49:24,166 [DEBUG] root:</em> <br />First type the date format in the textfield next to the <em>Date pattern</em> label (for example: <em>yyyy-MM-dd HH:mm:ss,SSS</em>), then select the text <em>2017-11-24 08:49:24,166</em> on top and click on the <em>DATE</em> button. The text will be replaced with <em>[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [DEBUG] root:</em> and the pattern text will be highlighted.<br/> Then select the text <em>DEBUG</em> and click on the <em>LOGLEVEL</em> button. <br/> In the end and type <em>a-zA-Z 0-9</em> (<span style="text-decoration: underline;">however the text is <em>root</em> so the pattern <em>a-z</em> would be enough but you have to be careful here as the field may contain other value too that contains number, space, etc. Please examine the log file before adding the pattern text!</span>), in the accepted charecters textfield (next to the button <em>UNKNOWN</em>), select the text <em>root</em> on top and click on the <em>UNKNOWN</em> button. The end result will be<br /><em>[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~UNKNOWN:a-zA-Z 0-9]:</em></p>
 <p>Note: if you not sure that one or more space can be between fields (e.g. <em>[DEBUG] root:</em> there is one space between the text '[DEBUG]' and 'root:' now but can it be more?) then please select that one space and defined it as UNKNOWN field with a ' ' pattern. It means that field can have 1 or more space.</p>
 <p>The created pattern can be checked if it can be used to extract the values from a real log entry. <br />You have to define a real log entry (like <em>2017-11-24 08:49:24,166 [DEBUG] root: get_queryset - admin_system.views| filter :{'parent': '2'}, order: ['name', 'id']</em>) and by clicking on the <em>Check</em> button the extracted values will be displayed if the pattern is good (the ouput will be here: <em>The following values were found: DATE: 2017-11-24T08:49:24.166&nbsp;&nbsp; LOG LEVEL: DEBUG&nbsp;&nbsp; UNKNOWN: root</em>).</p>
 <h4 id="2_3_4_4_Administration_executionflow">2.3.4.4. Administration - execution flow</h4>
 <p><strong>List</strong></p>
 <p>In the execution flow list page the existing execution flows can be viewed.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_executionflow-list.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_executionflow-list.png" style="width: 80%;"/></span>
 <p>By clicking the <em>Copy the execution flow</em> button (which is not displayed for invalid flows) the flow can be copied with all its tasks. Whit this function it is easy to create a new version of an existing flow.</p>
 <p><strong>Edit</strong></p>
 <p>An existing execution flow can be edited or a new one can be created.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_executionflow-details.png" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_executionflow-details.png" style="width: 100%;"/></span>
 <p>On the top part of the page the fields of the execution flow can be edited / added (see at the reference data / execution flow).</p>
 <p>At the bottom the exection flow can be edited / created. It basically means that new tasks can be added to the flow, an existing one can be altered or deleted. <br />
 It is important to note when creating a new flow the flow has to be saved first before adding any task to it.</p>
 <p>If the execution flow was in use already then it has history (i.e. events saved that can be monitored) so it cannot be edited (otherwise the history couldn't be reviewed correctly in the monitroing page - i.e. if a task is deleted then the new flow will contain less tasks). In this case the execution flow is in read-only mode (FROZEN status).<br/>However a new version of this can be made by clicking on the <em>Copy</em> button in the List view. If this history is not needed and the current flow has to be modified then by clicking on the <em>Unfreeze it by deleting its history</em> -&gt; the full history of this flow will be deleted and the flow can be edited again (please be careful with this operation).</p>
 <p>There is one rule that will apply for the flow: before every if-else condition an external task command has to be executed (to get the value to evaluate the if-else). If this rule breaks then the flow becomes invalid (INVALID status) and it cannot be copied and it cannot be used in an error detector.</p>
 <p>When creating a new flow only the <em>Start</em> task can be seen. It is just the beginning point of the flow it doesn't do anything. When clicking on the <em>Start</em> button then a window will appear when the data of a new external task can be added and it will be inserted after the Start (i.e. it will be the first task). <br />All the other action (like add a new task, etc.) can be begun by clicking on an existing task. The window that will appear looks like as follows:</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_executionflow_task-details.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_executionflow_task-details.png" style="width: 80%;"/></span>
 <p>The top part of the window contains the data of the task that varies depending on the task type (see reference data / execution flow task).</p>
 <p>In the bottom part operations can be done with a task:</p>
 <ul>
@@ -968,30 +1002,30 @@ After clicking on the Insert button a new window is displayed to fill the data o
 <h4 id="2_3_4_5_Administration_errordetector">2.3.4.5. Administration - error detector</h4>
 <p><strong>List</strong></p>
 <p>On the list page the existing error detectors can be viewed.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_errordetector-list.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_errordetector-list.png" style="width: 80%;"/></span>
 <p><strong>Edit</strong></p>
 <p>An existing error detector can be edited or a new one can be created.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_errordetector-details.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_errordetector-details.png" style="width: 80%;"/></span>
 <h4 id="2_3_4_6_Scheduler">2.3.4.6. Scheduler</h4>
 <p><strong>List</strong></p>
 <p>The scheduled execution flows can be viewed on this page.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_scheduler-list.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_scheduler-list.png" style="width: 80%;"/></span>
 <p>First the scheduled execution flow (which is basically an execution flow and a crontab expression) has to be created but by default it won't be scheduled. It can be scheduled by clicking on <em>Schedule it!</em> button. <br />If the scheduled flow ran successfully then it will rescheduled based on the crontab expression. If it didn't run successfully then the scheduled task will be descheduled (i.e. won't be rescheduled). It can be scheduled again by clicking on the button again.</p>
 <p>The started instance of the scheduled execution flow can be monitored on the Monitoring page by filtering on the Scheduler column.</p>
 <p><strong>Edit</strong></p>
 <p>An existing scheduled execution flow can be edited or a new one can be created.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_scheduler-details.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_scheduler-details.png" style="width: 80%;"/></span>
 <p>The crontab expression has a text description after being saved and the next possible run is displayed too. The next run date is calculated in the Reaction Engine (i.e. it is a REST call to it) so if the Engine doesn't run then an error message can be seen here (like <em>The server cannot be called! 500(Internal Server Error)...</em>)</p>
 <h4 id="2_3_4_7_Executor">2.3.4.7. Executor</h4>
 <p>An execution flow can be started immediately (select the <em>Now</em> option) or at a specific time in the future (select the <em>on the following date</em> option and choose a datetime).<br />A reason can be added (not mandatory) to explain why it was needed.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_executor.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_executor.png" style="width: 80%;"/></span>
 <p>We'll have a immediate feedback about the start and in case of the successful start the identifier of the started flow will be displayed (it is a link).</p>
 <h4 id="2_3_4_8_Approval">2.3.4.8. Approval</h4>
 <p><strong>List</strong></p>
 <p>The list of execution flows are enlisted here that have to be manually approved (by the user) before they will be started (when defining an error detector it can be set if the flow has to be manually approved before starting it).</p>
 <p><strong>Approval</strong></p>
 <p>The flow can be approved or rejected by filtering an event on the list view and clicking on the <em>Details</em> link.</p><p>The top part of the page contains the main data of the event.<br />At the bottom the flow can be seen.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_approval_details.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_approval_details.png" style="width: 80%;"/></span>
 <p>There are 4 buttons on the top right corner:</p>
 <ul>
 <li><em>Approve it!</em> : approving the flow and
@@ -1007,7 +1041,7 @@ After clicking on the Insert button a new window is displayed to fill the data o
 <h4 id="2_3_4_9_Statistics">2.3.4.9. Statistics</h4>
 <p><strong>Incidents by flow</strong></p>
 <p>Statistics can be collected by a flow.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_stat-by-flow.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_stat-by-flow.png" style="width: 80%;"/></span>
 <p>You can review how many events 
 <ul>
 <li>of a specific execution flow were</li>
@@ -1022,7 +1056,7 @@ The status of the event can be displayed as a separate column on the diagram (no
 <p>Statistics can be collected by a system.</p>
 <h4 id="2_3_4_10_Worker_status">2.3.4.10. Worker status</h4>
 <p>Whenever a reader worker refreshes its system list, reports an incident or an executor worker gets the commands to be executed, sends back the output/result of the executed command the Engine will store the timestamp of this last happening.</p>
-<span style="display: inline-block;text-align:center;"><img src="img/screen_workerstatus.png" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="images/screen_workerstatus.png" style="width: 80%;"/></span>
 <p>On this page all the workers can be seen that has ever comunicated with the Engine and it can be checked when it happened. Possible errors with the workers can be found.<br />The reader's activity is considered too old (i.e. likely it stopped on the host machine or not able to communicated -&gt; highlighted in red) if it got the system list 24 hours ago last. Similarly the executor is too old if no new REST call was sent to get the commands to be executed in the last 2 hours.</p>
 <h4 id="2_3_4_11_User_management">2.3.4.11. User management</h4>
 <p>The users of the web management GUI can be administred on the following link: http://<em>[host]:[port]/[context root]/admin</em> (for example: <em><a href="http://localhost/reaction-management/admin/">http://localhost/reaction-management/admin/</a></em> if a web server is used on the port 80).<br />It is important to note that this application is part of the Django framework and not the Reaction application. Some minor changes are possible but no big alteration can be done.</p>
@@ -1212,3 +1246,30 @@ Certificate was added to keystore</em></p>
 <li>serverkeystore.jck</li>
 <li>servertruststore.jck</li>
 </ul>
+<h2 id="A_2">2. Install mysql database client for management web GUI</h2>
+<p>If mysql has to be used then the following steps has to be performed in order to installing mysql database client for management web GUI:</p>
+<ol>
+<li>install mysqlclient<br /> 
+on Linux<br />
+&nbsp;&nbsp; 1. download the source of the mysqlclient from https://pypi.python.org/pypi/mysqlclient<br />
+&nbsp;&nbsp; 2. activate python's virtual environment<br />
+&nbsp;&nbsp; 3. build the package: <em>python setup.py build</em> (weird but I had to do it twice...)<br />
+&nbsp;&nbsp; 4. install it: <em>python setup.py install</em><br />
+on Windows<br />
+&nbsp;&nbsp; 1. download the whl file from https://pypi.python.org/pypi/mysqlclient<br />
+&nbsp;&nbsp; 2. install it: <em>pip install mysqlclient-1.3.10-cp36-cp36m-win32.whl</em></li>
+<li>set up the settings-XXXX.py config file<br />
+<em>DATABASES = {</em><br />
+<em>&nbsp;&nbsp;&nbsp; 'default': {</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'NAME': 'reactionstore',</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'ENGINE': 'django.db.backends.mysql',</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'USER': 'reaction',</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'PASSWORD': 'reaction',</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'HOST': 'localhost',</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'PORT': '3306',</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'OPTIONS': {</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'autocommit': False,</em><br />
+<em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; },</em><br />
+<em>&nbsp;&nbsp;&nbsp; }</em><br />
+<em> }</em></li>
+</ol>

@@ -123,7 +123,7 @@ def recursive_delete(task):
 
 
 def deactivate_error_detectors(execution_flow):
-    # getting the error detectors that uses the exectuin flow and activated
+    # getting the error detectors that uses the execution flow and activated
     error_detectors = [ed for ed in ErrorDetector.objects.filter(execution_flow=execution_flow, activated=True)]
     # deactivate the error detectors
     ErrorDetector.objects.filter(execution_flow=execution_flow, activated=True).update(activated=False)
@@ -167,7 +167,6 @@ def copy_execution_flow(request):
     
 
 # -------------------------------------------------- for REST --------------------------------------------------
-
 
 class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIView):
     permission_required = 'auth.can_use_admin_execution_flow'
@@ -258,9 +257,10 @@ def copy_task(request, pk):
 
 # -------------------------------------------------- utility functions --------------------------------------------------
 
-
 def insert_or_move_task(request, pk):
-    # 1. get the tasks
+    # task_source -> the new task to be inserted, the task to be moved or the task to be copied
+    # task_destination -> the location to be inserted, moved or copied to
+    # ###################### 1. get the source / destination  task
     if request.data['operation'] == 'MOVE':
         task_source = get_object_or_404(Task, pk=pk)
     elif request.data['operation'] == 'INSERT':
@@ -293,11 +293,13 @@ def insert_or_move_task(request, pk):
     if not request.data['task_destination'].startswith('START'):
         task_destination = get_object_or_404(Task, pk=request.data['task_destination'])
     else:
-        task_destination = Task(execution_flow=get_object_or_404(ExecutionFlow, pk=request.data['task_destination'][6:]), ordr=0, internal_task='EXTERNAL')
+        task_destination = Task(execution_flow=get_object_or_404(ExecutionFlow, pk=request.data['task_destination'][6:]),
+                                ordr=0,
+                                internal_task='EXTERNAL')
     #
     if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] and task_destination.internal_task != 'IF_ELSE':
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!'), None
-    # 2. taking out the task from where it is at the moment (ie. the orders of all the tasks that are after it have to be decreased)
+    # ###################### 2. taking out the task from where it is at the moment (ie. the orders of all the tasks that are after it have to be decreased)
     #    only if : - the operation is MOVE
     if request.data['operation'] == 'MOVE':
         field_name = 'execution_flow' if task_source.execution_flow is not None else 'primary_task' if task_source.primary_task is not None else 'secondary_task'
@@ -310,14 +312,16 @@ def insert_or_move_task(request, pk):
         # refreshing the destination task
         if not request.data['task_destination'].startswith('START'):
             task_destination.refresh_from_db()
-    # 3. put the task in to the new location (ie. the orders of all the tasks that will be after it have to be increased)
-    #    only if : - the internal_task is not 'if_else' and the operation is not INSERT and if_else_type is not in ('ADD_TO_TRUE','ADD_TO_FALSE')
+    # ###################### 3. put the task in to the new location (ie. the orders of all the tasks that will be after it have to be increased)
+    #    only if : - the internal_task is not 'if_else' and the operation is not INSERT or COPY and if_else_type is not in ('ADD_TO_TRUE','ADD_TO_FALSE')
     if not (request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE'
             and request.data['operation'] in ['INSERT','COPY'] and request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']):
         field_name = 'primary_task' if request.data['where'] == 'TO_TRUE' else 'secondary_task' if request.data['where'] == 'TO_FALSE' else \
-                            'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
+                            'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else \
+                            'secondary_task'
         field_value = task_destination.id if request.data['where'] in ['TO_TRUE','TO_FALSE'] else \
-                            task_destination.execution_flow if task_destination.execution_flow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
+                            task_destination.execution_flow if task_destination.execution_flow is not None else \
+                            task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
         filter_text = {
             '{0}__{1}'.format(field_name, 'exact'): field_value,
             '{0}__{1}'.format('ordr', 'gt'): 0 if request.data['where'] in ['TO_TRUE','TO_FALSE'] else task_destination.ordr,
@@ -337,14 +341,17 @@ def insert_or_move_task(request, pk):
     task_source.execution_flow = None if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.execution_flow
     task_source.save()
     # 5. if the operation is INSERT or COPY and the internal_task is IF_ELSE ...
-    if request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE' and request.data['operation'] in ['INSERT','COPY']:
+    if request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE' and \
+                    request.data['operation'] in ['INSERT','COPY']:
         # if the subsequent tasks have to be added to the TRUE or FALSE branch of the new IF-ELSE task then
         #    set the primary / secondary task values of these tasks to the new IF_ELSE task
         if request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']:
             ordr = task_destination.ordr
             if request.data['where'] == 'AFTER':
-                field_name = 'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else 'secondary_task'
-                field_value = task_destination.execution_flow if task_destination.execution_flow is not None else task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
+                field_name = 'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else \
+                                   'secondary_task'
+                field_value = task_destination.execution_flow if task_destination.execution_flow is not None else \
+                                   task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
                 ordr += 1
             else:
                 field_name = 'primary_task' if request.data['where'] == 'ADD_TO_TRUE' else 'secondary_task'
@@ -354,11 +361,8 @@ def insert_or_move_task(request, pk):
                 '{0}__{1}'.format('ordr', 'gte'): ordr,
             }
             args = [ ~Q(id__exact=task_source.id) ]
-            subsequent_task_set = Task.objects.filter(*args, **kwargs)
-            if request.data['where'] == 'AFTER':
-                new_ordr = task_destination.ordr + 1
-            else:
-                new_ordr = 2
+            subsequent_task_set = Task.objects.filter(*args, **kwargs).order_by('ordr')
+            new_ordr = 1
             primary_task = task_source if request.data['if_else_type'] == 'ADD_TO_TRUE' else None
             secondary_task = task_source if request.data['if_else_type'] == 'ADD_TO_FALSE' else None
             for subsequent_task in subsequent_task_set:

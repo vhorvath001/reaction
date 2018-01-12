@@ -72,12 +72,12 @@ public class ReaderWorkerTest {
 		List<SystmWithErrorDetectorPattern> systms = new ArrayList<>();
 		systms.add(new SystmWithErrorDetectorPattern(0l, null, "Acme", 
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa1.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
@@ -116,17 +116,17 @@ public class ReaderWorkerTest {
 		List<SystmWithErrorDetectorPattern> systms = new ArrayList<>();
 		systms.add(new SystmWithErrorDetectorPattern(0l, null, "Acme", 
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa1.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
 				"/local/weblogic/domain/server1/log/soa2.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
@@ -154,19 +154,19 @@ public class ReaderWorkerTest {
 		// new system
 		systms.add(new SystmWithErrorDetectorPattern(3l, null, "Acme4", 
 				"/websphere/log/server.log", 
-				"([~LOGLEVEL]) -- [~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~COMPONENT]:",
+				"([~LOGLEVEL]) -- [~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		// existing system (logpath changed)
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa_1.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		// existing system (not changed)
 		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
 				"/local/weblogic/domain/server1/log/soa2.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
@@ -217,12 +217,12 @@ public class ReaderWorkerTest {
 		patterns.add(pattern);
 		systms.add(new SystmWithErrorDetectorPattern(0l, null, "Acme", 
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa1.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		patterns = new ArrayList<>();
@@ -232,7 +232,7 @@ public class ReaderWorkerTest {
 		patterns.add(pattern);
 		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
 				"/local/weblogic/domain/server1/log/soa2.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
@@ -261,13 +261,13 @@ public class ReaderWorkerTest {
 		patterns.add(pattern);
 		systms.add(new SystmWithErrorDetectorPattern(0l, null, "Acme", 
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		// existing system (logpath changed)
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa_1.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		// existing system (pattern is changed)
@@ -280,7 +280,7 @@ public class ReaderWorkerTest {
 		patterns.add(pattern);
 		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
 				"/local/weblogic/domain/server1/log/soa2.log", 
-				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:",
+				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
 				null, patterns));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);

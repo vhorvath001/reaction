@@ -21,5 +21,7 @@ public interface EventService {
 	public List<Event> getScheduledEventsNotBeingExecuted();
 
 	public Event getEventByIdentifier(String identifier);
+
+	public Event getClosestScheduledEventsByExecutionFlow(ExecutionFlow executionFlow);
 	
 }

@@ -4,10 +4,10 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
-import java.io.FilePermission;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.security.AccessController;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -59,10 +59,8 @@ public class LogReader implements Runnable, FileAlterationListener {
 			File logFile = new File(systm.getLogPath());
 			// check if the file is readable
 			//AccessController.checkPermission(new FilePermission(systm.getLogPath(), "read"));
-			if (!logFile.canRead()) {
-				throw new ReactionRuntimeException("The file '" + systm.getLogPath() + "' cannot be read (it doesn't exist or permission missing)!");
-			}
-			// before start watching get the previous position: if it is in the storage then retrieve it and if it is not then it is the end position of the file; 
+			checkReadable(logFile);
+			// before start watching get the previous position: if it is in the storage then retrieve it and if it is not then it  the end position of the file; 
 			//       if the stored prev position is bigger then the file size then use the file size
 			previousPos = storage.getPreviousPositionInLogFile(systm.getLogPath());
 			LOGGER.trace("previousPos : {}", previousPos);
@@ -79,6 +77,18 @@ public class LogReader implements Runnable, FileAlterationListener {
 	}
 
 	
+	private void checkReadable(File logFile) {
+		try {
+			FileReader fileReader = new FileReader(logFile.getAbsolutePath());
+	        fileReader.read();
+	        fileReader.close();
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("The file '" + systm.getLogPath() + "' cannot be read (it doesn't exist or permission missing)!", e);
+		}
+	}
+	
+
+
 	private void startMonitoring(String logFilePath) throws Exception {
         final File logFile = new File(logFilePath);
 		FileAlterationObserver fao = new FileAlterationObserver(new File(logFile.getParent()), new FileFilter() {
@@ -192,10 +202,29 @@ public class LogReader implements Runnable, FileAlterationListener {
 	public void onStop(FileAlterationObserver observer) { }
 	
 	
+	private FileInputStream openFile(File file) {
+		FileInputStream is = null;
+		for (int i = 0 ; i < 6; i++) {
+			try {
+				is = new FileInputStream(file);
+				return is;
+			} catch (FileNotFoundException e) {
+				LOGGER.warn("Will try to open the file '{}' again. Error: {}", file.getName(), e.getMessage());
+			}
+			try {
+				Thread.sleep(500);
+			} catch (InterruptedException e) {
+				throw new ReactionRuntimeException("Weird, cannot sleep for 500 milisec...", e);
+			}
+		}
+		throw new ReactionRuntimeException("Cannot open the file '" + file.getName() + "'!");
+	}
+	
+	
 	private void readLogFile(File file) {
 		// if the file is changed then
 		//       open the file
-		try (FileInputStream is = new FileInputStream(file) ) {
+		try (FileInputStream is = openFile(file) ) {
 			//is.getChannel().lock();
 			try ( BufferedReader reader = new BufferedReader(new InputStreamReader(is, logCharset)) ) {
 				//       go to the previous position

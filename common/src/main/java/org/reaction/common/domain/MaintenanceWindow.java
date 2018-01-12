@@ -5,12 +5,14 @@ import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.time.format.TextStyle;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.stream.Collectors;
 
 import org.reaction.common.exception.ReactionRuntimeException;
@@ -50,23 +52,6 @@ public class MaintenanceWindow {
 		}
 		this.clock = clock;
 	}	
-//	public MaintenanceWindow(String maintenanceWindowJson, Clock clock) {
-//		if (maintenanceWindowJson != null && maintenanceWindowJson.length() > 0) {
-//			maintenanceWindow = new HashMap<>();
-//			ObjectMapper mapper = new ObjectMapper();
-//			try {
-//				Map<String,String> _maintenanceWindow = mapper.readValue(maintenanceWindowJson, new TypeReference<Map<String,String>>(){});
-//				for(String key : _maintenanceWindow.keySet()) {
-//					String[] array = _maintenanceWindow.get(key).split(",");
-//					List<String> oneDay = Arrays.stream(array).map(s -> s.trim()).collect(Collectors.toList());
-//					maintenanceWindow.put(key, oneDay);
-//				}
-//			} catch (IOException e) {
-//				throw new ReactionRuntimeException("The value in the maintenanceWindow column is not a valid!", e);
-//			}
-//		}
-//		this.clock = clock;
-//	}
 	
 	
 	/*

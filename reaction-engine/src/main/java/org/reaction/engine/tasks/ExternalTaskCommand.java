@@ -54,7 +54,7 @@ public class ExternalTaskCommand extends SuperNextCommand {
 		eventLife.setEventStatus(EventStatusEnum.WAITING_FOR_EXECUTION);
 		eventLife.addToHistory();
 		EventLife savedEventLife = eventLifeService.save(eventLife);
-		LOGGER.debug("The EvenLife is updated: \n{}", savedEventLife);
+		LOGGER.debug("The EvenLife is updated: {}", savedEventLife);
 	}
 
 

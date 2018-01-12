@@ -31,6 +31,19 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
 	
 	
 	@Query(value = "SELECT ee " +
+            	   "FROM EventEntity ee " +
+			       "WHERE ee.status in ('SCHEDULED') AND " +
+                   "ee.startDate in " +
+		           "(SELECT MIN(ee.startDate) " +
+                   "FROM EventEntity ee " +
+		           "WHERE ee.executionFlowEntity = :executionFlowEntity AND " +
+                   "ee.status in ('SCHEDULED')) " +
+                   "ORDER BY ee.id")
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	public List<EventEntity> findClosestScheduledEventEntitiesByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
+
+	
+	@Query(value = "SELECT ee " +
                    "FROM EventEntity ee " +
                    "WHERE ee.status = 'WAITING_FOR_OTHERS' AND " +
                    "ee.firstEventArrived in " +

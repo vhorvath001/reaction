@@ -25,7 +25,7 @@ public class LoadTest {
 	
 	public static void main(String[] args) throws InterruptedException {
 		// the length of the load test (in sec)
-		int testLength = 60 * 90;
+		int testLength = 60 * 60 * 2;
 //		// the number of the flows that will be initiated (it doesn't mean that they will be started...)
 //		int startedAllFlows = 100;
 //		// the number of the flows that will be started
@@ -46,7 +46,7 @@ public class LoadTest {
 				"";
 		LOGGER.error(logMessage);
 		System.exit(-1);
-		int periodBetweenExecutions = 000; // 5 sec
+		int periodBetweenExecutions = 000;
 		
 		int nrOfStartedFlows = 1;
 		
@@ -56,11 +56,11 @@ public class LoadTest {
 		//    for a random number millisec
 		
 		boolean forward = true;
-		long modifier = 0;
+		long modifier = 1;
 		
 		while (Calendar.getInstance().getTimeInMillis() < startingTime + testLength*1000) {
 			LOGGER.error(logMessage);
-			long waitingPeriod = ThreadLocalRandom.current().nextLong(700+100*modifier, 1000+2000*modifier);
+			long waitingPeriod = ThreadLocalRandom.current().nextLong(200+100*modifier, 800+200*modifier);
 			//
 			long loopStartingTime = Calendar.getInstance().getTimeInMillis();
 			while(Calendar.getInstance().getTimeInMillis() < loopStartingTime + waitingPeriod) {
@@ -69,7 +69,7 @@ public class LoadTest {
 				} else {
 					LOGGER.info(getIrrelevantMessage());
 				}
-				Thread.sleep(ThreadLocalRandom.current().nextLong(60+30*modifier, 200+100*modifier));
+				Thread.sleep(ThreadLocalRandom.current().nextLong(60+30*modifier, 200+50*modifier));
 			}
 			// count how many flow will be started 
 			if (Calendar.getInstance().getTimeInMillis() - loopStartingTime > periodBetweenExecutions) {

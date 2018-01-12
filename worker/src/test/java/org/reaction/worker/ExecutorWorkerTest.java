@@ -5,11 +5,21 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
+import java.security.InvalidKeyException;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.UnrecoverableKeyException;
+import java.security.spec.InvalidKeySpecException;
+import java.security.spec.InvalidParameterSpecException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
+
+import javax.crypto.BadPaddingException;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
 
 import org.junit.After;
 import org.junit.Before;
@@ -61,7 +71,7 @@ public class ExecutorWorkerTest {
 
 	
 	@Test
-	public void testExecute_successful() throws InterruptedException, IOException {
+	public void testExecute_successful() throws InterruptedException, IOException, UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException, InvalidParameterSpecException {
 		String eventLifeId = "11";
 		String commandText = "ls -l";
 		String outputPattern = ".* [a-zA-Z0-9]* (?<VALUE_TO_BE_EXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*";
@@ -99,7 +109,7 @@ public class ExecutorWorkerTest {
 	
 
 	@Test
-	public void testExecute_unsuccessful() throws InterruptedException, IOException {
+	public void testExecute_unsuccessful() throws InterruptedException, IOException, UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException, InvalidParameterSpecException {
 		String eventLifeId = "11";
 		String commandText = "ls -l";
 		String outputPattern = ".* [a-zA-Z0-9]* (?<VALUE_TO_BE_EXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*";

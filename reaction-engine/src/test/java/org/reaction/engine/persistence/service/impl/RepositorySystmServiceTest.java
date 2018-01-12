@@ -1,6 +1,6 @@
 package org.reaction.engine.persistence.service.impl;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.*;
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -45,13 +45,13 @@ public class RepositorySystmServiceTest {
 	@Before
 	public void setUp() {
 		instance = applicationContext.getBean(RepositorySystmService.class);
-		builSystemHier();
 	}
 	
 	
 	@Test
-	public void testGetSystmByHost_successful_group() {
-		String host = "ormlprap60";
+	public void testGetSystmByHost_successful_group1() {
+		String host = "ADNLT653";
+		builSystemHier1();
 		
 		// creating the expectations in mocks
 		//    for mockedSystmEntityRepository
@@ -77,6 +77,10 @@ public class RepositorySystmServiceTest {
 		assertEquals("/usr/weblogic/soa_server1/logs/soa2.log", systms.get(1).getLogPath());
 		assertEquals("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])", systms.get(0).getLogHeaderPattern());
 		assertEquals("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])", systms.get(1).getLogHeaderPattern());
+		assertTrue(systms.get(0).getLogHeaderPatternEnabled());
+		assertTrue(systms.get(1).getLogHeaderPatternEnabled());
+		assertEquals("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])", systms.get(1).getLogHeaderPattern());
+		
 		assertEquals("{ \"Sun\": [\"00:00-24:00\"] }", systms.get(0).getMaintenanceWindow().getMaintenanceWindowText());
 		assertEquals("{ \"Sun\": [\"00:00-24:00\"] }", systms.get(1).getMaintenanceWindow().getMaintenanceWindowText());
 		
@@ -87,8 +91,48 @@ public class RepositorySystmServiceTest {
 	
 	
 	@Test
+	public void testGetSystmByHost_successful_group2() {
+		String host = "ADNLT653";
+		builSystemHier2();
+		
+		// creating the expectations in mocks
+		//    for mockedSystmEntityRepository
+		when(mockedSystmEntityRepository.findByHost(host)).thenReturn( Collections.singletonList(soaServersSystem) );
+		
+		List<SystmEntity> children = new ArrayList<>();
+		children.add(soaServer1System);
+		children.add(soaServer2System);
+		when(mockedSystmEntityRepository.findByParent( any() )).thenReturn(children);
+		
+		// call the method to be tested
+		List<Systm> systms = instance.getSystmByHost(host );
+		
+		// check & verify
+		assertEquals(2, systms.size());
+		assertEquals("ADNLT653", systms.get(0).getHost());
+		assertEquals("ADNLT654", systms.get(1).getHost());
+		assertEquals(SystemTypeEnum.LOG_FILE, systms.get(0).getType());
+		assertEquals(SystemTypeEnum.LOG_FILE, systms.get(1).getType());
+		assertEquals(LogLevelEnum.ERROR, systms.get(0).getLogLevel());
+		assertEquals(LogLevelEnum.ERROR, systms.get(1).getLogLevel());
+		assertEquals("/usr/weblogic/soa_server/logs/soa.log", systms.get(0).getLogPath());
+		assertEquals("/usr/weblogic/soa_server/logs/soa.log", systms.get(1).getLogPath());
+		assertEquals("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])", systms.get(0).getLogHeaderPattern());
+		assertTrue(systms.get(0).getLogHeaderPatternEnabled());
+		assertFalse(systms.get(1).getLogHeaderPatternEnabled());
+		assertEquals("{ \"Sun\": [\"00:00-24:00\"] }", systms.get(0).getMaintenanceWindow().getMaintenanceWindowText());
+		assertEquals("{ \"Sun\": [\"00:00-24:00\"] }", systms.get(1).getMaintenanceWindow().getMaintenanceWindowText());
+		
+		verify(mockedSystmEntityRepository, times(1)).findByHost(host);
+		verify(mockedSystmEntityRepository, times(1)).findByParent(any());
+		verifyNoMoreInteractions(mockedSystmEntityRepository);
+	}
+
+	
+	@Test
 	public void testGetSystmByHost_successful_log() {
-		String host = "ormlprap60";
+		String host = "ADNLT653";
+		builSystemHier1();
 		
 		// creating the expectations in mocks
 		//    for mockedSystmEntityRepository
@@ -111,7 +155,7 @@ public class RepositorySystmServiceTest {
 	}
 	
 	
-	private SystmEntity builSystemHier() {
+	private SystmEntity builSystemHier1() {
 		meliusSystem = SystmEntity.builder().id(0l)
 											.name("Melius")
 											.logLevel(LogLevelEnum.ERROR)
@@ -119,8 +163,9 @@ public class RepositorySystmServiceTest {
 		soaServersSystem = SystmEntity.builder().id(1l)
 												.name("SOA servers")
 												.type(SystemTypeEnum.GROUP)
-												.host("ormlprap60")
+												.host("ADNLT653")
 												.logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])")
+												.logHeaderPatternEnabled(true)
 												.maintenanceWindow("{ \"Sun\": [\"00:00-24:00\"] }")
 												.parent(meliusSystem).build();
 		soaServer1System = SystmEntity.builder().id(2l)
@@ -135,4 +180,33 @@ public class RepositorySystmServiceTest {
 												.parent(soaServersSystem).build();
 		return meliusSystem;
 	}
+
+
+	private SystmEntity builSystemHier2() {
+		meliusSystem = SystmEntity.builder().id(0l)
+											.name("Melius")
+											.logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])")
+											.logHeaderPatternEnabled(true)
+											.maintenanceWindow("{ \"Sun\": [\"00:00-24:00\"] }")
+											.logPath("/usr/weblogic/soa_server/logs/soa.log")
+											.logLevel(LogLevelEnum.ERROR)
+											.type(SystemTypeEnum.APPLICATION).build();
+		soaServersSystem = SystmEntity.builder().id(1l)
+												.name("SOA servers")
+												.type(SystemTypeEnum.GROUP)
+												.parent(meliusSystem).build();
+		soaServer1System = SystmEntity.builder().id(2l)
+												.name("SOA server1")
+												.host("ADNLT653")
+												.type(SystemTypeEnum.LOG_FILE)
+												.parent(soaServersSystem).build();
+		soaServer2System = SystmEntity.builder().id(3l)
+												.name("SOA server2")
+												.logHeaderPatternEnabled(false)
+												.host("ADNLT654")
+												.type(SystemTypeEnum.LOG_FILE)
+												.parent(soaServersSystem).build();
+		return meliusSystem;
+	}
+
 }

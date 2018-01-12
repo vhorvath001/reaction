@@ -120,7 +120,7 @@ public class WorkerController extends ParentController {
 			event.setExecutionFlow(errorDetector.getExecutionFlow());
 			eventMachineService.processEvent(event);
 		} else {
-			LOGGER.warn("No ErrorDetector record belongs to arrived event => it cannot be processed, it will be ignored.");
+			LOGGER.warn("No ErrorDetector record belongs to arrived event => it cannot be processed, it is ignored.");
 		}
 	}
 	
@@ -292,13 +292,13 @@ public class WorkerController extends ParentController {
 		synchronized (identifierCache) {
 			boolean in = false;
 			if (identifierCache.contains(uuid)) {
-				LOGGER.warn("An event with the same identifier {} was already arrived to the controller! This one will be ignored.", uuid);
+				LOGGER.warn("An event with the same identifier {} was already arrived to the controller! This one is ignored.", uuid);
 				in = true;
 			} else {
 				// TODO investigate: perhaps I don't need the eventService.getEventByIdentifier(...) call as checking the identifierCache is enough
 				Event existingEvent = eventService.getEventByIdentifier(uuid);
 				if (existingEvent != null) {
-					LOGGER.warn("An event with the same identifier {} was already processed! This one will be ignored. The event to be found is {}", uuid, existingEvent);
+					LOGGER.warn("An event with the same identifier {} was already processed! This one is ignored. The event to be found is {}", uuid, existingEvent);
 					in = true;
 				}
 			}

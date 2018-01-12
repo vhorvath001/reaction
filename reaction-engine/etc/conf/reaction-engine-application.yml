@@ -51,7 +51,10 @@ spring:
         # the password of the user to connect to the mail server in order to send mail
         password:
         #password: Marcius29
-        #properties:
+        properties:
+            mail.smtp.connectiontimeout: 8000
+            mail.smtp.timeout: 5000
+            mail.smtp.writetimeout: 7000
             # set the following if authorization is needed to send a mail
             #mail.smtp.auth: true              # true for gmail, false for adnovum mail
             #mail.smtp.starttls.enable: true   # only needed for gmail
@@ -79,7 +82,7 @@ security:
 # ==============================================================================
 reaction:
     management_web_app:
-        # the endpoint of the management web application (e.g. http://localhost:7000/reaction-web
+        # the endpoint of the management web application (http://localhost/reaction-management)
         endpoint: http://localhost:7000
     security:
         # the location of the credentials file that contains the usernames / passwords of all the workers that want to call the engine
@@ -87,21 +90,29 @@ reaction:
         encryption:
             # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
             # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
+            # only required if 'CERTIFICATE_BASED' encryption is used
             transformation: RSA/ECB/PKCS1Padding
             keystore:
                 # the location of the keystore where the private key of the Reaction Engine is to decrypt the message
+                # only required if 'CERTIFICATE_BASED' encryption is used (please remove the parameter or leave it empty otherwise the file will be tried to load...)
                 location: c:/work/reaction/src/reaction/_security/serverkeystore.jck
                 # the password of the keystore
+                # only required if 'CERTIFICATE_BASED' encryption is used
                 password: password
                 # the type of the keystore, e.g. JCEKS
+                # only required if 'CERTIFICATE_BASED' encryption is used
                 type: JCEKS
                 # the alias in the keystore that points to the certificate
+                # only required if 'CERTIFICATE_BASED' encryption is used
                 key_alias: server
             truststore:
                 # the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates
                 # i.e. it can happen that the trustore is not needed if all the workers use symmetric encryption
+                # only required if 'CERTIFICATE_BASED' encryption is used (please remove the parameter or leave it empty otherwise the file will be tried to load...)
                 location: c:/work/reaction/src/reaction/_security/servertruststore.jck
                 # the password of the truststore
+                # only required if 'CERTIFICATE_BASED' encryption is used
                 password: password
                 # the type of the truststore, e.g. JCEKS
+                # only required if 'CERTIFICATE_BASED' encryption is used
                 type: JCEKS

@@ -57,11 +57,19 @@ public class IfElseTaskCommand extends SuperNextCommand {
 				
 		if (inIf) {
 			LOGGER.debug("It is true: {} {} {}", value, internalIfElseTask.getIfOperation().getMark(), internalIfElseTask.getIfValue());
-			next(internalIfElseTask.getFirstCommandInIf().getSuperTask().getId());
+			if (internalIfElseTask.getFirstCommandInIf() != null) {
+				next(internalIfElseTask.getFirstCommandInIf().getSuperTask().getId());
+			} else {
+				next(null);
+			}
 		} 
 		else {
 			LOGGER.debug("It NOT is true: {} {} {}", value, internalIfElseTask.getIfOperation().getMark(), internalIfElseTask.getIfValue());
-			next(internalIfElseTask.getFirstCommandInElse().getSuperTask().getId());
+			if (internalIfElseTask.getFirstCommandInElse() != null) {
+				next(internalIfElseTask.getFirstCommandInElse().getSuperTask().getId());
+			} else {
+				next(null);
+			}
 		}
 	}
 	

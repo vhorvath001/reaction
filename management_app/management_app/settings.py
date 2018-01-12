@@ -34,12 +34,12 @@ INSTALLED_APPS = [
     'stat_by_flow',
     'stat_by_system',
     'worker_status',
-    'debug_toolbar',
+    # 'debug_toolbar',
 ]
 
 MIDDLEWARE_CLASSES = [
     'django.middleware.security.SecurityMiddleware',
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
+    # 'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -89,14 +89,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/1.11/topics/i18n/
 LANGUAGE_CODE = 'en-us'
-#TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_L10N = True
 USE_TZ = False
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/1.11/howto/static-files/
-STATIC_URL = '/static/'
 
 # for REST framework
 REST_FRAMEWORK = {
@@ -107,7 +102,19 @@ REST_FRAMEWORK = {
 CSRF_USE_SESSIONS = True
 
 # Redirect to home URL after login (Default redirects to /accounts/profile/)
-LOGIN_REDIRECT_URL = '/'
+LOGIN_REDIRECT_URL = 'worker_status'
+
+# if using subdomain (e.g. http://localhost/reaction-management) then the default Django login mechanism would use the http://localhost/accounts/login URL which is non-existing
+# the http://localhost/reaction-management/accounts/login has to be used instead
+# the same is true for the URL of the static resources (https://docs.djangoproject.com/en/1.11/howto/static-files/)
+if os.environ.get('REACTION_SUBDOMAIN', ''):
+    LOGIN_URL = '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/accounts/login/'
+    STATIC_ROOT = os.path.join(BASE_DIR, '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/static/')
+    STATIC_URL = '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/static/'
+else:
+    LOGIN_URL = 'accounts/login/'
+    STATIC_ROOT = os.path.join(BASE_DIR, 'static/')
+    STATIC_URL = '/static/'
 
 # Whether to save the session data on every request
 SESSION_SAVE_EVERY_REQUEST = True
@@ -115,17 +122,18 @@ SESSION_SAVE_EVERY_REQUEST = True
 # which means session cookies will be stored in users’ browsers for as long as SESSION_COOKIE_AGE. Use this if you don’t want people to have to log in every time they open a browser.
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
+# mail sending configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-STATIC_ROOT = os.path.join(BASE_DIR, "static/")
 
 # Loading the environment specific variables
-# try:
-django_environment = os.environ.get('reaction.environment', 'local')
+django_environment = os.environ.get('REACTION_ENVIRONMENT','local')
 if django_environment == 'local':
     from .settings_local import *
-if django_environment == 'development':
+elif django_environment == 'development':
     from .settings_development import *
-if django_environment == 'test':
+elif django_environment == 'test':
     from .settings_test import *
 elif django_environment == 'production':
     from .settings_production import *
+else:
+    raise Exception('Unknown value of the REACTION_ENVIRONMENT system variable! Possible values: local, development, test, production')

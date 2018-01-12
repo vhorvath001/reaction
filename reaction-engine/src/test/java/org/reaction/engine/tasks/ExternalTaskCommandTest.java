@@ -9,17 +9,20 @@ import static org.mockito.Mockito.when;
 
 import java.util.Calendar;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
+import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -46,11 +49,15 @@ public class ExternalTaskCommandTest {
 	private ReactionMailSender mockedReactionMailSender;
 	@MockBean
 	private ExecutionFlowService mockedExecutionFlowService;
-	
+	@MockBean
+	private ScheduledExecutionFlowService mockedScheduledExecutionFlowService;
+	@MockBean
+	private AuthQuery mockedAuthQuery;
 
+	
 	@Test
 	public void test_execute_successful() {
-		EventLife eventLife = EventLife.builder().date(Calendar.getInstance())
+		EventLife eventLife = EventLife.builder().eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED).build();
 
 		// creating the expectations in mocks
@@ -79,8 +86,11 @@ public class ExternalTaskCommandTest {
     static class Config {
     	@Bean
     	public ExternalTask externalTask() {
-    		return new ExternalTask();
+    		ExternalTask externalTask = ExternalTask.builder().command("ls -l")
+                                                              .host("localhost").build();
+    		return externalTask;
     	}
     }
-	
+
+
 }

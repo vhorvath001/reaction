@@ -15,9 +15,8 @@ Including another URLconf
 """
 from django.conf.urls import include, url
 from django.contrib import admin
-from django.conf.urls import handler500
 from monitoring import views
-from django.conf import settings
+from django.views.generic import TemplateView
 
 
 # for custom error handling
@@ -35,6 +34,8 @@ urlpatterns = [
     url(r'^',      include('stat_by_system.urls')),
     url(r'^',      include('worker_status.urls')),
 
+    url(r'^help$',  TemplateView.as_view(template_name='help.html'), name='helpp'),
+
     url(r'^admin/',         admin.site.urls),
     
     url(r'^accounts/',      include('django.contrib.auth.urls')),
@@ -46,8 +47,8 @@ urlpatterns = [
     
 ]
 
-if settings.DEBUG:
-    import debug_toolbar
-    urlpatterns = [
-        url(r'^__debug__/', include(debug_toolbar.urls)),
-    ] + urlpatterns
+# if settings.DEBUG:
+#     import debug_toolbar
+#     urlpatterns = [
+#         url(r'^__debug__/', include(debug_toolbar.urls)),
+#     ] + urlpatterns

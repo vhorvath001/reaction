@@ -10,7 +10,6 @@ import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledExecutionFlow;
-import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventService;
@@ -19,7 +18,6 @@ import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.support.CronSequenceGenerator;
 
 public class ScheduledRunnable implements Runnable {
@@ -40,8 +38,6 @@ public class ScheduledRunnable implements Runnable {
 	private EventService eventService;
 	@Autowired
 	private Scheduler scheduler;
-	@Autowired
-	private ReactionMailSender reactionMailSender;
 
 	
 	@Transactional
@@ -118,11 +114,6 @@ public class ScheduledRunnable implements Runnable {
 			}
 			return;
 		}
-		
-		// send a mail about the start //if initiated BY_LOG and confirmation was not needed
-		//if (event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG) && event.getErrorDetector() != null && !event.getErrorDetector().getConfirmationNeeded()) {
-			reactionMailSender.sendMailAboutStart(event.getExecutionFlow(), event);
-		//}
 		
 		// start the executionFlow
 		try {

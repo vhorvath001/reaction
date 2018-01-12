@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
@@ -67,7 +68,8 @@ public class Ignored extends ParentIntegrationTest {
 
     	mockMvc.perform( post("/worker/event")
     					 .content(this.fromJson(request))
-    			         .contentType(contentType))
+    			         .contentType(contentType)
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
     	       .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
@@ -98,7 +100,8 @@ public class Ignored extends ParentIntegrationTest {
 
     	mockMvc.perform( post("/worker/event")
     					 .content(this.fromJson(request))
-    			         .contentType(contentType))
+    			         .contentType(contentType)
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
     	       .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
@@ -120,7 +123,8 @@ public class Ignored extends ParentIntegrationTest {
 		// maintenance window is not needed in this test
     	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
 		// confirmation is not needed in this test and time_between_exec = 60sec
-    	this.jdbcTemplate.update("UPDATE execution_flow SET confirmation_needed = 0, time_between_exec = 600 WHERE id = 1", new HashMap<>());
+    	this.jdbcTemplate.update("UPDATE execution_flow SET time_between_exec = 600 WHERE id = 1", new HashMap<>());
+    	this.jdbcTemplate.update("UPDATE error_detector SET confirmation_needed = 0 WHERE id = 1", new HashMap<>());
     	
     	// insert the Event that will prevent the new event to be started
     	Map<String,Object> params = new HashMap<>();
@@ -139,7 +143,8 @@ public class Ignored extends ParentIntegrationTest {
 
     	mockMvc.perform( post("/worker/event")
     					 .content(this.fromJson(request))
-    			         .contentType(contentType))
+    			         .contentType(contentType)
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
     	       .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------

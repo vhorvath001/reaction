@@ -10,7 +10,6 @@ import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.Systm;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.persistence.service.SystmService;
 import org.slf4j.Logger;

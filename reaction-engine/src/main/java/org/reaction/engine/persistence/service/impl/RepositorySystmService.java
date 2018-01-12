@@ -172,7 +172,7 @@ public class RepositorySystmService implements SystmService {
 
 	private LogLevelEnum getLogLevelFromParentSystm(Systm parent) {
 		if (parent == null) {
-			throw new ReactionRuntimeException("The LogLevel value is not defined!");
+			return null;
 		}
 		return parent.getLogLevel() == null ? getLogLevelFromParentSystm(parent.getParent()) : parent.getLogLevel();
 	}

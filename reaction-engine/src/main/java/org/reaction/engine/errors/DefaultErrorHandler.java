@@ -1,7 +1,5 @@
 package org.reaction.engine.errors;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -11,7 +9,6 @@ import javax.transaction.Transactional;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;

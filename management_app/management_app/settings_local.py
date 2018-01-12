@@ -2,9 +2,32 @@ import sys
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
 
+
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = True
 # enable requests debugging
 import http.client as http_client
 http_client.HTTPConnection.debuglevel = 1
+
+
+# If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
+ALLOWED_HOSTS = []
+INTERNAL_IPS='127.0.0.1'
+
+
+# Database
+# https://docs.djangoproject.com/en/1.11/ref/settings/#databases
+DATABASES = {
+    'default': {
+        'NAME': 'xe',
+        'ENGINE': 'django.db.backends.oracle',
+        'USER': 'reaction',
+        'PASSWORD': 'reaction',
+        'HOST': '127.0.0.1',
+        'PORT': '1521',
+    }
+}
+
 
 # configuring logging
 LOGGING = {
@@ -39,34 +62,20 @@ LOGGING = {
     }
 }
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-# If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
-ALLOWED_HOSTS = []
-INTERNAL_IPS='127.0.0.1'
 
-
-# Database
-# https://docs.djangoproject.com/en/1.11/ref/settings/#databases
-DATABASES = {
-    'default': {
-        'NAME': 'xe',
-        'ENGINE': 'django.db.backends.oracle',
-        'USER': 'reaction',
-        'PASSWORD': 'reaction',
-        'HOST': '127.0.0.1',
-        'PORT': '1521',
-    }
-}
+# Mail settings
+# It is used by the default Django user administration to send the 'forgotten-password' mail
+EMAIL_HOST = ''
+EMAIL_HOST_USER = ''
+EMAIL_HOST_PASSWORD = ''
+EMAIL_PORT = -1
+EMAIL_USE_TLS = False
+DEFAULT_FROM_EMAIL = 'Reaction-admin@NOREPLY'
+SERVER_EMAIL = 'Reaction-admin@NOREPLY'
 
 
 # Endpoint URL of the reaction engine REST
-# Tomcat
 REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine'
-# Wildfly
-#REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine'
-# Weblogic
-# REACTION_ENGINE_REST_URL = 'http://10.20.213.149:7003/reaction-engine'
 
 
 # The list of the access groups

@@ -1,5 +1,4 @@
 from django.conf.urls import url
-from django.contrib.messages.api import success
 
 from . import views
 
@@ -10,7 +9,7 @@ urlpatterns = [
     url(r'^administration/execution_flow/create$',                                   views.ExecutionFlowCreate.as_view(),           name = 'admin_execution_flow_create'),
     url(r'^administration/execution_flow/(?P<pk>[0-9]+)/delete$',                    views.delete_execution_flow,                   name = 'admin_execution_flow_delete'),
     url(r'^administration/execution_flow/copy$',                                     views.copy_execution_flow,                     name = 'admin_execution_flow_copy'),
-    url(r'^administration/execution_flow/(?P<pk>[0-9]+)/unfreeze',                   views.unfreeze_execution_flow,                 name = 'admin_execution_flow_unfreeze'),
+    url(r'^administration/execution_flow/(?P<pk>[0-9]*)/unfreeze',                   views.unfreeze_execution_flow,                 name = 'admin_execution_flow_unfreeze'),
 
 	# for REST service
     url(r'^administration/execution_flow/task/(?P<pk>[0-9]+)$',                      views.ExecutionFlowTask.as_view(),             name = 'admin_execution_flow_task'),

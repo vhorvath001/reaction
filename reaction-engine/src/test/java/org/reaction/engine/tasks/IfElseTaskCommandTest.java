@@ -24,11 +24,13 @@ import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
+import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.persistence.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -58,6 +60,10 @@ public class IfElseTaskCommandTest {
 	private ReactionMailSender mockedMailSender;
 	@MockBean
 	private ExecutionFlowService mockedExecutionFlowService;
+	@MockBean
+	private ScheduledExecutionFlowService mockedScheduledExecutionFlowService;
+	@MockBean
+	private AuthQuery mockedAuthQuery;
 
 	
 	// successful test
@@ -69,7 +75,7 @@ public class IfElseTaskCommandTest {
 									 .id(123l).build();
 		EventLife eventLife = EventLife.builder().order(2)
 				                                 .event(event)
-				                                 .date(Calendar.getInstance())
+				                                 .eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED)
 				                                 .id(0l).build();
 		ExternalTask firstCommand = ExternalTask.builder().build();
@@ -120,7 +126,7 @@ public class IfElseTaskCommandTest {
 		assertEquals(mockedNextCommand, capturedEventLifes.get(1).getTask());
 		assertEquals(EventStatusEnum.STARTED, capturedEventLifes.get(1).getEventStatus());
 		assertEquals(eventLife.getOrder() + 1, capturedEventLifes.get(1).getOrder().intValue());
-		assertNotNull(capturedEventLifes.get(1).getDate());
+		assertNotNull(capturedEventLifes.get(1).getEventDate());
 
 		verify(mockedTaskService, times(1)).getCommandById(1123l);
 
@@ -141,7 +147,7 @@ public class IfElseTaskCommandTest {
 									 .id(123l).build();
 		EventLife eventLife = EventLife.builder().order(2)
 		                            .event(event)
-		                            .date(Calendar.getInstance())
+		                            .eventDate(Calendar.getInstance())
 		                            .eventStatus(EventStatusEnum.STARTED)
 		                            .id(0l).build();
 		ExternalTask firstCommand = ExternalTask.builder().build();
@@ -192,7 +198,7 @@ public class IfElseTaskCommandTest {
 		assertEquals(mockedNextCommand, capturedEventLifes.get(1).getTask());
 		assertEquals(EventStatusEnum.STARTED, capturedEventLifes.get(1).getEventStatus());
 		assertEquals(eventLife.getOrder() + 1, capturedEventLifes.get(1).getOrder().intValue());
-		assertNotNull(capturedEventLifes.get(1).getDate());
+		assertNotNull(capturedEventLifes.get(1).getEventDate());
 		
 		verify(mockedTaskService, times(1)).getCommandById(1123l);
 		
@@ -213,7 +219,7 @@ public class IfElseTaskCommandTest {
 									 .id(123l).build();
 		EventLife eventLife = EventLife.builder().order(2)
 		                            .event(event)
-		                            .date(Calendar.getInstance())
+		                            .eventDate(Calendar.getInstance())
 		                            .eventStatus(EventStatusEnum.STARTED)
 		                            .id(0l).build();
 		ExternalTask firstCommand = ExternalTask.builder().build();
@@ -264,7 +270,7 @@ public class IfElseTaskCommandTest {
 		assertEquals(mockedNextCommand, capturedEventLifes.get(1).getTask());
 		assertEquals(EventStatusEnum.STARTED, capturedEventLifes.get(1).getEventStatus());
 		assertEquals(eventLife.getOrder() + 1, capturedEventLifes.get(1).getOrder().intValue());
-		assertNotNull(capturedEventLifes.get(1).getDate());
+		assertNotNull(capturedEventLifes.get(1).getEventDate());
 		
 		verify(mockedTaskService, times(1)).getCommandById(1123l);
 		
@@ -283,7 +289,7 @@ public class IfElseTaskCommandTest {
 		Event event = Event.builder().build();
 		EventLife eventLife = EventLife.builder().order(2)
 				                                 .event(event)
-				                                 .date(Calendar.getInstance())
+				                                 .eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED)
 				                                 .id(0l).build();
 		ExternalTask firstCommand = ExternalTask.builder().build();

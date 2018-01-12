@@ -2,8 +2,6 @@ import sys
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
 
-# configuring logging
-LOGGING = {}
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -15,6 +13,21 @@ INTERNAL_IPS='127.0.0.1'
 # Database
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
 DATABASES = {}
+
+
+# configuring logging
+LOGGING = {}
+
+
+# Mail settings
+# It is used by the default Django user administration to send the 'forgotten-password' mail
+EMAIL_HOST = ''
+EMAIL_HOST_USER = ''
+EMAIL_HOST_PASSWORD = ''
+EMAIL_PORT = -1
+EMAIL_USE_TLS = False
+DEFAULT_FROM_EMAIL = 'Reaction-admin@NOREPLY'
+SERVER_EMAIL = 'Reaction-admin@NOREPLY'
 
 
 # Endpoint URL of the reaction engine REST

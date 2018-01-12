@@ -4,7 +4,6 @@ from .models import ErrorDetector
 
 
 class ErrorDetectorForm(forms.ModelForm):
-	# name = forms.SlugField(max_length=200)
 
 	class Meta:
 		model = ErrorDetector

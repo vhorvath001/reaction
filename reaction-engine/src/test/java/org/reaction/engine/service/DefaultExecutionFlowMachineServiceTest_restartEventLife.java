@@ -22,6 +22,7 @@ import org.reaction.common.domain.EventLife;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
+import org.reaction.engine.persistence.service.ErrorDetectorService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
@@ -63,6 +64,10 @@ public class DefaultExecutionFlowMachineServiceTest_restartEventLife {
 	private AuthQuery mockedAuthQuery;
 	@MockBean
 	private ReactionMailSender mockedMailSender;
+	@MockBean
+	private ErrorDetectorService mockedErrorDetectorService;
+	@MockBean
+	private EventMachineService mockedEventMachineService;
 
 	
 	@Test

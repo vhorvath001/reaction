@@ -16,6 +16,7 @@ import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.repository.EventEntityRepository;
 import org.reaction.engine.persistence.service.EventService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -53,6 +54,19 @@ public class RepositoryEventService implements EventService {
 		}
 	}
 
+	
+	@Override
+	@Transactional
+	public Event getClosestScheduledEventsByExecutionFlow(ExecutionFlow executionFlow) {
+		ExecutionFlowEntity executionFlowEntity = executionFlowToEntityConverter.convert(executionFlow);
+		List<EventEntity> closestEventEntities = eventEntityRepository.findClosestScheduledEventEntitiesByExecutionFlow(executionFlowEntity);
+		if (closestEventEntities.size() == 0) {
+			return null;
+		} else {
+			return eventToDomainConverter.convert(closestEventEntities.get(0));
+		}
+	}
+	
 
 	@Override
 	@Transactional

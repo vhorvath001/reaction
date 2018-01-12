@@ -1,7 +1,5 @@
 package org.reaction.engine.tasks;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -13,7 +11,6 @@ import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.domain.task.ExternalTask;
-import org.reaction.common.domain.task.SuperTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
@@ -134,8 +131,6 @@ public abstract class SuperNextCommand extends SuperCommand {
 				LOGGER.debug("The following Even is saved: \n{}", savedEvent);
 				// altering the event life
 				Calendar now = Calendar.getInstance();
-//				StringWriter sw = new StringWriter();
-//				e.printStackTrace(new PrintWriter(sw));
 				eventLife.setEventDate(now);
 				eventLife.setErrorMessage(e.getLocalizedMessage());
 				eventLife.setEventStatus(EventStatusEnum.FAILED);

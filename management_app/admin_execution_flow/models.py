@@ -1,6 +1,5 @@
 from django.db import models
-from concurrency.fields import IntegerVersionField
-from admin_system.models import ParentModel, Systm
+from admin_system.models import ParentModel
 
 # ################################## ExecutionFlow ##################################
 class ExecutionFlow(ParentModel):
@@ -12,8 +11,7 @@ class ExecutionFlow(ParentModel):
 	error_mail_sending_recipients = models.TextField(blank = True, null = True)
 	start_mail_sending_recipients = models.TextField(blank = True, null = True)
 	hosts  = models.TextField(blank = True, null = True)
-	version = IntegerVersionField()
-	
+
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
 		default_permissions = ()
@@ -42,7 +40,6 @@ class Task(ParentModel):
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE, blank = True, null = True)
 	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task', blank = True, null = True)
 	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task', blank = True, null = True)
-	version = IntegerVersionField()
 
 	class Meta:
 		db_table = 'TASK'

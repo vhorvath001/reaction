@@ -1,5 +1,4 @@
 from common.rest_utils import call_rest
-import urllib
 
 
 def call_start_scheduling(pk):

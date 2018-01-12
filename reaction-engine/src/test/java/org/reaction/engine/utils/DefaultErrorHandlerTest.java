@@ -22,6 +22,7 @@ import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.errors.DefaultErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
@@ -48,6 +49,8 @@ public class DefaultErrorHandlerTest {
 	private ReactionMailSender mockedReactionMailSender;
 	@MockBean
 	private ExecutionFlowService mockedExecutionFlowService;
+	@MockBean
+	private AuthQuery mockedAuthQuery;
 	
 	
 	@Test
@@ -60,9 +63,11 @@ public class DefaultErrorHandlerTest {
 															 .errorMailSendingRecipients(recipients).build();
 		ErrorDetector errorDetector = ErrorDetector.builder().executionFlow(executionFlow ).build();
 		Event event = Event.builder().identifier("1")
-									 .errorDetector(errorDetector ).build();
+									 .errorDetector(errorDetector )
+									 .executionFlow(executionFlow).build();
 		Event savedEvent = Event.builder().identifier("1")
 				                          .id(0l)
+				                          .executionFlow(executionFlow)
 				                          .errorDetector(errorDetector ).build();
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
 		when(mockedEventService.getEventByIdentifier(event.getIdentifier())).thenReturn(event);
@@ -88,13 +93,15 @@ public class DefaultErrorHandlerTest {
 		assertEquals(EventStatusEnum.INTERNAL_ERROR, captorEventLife.getValue().getEventStatus());
 		assertEquals(savedEvent, captorEventLife.getValue().getEvent());
 		assertEquals(9999, captorEventLife.getValue().getOrder().intValue());
-		StringWriter sw = new StringWriter();
-		t.printStackTrace(new PrintWriter(sw));
-		assertEquals(sw.toString(), captorEventLife.getValue().getErrorMessage());
+		assertEquals(t.getLocalizedMessage(), captorEventLife.getValue().getErrorMessage());
 		
 		verify(mockedEventService, times(1)).getEventByIdentifier(event.getIdentifier());
 		
-		verify(mockedReactionMailSender, times(1)).sendMail(eq(recipients.toArray(new String[0])), eq("Unknown error occured when running the execution flow!"), any(), any(), eq("unknownErrorMailTemplate"));
+		verify(mockedReactionMailSender, times(1)).sendMail(eq(recipients), 
+				                                            eq("Unknown error occured when running the execution flow!"), 
+				                                            any(), 
+				                                            any(), 
+				                                            eq("unknownErrorMailTemplate"));
 		
 		verify(mockedExecutionFlowService, times(1)).getExecutionFlow(executionFlow.getId());
 		

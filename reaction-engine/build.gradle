@@ -56,7 +56,6 @@ dependencies {
     testCompile 'com.jayway.restassured:rest-assured:2.9.0'
     testCompile 'org.springframework.boot:spring-boot-starter-test'
 
-    //testRuntime 'org.hsqldb:hsqldb'
     testRuntime 'com.h2database:h2'
     testRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
 }

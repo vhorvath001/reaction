@@ -1,4 +1,9 @@
 migrations/
+migrations_mysql/
+hermes/build/
+load-test/bin/
+load-test/build/
+_security/
 /build/
 .git/
 .idea/
@@ -13,3 +18,6 @@ venv/
 __pycache__/
 *~
 reaction_debug.log
+management_app/static/
+worker/etc/logs/
+worker/etc/security/

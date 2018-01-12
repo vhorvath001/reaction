@@ -3,40 +3,6 @@ modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
 
 
-# configuring logging
-LOGGING = {
-    'version' : 1,
-    'disable_existing_loggers' : False,
-    'formatters' : {
-        'standard' : {
-            'format' : '%(asctime)s [%(levelname)s] %(name)s: %(message)s'
-        }
-    },
-    'handlers' : {
-        'file' : {
-            'level' : 'INFO',
-            'class' : 'logging.handlers.RotatingFileHandler',
-            'filename' : 'reaction_debug.log',
-            'maxBytes': 1024*1024*20, # 20 MB
-            'backupCount': 20,
-            'formatter': 'standard'
-        },
-        'console' : {
-            'level' : 'INFO',
-            'class' : 'logging.StreamHandler',
-            'formatter': 'standard'
-        }
-    },
-    'loggers' : {
-        'root' : {
-            'handlers' : ['file', 'console'],
-            'level' : 'INFO',
-            'propagate' : True
-        }
-    }
-}
-
-
 DEBUG = False
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
@@ -46,17 +12,59 @@ ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
 DATABASES = {
     'default': {
-        'NAME': 'reactionstore',
-        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'xe',
+        'ENGINE': 'django.db.backends.oracle',
         'USER': 'reaction',
         'PASSWORD': 'reaction',
-        'HOST': 'localhost',
-        'PORT': '3306',
-        'OPTIONS': {
-            'autocommit': False,
-         },
+        'HOST': '127.0.0.1',
+        'PORT': '1521',
     }
 }
+
+
+# configuring logging
+LOGGING = {
+    'version' : 1,
+    'disable_existing_loggers' : False,
+    'formatters' : {
+        'standard' : {
+            'format': '%(asctime)s [%(levelname)s] %(pathname)s/%(name)s.%(funcName)s:%(lineno)s --- %(message)s'
+        }
+    },
+    'handlers' : {
+        'file' : {
+            'level' : 'DEBUG',
+            'class' : 'logging.handlers.RotatingFileHandler',
+            'filename' : 'reaction_debug.log',
+            'maxBytes': 1024*1024*10, # 10 MB
+            'backupCount': 10,
+            'formatter': 'standard'
+        },
+        'console' : {
+            'level' : 'DEBUG',
+            'class' : 'logging.StreamHandler',
+            'formatter': 'standard'
+        }
+    },
+    'loggers' : {
+        'root' : {
+            'handlers' : ['file', 'console'],
+            'level' : 'DEBUG',
+            'propagate' : True
+        }
+    }
+}
+
+
+# Mail settings
+# It is used by the default Django user administration to send the 'forgotten-password' mail
+EMAIL_HOST = 'smtp-dev.adnovum.ch'
+EMAIL_HOST_USER = ''
+EMAIL_HOST_PASSWORD = ''
+EMAIL_PORT = 25
+EMAIL_USE_TLS = False
+DEFAULT_FROM_EMAIL = 'Reaction-admin@NOREPLY'
+SERVER_EMAIL = 'Reaction-admin@NOREPLY'
 
 
 # Endpoint URL of the reaction engine REST

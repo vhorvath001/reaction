@@ -4,13 +4,19 @@ import static org.junit.Assert.assertNotNull;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
+import org.reaction.common.security.HmacSignatureBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.actuate.autoconfigure.LocalManagementPort;
 import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
@@ -19,9 +25,13 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mock.http.MockHttpOutputMessage;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class ParentIntegrationTest {
+
+	
+	protected String URL_PREFIX = "http://localhost";
 
 	
     @LocalServerPort
@@ -55,6 +65,48 @@ public class ParentIntegrationTest {
     }
     
     
+    protected HttpHeaders buildHttpHeaders(HttpMethod httpMethod, Object objectToBeSent, String url) {
+		HttpHeaders httpHeaders = new HttpHeaders();
+		httpHeaders.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+		httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+
+        String apiKey = "localhost";
+        String apiSecret = "f0dedb78-3eb6-4a56-8428-e8e40584a01c";
+
+        String nonce = UUID.randomUUID().toString();
+
+        httpHeaders.setDate(Clock.systemUTC().millis());
+        String dateString = httpHeaders.getFirst(HttpHeaders.DATE);
+
+        String valueAsString = null;
+        if (objectToBeSent != null) {
+	        try {
+	            valueAsString = objectMapper.writeValueAsString(objectToBeSent);
+	        } catch (JsonProcessingException e) {
+	            throw new RuntimeException(e);
+	        }
+        }
+
+        final HmacSignatureBuilder signatureBuilder = new HmacSignatureBuilder()
+                .method(httpMethod.name())
+                .endpoint(url)
+                .contentType(MediaType.APPLICATION_JSON_UTF8_VALUE)
+                .date(dateString)
+                .nonce(nonce)
+                .apiKey(apiKey)
+                .apiSecret(apiSecret)
+                .payload(valueAsString != null ? valueAsString.getBytes(StandardCharsets.UTF_8) : new byte[0]);
+        final String signature = signatureBuilder.buildAsBase64String();
+
+        final String authHeader = signatureBuilder.getAlgorithm() + " " + apiKey + ":" + nonce + ":" + signature;
+        httpHeaders.add(HttpHeaders.AUTHORIZATION, authHeader);
+
+        httpHeaders.add(HttpHeaders.USER_AGENT, "Reaction Rest client");
+        
+        return httpHeaders;
+	}
+
+	
     @Autowired
     void setConverters(HttpMessageConverter<?>[] converters) {
         this.mappingJackson2HttpMessageConverter = Arrays.asList(converters).stream()
