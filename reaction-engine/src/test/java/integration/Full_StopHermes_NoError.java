@@ -232,13 +232,6 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
 		ArgumentCaptor<MimeMessage> captorMimeMessages = ArgumentCaptor.forClass(MimeMessage.class);
 		verify(mockedJavaMailSender, times(4)).send(captorMimeMessages.capture());
 		
-		for(MimeMessage mess : captorMimeMessages.getAllValues()) {
-			System.out.println(mess.getSubject());
-			System.out.println(mess.getFrom()[0].toString());
-			System.out.println(mess.getAllRecipients()[0]);
-			System.out.println("--------------------------------------");
-		}
-		
     	// sending a mail to administrators that confirmation is needed
 		assertEquals("Confirmation needed for the flow 'stop Hermes DB and app servers'", captorMimeMessages.getAllValues().get(0).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(0).getFrom()[0]).toString());

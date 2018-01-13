@@ -26,6 +26,7 @@ import org.reaction.engine.WebInitializer;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
@@ -58,13 +59,12 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
 		// create the expectations for the mocks
     	//   for mockedJavaMailSender
     	Session session = null;
-    	MimeMessage mockedMimeMessage = new MimeMessage(session);
-    	when(mockedJavaMailSender.createMimeMessage()).thenReturn(mockedMimeMessage);
+    	when(mockedJavaMailSender.createMimeMessage()).then(inv -> new MimeMessage(session));
     	
 		// maintenance window is not needed in this test
     	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
     	// but multiple event is needed
-    	this.jdbcTemplate.update("UPDATE execution_flow SET multiple_events_cnt=3,multiple_events_timefr=1 WHERE id = 1", new HashMap<>());
+    	this.jdbcTemplate.update("UPDATE error_detector SET multiple_events_cnt=3, multiple_events_timefr=1 WHERE id = 2", new HashMap<>());
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 1. report the event (3-times) -----------------
@@ -79,7 +79,8 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
 
     	mockMvc.perform( post("/worker/event")
     					 .content(this.fromJson(request))
-    			         .contentType(contentType))
+    			         .contentType(contentType)
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
     	       .andExpect(status().isOk());
     	// get the event id by the identifier
 		MapSqlParameterSource parameters = new MapSqlParameterSource();
@@ -93,30 +94,40 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
     	request.put("eventId", eventId);
     	request.put("byWhom", "vikhor");    	
     	mockMvc.perform( post("/executionflow/approve")
-    			         .content(this.fromJson(request)).contentType(contentType))
+    			         .content(this.fromJson(request)).contentType(contentType)
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/executionflow/approve")))
     	       .andExpect(status().is4xxClientError());
     	//      no commands
     	String host = "urmlprod60";
     	mockMvc.perform( post("/worker/command/"+host)
-		                .contentType(contentType))
+		                .contentType(contentType)
+		                .headers(buildHttpHeaders(HttpMethod.POST, null, URL_PREFIX + "/worker/command/"+host)))
   		       .andExpect( status().isOk() )
 		       .andExpect(jsonPath("$", Matchers.hasSize(0)));
 
     	//            SECOND
-    	request = new RequestBuilder().put("message", message).put("logLevel", "ERROR").put("uuid", (++identifier).toString()).put("systmId", "3").build();
+    	request = new RequestBuilder().put("message", message)
+    			                      .put("logLevel", "ERROR")
+    			                      .put("uuid", (++identifier).toString())
+    			                      .put("systmId", "3").build();
     	mockMvc.perform( post("/worker/event")
 				         .content(this.fromJson(request))
-				         .contentType(contentType))
+				         .contentType(contentType)
+				         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
                .andExpect(status().isOk());
     	
     	// waiting for 2 sec so the flow won't be started (the timeframe is one sec)
     	Thread.sleep(2000);
     	
     	//            THIRD
-    	request = new RequestBuilder().put("message", message).put("logLevel", "ERROR").put("uuid", (++identifier).toString()).put("systmId", "3").build();
+    	request = new RequestBuilder().put("message", message)
+    			                      .put("logLevel", "ERROR")
+    			                      .put("uuid", (++identifier).toString())
+    			                      .put("systmId", "3").build();
     	mockMvc.perform( post("/worker/event")
 				         .content(this.fromJson(request))
-				         .contentType(contentType))
+				         .contentType(contentType)
+				         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
                .andExpect(status().isOk());
     	// ---------------------------------------------------------------------------
     	// --------------------------- 2. confirm the flow ---------------------------
@@ -127,14 +138,16 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
     	
     	mockMvc.perform( post("/executionflow/approve") 
     					 .content(this.fromJson(request))
-    					 .contentType(contentType))
+    					 .contentType(contentType)
+    					 .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/executionflow/approve")))
                .andExpect(status().is4xxClientError());
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 3.a. get the commands to be executed (stopping the DB)
     	// ---------------------------------------------------------------------------
     	mockMvc.perform( post("/worker/command/"+host)
-    			         .contentType(contentType))
+    			         .contentType(contentType)
+    			         .headers(buildHttpHeaders(HttpMethod.POST, null, URL_PREFIX + "/worker/command/"+host)))
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(0)));
 
@@ -163,10 +176,10 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
     	assertEquals(message, rec.get("MESSAGE"));
     	assertEquals(2, rec.get("MULTIPLE_EVENTS_COUNTER"));
     	assertNull(rec.get("REASON"));
-    	assertNull(rec.get("START_DATE"));
+    	assertNotNull(rec.get("START_DATE"));
     	assertEquals("WAITING_FOR_OTHERS", rec.get("STATUS"));
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
-    	assertNull(rec.get("EXECUTION_FLOW_ID"));
+    	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
     	assertEquals(3l, rec.get("SYSTM_ID"));
 
@@ -179,10 +192,10 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
     	assertEquals(message, rec.get("MESSAGE"));
     	assertEquals(1, rec.get("MULTIPLE_EVENTS_COUNTER"));
     	assertNull(rec.get("REASON"));
-    	assertNull(rec.get("START_DATE"));
+    	assertNotNull(rec.get("START_DATE"));
     	assertEquals("WAITING_FOR_OTHERS", rec.get("STATUS"));
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
-    	assertNull(rec.get("EXECUTION_FLOW_ID"));
+    	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
     	assertEquals(3l, rec.get("SYSTM_ID"));
 

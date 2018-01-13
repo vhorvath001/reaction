@@ -13,8 +13,7 @@
 	                                      org.reaction.engine.persistence.service, 
 	                                      org.reaction.engine.persistence.converter, 
 	                                      org.reaction.engine.service, 
-	                                      org.reaction.engine.scheduling.utils,
-	                                      " />
+	                                      org.reaction.engine.scheduling.utils" />
 
 	<!-- ************** converters ************** -->
 	<bean id="errorDetectorToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter" scope="singleton"/>

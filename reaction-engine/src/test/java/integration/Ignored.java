@@ -3,7 +3,10 @@ package integration;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,10 +16,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.mail.Message;
+import javax.mail.Session;
+import javax.mail.internet.MimeMessage;
+
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.reaction.common.contants.Constants;
 import org.reaction.engine.WebInitializer;
 import org.reaction.engine.controller.WorkerController;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -119,8 +128,14 @@ public class Ignored extends ParentIntegrationTest {
     @Test
     public void theSameFlowHasAlreadyStarted() throws Exception {
     	String identifier = "1jfghg874hf65bhfg74hf7";
+    	Calendar now = Calendar.getInstance();
     	
-		// maintenance window is not needed in this test
+		// create the expectations for the mocks
+    	//   for mockedJavaMailSender
+    	Session session = null;
+    	when(mockedJavaMailSender.createMimeMessage()).then(inv -> new MimeMessage(session));
+
+    	// maintenance window is not needed in this test
     	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
 		// confirmation is not needed in this test and time_between_exec = 60sec
     	this.jdbcTemplate.update("UPDATE execution_flow SET time_between_exec = 600 WHERE id = 1", new HashMap<>());
@@ -128,8 +143,8 @@ public class Ignored extends ParentIntegrationTest {
     	
     	// insert the Event that will prevent the new event to be started
     	Map<String,Object> params = new HashMap<>();
-    	params.put("end_date", Calendar.getInstance());
-    	this.jdbcTemplate.update("INSERT INTO event (id, identifier, status, end_date, ERROR_DETECTOR_ID) VALUES (999, 'aaa', 'STARTED', :end_date, 1)", params);
+    	params.put("end_date", now);
+    	this.jdbcTemplate.update("INSERT INTO event (id, identifier, status, start_date, ERROR_DETECTOR_ID, execution_flow_id) VALUES (999, 'aaa', 'STARTED', :end_date, 1,1 )", params);
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 1. report the event ---------------------------
@@ -150,7 +165,8 @@ public class Ignored extends ParentIntegrationTest {
     	// ---------------------------------------------------------------------------
     	// --------------------------- Verifying -------------------------------------
     	// ---------------------------------------------------------------------------
-    	verifyNoMoreInteractions(mockedJavaMailSender);
+    	
+		verifyNoMoreInteractions(mockedJavaMailSender);
     	
     	//                                 the database
     	checkDbAtEnd2(identifier, message);
@@ -183,11 +199,11 @@ public class Ignored extends ParentIntegrationTest {
     	assertEquals("ERROR", rec.get("LOG_LEVEL"));
     	assertEquals(message, rec.get("MESSAGE"));
     	assertNull(rec.get("MULTIPLE_EVENTS_COUNTER"));
-    	assertEquals("The event will be ignored as the same worklow has been started already! The identifier of the event started lately is aaa", rec.get("REASON"));
+    	assertEquals("The event is ignored as a same execution flow is (was recently) under operation already! The identifier of this other event is aaa (its status is STARTED).", rec.get("REASON"));
     	assertNotNull(rec.get("START_DATE"));
     	assertEquals("IGNORED", rec.get("STATUS"));
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
-    	assertNull(rec.get("EXECUTION_FLOW_ID"));
+    	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
     	assertEquals(3l, rec.get("SYSTM_ID"));
 
@@ -200,6 +216,7 @@ public class Ignored extends ParentIntegrationTest {
 	@After
 	public void clearMocks() {
 		Mockito.reset(mockedJavaMailSender);
+		workerController.identifierCache.clear();
 	}
 
 }

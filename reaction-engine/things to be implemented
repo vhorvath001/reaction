@@ -56,6 +56,3 @@
 
 
 - the worker should send a letter(header+body) and not just the data?
-
-
-- use Django + Angular JS to develop the web UI!

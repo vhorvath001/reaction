@@ -159,7 +159,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 					LocalDate startDateClosestScheduledAndInitiatedByLogEvent = closestScheduledAndInitiatedByLogEvent != null ? 
 							closestScheduledAndInitiatedByLogEvent.getStartDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 					// if the 2 start dates are on the same day
-					if (startDateEvent.isEqual(startDateClosestScheduledAndInitiatedByLogEvent)) {
+					if (startDateClosestScheduledAndInitiatedByLogEvent != null && startDateEvent.isEqual(startDateClosestScheduledAndInitiatedByLogEvent)) {
 						String message = "The event is ignored as a same execution flow is already scheduled for today! The identifier of this other event is " + closestScheduledAndInitiatedByLogEvent.getIdentifier() + ").";
 						LOGGER.warn(message);
 						ignoreEvent(event, message);

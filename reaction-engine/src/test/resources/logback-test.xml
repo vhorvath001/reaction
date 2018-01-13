@@ -6,8 +6,8 @@
 		</encoder>
 	</appender>
 
-	<logger name="org.reaction" level="DEBUG"/>
-	
+	<logger name="org.reaction" level="INFO"/>
+
 	<logger name="org.springframework" level="INFO"/>
 	
 	<root level="INFO">

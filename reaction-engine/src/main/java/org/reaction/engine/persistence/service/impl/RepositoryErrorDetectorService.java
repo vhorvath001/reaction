@@ -64,7 +64,9 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 			cnt = errorDetectors.stream().filter(ed -> ed.getSystem().getId().longValue() == first.getSystem().getId()).count();
 		}
 		if (cnt > 1) {
-			throw new RuntimeException("More than one error detector records (for the system '"+errorDetectors.get(0).getSystem().getName()+"') can handle the incoming event so not sure which one should be used!");
+			LOGGER.error("More than one error detector records can handle the incoming event so not sure which one should be used!\nThe error detectors in question:{}\nThe log entry that triggered the event: {}", 
+					errorDetectors.stream().map(ed -> ed.getName()).collect(Collectors.joining(", ")), event.getMessage());
+			throw new RuntimeException("More than one error detector records can handle the incoming event so not sure which one should be used! Please check the log for details.");
 		}
 		LOGGER.trace("The error detector found by regexp is:\n{}", errorDetectors.stream().map(ErrorDetector::toString).collect(Collectors.joining("\n")), event);
 		if (errorDetectors.size() == 0) {

@@ -38,6 +38,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
@@ -70,9 +71,7 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
     //    - without maintenance window (I emptied it) => no scheduling
     //    - no error
 	//    - no full test but only till the first command
-	//    ok, the issue is as follows: there is an infinite loop as isInMaintenanceWindow(...) will be always false in DefaultExecutionFlowMachineService and it schedules the event again and again
-	//      I tried to resolve the problem (MaintenanceWindow and SystmService cannot be mocked; cannot update the SYSTM table either as the update is in a different transaction and it doesn't have any 
-	//         effect on the main one) but no success -> likely I won't be able to test the ScheduleRunnable => that's why I added the ugly workaround to MaintenanceWindow	
+	//    ok, the issue is as follows: see in Scheduled_butForcedStarted
     @Test
     public void start() throws Exception {
     	String identifier = "1jfghg874hf65bhfg74hf60002";
@@ -80,8 +79,7 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 		// create the expectations for the mocks
     	//   for mockedJavaMailSender
     	Session session = null;
-    	MimeMessage mockedMimeMessage = new MimeMessage(session);
-    	when(mockedJavaMailSender.createMimeMessage()).thenReturn(mockedMimeMessage);
+    	when(mockedJavaMailSender.createMimeMessage()).then(inv -> new MimeMessage(session));
     	//   for mockedThreadPoolTaskScheduler
     	Mockito.doAnswer(new Answer<Void>() {
 			@Override
@@ -108,7 +106,8 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 
     	mockMvc.perform( post("/worker/event")
     					 .content(this.fromJson(request))
-    			         .contentType(contentType))
+    			         .contentType(contentType)
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
     	       .andExpect(status().isOk());
     	// get the event id by the identifier
 		MapSqlParameterSource parameters = new MapSqlParameterSource();
@@ -125,30 +124,34 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
     	
     	mockMvc.perform( post("/executionflow/approve") 
     					 .content(this.fromJson(request))
-    					 .contentType(contentType))
+    					 .contentType(contentType)
+    					 .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/executionflow/approve")))
     		    .andExpect(status().isOk());
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- Verifying -------------------------------------
     	// ---------------------------------------------------------------------------
     	//                                 the mock
-    	// sending mail that confirmation is needed
-		verify(mockedJavaMailSender, times(1)).createMimeMessage();
-		ArgumentCaptor<MimeMessage> captorMimeMessage = ArgumentCaptor.forClass(MimeMessage.class);
-		verify(mockedJavaMailSender, times(1)).send(captorMimeMessage.capture());
-		assertEquals("Confirmation needed for the flow 'stop Hermes DB and app servers'", captorMimeMessage.getValue().getSubject());
-		assertEquals(Constants.MAIL_FROM, (captorMimeMessage.getValue().getFrom()[0]).toString());
-		assertEquals("ric.flair.wcw@gmail.com", captorMimeMessage.getValue().getRecipients(Message.RecipientType.TO)[0].toString());
+		verify(mockedJavaMailSender, times(3)).createMimeMessage();
+		ArgumentCaptor<MimeMessage> captorMimeMessages = ArgumentCaptor.forClass(MimeMessage.class);
+		verify(mockedJavaMailSender, times(3)).send(captorMimeMessages.capture());
 		
-    	// sending mail at the beginning of the flow and the end of it
-		ArgumentCaptor<SimpleMailMessage> captorSimpleMailMessage = ArgumentCaptor.forClass(SimpleMailMessage.class);
-		verify(mockedJavaMailSender, times(1)).send( captorSimpleMailMessage.capture() );
-		// 				at the beginning
-		assertEquals("Hermes PROD will be stopped", captorSimpleMailMessage.getAllValues().get(0).getSubject());
-		assertEquals("viktor.horvath@adnovum.hu", captorSimpleMailMessage.getAllValues().get(0).getTo()[0]);
-		assertTrue(captorSimpleMailMessage.getAllValues().get(0).getText().contains("Hermes PROD will be stopped."));
+    	// sending a mail to administrators that confirmation is needed
+		assertEquals("Confirmation needed for the flow 'stop Hermes DB and app servers'", captorMimeMessages.getAllValues().get(0).getSubject());
+		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(0).getFrom()[0]).toString());
+		assertEquals("ric.flair.wcw@gmail.com", captorMimeMessages.getAllValues().get(0).getRecipients(Message.RecipientType.TO)[0].toString());
+		// sending mail at the beginning of the flow 
+		assertEquals("Hermes PROD will be stopped", captorMimeMessages.getAllValues().get(1).getSubject());
+		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(1).getFrom()[0]).toString());
+		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(1).getRecipients(Message.RecipientType.TO)[0].toString());
+		// send a mail to administrators that execution flow is started
+		assertEquals("The execution flow 'stop Hermes DB and app servers' has just started!", captorMimeMessages.getAllValues().get(2).getSubject());
+		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(2).getFrom()[0]).toString());
+		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
 		
 		verify(mockedThreadPoolTaskScheduler, times(1)).schedule(any(ScheduledRunnable.class), any(Date.class));
+		verify(mockedThreadPoolTaskScheduler, times(1)).setBeanName(any());
+		//verify(mockedThreadPoolTaskScheduler, times(1)).setBeanName(any());
 		
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	
@@ -174,7 +177,7 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
     	assertNotNull(rec.get("START_DATE"));
     	assertEquals("STARTED", rec.get("STATUS"));
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
-    	assertNull(rec.get("EXECUTION_FLOW_ID"));
+    	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
     	assertEquals(3l, rec.get("SYSTM_ID"));
     	
