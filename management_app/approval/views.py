@@ -124,14 +124,14 @@ def details(request, pk):
     system = get_maintenance_window_recursive(event.systm)
     if system:
         try :
-            rest_response = call_get_next_in_maintenance_window(system)
+            rest_response = call_get_next_in_maintenance_window(system, event.execution_flow.id)
             if rest_response.successful:
                 context['next_in_maintenance_window'] = rest_response.message
             else:
                 context['next_in_maintenance_window'] = 'Error occurred during the call! HTTP error code: ' + str(rest_response.error_code) + ' - Error message: ' + rest_response.message
         except Exception as e:
             err = sys.exc_info()[0]
-            context['next_in_maintenance_window'] = 'The Reaction Engine cannot be called! ' + str(e)
+            context['next_in_maintenance_window'] = 'The Reaction Engine cannot be called! ' + str(err)
     # building the text for mermaid flow
     execution_flow_id = event.error_detector.execution_flow.id if event.error_detector is not None else event.execution_flow.id
     mermaid_flow = FlowBuilder.build(execution_flow_id)

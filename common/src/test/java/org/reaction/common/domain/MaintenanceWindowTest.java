@@ -409,14 +409,14 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
-		Calendar next = instance.nextInMaintenanceWindow();
+		Calendar next = instance.nextInMaintenanceWindow(0);
 		
 		// check
 		// Monday 01:30
 		assertEquals(2017, next.get(Calendar.YEAR));
 		assertEquals(0, next.get(Calendar.MONTH));
 		assertEquals(30, next.get(Calendar.DAY_OF_MONTH));
-		assertEquals(1, next.get(Calendar.HOUR));
+		assertEquals(1, next.get(Calendar.HOUR_OF_DAY));
 		assertEquals(30, next.get(Calendar.MINUTE));
 		assertEquals(0, next.get(Calendar.SECOND));
 		assertEquals(0, next.get(Calendar.MILLISECOND));
@@ -445,14 +445,14 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
-		Calendar next = instance.nextInMaintenanceWindow();
+		Calendar next = instance.nextInMaintenanceWindow(0);
 		
 		// check
 		// Monday 01:30
 		assertEquals(2017, next.get(Calendar.YEAR));
 		assertEquals(0, next.get(Calendar.MONTH));
 		assertEquals(30, next.get(Calendar.DAY_OF_MONTH));
-		assertEquals(1, next.get(Calendar.HOUR));
+		assertEquals(1, next.get(Calendar.HOUR_OF_DAY));
 		assertEquals(30, next.get(Calendar.MINUTE));
 		assertEquals(0, next.get(Calendar.SECOND));
 		assertEquals(0, next.get(Calendar.MILLISECOND));
@@ -474,15 +474,103 @@ public class MaintenanceWindowTest {
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
 		
 		// call the method to be tested
-		Calendar next = instance.nextInMaintenanceWindow();
+		Calendar next = instance.nextInMaintenanceWindow(0);
 		
 		// check
 		// Monday 01:11
 		assertEquals(2017, next.get(Calendar.YEAR));
 		assertEquals(3, next.get(Calendar.MONTH));
 		assertEquals(24, next.get(Calendar.DAY_OF_MONTH));
-		assertEquals(0, next.get(Calendar.HOUR));
+		assertEquals(0, next.get(Calendar.HOUR_OF_DAY));
 		assertEquals(0, next.get(Calendar.MINUTE));
+		assertEquals(0, next.get(Calendar.SECOND));
+		assertEquals(0, next.get(Calendar.MILLISECOND));
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+	
+	// I will pass 2018.01.15 Monday 01:11
+	@Test
+	public void testNextInMaintenanceWindow_successful4_notOutsideBuInsideMaintenanceWindow() {
+		String json = "{ \"Mon\": [\"01:00-03:00\"] }";		
+		instance = new MaintenanceWindow(json,mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2018-01-15T01:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+		
+		// call the method to be tested
+		Calendar next = instance.nextInMaintenanceWindow(0);
+		
+		// check
+		// Monday 01:11
+		assertEquals(2018, next.get(Calendar.YEAR));
+		assertEquals(0, next.get(Calendar.MONTH));
+		assertEquals(15, next.get(Calendar.DAY_OF_MONTH));
+		assertEquals(1, next.get(Calendar.HOUR_OF_DAY));
+		assertEquals(11, next.get(Calendar.MINUTE));
+		assertEquals(0, next.get(Calendar.SECOND));
+		assertEquals(0, next.get(Calendar.MILLISECOND));
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+	
+	// I will pass 2018.01.15 Monday 01:11
+	@Test
+	public void testNextInMaintenanceWindow_successful5_notOutsideBuInsideMaintenanceWindow_currentDate() {
+		String json = "{ \"Mon\": [\"01:00-03:00\"] }";		
+		instance = new MaintenanceWindow(json,mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2018-01-15T01:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+		
+		// call the method to be tested
+		Calendar next = instance.nextInMaintenanceWindow(70);
+		
+		// check
+		// Monday 01:11
+		assertEquals(2018, next.get(Calendar.YEAR));
+		assertEquals(0, next.get(Calendar.MONTH));
+		assertEquals(15, next.get(Calendar.DAY_OF_MONTH));
+		assertEquals(1, next.get(Calendar.HOUR_OF_DAY));
+		assertEquals(11, next.get(Calendar.MINUTE));
+		assertEquals(0, next.get(Calendar.SECOND));
+		assertEquals(0, next.get(Calendar.MILLISECOND));
+		verify(mockedClock, times(1)).instant();
+		verify(mockedClock, times(1)).getZone();
+		verifyNoMoreInteractions(mockedClock);
+	}
+
+	
+	// I will pass 2018.01.15 Monday 02:11
+	@Test
+	public void testNextInMaintenanceWindow_successful6_notOutsideBuInsideMaintenanceWindow_nextInWindow() {
+		String json = "{ \"Mon\": [\"01:00-03:00\"], "+
+		         	  "  \"Tue\": [\"23:00-04:00\"]}";
+		instance = new MaintenanceWindow(json,mockedClock);
+
+		// creating the expectations in mocks
+		//    for mockedClock
+		when(mockedClock.instant()).thenReturn(Instant.parse("2018-01-15T02:11:00.00Z"));
+		when(mockedClock.getZone()).thenReturn(ZoneId.of("UTC"));
+		
+		// call the method to be tested
+		Calendar next = instance.nextInMaintenanceWindow(70);
+		
+		// check
+		// Monday 01:11
+		assertEquals(2018, next.get(Calendar.YEAR));
+		assertEquals(0, next.get(Calendar.MONTH));
+		assertEquals(16, next.get(Calendar.DAY_OF_MONTH));
+		assertEquals(23, next.get(Calendar.HOUR_OF_DAY));
+		assertEquals(00, next.get(Calendar.MINUTE));
 		assertEquals(0, next.get(Calendar.SECOND));
 		assertEquals(0, next.get(Calendar.MILLISECOND));
 		verify(mockedClock, times(1)).instant();

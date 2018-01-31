@@ -62,6 +62,7 @@ public class RepositorySystmService implements SystmService {
 	
 	
 	@Override
+	@Transactional
 	public Systm getSystm(Long systmId) {
 		return converter.convert(systmEntityRepository.getOne(systmId));
 	}

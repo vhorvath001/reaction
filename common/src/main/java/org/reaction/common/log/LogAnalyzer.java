@@ -238,30 +238,30 @@ public class LogAnalyzer {
 	}
 
 
-	public static void main(String[] args) {
-		String dateFormatText = "___ MMM dd, yyyy HH:mm:ss,SSS a";
-		String dateFormatCharacters = "MEyDHkKhmdFuwWSsaGzZ";
-		StringBuffer result = new StringBuffer();
-		int start = 0;
-		
-		if (dateFormatText.length() > 0) {
-			for(int ind = 0; ind < dateFormatText.length(); ind++) {
-				char c = dateFormatText.charAt(ind);
-				if (dateFormatCharacters.indexOf(c) == -1) {
-					result.append(c);
-				} else {
-					start = ind;
-					for(;ind < dateFormatText.length() && dateFormatText.charAt(ind) == c; ind++) { }
-					result.append(DateFormatPatternEnum.getPatternToBeReplaced(dateFormatText.substring(start, ind)));
-					if (ind < dateFormatText.length()) {
-						result.append(dateFormatText.substring(ind, ind+1));
-					}
-				}
-			}
-		}
-		
-		System.out.println(result.toString());
-	}
+//	public static void main(String[] args) {
+//		String dateFormatText = "___ MMM dd, yyyy HH:mm:ss,SSS a";
+//		String dateFormatCharacters = "MEyDHkKhmdFuwWSsaGzZ";
+//		StringBuffer result = new StringBuffer();
+//		int start = 0;
+//		
+//		if (dateFormatText.length() > 0) {
+//			for(int ind = 0; ind < dateFormatText.length(); ind++) {
+//				char c = dateFormatText.charAt(ind);
+//				if (dateFormatCharacters.indexOf(c) == -1) {
+//					result.append(c);
+//				} else {
+//					start = ind;
+//					for(;ind < dateFormatText.length() && dateFormatText.charAt(ind) == c; ind++) { }
+//					result.append(DateFormatPatternEnum.getPatternToBeReplaced(dateFormatText.substring(start, ind)));
+//					if (ind < dateFormatText.length()) {
+//						result.append(dateFormatText.substring(ind, ind+1));
+//					}
+//				}
+//			}
+//		}
+//		
+//		System.out.println(result.toString());
+//	}
 	
 	private void setValue(String key, Object value) {
 		if (key.equals(LogHeaderPatternTypeEnum.LOGLEVEL.name())) {

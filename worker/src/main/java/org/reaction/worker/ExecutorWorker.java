@@ -65,9 +65,7 @@ public class ExecutorWorker {
 
 	void execute() throws InterruptedException {
 		// getting the commands to be executed for this host
-		//List<Map<String,String>> commands =getCommands();
 		Map<String,List<Map<String, String>>> commands = group( restClient.getCommands() );
-		
 		// executing the different commands parallel; the same commands will be executed serially
 		//    for example: arrives the following commands (command-C, user-U, pattern-P): (C1, U1, P1) and (C2, U1, P2) and (C1, U1, P1) => 2 threads will be started and one of the threads will execute 2 commands
 		commands.values().stream().forEach(l -> {
@@ -99,7 +97,6 @@ public class ExecutorWorker {
 				}
 			});
 		});
-
 	}
 
 	

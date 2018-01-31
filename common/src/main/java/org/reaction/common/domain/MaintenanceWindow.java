@@ -123,11 +123,11 @@ public class MaintenanceWindow {
 	}
 
 
-	public Calendar nextInMaintenanceWindow() {
+	public Calendar nextInMaintenanceWindow(Integer _executionTime) {
 		if (maintenanceWindow == null || maintenanceWindow.isEmpty()) {
 			return null;
 		}
-
+		int executionTime = _executionTime == null ? 0 : _executionTime;
 		LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), clock.getZone());
 		DayOfWeek dayOfWeek = now.getDayOfWeek();
 		List<String> periods = null;
@@ -140,10 +140,19 @@ public class MaintenanceWindow {
 				// find the date in the 'periods' that is older than the current date
 				for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList())) {
 					String[] twoPeriods = period.split("-");
-					String[] hourMin = twoPeriods[0].split(":");
-					LocalDateTime ldt = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMin[0]), Integer.parseInt(hourMin[1]), 0, 0)).plusDays(plusDay);
-					if (ldt.isAfter(now)) {
-						return new GregorianCalendar(ldt.getYear(), ldt.getMonthValue()-1, ldt.getDayOfMonth(), ldt.getHour(), ldt.getMinute(), 0);
+					String[] hourMinStart = twoPeriods[0].split(":");
+					LocalDateTime maintWindowStart = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMinStart[0]), Integer.parseInt(hourMinStart[1]), 0, 0)).plusDays(plusDay);
+					// if the current maintenance window period is after the current time (maint.window: 01:00-03:00 and now is 00:45)
+					if (maintWindowStart.isAfter(now)) {
+						return new GregorianCalendar(maintWindowStart.getYear(), maintWindowStart.getMonthValue()-1, maintWindowStart.getDayOfMonth(), maintWindowStart.getHour(), maintWindowStart.getMinute(), 0);
+					}
+					// if the current date is in the maintenance window (and event fits if execution time is specified): maint.window: 01:00-03:00 and now is 01:45 and the exectuion time is 30 min
+					else {
+						String[] hourMinEnd = twoPeriods[1].split(":");
+						LocalDateTime maintWindowEnd = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMinEnd[0]), Integer.parseInt(hourMinEnd[1]), 0, 0)).plusDays(plusDay);
+						if (maintWindowStart.isBefore(now) && maintWindowEnd.isAfter(now.plusMinutes(executionTime))) {
+							return new GregorianCalendar(now.getYear(), now.getMonthValue()-1, now.getDayOfMonth(), now.getHour(), now.getMinute(), 0);
+						}
 					}
 				}
 			}

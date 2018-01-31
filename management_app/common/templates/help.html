@@ -91,6 +91,7 @@
 <li><a href="#2_2_5_How_to_install">2.2.5. How to install</a></li>
 <li><a href="#2_2_6_Database">2.2.6. Database</a></li>
 <li><a href="#2_2_7_Configuration">2.2.7. Configuration</a></li>
+<li><a href="#2_2_8_Status">2.2.8. Status</a></li>
 </ul>
 <li><a href="#2_3_Web_GUI">2.3. Management web GUI</a></li>
 <ul>
@@ -124,9 +125,10 @@
 </li>
 </ul>
 </div>
+
 <h1 id="1_Introduction">1. Introduction</h1>
 <p>We love softwares. They really make our live easier ... if they work.</p>
-<p>If it it happens (i.e. the application doesn't work) then we have to call / send a mail to somebody and ... wait. For a firm it is definitely not a good news as the people cannot work and it can cost a lot of money.</p>
+<p>If the worst happens (i.e. the application doesn't work) then we have to call / send a mail to somebody and ... wait. For a firm it is definitely not a good news as the people cannot work and it can cost a lot of money.</p>
 <p>It was the side of the user (which wants to use the application). The other side is the maintenance that will get the call / mail eventually and has to resolve the problem. Usually there are well-known processes how to solve the issue (e.g. in case of OutOfMemoryError the application has to be restarted or if "ImportDataException: Not enough space on drive" occurs then first delete the old import files and restart the import, etc.). <br />So what the database / middleware / Unix / ... administrator has to do is to find the right process that will remedy the problem and execute it step by step. I am not saying that's all that the ladies/gentlemen mentioned in the previous sentence only do but sometimes they have to do these boring, not very interesing tasks.</p>
 <p>It is interesting to examine what the applications do with the errors / exceptions : basically nothing. They write errors in their log files and that is all. There are 3rd party tools that can monitor the log files and send a mail / text message but that's all</p>
 <p>So there are tasks that can be done automatically:</p>
@@ -170,7 +172,7 @@
 <h2 id="1_2_how_work">1.2. How does it work?</h2>
 <p>First of all have a look at the picture below.</p>
 <span style="display: inline-block;text-align:center;"><img src="{% static 'images/architecture.png' %}" style="width: 70%;"/></span>
-<p>The Administration web application manages the reference data (see later) in database (JDBC) and maintain the started, scheduled exection flows. Also it communicates to the Reaction engine (start a flow manually, schedule it, etc. - REST).</p>
+<p>The Administration web application manages the reference data (see later) in database (JDBC) and the user can maintain the started, scheduled execution flows. Also it communicates to the Reaction engine (start a flow manually, schedule it, etc. - REST).</p>
 <p>The Reaction engine manages the events (started, scheduled execution flows) in database (JDBC), receives new incidents from the reader worker, waiting for the result of the executed OS commands on the executer worker, etc. (REST)</p>
 <p>The reader workers examines the log file and report incidents (REST), the executor worker execute OS commands and send its result to the Engine (REST).</p>
 <p>The Reaction Engine and the Administration web application have to deployed first. <br />The Engine is a Java application and tested on Tomcat 8, on Wildfly 10 and on Weblogic 12. The admin web application is a python web application and tested on Apache (with mod_wsgi).</p>
@@ -216,13 +218,15 @@ Also please set the .sh / .bat files correctly. The values that have to be alter
 <li>reporting an incident (not doing so a possible incident might be lost)</li>
 <li>sending back the result of the OS command (not doing so an execution flow will be interrupted as it will wait for the result forever)</li>
 </ul>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/worker-retry.png' %}" style="width: 70%;"/></span>
 <p>If the engine is not available (it is restarted for example) then these calls have to be retried. A queue of the messages to be sent will be created and all these requests will be put to this queue until the back-end is online again.</p>
 <p>The messages will be removed from this queue if</p>
 <ol>
 <li>the message is sent (the engine is available again)</li>
-<li>the message is too old (expired) -&gt; it can configured (application.reader.call.validity_interval and application.executor.call.validity_interval)</li>
+<li>the message is too old (expired) -&gt; it can configured (<em>application.reader.call.validity_interval</em> and <em>application.executor.call.validity_interval</em>)</li>
 </ol>
 <p>If the number of the events in the queue is higher than the capacity of the queue then the new message won't be put to the queue. It is worth to mention the retry mechanism will occur in a separate thread so it won't interfere with the main processing.</p>
+<p>Also it can be configured how much time does the retry mechanism have to wait between two tries (see <em>application.reader.call.sleeping</em> and <em>application.executor.call.sleeping</em>).</p>
 <h4 id="2_1_3_2_Security">2.1.3.2. Security</h4>
 <p><strong>Authentication </strong></p>
 <p>If the worker calls the engine then first it has to authentincate itself. HMAC authentication (https://en.wikipedia.org/wiki/Hash-based_message_authentication_code) is used i.e. the clean-text password is not sent (HTTPS is not needed) and it cannot be decrypted as it is not a static hash. <br />The user + pasword can be specified in 'security/credential' file where the first line will contain the user name and the second is the password. The same credential has to be stored in the engine too (see later).</p>
@@ -235,7 +239,7 @@ Also please set the .sh / .bat files correctly. The values that have to be alter
 <h3 id="2_1_4_Reader_worker">2.1.4. Reader worker</h3>
 <p>The reader gets the log file locations that have to be monitored from the engine, it constantly monitors the log file(s) and examines every line that are put to the file and if necessary (i.e. the pattern can be found in the line) an incident will be reported to the engine.</p>
 <p>It is important that the reader worker queries the active error detectors when trying to get the log file locations. So a log file will be monitored if an active error detector is created with the system (log file).</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/reader_worker-communication.png' %}" style="width: 70%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/reader_worker-communication.png'%}" style="width: 70%;"/></span>
 <p>The reader starts as many threads as the count of the log files are to be monitored.</p>
 <p>As I mentioned before the synchronization (getting the log file locations) is automatic (it can be configured how often the reaction engine is called by the reader). <br />When there was a change (i.e. the log file location is modified in the management web app) then the current thread that monitores the log file has to be stopped and a new one has to be started with the new location. No line in the log file will be lost while stopping the old thread and starting a new one.</p>
 <h3 id="2_1_5_Executor_worker">2.1.5. Executor worker</h3>
@@ -418,33 +422,42 @@ The logs can be configured runtime (without starting / stopping the worker) by a
 <p>The event of the execution flow can have different states while running. The state transition can be seen on the following diagram:</p>
 <span style="display: inline-block;text-align:center;"><img src="{% static 'images/engine-state.png' %}" style="width: 80%;"/></span>
 <p>The process starts when the workers reports an incident (i.e. it finds a match to the pattern in the log file -&gt; the pattern is a regular expression like <em>.*OutOfMemoryError [0-9]+.*</em>). <br />
-The engines tries to find a matching error detector. More information about the eror detector see at the reference data. It basically means that it looks for a matching regular expression in the error detector records and that log file location (system) has to be assigned to the error detector where the pattern was found. Be aware that the system might have hierarchy so it might find an error detector with its parent system (there is the Hermes CRM system and it has 2 server instances, Hermes web 0 and Hermes web 1 -&gt; if the Hermes CRM system is assigned to the error detector then both servers will be examined).</p>
-<p>If it cannot find the matching error detector then the event won't processed (saved) but indicating in the log of the engine that it is ignored.</p>
+The engines tries to find a matching error detector. More information about the error detector see at the reference data. It basically means that it looks for a matching regular expression in the error detector records, the found error detector is assigned to a system and the log file location (system) has to be assigned to the error detector where the pattern was found. Be aware that the system might have hierarchy so it might find an error detector with its parent system (there is the <em>Hermes CRM</em> system and it has 2 server instances, <em>Hermes web 0</em> and <em>Hermes web 1</em> -&gt; if the <em>Hermes CRM</em> system is assigned to the error detector then both servers will be examined).</p>
+<p>If it cannot find the matching error detector then the event won't processed (saved) but indicating in the log of the engine that it is ignored (ne event will be created).</p>
 <p>If it finds an error detector record then one of the following scenarios can happen:</p>
 <ul>
 <li>the same execution flow is already in operation so this event will be ignored (however it will be stored to the database with IGNORED status) <br />
-the following logic will be applied:<br />&nbsp;&nbsp;&nbsp; IF [the status of the other execution flow which is in operation is FINISHED or FAILED] AND [(the end date of this other flow) + (timeBetweenExecutions (see reference data) of the current execution flow) &gt;= (current date)] THEN <br />
+the following logic will be applied:
+<p><code>
+&nbsp;&nbsp;&nbsp; IF [the status of the other flow which is in operation is FINISHED or FAILED] AND [(the end date of this other flow) + (timeBetweenExecutions (see reference data) of the current execution flow) &gt;= (current date)] THEN <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; the execution flow cannot be started as the time limit has already passed when a new flow cannot be started -&gt; IGNORED status <br />
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (for example: the application servers have been just restarted and we don't want to restarted them in every mninute (but max. in every 15 mins) but a new incident arrived in 15 mins then this incident will be ignored) <br />
-&nbsp;&nbsp;&nbsp; ELSE IF [the status of the other execution flow (in operation) is STARTED or CONFIRMATION_NEEDED or SCHEDULED] THEN <br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (for example: the application servers have been just restarted and we don't want to restarted them in every minute (but max. in every 15 mins) but a new incident arrived in 15 mins then this new incident will be ignored) <br />
+&nbsp;&nbsp;&nbsp; ELSE IF [the status of the other execution flow (in operation) is STARTED] THEN <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; the execution flow cannot be started -&gt; IGNORED status <br />
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (it doesn't make any sense to start, approve or schedule the same flow if another same flow is in the same status) <br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (it doesn't make any sense to start 2 flow parallel...) <br />
 &nbsp;&nbsp;&nbsp; ELSE <br />
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; processing goes on (start / schedule the flow)</li>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; processing goes on (start / schedule the flow)
+</code></p>
+ </li>
 <li>if multiple event is needed to start the flow and not enough event arrived yet then the status of the event will be WAITING_FOR_EVENT (i.e. 3 ImportException error is needed to start the flow and the current event (ImportExdception) was only the 1st or 2nd)</li>
 <li>if all the events arrived to start the flow or one event is needed only but the flow has to be approved manually before starting it then the event will have the CONFIRMATION_NEEDED status</li>
-<li>if no confirmation is needed but maintenance window is defined for the system and currently we are not in that windown then the flow has to be scheduled -&gt; SCHEDULED status</li>
+<li>if no confirmation is needed but maintenance window is defined for the system and currently we are not in that window then the flow has to be scheduled -&gt; SCHEDULED status</li>
 <li>if no maintenance window is defined for the system then the flow can be started -&gt; STARTED status</li>
 </ul>
 <p>As per the state diagram from the WAITING_FOR_OTHERS state the event can go to</p>
 <ul>
-<li>CONFORMATION_NEEDED : if the flow has to be approved</li>
+<li>CONFIRMATION_NEEDED : if the flow has to be approved</li>
 <li>SCHEDULED: if maintenance window is specified and we are not in it</li>
 <li>STARTED</li>
 </ul>
-<p>The flow can be rejected ( -&gt; REJECTED) or approved. If the normal approval is chosen on the web application then the event has to be scheduled (-&gt; not in the maintenance window) or started. If the flow is forced to start (CONFIRMED_AND_FORCED_START) then it will be started immediately regardless if we are in the maintenance window (if there is any defined at all).</p>
+<p>The flow can be rejected ( -&gt; REJECTED) or approved. If the normal approval is chosen on the web application then the event has to be scheduled (-&gt; not in the maintenance window) or started. If the flow is forced to start (CONFIRMED_AND_FORCED_START) then it will be started immediately regardless if we are in the maintenance window (if there is any defined at all).<br/>
+The CONFIRMED and CONFIRMED_AND_FORCED_START will be IGNORED if there is already a flow having STARTED status.</p>
+<p>A SCHEDULED flow will be started if the specific time arrived. Before starting the flow it will be checked if another instance of the same flow is started. If it is then this event will be IGNORED.<br/>
+The event to be scheduled will be IGNORED in that case too if there is another flow being scheduled for the same day. If it is scheduled for another day then the current event is going to be scheduled.<br/>
+It is important to note that the flow is not always to be scheduled to run at the beginning of the maintenance window. Let's say the window starts at 7PM, a flow ended at 6:45PM whose timeBetweenExecutions is 40 mins. An event (which would trigger the same flow) arrives at 6:55PM which will be scheduled to run at 7:25PM (and not 7PM!).</p>
 <p>If the flow is started (STARTED) then something can go wrong (FAILED) which might mean the end of the flow. The flow can go back to STARTED from FAILED if the failed task is restarted on the web application or the failed task is skipped.</p>
 <p>If everything went well then the event will have the FINISHED status which means that the flow ran successfully.</p>
+<p>Please be aware that the manually started flows (which have to be started now and not scheduled) wont be ever IGNORED!</p>
 <h3 id="2_2_3_Reference_data">2.2.3. Reference data</h3>
 <p>The reference data is the base information that the Reaction Engine can work from, it is managed by the Management Web GUI.<br/>
 There are 3 base data type: system, execution flow, error detector.<br/>
@@ -456,7 +469,9 @@ Other information is produced by the Reaction engine:
 </ul>
 </p>
 <h4 id="2_2_3_1_System"><strong>2.2.3.1 System </strong></h4>
-<p>Here the log file locations and the related information are stored.<br/>It is important that the reader worker won't get the log file location until there is an active error detector specified which is assigned to this system (i.e. if only a system is defined here which contains the host and the log file location but an error detector which has the system is not created then the reader worker won't get the location so it won't monitor the log file)! <br/>Hierarchy of systems can be built so a parent system can be created and attached the log file locations to it. <br />
+<p>Here the log file locations and the related information are stored.<br/>
+It is important that the reader worker won't get the log file location until there is an active error detector specified which is assigned to this system (i.e. if only a system is defined here which contains the host and the log file location but an error detector which has the system is not created then the reader worker won't get the location so it won't monitor the log file)! <br/>
+Hierarchy of systems can be built so a parent system can be created and attached the log file locations to it. <br />
 For example: the Hermes CRM application has 2 web application servers and 2 backend (REST, SOA, etc) servers and one log files to be monitored per server. So the following hierarchy can be built:</p>
 <p><em>Hermes <br />
 &nbsp;&nbsp;&nbsp;&nbsp; Hermes web <br />
@@ -465,7 +480,8 @@ For example: the Hermes CRM application has 2 web application servers and 2 back
 &nbsp;&nbsp;&nbsp;&nbsp; Hermes backend <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Hermes backend 0 <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Hermes backend 1</em></p>
-<p>The log file locations are specified in <em>Hermes web 0</em>, <em>Hermes web 1</em>, <em>Hermes backend 0</em> and <em>Hermes backend 1</em>. However all the other information can be set on higher level and the children will inherit them. <br />
+<p>The following properties can be set on higher level (on parent system) and the children will inherit them:<br />
+host, log header pattern enabled, log header pattern, log level, log file location, maintenace window<br />
 For example the log header pattern is the same for <em>Hermes web 0</em> and <em>Hermes web 1</em> so it can be added to <em>Hermes web</em> (the log header pattern has to leave empty at the children). The maintenance window is the same for all servers so it is defined Hermes only (the maintenance window has to leave empty at the children).</p>
 <table class="t_config_file">
 <tbody>
@@ -534,7 +550,9 @@ When creating a new version of the flow by copying it then it is recommended to 
 </tr>
 <tr>
 <td>Approximate execution time</td>
-<td>the approximate execution time of the flow<br />If it is long running flow then it shouldn't be executed just before the end of the maintenance window (i.e. the execution time is 60 min, the maintenance window is between 19:00 and 23:30 and the event occurred at 22:50 then it won't be executed). If it cannot be executed on a specific day then it will be rescheduled.</td>
+<td>the approximate execution time of the flow<br />
+If it is long running flow then it shouldn't be executed just before the end of the maintenance window (i.e. the execution time is 60 min, the maintenance window is between 19:00 and 23:30 and the event occurred at 22:50 then it won't be executed). If it cannot be executed on a specific day then it will be rescheduled.<br/>
+If an event arrives at 02:40, the maintenance window is open between 01:00 and 03:00 so theoretically the flow can be executed but the execution time of the flow is 30 min so it won't finish by 03:00 then the flow will be scheduled.</td>
 </tr>
 <tr>
 <td>Access group</td>
@@ -688,16 +706,25 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>spring.config.location: The locations of the config file <br />sample value: <em>-Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml </em></li>
 <li>reaction.logback.config: The location of the logback configuration file. The logging can be changed runtime by altering this file. <br />sample value: <em>-Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml </em></li>
 </ul>
-<p>In Weblogic these system properties have to be added to the managed server where the engine has been deployed to ([managed server] -&gt; Configuration -&gt; Server Start -&gt; Arguments).<br />sample values: <em>-Dspring.profiles.active=commonjWorkmanager -Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml<br />
-</em> For Wildfly please see <a href="https://docs.jboss.org/author/display/WFLY10/Command+line+parameters">here</a> and for Tomcat add them to setenv.sh / setenv.bat.</p>
-<p>The default URL for Weblogic and Wildfly is [host]:[port]/reaction-engine. In order to have the same URL for Tomcat I recommend to rename the WAR file to 'reaction-engine.war' before deploying it.</p>
+<p>In Weblogic these system properties have to be added to the managed server where the engine has been deployed to ([managed server] -&gt; Configuration -&gt; Server Start -&gt; Arguments).<br />
+sample values: <em>-Dspring.profiles.active=commonjWorkmanager -Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml</em></p>
+<p>For Wildfly please see <a href="https://docs.jboss.org/author/display/WFLY10/Command+line+parameters">here</a></p>
+<p>For Tomcat add them to setenv.sh / setenv.bat.<br/>
+For example: <em>CATALINA_OPTS="-Dspring.profiles.active=threadPool -Dspring.config.location=/local/reaction/reaction-engine/conf/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/conf/logback-include.xml"</em><br/>
+Don't forget to add execute permission to setenv.sh if it is a new file.</p>
+<p>The <em>credentails</em> file (the location of this file has to specified in <em>reaction.security.credentials_file property</em> of the engine config file) has to be set up correctly before deploying the application.<br/>Sample content of the file:<br/>
+<em>localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c<br/>
+reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d</em>
+</p>
+<p>The default URL for Weblogic and Wildfly is <em>[host]:[port]/reaction-engine</em>. In order to have the same URL for Tomcat I recommend to rename the WAR file to 'reaction-engine.war' before deploying it.</p>
 <h3 id="2_2_6_Database">2.2.6. Database</h3>
 <p>The database design and building details will be discussed in 2.3.3.</p>
 <h3 id="2_2_7_Configuration">2.2.7. Configuration</h3>
 <p>The reaction engine has 2 files that can be configured:</p>
 <ul>
-<li>included logback config: the logging (logback) can be configured, it is defined with the <em>reaction.logback.config</em> system porperty <br />it is important to note that the logging can be configured runtime without redeploying the application or restarting the application server; the logback config is refreshed in every 30 sec</li>
-<li>engine config file: the configuration file for the engine, it is defined with the <em>spring.config.location</em> system porperty <br />I enlist only those properties that should be changed. The description of the properties can be found here: <a href="https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html">https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html</a><br /><br />
+<li>included logback config: the logging (logback) can be configured, it is defined with the <em>reaction.logback.config</em> system property <br />it is important to note that the logging can be configured runtime without redeploying the application or restarting the application server; the logback config is refreshed in every 30 sec</li>
+<li>engine config file: the configuration file for the engine, it is defined with the <em>spring.config.location</em> system property <br />
+I enlist only those properties that should be changed. The description of the properties can be found here: <a href="https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html">https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html</a><br /><br />
 <table class="t_config_file">
 <tbody>
 <tr>
@@ -769,7 +796,10 @@ In case of heavy load the engine can be clustered or just use more instances wit
 </tr>
 <tr>
 <td>reaction.security.encryption.truststore.location</td>
-<td>the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates<br /> i.e. it can happen that the trustore is not needed if all the workers use symmetric encryption<br /> WARNING! The aliases of worker certifcates must be the host name of the worker (that is defined in conf/worker.yml -&gt; host_name, see 2.1.6.)! So when you import a worker certificate to this truststore then first have a look what its hostname is and use this text as an alias.<br /> sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck</td>
+<td>the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates<br /> 
+i.e. it can happen that the trustore is not needed if all the workers use symmetric encryption<br /> 
+WARNING! The aliases of worker certifcates must be the host name of the worker (that is defined in conf/worker.yml -&gt; host_name, see 2.1.6.)! So when you import a worker certificate to this truststore then first have a look what its hostname is and use this text as an alias.<br /> 
+sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck</td>
 </tr>
 <tr>
 <td>reaction.security.encryption.truststore.password</td>
@@ -783,7 +813,8 @@ In case of heavy load the engine can be clustered or just use more instances wit
 </table>
 </li>
 </ul>
-<br/>
+<h3 id="2_2_8_Status">2.2.8. Status</h3>
+<p>If the Reaction Engine is deployed to application server and the application server runs then the status can be checked by opening the <em>http://[host]:[port]/reaction-engine/status</em> URL (e.g. <em>http://localhost:7003/reaction-engine/status</em>).<br/>It just displays a simple HTML page.</p>
 <h2 id="2_3_Web_GUI"><br />2.3. Management web GUI</h2>
 <h3 id="2_3_1_What_does">2.3.1. What does it do?</h3>
 <p>The web GUI provides the following functions:</p>
@@ -818,7 +849,7 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>install pip<br /><em>sudo yum -y install python36u-pip</em></li>
 <li>creating a virtual environment (I created in /local/reaction/environments)<br /><em>cd /local/reaction/environments</em><br /><em>python3.6 -m venv venv</em></li>
 <li>activate it<br />after activation the <em>python</em> command can be used and it will point to python3.6 and not the default python2; also all the python package will be installed to the virtual environment and not to the default python2 (or to the installed python3.6!) so these installed packages won't interfere with the existing used python installations and python programs<br /><em>source /local/reaction/environments/venv/bin/activate</em></li>
-<li>after activation install django and dependencies<em><br />pip install -r requirements.txt<br /></em></li>
+<li>after the activation of the virtual environments install django and dependencies<em><br />pip install -r requirements.txt</em><br />please be aware the requirements.txt contains the Oracle dependency, if mysql (mariadb) is needed then please remove the cx-Oracle dependency from the requirements.txt and follow the instructions in the appendix to have the mysql client</li>
 </ol>
 </li>
 <li>install mod_wsgi <br />more information: <a href="http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html">http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html</a>
@@ -863,12 +894,17 @@ Be aware if you log in to the management app web GUI with the super user and jus
 <li>create a user in the database and set the settings (the DATABASES variable in <em>settings_[$REACTION_ENVIRONMENT].properties</em> config file)</li>
 <li>go to [APP_ROOT]/management-app<br />
 for example: <em>cd /local/reaction/management-app</em></li>
+<li>set the REACTION_ENVIRONMENT system variable based on the environment that has to be used<br/>
+for example: <em>export REACTION_ENVIRONMENT=production</em><br/>
+Hint: the same value of REACTION_ENVIRONMENT has to be used that is set for Apache; in my case it is set in the <em>/etc/sysconfig/httpd</em> file</li>
 <li>make migrations<br />
 before doing so the virtual environment has to be activated (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and execute the following command in the <em>management_app</em> folder<br />
  <em>python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status</em><br/>
 (before making the migrations I had to set the LD_LIBRARY system variable to the Oracle client like: <em>export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH</em>)
 </li>
-<li>migrate the changes to the database<br />execute the following command in the <em>management_app</em> folder<br /><em> python manage.py migrate</em></li>
+<li>migrate the changes to the database<br />
+execute the following command in the <em>management_app</em> folder<br />
+<em> python manage.py migrate</em></li>
 <li>execute reaction.sql</li>
 </ol>
 <p>It is important not to remove the 'migrations' folder that are created durint the migration! If the database needs to be changed then these migrations will be used only to apply the changes to the database.</p>
@@ -912,7 +948,7 @@ before doing so the virtual environment has to be activated (e.g. <em>source /lo
 <p>The drop-down list (next to the label <em>Event</em>) is for filtering the events by the start date. The labels are self-explanatory, when choosing the <em>Started between </em>a date from and to can be defined for the filtering.</p>
 <p>Below this drop-down list there is another one which is for defining if the future (scheduled) events should be displayed.</p>
 <p>By clicking on the <em>Export</em> button the events can be exported to a CSV file. It can be set if the CSV file contains the event life (which are basically the statuses of the tasks of the execution flow) records.</p>
-<p>Auto refresh can be turned on, the page will be refreshed in every 3 seconds. The progress of the flow can be followed.</p>
+<p>Auto refresh can be turned on, the page will be refreshed in every 6 seconds. The progress of the flow can be followed.</p>
 <p>At the end of every line there is a <em>Details </em>link which navigates the user to the Details page.</p>
 <p><strong>Details</strong></p>
 <span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_monitoring_details.png' %}" style="width: 100%;"/></span>
@@ -1023,6 +1059,7 @@ After clicking on the Insert button a new window is displayed to fill the data o
 <li><em>Reject it.</em> : rejecting to start it</li>
 <li><em>Back</em></li>
 </ul>
+<p>Please be aware that the flow will be rescheduled to next available timeslot if it doesn't fit in the current one with the execution time of the flow (e.g. an event arrives at 02:40, the maintenance window is open between 01:00 and 03:00 so theoretically the flow can be executed but the execution time of the flow is 30 min so it won't finish by 03:00).</p>
 <h4 id="2_3_4_9_Statistics">2.3.4.9. Statistics</h4>
 <p><strong>Incidents by flow</strong></p>
 <p>Statistics can be collected by a flow.</p>

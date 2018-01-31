@@ -7,7 +7,7 @@ class ExecutionFlow(ParentModel):
 	time_between_exec = models.IntegerField(blank = True, null = True)
 	execution_time = models.IntegerField(blank = True, null = True)
 	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40, blank = True, null = True)
-	access_group = models.CharField(max_length=1000, blank = True, null = True)
+	access_group = models.TextField(blank = True, null = True)
 	error_mail_sending_recipients = models.TextField(blank = True, null = True)
 	start_mail_sending_recipients = models.TextField(blank = True, null = True)
 	hosts  = models.TextField(blank = True, null = True)
@@ -26,7 +26,7 @@ class ExecutionFlow(ParentModel):
 class Task(ParentModel):
 	name = models.CharField(max_length=200)
 	ordr = models.IntegerField(default=1)
-	command = models.CharField(max_length=1500, blank = True, null = True)
+	command = models.TextField(blank = True, null = True)
 	os_user = models.CharField(max_length=200, blank=True, null=True)
 	host = models.CharField(max_length=100, blank = True, null = True)
 	internal_task = models.CharField(choices=ParentModel.INTERNAL_TASKS, max_length = 40)

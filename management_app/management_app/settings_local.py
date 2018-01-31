@@ -11,7 +11,7 @@ http_client.HTTPConnection.debuglevel = 1
 
 
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 INTERNAL_IPS='127.0.0.1'
 
 

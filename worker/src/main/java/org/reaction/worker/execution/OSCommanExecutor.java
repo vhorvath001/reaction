@@ -93,7 +93,7 @@ public class OSCommanExecutor {
 		if (isUnix()) {
 			String[] unixCommand = new String[] { command };
 			if (osUser != null && !osUser.isEmpty()) {
-				// sudo -u vikhor bash -c "cd /home/vikhor/projects/nevisidm && /opt/adnhome/scripts/ant.sh container-stop"
+				// sudo -u vikhor bash -c "cd /home/vikhor/projects && /opt/scripts/ant.sh container-stop"
 				// sudo -u [USER] bash -c "[COMMAND]"
 				unixCommand = new String[] {
 						"sudo", "-u", osUser, "sh", "-c", command

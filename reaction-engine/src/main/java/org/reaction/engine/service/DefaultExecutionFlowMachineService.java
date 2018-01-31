@@ -165,7 +165,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 						ignoreEvent(event, message);
 					}
 					else {
-						Calendar next = system.getMaintenanceWindow().nextInMaintenanceWindow();
+						Calendar next = system.getMaintenanceWindow().nextInMaintenanceWindow(event.getExecutionFlow().getExecutionTime());
 	
 						if (latestStartedOrFinishedEvent != null && EventStatusEnum.FINISHED.equals(latestStartedOrFinishedEvent.getStatus())) {
 							// the maintenance window starts from 19:00  and  a same flow has just finished at 18:50 and the timeBetweenExecutions is 60*60 sec

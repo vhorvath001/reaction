@@ -62,7 +62,6 @@ public class ReaderWorker {
 	
 	void refresh() {
 		// getting the systm list from the server for the specific host asynchronously -> refreshing the cache
-		// TODO call the engine with authentication
 		LOGGER.info("I'll call the engine to get the systems.");
 		List<SystmWithErrorDetectorPattern> systms = getSystm();
 		LOGGER.info("The systems arrived from the server are\n{}", (systms == null ? "null" : systms.stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n"))));
