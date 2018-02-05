@@ -8,24 +8,22 @@
 # The path to Jsvc
 EXEC=/usr/bin/jsvc
 
-# The folder where the worker resides
-export BASE_FOLDER=/local/vikhor/reaction/worker/ADNLT653
-
 # The path to the folder containing the java runtime
-JAVA_HOME=/usr/lib/jvm/java-oracle
+J_HOME=$JAVA_HOME
 
 # The user to run the daemon as
 USER=root
-
-# The name of the host that is used in the execution flows
-HOST=ADNLT653
 
 # ########################################################################################################
 # ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 # ########################################################################################################
 
-NAME=reaction-worker-executor-daemon-$HOST
-DESC="Reaction Executor Daemon service - $HOST"
+# The folder where the worker resides
+SCRIPT=$(readlink -f "$0")
+export BASE_FOLDER=$(dirname "$SCRIPT")
+
+NAME=reaction-worker-executor-daemon
+DESC="Reaction Executor Daemon service"
 
 # Our classpath including our jar file and the Apache Commons Daemon library
 LIB_PATH=$BASE_FOLDER/lib
@@ -49,7 +47,7 @@ LOG_ERR=$BASE_FOLDER/logs/$NAME.err
 
 jsvc_exec()
 {
-    $EXEC -Xss2m -home $JAVA_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -wait 10 -pidfile $PID_FILE $1 $CLASS "executor"
+    $EXEC -Xss2m -home $J_HOME -cp $CLASS_PATH -user $USER -outfile $LOG_OUT -errfile $LOG_ERR -wait 10 -pidfile $PID_FILE $1 $CLASS "executor"
 }
 
 # check the first argument (start/stop/restart/status)

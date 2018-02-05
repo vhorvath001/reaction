@@ -15,7 +15,7 @@ Including another URLconf
 """
 from django.conf.urls import include, url
 from django.contrib import admin
-from monitoring import views
+from worker_status import views
 from django.views.generic import TemplateView
 
 
@@ -43,7 +43,7 @@ urlpatterns = [
     url(r'^api-auth/',      include('rest_framework.urls', namespace='rest_framework')),
     
     # it is for displaying the monitoring page as the home page
-    url(r'^$', views.MonitoringList.as_view()),
+    url(r'^$', views.index),
     
 ]
 

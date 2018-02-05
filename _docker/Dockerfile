@@ -6,7 +6,9 @@ ARG DATABASE_ROOT_PASSW
 RUN mkdir /local && mkdir /local/reaction
 
 # create user reaction
-RUN useradd -m -p reaction reaction
+RUN useradd -m -p $1$oqsJdAwa$m4W9ArsVZnXIXlru90y/e. reaction
+RUN echo reaction:reaction | chpasswd
+RUN gpasswd -a reaction sudo
 
 # update the repositories
 RUN apt-get update -y
@@ -20,14 +22,16 @@ RUN apt-get install -y wget
 # apache2
 RUN apt-get install -y apache2 apache2-dev
 
+# sudo && change the pwd of root
+RUN apt-get install -y sudo && echo root:rooT1! | chpasswd
+
 # tomcat
-RUN apt-get -y install default-jre && echo "export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64/jre" >> /home/reaction/.bashrc
-RUN groupadd tomcat && useradd -s /bin/false -g tomcat -d /opt/tomcat tomcat
-RUN wget http://apache.mirrors.ionfish.org/tomcat/tomcat-8/v8.5.27/bin/apache-tomcat-8.5.27.tar.gz -P /tmp/ && mkdir /opt/tomcat && tar xzvf /tmp/apache-tomcat-8*tar.gz -C /opt/tomcat --strip-components=1
+RUN apt-get -y install default-jdk && echo "export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64" >> /home/reaction/.bashrc
+RUN apt-get -y install tomcat8 tomcat8-admin
+#RUN groupadd tomcat && useradd -s /bin/false -g tomcat -d /opt/tomcat tomcat
+#RUN wget http://apache.mirrors.ionfish.org/tomcat/tomcat-8/v8.5.27/bin/apache-tomcat-8.5.27.tar.gz -P /tmp/ && mkdir /opt/tomcat && tar xzvf /tmp/apache-tomcat-8*tar.gz -C /opt/tomcat --strip-components=1
 # set the permissions
-RUN cd /opt/tomcat && chgrp -R tomcat /opt/tomcat && chmod -R g+r conf && chmod g+x conf && chown -R tomcat webapps/ work/ temp/ logs/
-# auto start
-RUN sed '$d' /etc/rc.local > /etc/rc.local && echo "sleep 10" >> /etc/rc.local && echo "/opt/tomcat/bin/startup.sh" >> /etc/rc.local
+#RUN cd /opt/tomcat && chgrp -R tomcat /opt/tomcat && chmod -R g+r conf && chmod g+x conf && chown -R tomcat webapps/ work/ temp/ logs/
 
 # mariadb
 RUN apt-get install -y mariadb-server
@@ -42,6 +46,8 @@ RUN service mysql start && mysqladmin -u root password "$DATABASE_ROOT_PASSW" \
 RUN update-rc.d mysql defaults
 # allow remote access
 RUN sed -i 's/bind-address/#bind-address/g' /etc/mysql/mariadb.conf.d/50-server.cnf
+# using case-insensitive table names
+RUN sed -i "s/myisam-recover         = BACKUP/myisam-recover          = BACKUP\nlower_case_table_names  = 1/g" /etc/mysql/mariadb.conf.d/50-server.cnf
 # Copy the database schema to the /data directory
 RUN mkdir /local/reaction/db
 COPY init_db.sql /local/reaction/db/init_db.sql
@@ -78,7 +84,7 @@ RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage/downloads/requirem
 # setting up worker
 RUN apt-get install -y unzip jsvc
 RUN unzip /local/reaction/worker-1.0.zip -d /local/reaction/ && mv /local/reaction/worker-1.0 /local/reaction/worker && chmod a+x /local/reaction/worker/manage_*.sh
-RUN sed -i 's/type: CERTIFICATE_BASED/type: CREDENTIAL_BASED/g' /local/reaction/worker/conf/worker.yml && sed -i 's|export BASE_FOLDER=/local/vikhor/reaction/worker/ADNLT653|export BASE_FOLDER=/local/reaction/worker|g' /local/reaction/worker/manage_reader.sh && sed -i 's|JAVA_HOME=/usr/lib/jvm/java-oracle|#JAVA_HOME=|g' /local/reaction/worker/manage_reader.sh && sed -i 's|export BASE_FOLDER=/local/vikhor/reaction/worker/ADNLT653|export BASE_FOLDER=/local/reaction/worker|g' /local/reaction/worker/manage_executor.sh && sed -i 's|JAVA_HOME=/usr/lib/jvm/java-oracle|#JAVA_HOME=|g' /local/reaction/worker/manage_executor.sh
+RUN sed -i 's/type: CERTIFICATE_BASED/type: CREDENTIAL_BASED/g' /local/reaction/worker/conf/worker.yml && sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /local/reaction/worker/manage_reader.sh && sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /local/reaction/worker/manage_executor.sh
 
 # setting up management GUI
 RUN unzip /local/reaction/management_app-1.0.zip -d /local/reaction/
@@ -96,3 +102,12 @@ RUN service mysql start && mysql -h "localhost" -u "reaction" "-preaction" "reac
 # configuring apache
 COPY 000-default.conf /etc/apache2/sites-available/000-default.conf
 RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf && touch /tmp/reaction_debug.log && chmod a+wr /tmp/reaction_debug.log
+RUN echo "export REACTION_SUBDOMAIN=reaction-management" >> /etc/apache2/envvars && echo "export REACTION_ENVIRONMENT=local" >> /etc/apache2/envvars
+
+# setting up engine
+RUN mv /local/reaction/reaction-engine-tomcat-1.0.war /local/reaction/reaction-engine.war && chmod a+w /local/reaction/reaction-engine.war && cp /local/reaction/reaction-engine.war /var/lib/tomcat8/webapps
+RUN touch /usr/share/tomcat8/bin/setenv.sh && echo 'CATALINA_OPTS="-Dspring.profiles.active=threadPool -Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml"' >> /usr/share/tomcat8/bin/setenv.sh && chmod a+x /usr/share/tomcat8/bin/setenv.sh
+RUN sed -i "s|url: jdbc:oracle:thin:@localhost:1521:xe|url: jdbc:mysql://localhost:3306/reaction_db?autoReconnect=true|g" /local/reaction/reaction-engine/reaction-engine-application.yml && sed -i "s/database-platform: org.hibernate.dialect.Oracle10gDialect/database-platform: org.hibernate.dialect.MySQL5Dialect/g" /local/reaction/reaction-engine/reaction-engine-application.yml && sed -i "s|location: /local/reaction/reaction-engine/serverkeystore.jck|location:|g" /local/reaction/reaction-engine/reaction-engine-application.yml && sed -i "s|location: /local/reaction/reaction-engine/servertruststore.jck|location:|g" /local/reaction/reaction-engine/reaction-engine-application.yml
+RUN sed -i "s|<file>reaction-engine.log</file>|<file>/tmp/reaction-engine.log</file>|g" /local/reaction/reaction-engine/logback-include.xml
+RUN touch /local/reaction/reaction-engine/credentials && echo "localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c" >> /local/reaction/reaction-engine/credentials && echo "reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d" >> /local/reaction/reaction-engine/credentials
+CMD service mysql start && service apache2 start && service tomcat8 start

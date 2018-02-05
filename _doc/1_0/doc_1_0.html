@@ -178,7 +178,8 @@ Also please set the .sh / .bat files correctly. The values that have to be alter
 <p>The worker needs JDK8 to run.</p>
 <p>The worker can be used in Linux and in Windows. Both the reader and the executor have the same options so only describe the reader worker.</p>
 <h4 id="2_1_2_1_on_Linux">2.1.2.1. on Linux</h4>
-<p>The worker has to run as root. Please don't forget to change the owner of the worker directory and the files in it to root! (e.g. <em>chown -R root worker-1.0</em>)</p>
+<p>The worker has to run as root. Please don't forget to change the owner of the worker directory and the files in it to root! (e.g. <em>chown -R root worker-1.0</em>)<br/>
+If the worker is executed another user than root then this user has to be in the sudoer list.</p>
 <p>The jsvc (https://commons.apache.org/proper/commons-daemon/jsvc.html) has to be on the host machine and the path has to be set properly in <em>manage_executor.sh</em> and <em>manage_reader.sh </em>files.</p>
 <p>Executing the worker without parameters it will enlist the available options.</p>
 <em><p style="padding-left: 30px;">ric_flair@mylaptop:/local/reaction/worker&gt; sudo ./manage_reader.sh</p>
