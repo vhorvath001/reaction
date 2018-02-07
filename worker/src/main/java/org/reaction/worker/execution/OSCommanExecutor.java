@@ -33,7 +33,9 @@ public class OSCommanExecutor {
 	public Map<String,Object> execute(String command, String osUser, String outputPattern) throws IOException, InterruptedException {
 		// 1. Initialization for command execution
 		Process proc = callCommand(command, osUser);
-		successful = proc.waitFor()==0 && proc.exitValue()==0;
+		int waitFor = proc.waitFor();
+		LOGGER.info("The status of the command execution is {}", waitFor);
+		successful = waitFor == 0 && proc.exitValue() == 0;
 		LOGGER.info("The OS command ({}) is executed (OS user={}, output pattern={}). successful={}", command, osUser, outputPattern, successful);
 		
 		// 2. executing the command and getting the output/error
@@ -49,6 +51,7 @@ public class OSCommanExecutor {
 		// Only store the last 15 lines in the output!
 		LimitedList<String> limitedQueue = new LimitedList<>(15);
 		while ((line = stdInput.readLine()) != null) {
+			LOGGER.trace("The line to be read from stdInput is \n\t{}", line);
 			limitedQueue.add(line);
 			if (successful) {
 				// if the output pattern is null (no reg expr) then retrieve only the last line
@@ -68,6 +71,7 @@ public class OSCommanExecutor {
 		
 		// read any errors from the attempted command
 		while ((line = stdError.readLine()) != null) {
+			LOGGER.trace("The line to be read from stdError is \n\t{}", line);
 		    error.append(error.length() == 0 ? "" : "\n")
 		         .append(line);
 		}
@@ -86,21 +90,22 @@ public class OSCommanExecutor {
 	}
 
 	
-	private Process callCommand(final String _command, final String osUser) throws IOException {
+	private Process callCommand(final String command, final String osUser) throws IOException {
 		Process proc = null;
-		String command = _command;
 		
 		if (isUnix()) {
-			String[] unixCommand = new String[] { command };
 			if (osUser != null && !osUser.isEmpty()) {
 				// sudo -u vikhor bash -c "cd /home/vikhor/projects && /opt/scripts/ant.sh container-stop"
 				// sudo -u [USER] bash -c "[COMMAND]"
-				unixCommand = new String[] {
+				String[] unixCommand = new String[] {
 						"sudo", "-u", osUser, "sh", "-c", command
 				};
+				LOGGER.info("I will execute the following Unix command:\n{}", Arrays.stream(unixCommand).collect(Collectors.joining(" ")) );
+				proc = runtime.exec(unixCommand);
+			} else {
+				LOGGER.info("I will execute the following Unix command:\n{}", command);
+				proc = runtime.exec(command);
 			}
-			LOGGER.info("I will execute the following Unix command:\n{}", Arrays.stream(unixCommand).collect(Collectors.joining(" ")) );
-			proc = runtime.exec(unixCommand);
 		} else {
 			// TODO not handled here if osUser is set!!
 			String[] cmd = new String[]{"cmd.exe", "/c",command};

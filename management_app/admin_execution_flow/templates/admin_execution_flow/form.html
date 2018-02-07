@@ -854,10 +854,13 @@
     The command will be executed by the root user (or with the user that is started the executer -> see in manage_executor.sh) by default.<br>
     If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:
     <br><br>
-    sudo -u [user] bash -c "[command]"
+    <b>sudo -u [user] bash -c "[command]"</b>
     <br><br>
     Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck...<br>
     The recommendation is to use Windows service in this case.
+    <br><br>
+    If Linux shell built-in command has to be used (like <b>[ -d /tmp/reactionflow ] && echo ...</b>) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command
+    will be executed with <b>bash -c</b> so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like <b>echo "Current time:`date +%Y%m%d%H%M%S`"</b>) then also recommended to use the <b>bash -c</b> (i.e. specifying the OS user).
 </div>
 
 {% endblock %}

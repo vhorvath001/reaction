@@ -571,11 +571,12 @@ More email adresses can be specified separated by comma. If the field is left em
 <table class="t_config_file">
 <tbody>
 <tr>
-<td>command</td>
+<td>Command&nbsp;&nbsp;</td>
 <td>the command that will be executed on the host<br />
 Any command can be specified that the operating system can execute. For example:<br />
 <em>. /local/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh &amp;&amp; echo "nmConnect('weblogic','weblogic','localhost','5556','base_domain','/local/wls12213/user_projects/domains/base_domain','plain')" | java weblogic.WLST&nbsp; </em>(This command will set the environment variables of the Weblogic domain and will connect to the nodemanager)<br />
 Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck. The recommendation is to use Windows service in this case.<br/>
+If Linux shell built-in command has to be used (like <em>[ -d /tmp/reactionflow ] && echo ...</em>) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command will be executed with <em>bash -c</em> so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like <em>echo "Current time:`date +%Y%m%d%H%M%S`"</em>) then also recommended to use the <em>bash -c</em> (i.e. specifying the OS user).<br/>
 MANDATORY</td>
 </tr>
 <tr>

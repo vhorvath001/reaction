@@ -1,5 +1,7 @@
-Insert into auth_user (ID,PASSWORD,LAST_LOGIN,IS_SUPERUSER,USERNAME,FIRST_NAME,LAST_NAME,EMAIL,IS_STAFF,IS_ACTIVE,DATE_JOINED) values (1,'pbkdf2_sha256$36000$0wiIGzLUqA6F$zbXJtOusiguLxhQFL2fRSIyzwDBMr6fRlZwvYaJU0EU=','2018-01-04 16:12:03.184455000',1,'admin','admin','admin','reaction.engine.sup@gmail.com',1,1,'2017-12-20 08:19:09.627678000');
-Insert into auth_user (ID,PASSWORD,LAST_LOGIN,IS_SUPERUSER,USERNAME,FIRST_NAME,LAST_NAME,EMAIL,IS_STAFF,IS_ACTIVE,DATE_JOINED) values (2,'pbkdf2_sha256$36000$wgsj0hspLMFu$1AGetxF84Wo6blffmF+sr+4kgB7cnwQr+NRXzIJ5Jl8=','2018-01-10 07:58:55.600277000',0,'vikhor','Viktor','Horvath','viktor.horvath@adnovum.hu',0,1,'2017-12-20 08:20:55.000000000');
+-- password: reactionengine
+Insert into auth_user (ID,PASSWORD,LAST_LOGIN,IS_SUPERUSER,USERNAME,FIRST_NAME,LAST_NAME,EMAIL,IS_STAFF,IS_ACTIVE,DATE_JOINED) values (1,'pbkdf2_sha256$36000$x23MdRsom4au$LvZFMFy/VMZG5/5rafaUTi9OXRq5gIfIyPtH+dIO4lM=','2018-01-04 16:12:03.184455000',1,'admin','admin','admin','reaction.engine.sup@gmail.com',1,1,'2017-12-20 08:19:09.627678000');
+-- password: reactionengine
+Insert into auth_user (ID,PASSWORD,LAST_LOGIN,IS_SUPERUSER,USERNAME,FIRST_NAME,LAST_NAME,EMAIL,IS_STAFF,IS_ACTIVE,DATE_JOINED) values (2,'pbkdf2_sha256$36000$x23MdRsom4au$LvZFMFy/VMZG5/5rafaUTi9OXRq5gIfIyPtH+dIO4lM=','2018-01-10 07:58:55.600277000',0,'vikhor','Viktor','Horvath','viktor.horvath@adnovum.hu',0,1,'2017-12-20 08:20:55.000000000');
 
 
 Insert into PROFILE (ID,ACCESS_GROUPS,USER_ID) values (1,'Middleware',2);
@@ -16,6 +18,7 @@ Insert into auth_user_user_permissions (ID,USER_ID,PERMISSION_ID) values (8,2,26
 Insert into auth_user_user_permissions (ID,USER_ID,PERMISSION_ID) values (9,2,27);
 
 
+----------------------- adding Hermes restart flow ---------------------------
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) values (27,'Hermes CRM',null,'/home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/servers/managed/logs/managed.out',null,0,'APPLICATION',null,'{"Mon": ["19:45-05:00"], "Tue": ["19:00-05:00"], "Wed": ["14:00-05:00"], "Thu": ["19:00-05:00"], "Fri": ["19:00-05:00"], "Sat": ["19:00-05:00"], "Sun": ["19:00-05:00"]}',null);
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) values (29,'Hermes - ADNLT654','ADNLT654',null,null,0,'LOG_FILE',null,'{}',27);
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) values (28,'Hermes - ADNLT653','ADNLT653',null,null,0,'LOG_FILE',null,'{}',27);
@@ -46,7 +49,7 @@ Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_OPERATION,I
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_OPERATION,IF_VALUE,IF_VALUE_NUMBER,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) values (116,'Send mail that managed server did not start on ADNLT654',1,null,null,null,'EMAIL_SENDING',null,null,null,null,'WARNING! managed server did not start on ADNLT654',null,null,113);
 
 
-Insert into ERROR_DETECTOR (ID,NAME,MESSAGE_PATTERN,ACTIVATED,CONFIRMATION_NEEDED,MULTIPLE_EVENTS_CNT,MULTIPLE_EVENTS_TIMEFR,EXECUTION_FLOW_ID,SYSTM_ID) values (21,'Restart Hermes if out of memory error occurs','.*java\.lang\.OutOfMemoryError: Java heap space.*',1,1,null,null,43,27);
+Insert into ERROR_DETECTOR (ID,NAME,MESSAGE_PATTERN,ACTIVATED,CONFIRMATION_NEEDED,MULTIPLE_EVENTS_CNT,MULTIPLE_EVENTS_TIMEFR,EXECUTION_FLOW_ID,SYSTM_ID) values (21,'Restart Hermes if out of memory error occurs','.*java\.lang\.OutOfMemoryError: Java heap space.*',0,1,null,null,43,27);
 
 
 Insert into EVENT (ID,IDENTIFIER,LOG_LEVEL,INITIATED_BY,STATUS,START_DATE,END_DATE,FIRST_EVENT_ARRIVED,MULTIPLE_EVENTS_COUNTER,ERROR_DETECTOR_ID,EXECUTION_FLOW_ID,SCHEDULED_EXECUTION_FLOW_ID,SYSTM_ID) values (494,'30ae7849-ce92-4ff7-8724-db69bd7d7f00',null,'BY_LOG','IGNORED','2018-01-10 08:32:24.352000000','2018-01-10 08:32:24.352000000',null,null,21,43,null,28);
@@ -108,3 +111,18 @@ UPDATE `reaction_db`.`TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com
 UPDATE `reaction_db`.`TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t stop on ADNLT654\nPlease check the server' WHERE `id`='110';
 UPDATE `reaction_db`.`TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t start on ADNLT654\nPlease check the server' WHERE `id`='116';
 
+
+----------------------------- adding the 'when record worker status is used' flow ----------------------------------
+INSERT INTO `systm` VALUES (30,'local Reaction Management App log','ADNLT653','/tmp/reaction_debug.log','',0,'','LOG_FILE',NULL,'{\"Mon\": [\"22:00-05:00\"], \"Tue\": [\"22:00-05:00\"], \"Wed\": [\"22:00-05:00\"], \"Thu\": [\"22:00-05:00\"], \"Fri\": [\"22:00-05:00\"], \"Sat\": [\"22:00-05:00\"], \"Sun\": [\"22:00-05:00\"]}',NULL);
+
+INSERT INTO `execution_flow` VALUES (44,'Record current time',600,NULL,'VALID',NULL,'','','ADNLT653');
+
+INSERT INTO `task` VALUES (124,'check if /tmp/reactionflow exists',1,'[ -d /tmp/reactionflow ] && echo The directory exists. || echo The directory DOES NOT exist.','root','ADNLT653','EXTERNAL',NULL,NULL,NULL,'The directory (?<VALUETOBEEXTRACTED>[ A-Z]*) exist.',NULL,NULL,NULL,44,NULL,NULL);
+INSERT INTO `task` VALUES (126,'if /tmp/reactionflow does NOT exist?',2,NULL,NULL,NULL,'IF_ELSE','EQUAL_TO','DOES NOT',0,NULL,NULL,NULL,NULL,44,NULL,NULL);
+INSERT INTO `task` VALUES (127,'create the /tmp/reactionflow folder',1,'mkdir /tmp/reactionflow','','ADNLT653','EXTERNAL',NULL,NULL,NULL,'',NULL,NULL,NULL,NULL,126,NULL);
+INSERT INTO `task` VALUES (122,'get hour of current time',3,'date +%H','','ADNLT653','EXTERNAL',NULL,NULL,NULL,'',NULL,NULL,NULL,44,NULL,NULL);
+INSERT INTO `task` VALUES (123,'if it is in the afternoon?',4,NULL,NULL,NULL,'IF_ELSE','GREATER_THAN','12',1,NULL,NULL,NULL,NULL,44,NULL,NULL);
+INSERT INTO `task` VALUES (129,'add the current time to /tmp/reactionflow/afternoon.txt',1,'echo The worker status was called on `date +%Y%m%d%H%M%S` >> /tmp/reactionflow/afternoon.txt','','ADNLT653','EXTERNAL',NULL,NULL,NULL,'',NULL,NULL,NULL,NULL,123,NULL);
+INSERT INTO `task` VALUES (131,'add the current time to /tmp/reactionflow/morning.txt',1,'echo The worker status was called on `date +%Y%m%d%H%M%S` >> /tmp/reactionflow/morning.txt','','ADNLT653','EXTERNAL',NULL,NULL,NULL,'',NULL,NULL,NULL,NULL,NULL,123);
+
+INSERT INTO `error_detector` VALUES (22,'Recording when the user clicked on the worker status in management app','.+Getting the status of the workers.+GET.+',0,1,NULL,NULL,44,30);

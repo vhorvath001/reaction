@@ -27,7 +27,7 @@
 	<!-- for logging OS command execution -->
 	<logger name="org.reaction.worker.execution.OSCommanExecutor" level="DEBUG"/>
 	
-	<!-- for logging the commands to be executed -->
+	<!-- for logging to get the commands to be executed -->
 	<logger name="org.reaction.worker.ExecutorWorker" level="INFO"/>	
 
 	<!-- for logging the REST calls -->
