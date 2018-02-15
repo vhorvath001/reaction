@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404
 class SystemForm(forms.ModelForm):
     error_css_class = 'model_form_error'
     maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
+    log_path = forms.CharField(widget=forms.TextInput, required=False)
     log_header_pattern = forms.CharField(widget=forms.Textarea(attrs = {"rows": 3}))
     parent = forms.ModelChoiceField(queryset=Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'), required=False)
 

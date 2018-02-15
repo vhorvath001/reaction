@@ -99,7 +99,11 @@
                 <td>{{ execution_flow.hosts|default_if_none:"" }}</td>
                 <td>{{ execution_flow.access_group|default_if_none:"" }}</td>
                 <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">{% if execution_flow.status == 'FROZEN' %}View{% else %}Edit{% endif %}</a></td>
-                <td style="width: 60px;"><a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a> </td>
+                <td style="width: 60px;">
+                    {% if execution_flow.status != 'FROZEN' %}
+                    <a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a>
+                    {% endif %}
+                </td>
                 <td style="width: 60px;">
                     {% if execution_flow.status != "INVALID" %}
                     <a href="#" title="Copy the execution flow" onclick="copyExecutionFlow('{{execution_flow.name}}', {{execution_flow.id}})"><span class="glyphicon glyphicon-plus"></span></a>

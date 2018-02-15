@@ -24,7 +24,7 @@ Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_E
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) values (28,'Hermes - ADNLT653','ADNLT653',null,null,0,'LOG_FILE',null,'{}',27);
 
 
-Insert into EXECUTION_FLOW (ID,NAME,TIME_BETWEEN_EXEC,EXECUTION_TIME,STATUS,ACCESS_GROUP) values (43,'Hermes restart if out of memory error occurs',1200,60,'FROZEN','Middleware');
+Insert into EXECUTION_FLOW (ID,NAME,TIME_BETWEEN_EXEC,EXECUTION_TIME,STATUS,ACCESS_GROUP,HOSTS) values (43,'Hermes restart if out of memory error occurs',1200,60,'FROZEN','Middleware','ADNLT653,ADNLT654');
 
 
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_OPERATION,IF_VALUE,IF_VALUE_NUMBER,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) values (93,'Stop managed server on ADNLT653',1,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "shutdown(''managed'',''Server'',''true'',1000,force=''true'', block=''true'')") | java weblogic.WLST','vikhor','ADNLT653','EXTERNAL',null,null,null,null,null,43,null,null);

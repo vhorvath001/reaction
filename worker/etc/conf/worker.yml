@@ -20,7 +20,7 @@ rest_call:
         #                               keystore and trustore don't have to be defined
         #         - CERTIFICATE_BASED : asymmetric encryption ie. public and private keys are used to encrypt the REST call
         #         - NONE              : no encryption is needed
-        type: CERTIFICATE_BASED
+        type: CREDENTIAL_BASED
         # the key size in bits
         #   - for CREDENTIAL_BASED the key for encryption will be generated from the credential (i.e. the key_size paramter is not used for CREDENTIAL_BASED )
         #   - for CERTIFICATE_BASED first a key is generated (its size can be specified here) to encrypt the content and the public key in trustore will be used to encrypt this key and send it to the other side

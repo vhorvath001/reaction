@@ -108,7 +108,8 @@
 <li><a href="#appendix">APPENDIX</a>
 <ul>
 <li><a href="#A_1">1. Creating certificates</a></li>
-<li><a href="#A_2">2. Install mysql database client for management web GUI</a></li>
+<li><a href="#A_2">2. Mysql database client for management web GUI</a></li>
+<li><a href="#A_3">3. Docker image</a></li>
 </ul>
 </li>
 </ul>
@@ -172,7 +173,7 @@
 <h3 id="2_1_1_Quic_introduction">2.1.1. Quick introduction</h3>
 <p>The workers are to monitor the log files, report an incident, execute an operation system command and send back the result of the command.</p>
 <h3 id="2_1_2_How_to_install">2.1.2. How to install</h3>
-<p>The installation is easy, just copy the zip to the host machine and extract it. </p>
+<p>The installation is easy, just copy the zip to the host machine and extract it. (Please be aware that in the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> a Dockerfile can be found that contains the specific Linux commands to install the worker!)</p>
 <p>The configuration file (<em>conf/worker.yml</em>) has to be set up properly and add the credentials (<em>security/credential</em>) for the REST authentication.<br/>
 Also please set the .sh / .bat files correctly. The values that have to be altered are at the beginning of the file (in the VALUES TO BE CHANGED section).</p>
 <p>The worker needs JDK8 to run.</p>
@@ -690,7 +691,8 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>reaction-engine-weblogic-1.0.war</li>
 <li>reaction-engine-wildfly-1.0.war</li>
 </ul>
-<p>The application server has to support server 3.0 specification. It needs JDK8.</p>
+<p>The application server has to support server 3.0 specification. It needs JDK8.<br/>
+Please be aware that in the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> a Dockerfile can be found that contains the specific Linux commands to install the engine!</p>
 <p>Before deploying the file the following 3 system property must exist in the the JVM of the application server:</p>
 <ul>
 <li>spring.profiles.active: It has to be set for the scheduling in engine (when an event is not started immediately but in a specific time; e.g. the event is not in the maintenance window so it has to be scheduled). <br />The possible values are: <br />&nbsp;&nbsp;&nbsp; - commonjWorkmanager: if the engine is deployed to Weblogic then this value has to be chosen<br />&nbsp;&nbsp;&nbsp; - threadPool: for Tomcat <br />&nbsp;&nbsp;&nbsp; - wildfly: for Wildfly <br />sample value: <em>-Dspring.profiles.active=commonjWorkmanager </em></li>
@@ -831,7 +833,8 @@ sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck</td>
 <li>initialize the database (create tables and load the initial data)</li>
 <li>create superuser to be able log in to the user management and create the users in the user management</li>
 </ol>
-<p>I will describe a possible scenario to install Apache with mod_wsgi and deploy the application on Red Hat 7 with Oracle client using the existing httpd and by default python 2 is on Linux so pyhton 3 has to be installed and use a virtual environment:</p>
+<p>Please be aware that in the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> a Dockerfile can be found that contains the specific Linux commands to install the management GUI!<br/>
+I will describe a possible scenario to install Apache with mod_wsgi and deploy the application on Red Hat 7 with Oracle client using the existing httpd and by default python 2 is on Linux so python 3 has to be installed and use a virtual environment:</p>
 <ol>
 <li>install Apache (http://httpd.apache.org/docs/2.4/install.html) or use the existing httpd (I used the existing httpd on Red Hat 7)</li>
 <li>install python 3 <br />I used the following page to install python 3: <a href="https://www.digitalocean.com/community/tutorials/how-to-install-python-3-and-set-up-a-local-programming-environment-on-centos-7">https://www.digitalocean.com/community/tutorials/how-to-install-python-3-and-set-up-a-local-programming-environment-on-centos-7</a>
@@ -840,7 +843,9 @@ sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck</td>
 <li>install pip<br /><em>sudo yum -y install python36u-pip</em></li>
 <li>creating a virtual environment (I created in /local/reaction/environments)<br /><em>cd /local/reaction/environments</em><br /><em>python3.6 -m venv venv</em></li>
 <li>activate it<br />after activation the <em>python</em> command can be used and it will point to python3.6 and not the default python2; also all the python package will be installed to the virtual environment and not to the default python2 (or to the installed python3.6!) so these installed packages won't interfere with the existing used python installations and python programs<br /><em>source /local/reaction/environments/venv/bin/activate</em></li>
-<li>after the activation of the virtual environments install django and dependencies<em><br />pip install -r requirements.txt</em><br />please be aware the requirements.txt contains the Oracle dependency, if mysql (mariadb) is needed then please remove the cx-Oracle dependency from the requirements.txt and follow the instructions in the appendix to have the mysql client</li>
+<li>after the activation of the virtual environments install django and dependencies<em><br />
+pip install -r requirements.txt</em><br />
+please be aware the requirements.txt contains both the the Oracle and the mysql dependency, please remove that one that is not needed (Oracle: cx-Oracle, mysql: mysqlclient)</li>
 </ol>
 </li>
 <li>install mod_wsgi <br />more information: <a href="http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html">http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html</a>
@@ -879,8 +884,10 @@ Be aware if you log in to the management app web GUI with the super user and jus
 </li>
 </ol>
 <h3 id="2_3_3_Database">2.3.3. Database</h3>
-<p><br />Python-Django commands can be used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide different SQL scripts per database type.</p>
-<p>However if needed I am more than happy to provide an SQL script that can build the schema and load the initial data. Please open an issue in <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
+<p><br />Python-Django commands can be used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide different SQL scripts per database type. Also Django can handle any change in the database schema without needing to recreate the whole database<br/>
+However if needed I am more than happy to provide an SQL script that can build the schema and load the initial data, please open an issue in <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
+<p>In the following I provide steps how to create the database schema.<br/>
+For mysql please create the database with <em>latin1</em> character set. If you need other character set than latin1 (e.g. <em>utf8mb4</em>) then the length of the <em>CharField</em> fields in the <em>management_app/.../models.py</em> files mustn't be higher then 191 (otherwise getting the <em>Specified key was too long; max key length is 767 bytes</em> error.)! Another workaround (aside from decreasing the length of Charfield fiels) is to set the <em>innodb_large_prefix</em> to true. And the 3rd workaround is to raise a ticket on <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
 <ol>
 <li>create a user in the database and set the settings (the DATABASES variable in <em>settings_[$REACTION_ENVIRONMENT].properties</em> config file)</li>
 <li>go to [APP_ROOT]/management-app<br />
@@ -891,7 +898,7 @@ Hint: the same value of REACTION_ENVIRONMENT has to be used that is set for Apac
 <li>make migrations<br />
 before doing so the virtual environment has to be activated (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and execute the following command in the <em>management_app</em> folder<br />
  <em>python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status</em><br/>
-(before making the migrations I had to set the LD_LIBRARY system variable to the Oracle client like: <em>export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH</em>)
+(only for Oracle: before making the migrations I had to set the LD_LIBRARY system variable to the Oracle client like: <em>export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH</em>)
 </li>
 <li>migrate the changes to the database<br />
 execute the following command in the <em>management_app</em> folder<br />
@@ -899,7 +906,7 @@ execute the following command in the <em>management_app</em> folder<br />
 <li>execute reaction.sql</li>
 </ol>
 <p>It is important not to remove the 'migrations' folder that are created durint the migration! If the database needs to be changed then these migrations will be used only to apply the changes to the database.</p>
-<h3 id="2_3_4_Modules"><br /> <br /> 2.3.4. Modules</h3>
+<h3 id="2_3_4_Modules">2.3.4. Modules</h3>
 <p>The management web GUI has the following parts:</p>
 <ul>
 <li>Administration
@@ -1259,19 +1266,8 @@ Certificate was added to keystore</em></p>
 <li>serverkeystore.jck</li>
 <li>servertruststore.jck</li>
 </ul>
-<h2 id="A_2">2. Install mysql database client for management web GUI</h2>
-<p>If mysql has to be used then the following steps has to be performed in order to installing mysql database client for management web GUI:</p>
-<ol>
-<li>install mysqlclient<br /> 
-on Linux<br />
-&nbsp;&nbsp; 1. download the source of the mysqlclient from https://pypi.python.org/pypi/mysqlclient<br />
-&nbsp;&nbsp; 2. activate python's virtual environment<br />
-&nbsp;&nbsp; 3. build the package: <em>python setup.py build</em> (weird but I had to do it twice...)<br />
-&nbsp;&nbsp; 4. install it: <em>python setup.py install</em><br />
-on Windows<br />
-&nbsp;&nbsp; 1. download the whl file from https://pypi.python.org/pypi/mysqlclient<br />
-&nbsp;&nbsp; 2. install it: <em>pip install mysqlclient-1.3.10-cp36-cp36m-win32.whl</em></li>
-<li>set up the settings-XXXX.py config file<br />
+<h2 id="A_2">2. Mysql database client for management web GUI</h2>
+<span>set up the settings-XXXX.py config file</span><br/>
 <em>DATABASES = {</em><br />
 <em>&nbsp;&nbsp;&nbsp; 'default': {</em><br />
 <em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'NAME': 'reactionstore',</em><br />
@@ -1284,5 +1280,46 @@ on Windows<br />
 <em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'autocommit': False,</em><br />
 <em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; },</em><br />
 <em>&nbsp;&nbsp;&nbsp; }</em><br />
-<em> }</em></li>
-</ol>
+<em> }</em>
+<h2 id="A_3">3. Docker image</h2>
+<p>In order to demonstrate the capabilities of Reaction Engine a Docker image can be built. In the Download section a ZIP file can be downloaded that contains the Dockerfile (that has the instructions to build the image) and some file that are needed during the build.</p>
+<p>During the build the following components will be installed to the Docker image (I enlist the important ones only):</p>
+<ul>
+<li>apache2</li>
+<li>mariadb</li>
+<li>python3</li>
+<li>Reaction management app web GUI (to apache2)</li>
+<li>JDK 8</li>
+<li>Tomcat 8</li>
+<li>Reaction Engine (to Tomcat 8)</li>
+<li>jsvc</li>
+<li>Reaction Worker</li>
+</ul>
+<h4>Create Docker image</h4>
+<p>After downloading the Docker ZIP file from the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> the ZIP file has to be unzipped. The build of the image can be started with the following command:<br/>
+<em>docker build -t reaction/ubuntu:v1 .</em><br/>
+If you are behind a proxy then you can define the proxy with the <em>--build-arg</em>. For example: <br/><em>docker build --build-arg http_proxy=http://proxy.adnovum.hu:3128 --build-arg https_proxy=http://proxy.adnovum.hu:3128 -t reaction/ubuntu:v1 .</em></p>
+<p>After the build finished the image can be started with the following command:<br/>
+<em>docker run -u reaction -it reaction/ubuntu:v1 /bin/bash</em><br/>
+Similarly if proxy has to be set then use the following:<br/>
+<em>docker run -u reaction -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reaction/ubuntu:v1 /bin/bash</em></p>
+<p>After starting the image with the command above the Linux user <em>reaction</em> will be logged in. A script is created to start all the Reaction services, just execute it when logged in with user <em>reaction</em>:<br/>
+<em>/local/reaction/start_reaction_services.sh</em><br/>
+It will start mariaDB, apache2, Tomcat8, Reaction Reader worker and Reaction executor worker.</p>
+<p>Linux users:<br/>
+<em>root / root<br/>
+reaction / reaction</em></p>
+<h4>Use Reaction in Docker image</h4>
+<p>First check what the IP address of the Docker image is with executing the command <em>hostname -i</em>.<br/>
+The endpoint URLS to be used are as follows:
+<ul>
+<li>management app web GUI: <em>http://&lt;IP address>/reaction-management</em></li>
+<li>user management of the management app web GUI: <em>http://&lt;IP address>/reaction-management/admin</em></li>
+<li>status page of Reaction Engine: <em>http://&lt;IP address>/reaction-engine/status</em></li>
+</ul>
+<p>User to log in to the management app web GUI: <em>vikhor / reactionengine</em><br/>
+User to log in to the user management of the management app web GUI: <em>admin / reactionengine</em></p>
+<p>During the build the Reaction components are downloaded from <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> and stored in <em>/local/reaction</em>. The worker is installed to <em>/local/reaction/worker</em>, the management app can be found in <em>/local/reaction/management_app</em> and the configuration files of the Reaction Engine are in <em>/local/reaction/reaction-engine</em>.<br/>
+The home directory of Tomcat 8 is <em>/opt/tomcat</em>, the deployed Engine is in the <em>webapps</em> folder.</p>
+<h4>Use the installed flow(s)</h4>
+

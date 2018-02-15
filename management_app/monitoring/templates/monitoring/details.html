@@ -378,11 +378,13 @@
                     {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
                 <td>
-                    {% if event_life.status == 'FAILED' %}
+                    {% if event_life.status == 'FAILED' and event_life.task.internal_task != 'IF_ELSE' %}
                         <a href="{% url 'monitoring_restart' pk=event_life.id %}#" style="display:inline;"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task" onclick="return confirm('Are you sure to restart it?')"></span> </a>
                     {% endif %}
                     {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' %}
+                    {% if event_life.task.internal_task != 'IF_ELSE' %}
                         <a onclick="openSkipTaskDialog({{event_life.id}})" style="display:inline;"> <span class="glyphicon glyphicon-step-forward" title="Skip the failed task (i.e. continue with the next task in the flow)."></span> </a>
+                    {% endif %}
                     {% endif %}
                     <a onclick="openHistoryDialog({{event_life.id}});return false;" href="#" style="display:inline;"> <span class="glyphicon glyphicon-search" title="View the history of event life"></span> </a>
                 </td>
