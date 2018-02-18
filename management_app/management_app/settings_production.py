@@ -58,10 +58,10 @@ LOGGING = {
 
 # Mail settings
 # It is used by the default Django user administration to send the 'forgotten-password' mail
-EMAIL_HOST = 'smtp-dev.adnovum.ch'
+EMAIL_HOST = ''
 EMAIL_HOST_USER = ''
 EMAIL_HOST_PASSWORD = ''
-EMAIL_PORT = 25
+EMAIL_PORT = -1
 EMAIL_USE_TLS = False
 DEFAULT_FROM_EMAIL = 'Reaction-admin@NOREPLY'
 SERVER_EMAIL = 'Reaction-admin@NOREPLY'

@@ -120,7 +120,8 @@
 <li><a href="#appendix">APPENDIX</a>
 <ul>
 <li><a href="#A_1">1. Creating certificates</a></li>
-<li><a href="#A_2">2. Install mysql database client for management web GUI</a></li>
+<li><a href="#A_2">2. Mysql database client for management web GUI</a></li>
+<li><a href="#A_3">3. Docker image</a></li>
 </ul>
 </li>
 </ul>
@@ -171,7 +172,7 @@
 <p>These 2 can be started / stopped separately. It is important to note that they will operate in the background, so all have to be done is to start them. Only the configuration file has to be set up correctly.<br />All the information (i.e. the location of the log file, etc.) will be synchronized automatically.</p>
 <h2 id="1_2_how_work">1.2. How does it work?</h2>
 <p>First of all have a look at the picture below.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/architecture.png' %}" style="width: 70%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/architecture.png'%}" style="width: 70%;"/></span>
 <p>The Administration web application manages the reference data (see later) in database (JDBC) and the user can maintain the started, scheduled execution flows. Also it communicates to the Reaction engine (start a flow manually, schedule it, etc. - REST).</p>
 <p>The Reaction engine manages the events (started, scheduled execution flows) in database (JDBC), receives new incidents from the reader worker, waiting for the result of the executed OS commands on the executer worker, etc. (REST)</p>
 <p>The reader workers examines the log file and report incidents (REST), the executor worker execute OS commands and send its result to the Engine (REST).</p>
@@ -183,13 +184,14 @@
 <h3 id="2_1_1_Quic_introduction">2.1.1. Quick introduction</h3>
 <p>The workers are to monitor the log files, report an incident, execute an operation system command and send back the result of the command.</p>
 <h3 id="2_1_2_How_to_install">2.1.2. How to install</h3>
-<p>The installation is easy, just copy the zip to the host machine and extract it. </p>
+<p>The installation is easy, just copy the zip to the host machine and extract it. (Please be aware that in the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> a Dockerfile can be found that contains the specific Linux commands to install the worker!)</p>
 <p>The configuration file (<em>conf/worker.yml</em>) has to be set up properly and add the credentials (<em>security/credential</em>) for the REST authentication.<br/>
 Also please set the .sh / .bat files correctly. The values that have to be altered are at the beginning of the file (in the VALUES TO BE CHANGED section).</p>
 <p>The worker needs JDK8 to run.</p>
 <p>The worker can be used in Linux and in Windows. Both the reader and the executor have the same options so only describe the reader worker.</p>
 <h4 id="2_1_2_1_on_Linux">2.1.2.1. on Linux</h4>
-<p>The worker has to run as root. Please don't forget to change the owner of the worker directory and the files in it to root! (e.g. <em>chown -R root worker-1.0</em>)</p>
+<p>The worker has to run as root. Please don't forget to change the owner of the worker directory and the files in it to root! (e.g. <em>chown -R root worker-1.0</em>)<br/>
+If the worker is executed another user than root then this user has to be in the sudoer list.</p>
 <p>The jsvc (https://commons.apache.org/proper/commons-daemon/jsvc.html) has to be on the host machine and the path has to be set properly in <em>manage_executor.sh</em> and <em>manage_reader.sh </em>files.</p>
 <p>Executing the worker without parameters it will enlist the available options.</p>
 <em><p style="padding-left: 30px;">ric_flair@mylaptop:/local/reaction/worker&gt; sudo ./manage_reader.sh</p>
@@ -239,7 +241,7 @@ Also please set the .sh / .bat files correctly. The values that have to be alter
 <h3 id="2_1_4_Reader_worker">2.1.4. Reader worker</h3>
 <p>The reader gets the log file locations that have to be monitored from the engine, it constantly monitors the log file(s) and examines every line that are put to the file and if necessary (i.e. the pattern can be found in the line) an incident will be reported to the engine.</p>
 <p>It is important that the reader worker queries the active error detectors when trying to get the log file locations. So a log file will be monitored if an active error detector is created with the system (log file).</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/reader_worker-communication.png'%}" style="width: 70%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/reader_worker-communication.png' %}" style="width: 70%;"/></span>
 <p>The reader starts as many threads as the count of the log files are to be monitored.</p>
 <p>As I mentioned before the synchronization (getting the log file locations) is automatic (it can be configured how often the reaction engine is called by the reader). <br />When there was a change (i.e. the log file location is modified in the management web app) then the current thread that monitores the log file has to be stopped and a new one has to be started with the new location. No line in the log file will be lost while stopping the old thread and starting a new one.</p>
 <h3 id="2_1_5_Executor_worker">2.1.5. Executor worker</h3>
@@ -581,11 +583,12 @@ More email adresses can be specified separated by comma. If the field is left em
 <table class="t_config_file">
 <tbody>
 <tr>
-<td>command</td>
+<td>Command&nbsp;&nbsp;</td>
 <td>the command that will be executed on the host<br />
 Any command can be specified that the operating system can execute. For example:<br />
 <em>. /local/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh &amp;&amp; echo "nmConnect('weblogic','weblogic','localhost','5556','base_domain','/local/wls12213/user_projects/domains/base_domain','plain')" | java weblogic.WLST&nbsp; </em>(This command will set the environment variables of the Weblogic domain and will connect to the nodemanager)<br />
 Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck. The recommendation is to use Windows service in this case.<br/>
+If Linux shell built-in command has to be used (like <em>[ -d /tmp/reactionflow ] && echo ...</em>) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command will be executed with <em>bash -c</em> so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like <em>echo "Current time:`date +%Y%m%d%H%M%S`"</em>) then also recommended to use the <em>bash -c</em> (i.e. specifying the OS user).<br/>
 MANDATORY</td>
 </tr>
 <tr>
@@ -699,7 +702,8 @@ In case of heavy load the engine can be clustered or just use more instances wit
 <li>reaction-engine-weblogic-1.0.war</li>
 <li>reaction-engine-wildfly-1.0.war</li>
 </ul>
-<p>The application server has to support server 3.0 specification. It needs JDK8.</p>
+<p>The application server has to support server 3.0 specification. It needs JDK8.<br/>
+Please be aware that in the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> a Dockerfile can be found that contains the specific Linux commands to install the engine!</p>
 <p>Before deploying the file the following 3 system property must exist in the the JVM of the application server:</p>
 <ul>
 <li>spring.profiles.active: It has to be set for the scheduling in engine (when an event is not started immediately but in a specific time; e.g. the event is not in the maintenance window so it has to be scheduled). <br />The possible values are: <br />&nbsp;&nbsp;&nbsp; - commonjWorkmanager: if the engine is deployed to Weblogic then this value has to be chosen<br />&nbsp;&nbsp;&nbsp; - threadPool: for Tomcat <br />&nbsp;&nbsp;&nbsp; - wildfly: for Wildfly <br />sample value: <em>-Dspring.profiles.active=commonjWorkmanager </em></li>
@@ -840,7 +844,8 @@ sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck</td>
 <li>initialize the database (create tables and load the initial data)</li>
 <li>create superuser to be able log in to the user management and create the users in the user management</li>
 </ol>
-<p>I will describe a possible scenario to install Apache with mod_wsgi and deploy the application on Red Hat 7 with Oracle client using the existing httpd and by default python 2 is on Linux so pyhton 3 has to be installed and use a virtual environment:</p>
+<p>Please be aware that in the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> a Dockerfile can be found that contains the specific Linux commands to install the management GUI!<br/>
+I will describe a possible scenario to install Apache with mod_wsgi and deploy the application on Red Hat 7 with Oracle client using the existing httpd and by default python 2 is on Linux so python 3 has to be installed and use a virtual environment:</p>
 <ol>
 <li>install Apache (http://httpd.apache.org/docs/2.4/install.html) or use the existing httpd (I used the existing httpd on Red Hat 7)</li>
 <li>install python 3 <br />I used the following page to install python 3: <a href="https://www.digitalocean.com/community/tutorials/how-to-install-python-3-and-set-up-a-local-programming-environment-on-centos-7">https://www.digitalocean.com/community/tutorials/how-to-install-python-3-and-set-up-a-local-programming-environment-on-centos-7</a>
@@ -849,14 +854,16 @@ sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck</td>
 <li>install pip<br /><em>sudo yum -y install python36u-pip</em></li>
 <li>creating a virtual environment (I created in /local/reaction/environments)<br /><em>cd /local/reaction/environments</em><br /><em>python3.6 -m venv venv</em></li>
 <li>activate it<br />after activation the <em>python</em> command can be used and it will point to python3.6 and not the default python2; also all the python package will be installed to the virtual environment and not to the default python2 (or to the installed python3.6!) so these installed packages won't interfere with the existing used python installations and python programs<br /><em>source /local/reaction/environments/venv/bin/activate</em></li>
-<li>after the activation of the virtual environments install django and dependencies<em><br />pip install -r requirements.txt</em><br />please be aware the requirements.txt contains the Oracle dependency, if mysql (mariadb) is needed then please remove the cx-Oracle dependency from the requirements.txt and follow the instructions in the appendix to have the mysql client</li>
+<li>after the activation of the virtual environments install django and dependencies<em><br />
+pip install -r requirements.txt</em><br />
+please be aware the requirements.txt contains both the the Oracle and the mysql dependency, please remove that one that is not needed (Oracle: cx-Oracle, mysql: mysqlclient)</li>
 </ol>
 </li>
 <li>install mod_wsgi <br />more information: <a href="http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html">http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html</a>
 <ol style="list-style-type: lower-alpha;">
 <li>download it : <a href="https://github.com/GrahamDumpleton/mod_wsgi/archive/4.5.20.tar.gz">https://github.com/GrahamDumpleton/mod_wsgi/archive/4.5.20.tar.gz</a></li>
 <li>setup the package ready for building<br />if virtual env is used then first activate it (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and then execute the following command in the folder where the source was unzipped to<br /><em> ./configure --with-python=/local/reaction/environments/venv/bin/python</em><br /> if not the default httpd is used then the apache folder can be set too with <em>--with-apxs=...</em></li>
-<li>build and install the package<br /><em>./make</em><br /><em>./make install</em></li>
+<li>build and install the package<br /><em>make</em><br /><em>make install</em></li>
 </ol>
 </li>
 <li>install database client (Oracle)
@@ -888,8 +895,10 @@ Be aware if you log in to the management app web GUI with the super user and jus
 </li>
 </ol>
 <h3 id="2_3_3_Database">2.3.3. Database</h3>
-<p><br />Python-Django commands can be used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide different SQL scripts per database type.</p>
-<p>However if needed I am more than happy to provide an SQL script that can build the schema and load the initial data. Please open an issue in <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
+<p><br />Python-Django commands can be used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide different SQL scripts per database type. Also Django can handle any change in the database schema without needing to recreate the whole database<br/>
+However if needed I am more than happy to provide an SQL script that can build the schema and load the initial data, please open an issue in <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
+<p>In the following I provide steps how to create the database schema.<br/>
+For mysql please create the database with <em>latin1</em> character set. If you need other character set than latin1 (e.g. <em>utf8mb4</em>) then the length of the <em>CharField</em> fields in the <em>management_app/.../models.py</em> files mustn't be higher then 191 (otherwise getting the <em>Specified key was too long; max key length is 767 bytes</em> error.)! Another workaround (aside from decreasing the length of Charfield fiels) is to set the <em>innodb_large_prefix</em> to true. And the 3rd workaround is to raise a ticket on <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
 <ol>
 <li>create a user in the database and set the settings (the DATABASES variable in <em>settings_[$REACTION_ENVIRONMENT].properties</em> config file)</li>
 <li>go to [APP_ROOT]/management-app<br />
@@ -900,7 +909,7 @@ Hint: the same value of REACTION_ENVIRONMENT has to be used that is set for Apac
 <li>make migrations<br />
 before doing so the virtual environment has to be activated (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and execute the following command in the <em>management_app</em> folder<br />
  <em>python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status</em><br/>
-(before making the migrations I had to set the LD_LIBRARY system variable to the Oracle client like: <em>export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH</em>)
+(only for Oracle: before making the migrations I had to set the LD_LIBRARY system variable to the Oracle client like: <em>export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH</em>)
 </li>
 <li>migrate the changes to the database<br />
 execute the following command in the <em>management_app</em> folder<br />
@@ -908,7 +917,7 @@ execute the following command in the <em>management_app</em> folder<br />
 <li>execute reaction.sql</li>
 </ol>
 <p>It is important not to remove the 'migrations' folder that are created durint the migration! If the database needs to be changed then these migrations will be used only to apply the changes to the database.</p>
-<h3 id="2_3_4_Modules"><br /> <br /> 2.3.4. Modules</h3>
+<h3 id="2_3_4_Modules">2.3.4. Modules</h3>
 <p>The management web GUI has the following parts:</p>
 <ul>
 <li>Administration
@@ -1105,7 +1114,6 @@ The status of the event can be displayed as a separate column on the diagram (no
 <li>access groups - the user can be added to one or more access groups and he/she will see only those execution flows (and the events that belong to the flows) on the management web GUI that have the access groups<br />for example: Mary is in the <em>DBA</em> access group and the access group of <em>flow1</em> is <em>Middleware</em> and <em>DBA</em>, <em>flow2</em>'s group is <em>UNIX</em> so <em>Mary</em> can have access to the <em>flow1</em> on the web GUI<br />Only those access groups can be used that are defined in the config file of the managemen app (see in 2.3.5. -&gt; ACCESS_GROUPS)! If more than one group is specified then the group names have to be separeted by comma (for example: <em>DBA, Middleware</em>). The order of the groups is not important.</li>
 </ul>
 <p>Make sure the user is active and the management web GUI's users shouldn't be staff user or superuser.</p>
-<p>&nbsp;</p>
 <h3 id="2_3_5_Config file">2.3.5. Config file</h3>
 <p>The configuration file resides in the <em>management_app</em> folder. The application supports different configuration file per environment; e.g. a separate file for the local environment (when the management app locally on your machine), for development (when it is deployed to the development server), etc. The environment can be specified by setting the <em>REACTION_ENVIRONMENT</em> system variable (see in 2.3.2.).<br />The following environments are supported at the moment: local, development, test, production. If more environments have to be supported then please edit the <em>management_app/setting.py</em> file (at the end of the python file).</p>
 <p>If you want to deploy the application to production the set <em>REACTION_ENVIRONMENT=production</em> and the <em>settings.py</em> and <em>settings_production.py</em> files must exist in the <em>management_app</em> folder.<br />The <em>settings_production.py</em> file contains those configuration which are environment-dependant so they have to be altered:</p>
@@ -1136,8 +1144,28 @@ The status of the event can be displayed as a separate column on the diagram (no
 </td>
 </tr>
 <tr>
+<td>EMAIL_HOST</td>
+<td>Mail server host. More info: <a href="https://docs.djangoproject.com/en/2.0/ref/settings/">here</a></td>
+</tr>
+<tr>
+<td>EMAIL_HOST_USER</td>
+<td>Username to use for the SMTP server defined in EMAIL_HOST. If empty, Django won't attempt authentication. More info: <a href="https://docs.djangoproject.com/en/2.0/ref/settings/">here</a></td>
+</tr>
+<tr>
+<td>EMAIL_HOST_PASSWORD</td>
+<td>Password to use for the SMTP server defined in EMAIL_HOST. This setting is used in conjunction with EMAIL_HOST_USER when authenticating to the SMTP server. If either of these settings is empty, Django won't attempt authentication. More info: <a href="https://docs.djangoproject.com/en/2.0/ref/settings/">here</a></td>
+</tr>
+<tr>
+<td>EMAIL_PORT</td>
+<td>Port to use for the SMTP server defined in EMAIL_HOST. More info: <a href="https://docs.djangoproject.com/en/2.0/ref/settings/">here</a></td>
+</tr>
+<tr>
+<td>EMAIL_USE_TLS</td>
+<td>Whether to use a TLS (secure) connection when talking to the SMTP server. More info: <a href="https://docs.djangoproject.com/en/2.0/ref/settings/">here</a></td>
+</tr>
+<tr>
 <td>REACTION_ENGINE_REST_URL</td>
-<td>The endpoint URL of the Reaction Engine<br />Sample value: <em><a href="http://10.20.213.149:7003/reaction-engine">http://10.20.213.149:7003/reaction-engine</a></em></td>
+<td>The endpoint URL of the Reaction Engine<br />Sample value: <em>http://10.20.213.149:7003/reaction-engine</em></td>
 </tr>
 <tr>
 <td>ACCESS_GROUPS</td>
@@ -1268,19 +1296,8 @@ Certificate was added to keystore</em></p>
 <li>serverkeystore.jck</li>
 <li>servertruststore.jck</li>
 </ul>
-<h2 id="A_2">2. Install mysql database client for management web GUI</h2>
-<p>If mysql has to be used then the following steps has to be performed in order to installing mysql database client for management web GUI:</p>
-<ol>
-<li>install mysqlclient<br /> 
-on Linux<br />
-&nbsp;&nbsp; 1. download the source of the mysqlclient from https://pypi.python.org/pypi/mysqlclient<br />
-&nbsp;&nbsp; 2. activate python's virtual environment<br />
-&nbsp;&nbsp; 3. build the package: <em>python setup.py build</em> (weird but I had to do it twice...)<br />
-&nbsp;&nbsp; 4. install it: <em>python setup.py install</em><br />
-on Windows<br />
-&nbsp;&nbsp; 1. download the whl file from https://pypi.python.org/pypi/mysqlclient<br />
-&nbsp;&nbsp; 2. install it: <em>pip install mysqlclient-1.3.10-cp36-cp36m-win32.whl</em></li>
-<li>set up the settings-XXXX.py config file<br />
+<h2 id="A_2">2. Mysql database client for management web GUI</h2>
+<span>set up the settings-XXXX.py config file</span><br/>
 <em>DATABASES = {</em><br />
 <em>&nbsp;&nbsp;&nbsp; 'default': {</em><br />
 <em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'NAME': 'reactionstore',</em><br />
@@ -1293,7 +1310,53 @@ on Windows<br />
 <em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 'autocommit': False,</em><br />
 <em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; },</em><br />
 <em>&nbsp;&nbsp;&nbsp; }</em><br />
-<em> }</em></li>
-</ol>
+<em> }</em>
+<h2 id="A_3">3. Docker image</h2>
+<p>In order to demonstrate the capabilities of Reaction Engine a Docker image can be built. In the Download section a ZIP file can be downloaded that contains the Dockerfile (that has the instructions to build the image) and some file that are needed during the build.</p>
+<p>During the build the following components will be installed to the Docker image (I enlist the important ones only):</p>
+<ul>
+<li>apache2</li>
+<li>mariadb</li>
+<li>python3</li>
+<li>Reaction management app web GUI (to apache2)</li>
+<li>JDK 8</li>
+<li>Tomcat 8</li>
+<li>Reaction Engine (to Tomcat 8)</li>
+<li>jsvc</li>
+<li>Reaction Worker</li>
+</ul>
+<h4>Create Docker image</h4>
+<p>After downloading the Docker ZIP file from the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> the ZIP file has to be unzipped. The build of the image can be started with the following command (please notice the dot at the end):<br/>
+<em>docker build -t reaction/ubuntu:v1 .</em><br/>
+If you are behind a proxy then you can define the proxy with the <em>--build-arg</em>. For example: <br/><em>docker build --build-arg http_proxy=http://proxy.adnovum.hu:3128 --build-arg https_proxy=http://proxy.adnovum.hu:3128 -t reaction/ubuntu:v1 .</em></p>
+<p>After the build finished the image can be started with the following command:<br/>
+<em>docker run -u reaction -it reaction/ubuntu:v1 /bin/bash</em><br/>
+Similarly if proxy has to be set then use the following:<br/>
+<em>docker run -u reaction -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reaction/ubuntu:v1 /bin/bash</em></p>
+<p>After starting the image with the command above the Linux user <em>reaction</em> will be logged in. A script is created to start all the Reaction services, just execute it when logged in with user <em>reaction</em>:<br/>
+<em>/local/reaction/start_reaction_services.sh</em><br/>
+It will start mariaDB, apache2, Tomcat8, Reaction Reader worker and Reaction executor worker.</p>
+<p>Linux users:<br/>
+<em>root / root<br/>
+reaction / reaction</em></p>
+<h4>Use Reaction in Docker image</h4>
+<p>First check what the IP address of the Docker image is with executing the command <em>hostname -i</em>.<br/>
+The endpoint URLs to be used are as follows:
+<ul>
+<li>management app web GUI: <em>http://&lt;IP address>/reaction-management</em></li>
+<li>user management of the management app web GUI: <em>http://&lt;IP address>/reaction-management/admin</em></li>
+<li>status page of Reaction Engine: <em>http://&lt;IP address>:8080/reaction-engine/status</em></li>
+</ul>
+<p>User to log in to the management app web GUI: <em>vikhor / reactionengine</em><br/>
+User to log in to the user management of the management app web GUI: <em>admin / reactionengine</em></p>
+<p>During the build the Reaction components are downloaded from <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> and stored in <em>/local/reaction</em>. The worker is installed to <em>/local/reaction/worker</em>, the management app can be found in <em>/local/reaction/management_app</em> and the configuration files of the Reaction Engine are in <em>/local/reaction/reaction-engine</em>.<br/>
+The home directory of Tomcat 8 is <em>/opt/tomcat</em>, the deployed Engine is in the <em>webapps</em> folder.</p>
+<h4>Use the installed flow(s)</h4>
+<p>Reaction already contains 2 execution flows (they can be examined after logging in to the management GUI).</p>
+<p>One of them (<em>Hermes restart if out of memory error occurs</em>) is the one that is used in the videos in the presentation (please see it <a href="https://reaction-engine.bitbucket.io/index.html">here</a>). It contains the data of a successful execution too (click on Monitoring and set the Events filter to empty). The flow cannot be executed successfully as no Weblogic servers are installed.<br/>
+The flow restarts Weblogic managed servers on two different hosts. It also contains an IGNORED flow execution to demonstrate that the same flow is not started if an existing one is already running.</p>
+<p>The other one (<em>Record current time</em>) is a sample flow that creates a folder if it doesn't exist yet and record the current time to <em>afternoon.txt</em> file if it's in the afternoon and to the <em>morning.txt</em> file otherwise.<br/>
+The flow can be executed by the Executor or by the Scheduler.<br/>The automatic incident resolving can be tried out too: in order to do that a log file entry is already created in the system resource (<em>local Reaction Management App log</em>) and an error detector is created too (<em>Recording when the user clicked on the worker status in management app</em>).<br/>The log file points to the log file of the management app GUI itself. The error detector checks if the following pattern occurs in the log file: <em>.+Getting the status of the workers.+GET.+</em>. You'll get similar texts in the log file if you click on the Worker status menu in the management app GUI i.e. any time when you open the Worker Status page then the flow will be started.<br/>
+The error detector is not activated by default so the flow will be started automatically only if the error detector will be set to active. First the flow has to be approved (please set the  <a href="#2_2_7_Configuration">mail settings of the Engine</a> if mail has to be sent) as it is set in the error detector. After the approval the flow might be scheduled (if not selecting the 'approve and force to start' button) if it is outside the maintenance window (check the details of the <em>local Reaction Management App log</em> system entry).</p>
 
 {% endblock %}

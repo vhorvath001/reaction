@@ -70,11 +70,11 @@ RUN echo "export REACTION_SUBDOMAIN=reaction-management" >> /etc/apache2/envvars
 #                   2. install Reaction Engine
 #############################################################################
 # installing jdk
-RUN apt-get -y install default-jdk && echo "export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64" >> /home/reaction/.bashrc
+RUN apt-get -y install openjdk-8-jdk && echo "export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64" >> /home/reaction/.bashrc
 # creating Linux user for Tomcat
 RUN groupadd tomcat && useradd -s /bin/false -g tomcat -d /opt/tomcat tomcat
 # getting the ZIP and unzip it
-RUN wget http://apache.mirrors.ionfish.org/tomcat/tomcat-8/v8.5.27/bin/apache-tomcat-8.5.27.tar.gz -P /tmp/ && mkdir /opt/tomcat && tar xzvf /tmp/apache-tomcat-8*tar.gz -C /opt/tomcat --strip-components=1
+RUN wget https://archive.apache.org/dist/tomcat/tomcat-8/v8.5.27/bin/apache-tomcat-8.5.27.tar.gz -P /tmp/ && mkdir /opt/tomcat && tar xzvf /tmp/apache-tomcat-8*tar.gz -C /opt/tomcat --strip-components=1
 # setting the permissions
 RUN cd /opt/tomcat && chgrp -R tomcat /opt/tomcat && chmod -R g+r conf && chmod g+x conf && chown -R tomcat webapps/ work/ temp/ logs/
 
