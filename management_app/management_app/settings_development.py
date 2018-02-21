@@ -44,7 +44,7 @@ TIME_ZONE = ''
 
 
 # The age of session cookies, in seconds.
-SESSION_COOKIE_AGE = -1
+SESSION_COOKIE_AGE = 20 * 60
 
 
 # public/private key for authenticating the request that is sent to the Reaction Engine REST
