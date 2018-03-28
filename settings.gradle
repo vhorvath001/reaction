@@ -1,6 +1,3 @@
-include 'common'
-include 'reaction-engine'
-include 'worker'
-include 'load-test'
+include 'common', 'reaction-engine', 'worker', 'load-test'
 
 rootProject.name = 'reaction'

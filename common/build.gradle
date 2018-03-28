@@ -1,3 +1,5 @@
+group = 'org.reaction.common'
+
 dependencies {
     compile 'org.projectlombok:lombok:1.16.6'
     compile 'com.fasterxml.jackson.core:jackson-databind:2.6.5'
@@ -14,6 +16,5 @@ dependencies {
 
 jar {
     baseName 'common'
-    version = 1.0
 }
 

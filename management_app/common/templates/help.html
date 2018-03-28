@@ -128,9 +128,9 @@
 </div>
 
 <h1 id="1_Introduction">1. Introduction</h1>
-<p>We love softwares. They really make our live easier ... if they work.</p>
-<p>If the worst happens (i.e. the application doesn't work) then we have to call / send a mail to somebody and ... wait. For a firm it is definitely not a good news as the people cannot work and it can cost a lot of money.</p>
-<p>It was the side of the user (which wants to use the application). The other side is the maintenance that will get the call / mail eventually and has to resolve the problem. Usually there are well-known processes how to solve the issue (e.g. in case of OutOfMemoryError the application has to be restarted or if "ImportDataException: Not enough space on drive" occurs then first delete the old import files and restart the import, etc.). <br />So what the database / middleware / Unix / ... administrator has to do is to find the right process that will remedy the problem and execute it step by step. I am not saying that's all that the ladies/gentlemen mentioned in the previous sentence only do but sometimes they have to do these boring, not very interesing tasks.</p>
+<p>We love software. They really make our life easier ... if they work.</p>
+<p>If the worst happens (i.e. the application doesn't work) then we have to call / send a mail to somebody and ... wait. For a firm it is definitely not good news as the people cannot work and it can cost a lot of money.</p>
+<p>It was the side of the user (which wants to use the application). The other side is the maintenance that will get the call / mail eventually and has to resolve the problem. Usually there are well-known processes how to solve the issue (e.g. in case of OutOfMemoryError the application has to be restarted or if "ImportDataException: Not enough space on drive" occurs then first delete the old import files and restart the import, etc.). <br />So what the database / middleware / Unix / ... administrator has to do is to find the right process that will remedy the problem and execute it step by step. I am not saying that's all that the ladies/gentlemen mentioned in the previous sentence only do but sometimes they have to do these boring, not very interesting tasks.</p>
 <p>It is interesting to examine what the applications do with the errors / exceptions : basically nothing. They write errors in their log files and that is all. There are 3rd party tools that can monitor the log files and send a mail / text message but that's all</p>
 <p>So there are tasks that can be done automatically:</p>
 <ul>
@@ -138,12 +138,12 @@
 <li>if an incident occurs then select a process (a flow of commands) to be executed</li>
 <li>execute series of commands on one / more hosts</li>
 </ul>
-<p>What needs to be done is to define what log files (host, log file location) have to be monitored, specify the flow of commands (operating system commands that are executed on the same or separeate hosts) like an activiy diagram and bind these together i.e. define the execution flow that has to be run if an error is detected (i.e. OutOfMemoryError) in an application log file.</p>
+<p>What needs to be done is to define what log files (host, log file location) have to be monitored, specify the flow of commands (operating system commands that are executed on the same or separate hosts) like an activity diagram and bind these together i.e. define the execution flow that has to be run if an error is detected (i.e. OutOfMemoryError) in an application log file.</p>
 <p>It is what Reaction was born for.</p>
 <h2 id="1_1_what_is_reaction">1.1. What is Reaction for?</h2>
 <p>Shortly Reaction can perceive the incidents by monitoring the application log files: if a known regular expression pattern (e.g. .*java\.lang\.OutOfMemoryError.*) is detected there then select the execution flow (which is basically series of operation system commands) that can fix the problem and execute its tasks one by one on one/more hosts.</p>
 <p><strong>How can it do all of these? </strong></p>
-<p>First of all the log files have to be set that needs to be monitorod. Here you can create hierachy like: we have the 'Hermes' CRM clustered system that works on 4 server machines with different files per hosts.</p>
+<p>First of all the log files have to be set that needs to be monitored. Here you can create hierarchy like: we have the 'Hermes' CRM clustered system that works on 4 server machines with different files per hosts.</p>
 <p>Then the execution flow has to be created which can contain</p>
 <ul>
 <li>operating system (Unix or Windows) commands</li>
@@ -164,19 +164,19 @@
 </ul>
 <p>The administration web application is the tool where all the information can be specified. Also you can find detailed information about the progress of the started / scheduled flow, flow can be scheduled or started manually, etc.</p>
 <p>The reaction engine is responsible for communicating with the workers, starting/approving/scheduling a flow, managing the flow execution with the workers, etc.</p>
-<p>There are 2 kind of workers:</p>
+<p>There are 2 kinds of workers:</p>
 <ul>
 <li>reader - it can read the log file(s) on a host machine and report the incidents</li>
 <li>executor - it can execute the OS commands and send back the result</li>
 </ul>
-<p>These 2 can be started / stopped separately. It is important to note that they will operate in the background, so all have to be done is to start them. Only the configuration file has to be set up correctly.<br />All the information (i.e. the location of the log file, etc.) will be synchronized automatically.</p>
+<p>These 2 can be started / stopped separately. It is important to note that they will operate in the background, so all have to be done is to start them. Only the configuration file has to be set up correctly.<br />All the information (i.e. the location of the log file, etc.) will be synchronised automatically.</p>
 <h2 id="1_2_how_work">1.2. How does it work?</h2>
 <p>First of all have a look at the picture below.</p>
 <span style="display: inline-block;text-align:center;"><img src="{% static 'images/architecture.png'%}" style="width: 70%;"/></span>
 <p>The Administration web application manages the reference data (see later) in database (JDBC) and the user can maintain the started, scheduled execution flows. Also it communicates to the Reaction engine (start a flow manually, schedule it, etc. - REST).</p>
 <p>The Reaction engine manages the events (started, scheduled execution flows) in database (JDBC), receives new incidents from the reader worker, waiting for the result of the executed OS commands on the executer worker, etc. (REST)</p>
-<p>The reader workers examines the log file and report incidents (REST), the executor worker execute OS commands and send its result to the Engine (REST).</p>
-<p>The Reaction Engine and the Administration web application have to deployed first. <br />The Engine is a Java application and tested on Tomcat 8, on Wildfly 10 and on Weblogic 12. The admin web application is a python web application and tested on Apache (with mod_wsgi).</p>
+<p>The reader worker examines the log file and report incidents (REST), the executor worker execute OS commands and send its result to the Engine (REST).</p>
+<p>The Reaction Engine and the Administration web application have to be deployed first. <br />The Engine is a Java application and tested on Tomcat 8, on Wildfly 10 and on Weblogic 12. The admin web application is a python web application and tested on Apache (with mod_wsgi).</p>
 <p>The reader worker has to be started on all the hosts where those systems run whose log files have to be monitored. The executor worker has to be started on the host machines which are involved in any of the execution flows (i.e. where external commands have to be executed).</p>
 <p>After the deployment of the engine and admin web application and the start of the workers only the Administration web application has to be used to manage the reference data. All the data synchronisation, etc. will be done in the background, automatically. If new hosts have to be monitored or involved in the execution flow that can be done any time.</p>
 <h1 id="2_Components">2. Components</h1>
@@ -220,7 +220,7 @@ If the worker is executed another user than root then this user has to be in the
 <li>reporting an incident (not doing so a possible incident might be lost)</li>
 <li>sending back the result of the OS command (not doing so an execution flow will be interrupted as it will wait for the result forever)</li>
 </ul>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/worker-retry.png' %}" style="width: 70%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/worker-retry.png'%}" style="width: 70%;"/></span>
 <p>If the engine is not available (it is restarted for example) then these calls have to be retried. A queue of the messages to be sent will be created and all these requests will be put to this queue until the back-end is online again.</p>
 <p>The messages will be removed from this queue if</p>
 <ol>
@@ -228,25 +228,25 @@ If the worker is executed another user than root then this user has to be in the
 <li>the message is too old (expired) -&gt; it can configured (<em>application.reader.call.validity_interval</em> and <em>application.executor.call.validity_interval</em>)</li>
 </ol>
 <p>If the number of the events in the queue is higher than the capacity of the queue then the new message won't be put to the queue. It is worth to mention the retry mechanism will occur in a separate thread so it won't interfere with the main processing.</p>
-<p>Also it can be configured how much time does the retry mechanism have to wait between two tries (see <em>application.reader.call.sleeping</em> and <em>application.executor.call.sleeping</em>).</p>
+<p>Also it can be configured how much time the retry mechanism has to wait between two tries (see <em>application.reader.call.sleeping</em> and <em>application.executor.call.sleeping</em>).</p>
 <h4 id="2_1_3_2_Security">2.1.3.2. Security</h4>
 <p><strong>Authentication </strong></p>
-<p>If the worker calls the engine then first it has to authentincate itself. HMAC authentication (https://en.wikipedia.org/wiki/Hash-based_message_authentication_code) is used i.e. the clean-text password is not sent (HTTPS is not needed) and it cannot be decrypted as it is not a static hash. <br />The user + pasword can be specified in 'security/credential' file where the first line will contain the user name and the second is the password. The same credential has to be stored in the engine too (see later).</p>
+<p>If the worker calls the engine then first it has to authenticate itself. HMAC authentication (https://en.wikipedia.org/wiki/Hash-based_message_authentication_code) is used i.e. the clean-text password is not sent (HTTPS is not needed) and it cannot be decrypted as it is not a static hash. <br />The user + password can be specified in 'security/credential' file where the first line will contain the user name and the second is the password. The same credential has to be stored in the engine too (see later).</p>
 <p><strong>Message encryption </strong></p>
-<p>Message-level encryption can be utilized which has the advantage over HTTPS that it can go through any firewall / router without remaking the HTTPS connection (and maintaining the credentials on these stations, etc.). <br />Two types of encryption can be used:</p>
+<p>Message-level encryption can be utilised which has the advantage over HTTPS that it can go through any firewall / router without remaking the HTTPS connection (and maintaining the credentials on these stations, etc.). <br />Two types of encryption can be used:</p>
 <ul>
 <li>CREDENTIAL_BASED<br />symmetric encryption, only a string key will be the base of the encryption <br />the key will be taken from 'security/credential' file i.e. the same key (password) is used for authentication and encryption</li>
-<li>CERTIFICATE_BASED<br />asymmetric encryption ie. public and private keys are used to encrypt the REST call <br />the details of the keystore (the certificate of the client (worker)) and trustore (the certificate of the server (engine)) have to be added at rest_call.encryption.keystore/truststore -&gt; the same certificate have to be installed on server's side too <br />first a key is generated (its size can be specified here) to encrypt the content and the public key in trustore will be used to encrypt this key and send it to the other side</li>
+<li>CERTIFICATE_BASED<br />asymmetric encryption i.e. public and private keys are used to encrypt the REST call <br />the details of the keystore (the certificate of the client (worker)) and truststore (the certificate of the server (engine)) have to be added at rest_call.encryption.keystore/truststore -&gt; the same certificate have to be installed on server's side too <br />first a key is generated (its size can be specified here) to encrypt the content and the public key in truststore will be used to encrypt this key and send it to the other side</li>
 </ul>
 <h3 id="2_1_4_Reader_worker">2.1.4. Reader worker</h3>
 <p>The reader gets the log file locations that have to be monitored from the engine, it constantly monitors the log file(s) and examines every line that are put to the file and if necessary (i.e. the pattern can be found in the line) an incident will be reported to the engine.</p>
 <p>It is important that the reader worker queries the active error detectors when trying to get the log file locations. So a log file will be monitored if an active error detector is created with the system (log file).</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/reader_worker-communication.png' %}" style="width: 70%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/reader_worker-communication.png'%}" style="width: 70%;"/></span>
 <p>The reader starts as many threads as the count of the log files are to be monitored.</p>
-<p>As I mentioned before the synchronization (getting the log file locations) is automatic (it can be configured how often the reaction engine is called by the reader). <br />When there was a change (i.e. the log file location is modified in the management web app) then the current thread that monitores the log file has to be stopped and a new one has to be started with the new location. No line in the log file will be lost while stopping the old thread and starting a new one.</p>
+<p>As I mentioned before the synchronisation (getting the log file locations) is automatic (it can be configured how often the reaction engine is called by the reader). <br />When there was a change (i.e. the log file location is modified in the management web app) then the current thread that monitors the log file has to be stopped and a new one has to be started with the new location. No line in the log file will be lost while stopping the old thread and starting a new one.</p>
 <h3 id="2_1_5_Executor_worker">2.1.5. Executor worker</h3>
 <p>The executor executes the OS command (that is defined in the execution flow) and sends back the result to the engine. It is recommended to set the executor to call the engine regularly to check if there is a command to be executed so the flow execution will seem smooth.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/executor_worker-communication.png' %}" style="width: 70%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/executor_worker-communication.png'%}" style="width: 70%;"/></span>
 <p>It is possible that more than one command is sent by the engine to execute.<br />If the commands are different then they will be executed parallel. If 2 or more commands are the same then they will run sequentially. <br />For example: the following commands arrive (command-C, user-U, pattern-P): (C1, U1, P1) and (C2, U1, P2) and (C1, U1, P1) =&gt; 2 threads will be started and one of the threads will execute 2 commands.</p>
 <p>The executor performs command and usually every command has an output. The executor can do 2 things with the output:</p>
 <ol>
@@ -267,11 +267,11 @@ If the worker is executed another user than root then this user has to be in the
 </tr>
 <tr>
 <td>rest_call.url_read_timeout</td>
-<td>the read timeout in millisec is the timeout on waiting to read data<br />specifically if the server fails to send a byte &lt;timeout&gt; seconds after the last byte, a read timeout error will be raised<br />sample value: 5000</td>
+<td>the read timeout in millisecond is the timeout on waiting to read data<br />specifically if the server fails to send a byte &lt;timeout&gt; seconds after the last byte, a read timeout error will be raised<br />sample value: 5000</td>
 </tr>
 <tr>
 <td>rest_call.url_connection_timeout</td>
-<td>the connection timeout in millisec is the timeout in making the initial connection; i.e. completing the TCP connection handshake<br />sample value: 1000</td>
+<td>the connection timeout in millisecond is the timeout in making the initial connection; i.e. completing the TCP connection handshake<br />sample value: 1000</td>
 </tr>
 <tr>
 <td>rest_call.credential.file</td>
@@ -282,7 +282,7 @@ If the worker is executed another user than root then this user has to be in the
 <td>
 <p>specifying if the encryption will be symmetric (credential-based) or asymmetric (certificate-based)<br /> possible values:</p>
 <ul>
-<li>CREDENTIAL_BASED : symmetric encryption, only a string key will be the base of the encryption; the key will be taken from rest_call.credential.file i.e. the same key (password) is used for authentication so encryption keystore and trustore don't have to be defined</li>
+<li>CREDENTIAL_BASED : symmetric encryption, only a string key will be the base of the encryption; the key will be taken from rest_call.credential.file i.e. the same key (password) is used for authentication so encryption keystore and truststore don't have to be defined</li>
 <li>CERTIFICATE_BASED : asymmetric encryption ie. public and private keys are used to encrypt the REST call</li>
 <li>NONE : no encryption is needed</li>
 </ul>
@@ -290,7 +290,7 @@ Sample value: NONE</td>
 </tr>
 <tr>
 <td>&nbsp;rest_call.encryption.key_size</td>
-<td>the key size in bits<br />The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google). If AES 256 or AES 512 is used than the server mus be ready too! i.e. the JDK on the server has to be updated too. sample value: 128</td>
+<td>the key size in bits<br />The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google). If AES 256 or AES 512 is used than the server must be ready to handle it too! i.e. the JDK on the server has to be updated too. sample value: 128</td>
 </tr>
 <tr>
 <td>&nbsp;rest_call.encryption.transformation</td>
@@ -335,17 +335,17 @@ Sample value: NONE</td>
 <tr>
 <td>application.reader.multiline_error_supported</td>
 <td>
-<p>It is possible that the header doesn't exist at the beginning of each lines, eg.<br /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2017-02-14 16:34:00,203 default task-2 blahblah.acme.vasco.VascoWrapper ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessable on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH</em><br /><em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path</em><br /><em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; at java.lang.ClassLoader.loadLibrary(ClassLoader.java:1867)</em><br /><em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ...</em><br/>
+<p>It is possible that the header doesn't exist at the beginning of each lines, e.g.<br /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2017-02-14 16:34:00,203 default task-2 blahblah.acme.vasco.VascoWrapper ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessible on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH</em><br /><em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path</em><br /><em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; at java.lang.ClassLoader.loadLibrary(ClassLoader.java:1867)</em><br /><em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ...</em><br/>
 <em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2017-02-14 16:34:01,298 INFO [stdout] (default task-2) 16:34:01,298 ERROR [VascoWrapper] current java.library.path=${LD_LIBRARY_PATH}:/usr/java/packages/lib/amd64:/usr/lib64:/lib64:/lib:/usr/lib</em><br /> possible values:</p>
 <ul>
-<li>true : the above scenario will be supported i.e. the reader finds the header first and if it doesn't find the header in the next line then it will use the one that was found previously<br />disadvantage: if more than one applicaton uses the same log file with different heaeder pattern then they cannot be differentiated</li>
+<li>true : the above scenario will be supported i.e. the reader finds the header first and if it doesn't find the header in the next line then it will use the one that was found previously<br />disadvantage: if more than one application uses the same log file with different header pattern then they cannot be differentiated</li>
 <li>false : won't be supported i.e. those lines won't be examined that don't have the header</li>
 </ul>
 Sample value: false</td>
 </tr>
 <tr>
 <td>&nbsp;application.reader.file_system_check_interval</td>
-<td>the amount of time in miliseconds to wait between checks of the file system when monitoring the log file to check if it changed<br />sample value: 800</td>
+<td>the amount of time in milliseconds to wait between checks of the file system when monitoring the log file to check if it changed<br />sample value: 800</td>
 </tr>
 <tr>
 <td>&nbsp;application.reader.log_charset</td>
@@ -367,7 +367,7 @@ The capacity of the queue mustn't be too low as it can lead to loss events even 
 </tr>
 <tr>
 <td>&nbsp;application.reader.call.sleeping</td>
-<td>if the reaction engine is offline the reader tries to resend the possible incident, the sleeping time can be set how much time to wait between two calls (in millisec)<br />sample value: 3000</td>
+<td>if the reaction engine is offline the reader tries to resend the possible incident, the sleeping time can be set how much time to wait between two calls (in millisecond)<br />sample value: 3000</td>
 </tr>
 <tr>
 <td>&nbsp;application.executor.sleeping</td>
@@ -375,7 +375,7 @@ The capacity of the queue mustn't be too low as it can lead to loss events even 
 </tr>
 <tr>
 <td>&nbsp;application.executor.max_nr_running_commands</td>
-<td>the maximum number of the running commands<br />The commands to be executed will run parallel in different threads. The settings tells how many threads can be started.<br />sample value: 20</td>
+<td>the maximum number of the running commands<br />The commands to be executed will run parallel in different threads. The setting tells how many threads can be started.<br />sample value: 20</td>
 </tr>
 <tr>
 <td>application.executor.call.queue_capacity</td>
@@ -387,13 +387,13 @@ The capacity of the queue mustn't be too low as it can lead to loss events even 
 </tr>
 <tr>
 <td>application.executor.call.sleeping</td>
-<td>the executor waits for the specified number of milliseconds until it tries to send the result of the executed command (in millisec)<br />sample value: 3000</td>
+<td>the executor waits for the specified number of milliseconds until it tries to send the result of the executed command (in millisecond)<br />sample value: 3000</td>
 </tr>
 </tbody>
 </table>
 <h3 id="2_1_7_Folder">2.1.7. Folder</h3>
 <p><strong>Log file</strong></p>
-<p>The log file can be found in <em>log</em> folder. The <em>worker.log</em> file contains all the log entries that the reader and executor workers produces. <br />
+<p>The log file can be found in <em>log</em> folder. The <em>worker.log</em> file contains all the log entries that the reader and executor workers produce. <br />
 The logs can be configured runtime (without starting / stopping the worker) by altering the <em>conf/logback.xml</em> file, after the few sec (default 15 sec, configured in the same file -&gt; <em>scanPeriod="15 seconds"</em>) the changes will be picked up.</p>
 <p>There are 2 other log files in the 'log' folder:</p>
 <ul>
@@ -422,10 +422,10 @@ The logs can be configured runtime (without starting / stopping the worker) by a
 </ul>
 <h3 id="2_2_2_State_machine">2.2.2. State transition</h3>
 <p>The event of the execution flow can have different states while running. The state transition can be seen on the following diagram:</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/engine-state.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/engine-state.png'%}" style="width: 80%;"/></span>
 <p>The process starts when the workers reports an incident (i.e. it finds a match to the pattern in the log file -&gt; the pattern is a regular expression like <em>.*OutOfMemoryError [0-9]+.*</em>). <br />
-The engines tries to find a matching error detector. More information about the error detector see at the reference data. It basically means that it looks for a matching regular expression in the error detector records, the found error detector is assigned to a system and the log file location (system) has to be assigned to the error detector where the pattern was found. Be aware that the system might have hierarchy so it might find an error detector with its parent system (there is the <em>Hermes CRM</em> system and it has 2 server instances, <em>Hermes web 0</em> and <em>Hermes web 1</em> -&gt; if the <em>Hermes CRM</em> system is assigned to the error detector then both servers will be examined).</p>
-<p>If it cannot find the matching error detector then the event won't processed (saved) but indicating in the log of the engine that it is ignored (ne event will be created).</p>
+The engine tries to find a matching error detector. See more information about the error detector in the reference data. It basically means that it looks for a matching regular expression in the error detector records, the found error detector is assigned to a system and the log file location (system) has to be assigned to the error detector where the pattern was found. Be aware that the system might have hierarchy so it might find an error detector with its parent system (there is the <em>Hermes CRM</em> system and it has 2 server instances, <em>Hermes web 0</em> and <em>Hermes web 1</em> -&gt; if the <em>Hermes CRM</em> system is assigned to the error detector then both servers will be examined).</p>
+<p>If it cannot find the matching error detector then the event won't processed (saved) but indicating in the log of the engine that it is ignored (no event will be created).</p>
 <p>If it finds an error detector record then one of the following scenarios can happen:</p>
 <ul>
 <li>the same execution flow is already in operation so this event will be ignored (however it will be stored to the database with IGNORED status) <br />
@@ -483,7 +483,7 @@ For example: the Hermes CRM application has 2 web application servers and 2 back
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Hermes backend 0 <br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Hermes backend 1</em></p>
 <p>The following properties can be set on higher level (on parent system) and the children will inherit them:<br />
-host, log header pattern enabled, log header pattern, log level, log file location, maintenace window<br />
+host, log header pattern enabled, log header pattern, log level, log file location, maintenance window<br />
 For example the log header pattern is the same for <em>Hermes web 0</em> and <em>Hermes web 1</em> so it can be added to <em>Hermes web</em> (the log header pattern has to leave empty at the children). The maintenance window is the same for all servers so it is defined Hermes only (the maintenance window has to leave empty at the children).</p>
 <table class="t_config_file">
 <tbody>
@@ -512,7 +512,7 @@ sample value: /etc/httpd/logs/error_log</p>
 </tr>
 <tr>
 <td>Log level</td>
-<td>Usually every log entry has a log level, like INFO, ERROR, etc. It can be set what is the minimum level that that the worker will take into account to report.<br />
+<td>Usually every log entry has a log level, like INFO, ERROR, etc. It can be set what the minimum level is that the worker will take into account to report.<br />
 For example: we are only interested in the warning and above logs (i.e. if something is logged with DEBUG level even if there would be a match it won't be considered by the worker as an incident) so set it to WARN. Even if the pattern in the error detector matches the log entry and the matching log entry's log level is INFO then it won't be reported as the log level of the system is WARN. However the ERROR log entries will be examined!<br />
 Be aware if the log level has to be examined then the log header pattern has to be specified on this system or on any of its parents!<br/>
 Possible values: TRACE, DEBUG, INFO, WARN, ERROR, FATAL</td>
@@ -525,14 +525,14 @@ It needs to define if the <em>Log level</em> property is set. (how? -&gt; see la
 </tr>
 <tr>
 <td>Type</td>
-<td>Three possible value are <em>Application</em>, <em>Group</em> and <em>Log file</em>.<br/>
+<td>Three possible values are <em>Application</em>, <em>Group</em> and <em>Log file</em>.<br/>
 In the example above the 'Hermes' would be an <em>Application</em>, the 'Hermes web' a <em>Group</em> and 'Hermes web 0' would be a <em>Log file</em>. <br />
 It is important to mention that only <em>Log file</em> systems will be sent back to the reader worker when it gets the list of systems (log file locations). It means if a <em>GROUP</em> or <em>APPLICATION</em> system is assigned to the error detector the Engine can handle it so when the reader workers ask for the log file locations to monitor each related hosts (reader worker) will be notified.<br/>For example: if the <em>Hermes web</em> system is assigned to an error detector then both the workers on the <em>Hermes web 0</em> and <em>Hermes web 1</em> hosts will get the log file locations to monitor</td>
 </tr>
 <tr>
 <td>Maintenance window</td>
 <td>Time periods can be defined when the execution flow cannot be executed so it will be scheduled outside the window. <br />
-For example: the maintenance window is <em>22:30-05:30</em> and the incident is reported at 12:30 then the flow will scheduled to run at 22:30 (the flow can be forced to run immediately if the confirmation needed option is set on error detector and during the confirmation the 'confirmed and forced started' option is chosen on web GUI).<br />You can enter date range like <em>20:00-23:00, 23:30-06:00</em>. More date ranges can be set separated by comma. The date ranges can overflow to the following day. Eg. Mon: <em>23:00-04:00</em> If no maintenance window is set for a day then no execution flow can run on that day. If you set the <em>00:00-24:00</em> for one day then the window is open on the whole day for that day. The <em>19:00-23:59</em> means that the maintenance window is open between 7PM and the end of the day (i.e. it is open at 23:59:59,999 too). <br />
+For example: the maintenance window is <em>22:30-05:30</em> and the incident is reported at 12:30 then the flow will scheduled to run at 22:30 (the flow can be forced to run immediately if the confirmation needed option is set on error detector and during the confirmation the 'confirmed and forced started' option is chosen on web GUI).<br />You can enter date range like <em>20:00-23:00, 23:30-06:00</em>. More date ranges can be set separated by comma. The date ranges can overflow to the following day. E.g. Mon: <em>23:00-04:00</em> If no maintenance window is set for a day then no execution flow can run on that day. If you set the <em>00:00-24:00</em> for one day then the window is open on the whole day for that day. The <em>19:00-23:59</em> means that the maintenance window is open between 7PM and the end of the day (i.e. it is open at 23:59:59,999 too). <br />
 WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day! <br />If you define the following time ranges for Monday <em>23:00-02:00, 04:00-05:30</em> then it means that the maintenance window will be open on Monday morning between 04:00 and 05:30 and on Monday night between 23:00-24:00 and on Tuesday morning between 00:00-02:00.</td>
 </tr>
 </tbody>
@@ -565,7 +565,7 @@ The users in other group won't be able to see the flow in monitoring, statistics
 <tr>
 <td>If an error occurs then send mail to the following email address(es)</td>
 <td>If an unexpected error occurs then a mail will be sent to these email addresses.<br />
-More email adresses can be specified separated by comma. If the field is left empty then mail will be sent to all the users that share the access groups that are assigned to the execution flow (e.g. the DBA access group is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication).</td>
+More email addresses can be specified separated by comma. If the field is left empty then mail will be sent to all the users that share the access groups that are assigned to the execution flow (e.g. the DBA access group is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication).</td>
 </tr>
 <tr>
 <td>If the flow is started (automatically) by a log event then send mail to the following email address(es)</td>
@@ -574,8 +574,8 @@ More email adresses can be specified separated by comma. If the field is left em
 </tbody>
 </table>
 <h4 id="2_2_3_3_Execution_flow_task"><strong>2.2.3.3. Execution flow task</strong></h4>
-<p>The image below shows a sample execution flow that contains external (OS) commands (green rectangles), mail sending tasks (gray circles), if-else conditions (yellow diamonds) and failure tasks (the red ... something :) ). It is a detailed flow of restartting a Weblogic AdminServer.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/sample-flow.png' %}" style="width: 100%;"/></span>
+<p>The image below shows a sample execution flow that contains external (OS) commands (green rectangles), mail sending tasks (gray circles), if-else conditions (yellow diamonds) and failure tasks (the red ... something :) ). It is a detailed flow of restarting a Weblogic AdminServer.</p>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/sample-flow.png'%}" style="width: 100%;"/></span>
 <p>Every task must have a name. The names mustn't be the same on the same level.</p>
 <p>There 4 types of task:</p>
 <p><span style="text-decoration: underline;">1. external command execution </span></p>
@@ -588,14 +588,14 @@ More email adresses can be specified separated by comma. If the field is left em
 Any command can be specified that the operating system can execute. For example:<br />
 <em>. /local/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh &amp;&amp; echo "nmConnect('weblogic','weblogic','localhost','5556','base_domain','/local/wls12213/user_projects/domains/base_domain','plain')" | java weblogic.WLST&nbsp; </em>(This command will set the environment variables of the Weblogic domain and will connect to the nodemanager)<br />
 Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck. The recommendation is to use Windows service in this case.<br/>
-If Linux shell built-in command has to be used (like <em>[ -d /tmp/reactionflow ] && echo ...</em>) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command will be executed with <em>bash -c</em> so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like <em>echo "Current time:`date +%Y%m%d%H%M%S`"</em>) then also recommended to use the <em>bash -c</em> (i.e. specifying the OS user).<br/>
+If Linux shell built-in command has to be used (like <em>[ -d /tmp/reactionflow ] && echo ...</em>) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command will be executed with <em>bash -c</em> so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the back-quote character, like <em>echo "Current time:`date +%Y%m%d%H%M%S`"</em>) then also recommended to use the <em>bash -c</em> (i.e. specifying the OS user).<br/>
 MANDATORY</td>
 </tr>
 <tr>
 <td>OS user</td>
 <td>the operating system (OS) user can be set that will run the command (used on Linux only)<br />
 The executor worker runs as root so by default the root user will execute the command set above. If we want the command to be executed by another OS user then it can be set here.<br />
-Please be aware that the root user must be able to log in to the specific user seamlessly (eg. root -&gt; [other user]). If a user is set then the following OS command will be executed:<br />
+Please be aware that the root user must be able to log in to the specific user seamlessly (e.g. root -&gt; [other user]). If a user is set then the following OS command will be executed:<br />
 &nbsp;&nbsp;&nbsp; <em>sudo -u [user] bash -c "[command]"</em></td>
 </tr>
 <tr>
@@ -632,7 +632,7 @@ The value that is used by the if-else is provided by a preceding external comman
 </tr>
 <tr>
 <td>Value</td>
-<td>the value that the extracted ouput value of the external command will be compared against<br />
+<td>the value that the extracted output value of the external command will be compared against<br />
 It can be indicated if it is number. <br />
 MANDATORY</td>
 </tr>
@@ -644,7 +644,7 @@ MANDATORY</td>
 <tbody>
 <tr>
 <td>Recipients</td>
-<td>the recipients of the mail separeted by comma<br />MANDATORY</td>
+<td>the recipients of the mail separated by comma<br />MANDATORY</td>
 </tr>
 <tr>
 <td>Subject</td>
@@ -687,7 +687,7 @@ Here we can define how many events should be reported before doing anything.</td
 </tr>
 <tr>
 <td>Activated</td>
-<td>An error detector is taken into account to reporting an incident if it is active. If it is deactive then the log file location and the message pattern assigned to it won't be sent to the reader worker(s).</td>
+<td>An error detector is taken into account to reporting an incident if it is active. If it is not active then the log file location and the message pattern assigned to it won't be sent to the reader worker(s).</td>
 </tr>
 </tbody>
 </table>
@@ -716,7 +716,7 @@ sample values: <em>-Dspring.profiles.active=commonjWorkmanager -Dspring.config.l
 <p>For Tomcat add them to setenv.sh / setenv.bat.<br/>
 For example: <em>CATALINA_OPTS="-Dspring.profiles.active=threadPool -Dspring.config.location=/local/reaction/reaction-engine/conf/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/conf/logback-include.xml"</em><br/>
 Don't forget to add execute permission to setenv.sh if it is a new file.</p>
-<p>The <em>credentails</em> file (the location of this file has to specified in <em>reaction.security.credentials_file property</em> of the engine config file) has to be set up correctly before deploying the application.<br/>Sample content of the file:<br/>
+<p>The <em>credentials</em> file (the location of this file has to specified in <em>reaction.security.credentials_file property</em> of the engine config file) has to be set up correctly before deploying the application.<br/>Sample content of the file:<br/>
 <em>localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c<br/>
 reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d</em>
 </p>
@@ -800,9 +800,9 @@ I enlist only those properties that should be changed. The description of the pr
 </tr>
 <tr>
 <td>reaction.security.encryption.truststore.location</td>
-<td>the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates<br /> 
-i.e. it can happen that the trustore is not needed if all the workers use symmetric encryption<br /> 
-WARNING! The aliases of worker certifcates must be the host name of the worker (that is defined in conf/worker.yml -&gt; host_name, see 2.1.6.)! So when you import a worker certificate to this truststore then first have a look what its hostname is and use this text as an alias.<br /> 
+<td>the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates<br />
+i.e. it can happen that the truststore is not needed if all the workers use symmetric encryption<br />
+WARNING! The aliases of worker certificates must be the host name of the worker (that is defined in conf/worker.yml -&gt; host_name, see 2.1.6.)! So when you import a worker certificate to this truststore then first have a look what its hostname is and use this text as an alias.<br />
 sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck</td>
 </tr>
 <tr>
@@ -841,7 +841,7 @@ sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck</td>
 <li>install mod_wsgi to Apache</li>
 <li>copy the source of management app to the host of Apache</li>
 <li>configure the web GUI</li>
-<li>initialize the database (create tables and load the initial data)</li>
+<li>initialise the database (create tables and load the initial data)</li>
 <li>create superuser to be able log in to the user management and create the users in the user management</li>
 </ol>
 <p>Please be aware that in the <a href="https://reaction-engine.bitbucket.io/download.html">download section</a> a Dockerfile can be found that contains the specific Linux commands to install the management GUI!<br/>
@@ -862,7 +862,7 @@ please be aware the requirements.txt contains both the the Oracle and the mysql 
 <li>install mod_wsgi <br />more information: <a href="http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html">http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html</a>
 <ol style="list-style-type: lower-alpha;">
 <li>download it : <a href="https://github.com/GrahamDumpleton/mod_wsgi/archive/4.5.20.tar.gz">https://github.com/GrahamDumpleton/mod_wsgi/archive/4.5.20.tar.gz</a></li>
-<li>setup the package ready for building<br />if virtual env is used then first activate it (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and then execute the following command in the folder where the source was unzipped to<br /><em> ./configure --with-python=/local/reaction/environments/venv/bin/python</em><br /> if not the default httpd is used then the apache folder can be set too with <em>--with-apxs=...</em></li>
+<li>setup the package ready for building<br />if virtual environment is used then first activate it (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and then execute the following command in the folder where the source was unzipped to<br /><em> ./configure --with-python=/local/reaction/environments/venv/bin/python</em><br /> if not the default httpd is used then the apache folder can be set too with <em>--with-apxs=...</em></li>
 <li>build and install the package<br /><em>make</em><br /><em>make install</em></li>
 </ol>
 </li>
@@ -895,10 +895,10 @@ Be aware if you log in to the management app web GUI with the super user and jus
 </li>
 </ol>
 <h3 id="2_3_3_Database">2.3.3. Database</h3>
-<p><br />Python-Django commands can be used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide different SQL scripts per database type. Also Django can handle any change in the database schema without needing to recreate the whole database<br/>
+<p><br />Python-Django commands can be used to create / alter the database schema. The reason of that is that Django can handle many different database types so it is not needed to provide different SQL scripts per database type. Also Django can handle any change in the database schema without needing to recreate the whole database<br/>
 However if needed I am more than happy to provide an SQL script that can build the schema and load the initial data, please open an issue in <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
 <p>In the following I provide steps how to create the database schema.<br/>
-For mysql please create the database with <em>latin1</em> character set. If you need other character set than latin1 (e.g. <em>utf8mb4</em>) then the length of the <em>CharField</em> fields in the <em>management_app/.../models.py</em> files mustn't be higher then 191 (otherwise getting the <em>Specified key was too long; max key length is 767 bytes</em> error.)! Another workaround (aside from decreasing the length of Charfield fiels) is to set the <em>innodb_large_prefix</em> to true. And the 3rd workaround is to raise a ticket on <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
+For mysql please create the database with <em>latin1</em> character set. If you need other character set than latin1 (e.g. <em>utf8mb4</em>) then the length of the <em>CharField</em> fields in the <em>management_app/.../models.py</em> files mustn't be higher then 191 (otherwise getting the <em>Specified key was too long; max key length is 767 bytes</em> error.)! Another workaround (aside from decreasing the length of Charfield fields) is to set the <em>innodb_large_prefix</em> to true. And the 3rd workaround is to raise a ticket on <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
 <ol>
 <li>create a user in the database and set the settings (the DATABASES variable in <em>settings_[$REACTION_ENVIRONMENT].properties</em> config file)</li>
 <li>go to [APP_ROOT]/management-app<br />
@@ -916,7 +916,7 @@ execute the following command in the <em>management_app</em> folder<br />
 <em> python manage.py migrate</em></li>
 <li>execute reaction.sql</li>
 </ol>
-<p>It is important not to remove the 'migrations' folder that are created durint the migration! If the database needs to be changed then these migrations will be used only to apply the changes to the database.</p>
+<p>It is important not to remove the 'migrations' folder that is created during the migration! If the database needs to be changed then these migrations will be used only to apply the changes to the database.</p>
 <h3 id="2_3_4_Modules">2.3.4. Modules</h3>
 <p>The management web GUI has the following parts:</p>
 <ul>
@@ -948,24 +948,24 @@ execute the following command in the <em>management_app</em> folder<br />
 </ul>
 <h4 id="2_3_4_1_Login">2.3.4.1. Log in</h4>
 <p>Before using the application the user has to log in with his / her credentials (user name and password). If the user forgets the password then he / she can reset the password by clicking on the <em>Lost password?</em> link.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_login.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_login.png'%}" style="width: 80%;"/></span>
 <p>The user is redirected to this page if the session expired. After the successful login he / she will be forwarded to the same page where they were before.</p>
 <h4 id="2_3_4_2_Monitoring">2.3.4.2. Monitoring</h4>
 <p>The events (started, failed, finished, etc. execution flows) can be monitored here.</p>
 <p><strong>List</strong></p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_monitoring.png' %}" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_monitoring.png'%}" style="width: 100%;"/></span>
 <p>The drop-down list (next to the label <em>Event</em>) is for filtering the events by the start date. The labels are self-explanatory, when choosing the <em>Started between </em>a date from and to can be defined for the filtering.</p>
 <p>Below this drop-down list there is another one which is for defining if the future (scheduled) events should be displayed.</p>
 <p>By clicking on the <em>Export</em> button the events can be exported to a CSV file. It can be set if the CSV file contains the event life (which are basically the statuses of the tasks of the execution flow) records.</p>
 <p>Auto refresh can be turned on, the page will be refreshed in every 6 seconds. The progress of the flow can be followed.</p>
 <p>At the end of every line there is a <em>Details </em>link which navigates the user to the Details page.</p>
 <p><strong>Details</strong></p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_monitoring_details.png' %}" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_monitoring_details.png'%}" style="width: 100%;"/></span>
 <p>On top the details of the event can be found.</p>
 <p>In the middle the event life records are. Here the ouput of of the external command can be displayed (by clicking on the <em>Show the full output</em> button) or the extracted value (by clicking on the <em>Show the full extracted value</em>) which might be used in the next if-else condition.</p>
 <p>At the end of the line of the event life records the following icons might be seen:</p>
 <ul>
-<li><em>Restart the failed task</em>: it is displayed for a failed task only; the failed task can be reexecuted again (e.g. some manual work has to be done on the host befure executing it again)</li>
+<li><em>Restart the failed task</em>: it is displayed for a failed task only; the failed task can be executed again (e.g. some manual work has to be done on the host before executing it again)</li>
 <li><em>Skip the failed task</em>: it is displayed for a failed task only; the failed task can be skipped (e.g. the problem is fixed manually on the host so the execution can continue with the next task)<br />if the next task is an if-else condition then a value has to be provided by the user!</li>
 <li><em>View the history of the event life:</em> every event life record has a history and the dates can be checked by clicking on the link (e.g. when an external command started, when it was executed by the executor worker on the specific host, when the execution finished, etc.)</li>
 </ul>
@@ -973,12 +973,12 @@ execute the following command in the <em>management_app</em> folder<br />
 <h4 id="2_3_4_3_Administration_system">2.3.4.3. Administration - system</h4>
 <p><strong>List</strong></p>
 <p>In the system list page the existing systems can be viewed.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_system-list.png' %}" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_system-list.png'%}" style="width: 100%;"/></span>
 <p>Hierarchy of systems can be built so not all the systems can be seen here but those which are on the highest level (or depending on whichever level we are on). <br />Above the list (in the middle) the current path of the system is displayed and it can be used to navigate.</p>
-<p>Also the a tree list a provided where all the systems are displayed in a tree. At the end of every system line there is a <em>Jump to the children</em> link which can be used to jump the children list of the system.  If the system's type is group or appplication then the <em>Jump to the children of the system</em> link will appear next to it. By clicking on the <em>Edit the system</em> button the edit page can be jumped to.</p>
+<p>Also a tree list is provided where all the systems are displayed in a tree. At the end of every system line there is a <em>Jump to the children</em> link which can be used to jump the children list of the system.  If the system's type is group or application then the <em>Jump to the children of the system</em> link will appear next to it. By clicking on the <em>Edit the system</em> button the edit page can be jumped to.</p>
 <p><strong>Edit</strong></p>
 <p>An existing system can be edited or a new one can be created.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_system-details.png' %}" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_system-details.png'%}" style="width: 100%;"/></span>
 <p>It is important to note that the current system's type is <em>Log file</em> than the following properties (the name and the type properties are mandatory for every system) have to be specified on this system or on one of its parents:</p>
 <ul>
 <li>host</li>
@@ -987,33 +987,33 @@ execute the following command in the <em>management_app</em> folder<br />
 <li>log level<br />See the rules at log header pattern</li>
 </ul>
 <p>The log header pattern can be built by clicking on the <em>Build</em> button (if the log doesn't contain a header then you don't have to specified the log header pattern).</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_system-build-1.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_system-build-1.png'%}" style="width: 80%;"/></span>
 <p>First copy a part the log that contains the log header (it can have more lines) and click the end of the header in the text. The header will be highlighted (selected) automatically from the beginning of the line. Please click on the <em>Next</em> button.<br />On the next page the selected text can be seen on top and the pattern can be defined by clicking on the</p>
 <ul>
 <li>DATE - if the log header contains the timestamp then here you can define it<br />by hovering over the question mark next to the Date pattern label help will be displayed about the date-time format<br />More information : <a href="https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html">https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html</a></li>
 <li>LOGLEVEL - it is a mandatory field, you can show where the log level is in the header</li>
-<li>UNKNOWN - any field in the log header can be specified that can change<br />also a pattern has to be defined what what characters can be in theat value (for example if the value can have only numbers then add <em>0-9</em>, if it can contain letters, number and space then please write <em>a-zA-Z 0-9</em>)</li>
+<li>UNKNOWN - any field in the log header can be specified that can change<br />also a pattern has to be defined what characters can be in that value (for example if the value can have only numbers then add <em>0-9</em>, if it can contain letters, number and space then please write <em>a-zA-Z 0-9</em>)</li>
 </ul>
 <p>buttons. First please select the text with the mouse where the date / loglevel / unknown value is then click on the specific button. The text will be replaced with that patter field.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_system-build-2.png' %}" style="width: 80%;"/></span>
-<p>For example: you selected the following text from the log as header<br /><em>2017-11-24 08:49:24,166 [DEBUG] root:</em> <br />First type the date format in the textfield next to the <em>Date pattern</em> label (for example: <em>yyyy-MM-dd HH:mm:ss,SSS</em>), then select the text <em>2017-11-24 08:49:24,166</em> on top and click on the <em>DATE</em> button. The text will be replaced with <em>[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [DEBUG] root:</em> and the pattern text will be highlighted.<br/> Then select the text <em>DEBUG</em> and click on the <em>LOGLEVEL</em> button. <br/> In the end and type <em>a-zA-Z 0-9</em> (<span style="text-decoration: underline;">however the text is <em>root</em> so the pattern <em>a-z</em> would be enough but you have to be careful here as the field may contain other value too that contains number, space, etc. Please examine the log file before adding the pattern text!</span>), in the accepted charecters textfield (next to the button <em>UNKNOWN</em>), select the text <em>root</em> on top and click on the <em>UNKNOWN</em> button. The end result will be<br /><em>[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~UNKNOWN:a-zA-Z 0-9]:</em></p>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_system-build-2.png'%}" style="width: 80%;"/></span>
+<p>For example: you selected the following text from the log as header<br /><em>2017-11-24 08:49:24,166 [DEBUG] root:</em> <br />First type the date format in the textfield next to the <em>Date pattern</em> label (for example: <em>yyyy-MM-dd HH:mm:ss,SSS</em>), then select the text <em>2017-11-24 08:49:24,166</em> on top and click on the <em>DATE</em> button. The text will be replaced with <em>[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [DEBUG] root:</em> and the pattern text will be highlighted.<br/> Then select the text <em>DEBUG</em> and click on the <em>LOGLEVEL</em> button. <br/> In the end and type <em>a-zA-Z 0-9</em> (<span style="text-decoration: underline;">however the text is <em>root</em> so the pattern <em>a-z</em> would be enough but you have to be careful here as the field may contain other value too that contains number, space, etc. Please examine the log file before adding the pattern text!</span>), in the 'accepted characters' textfield (next to the button <em>UNKNOWN</em>), select the text <em>root</em> on top and click on the <em>UNKNOWN</em> button. The end result will be<br /><em>[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~UNKNOWN:a-zA-Z 0-9]:</em></p>
 <p>Note: if you not sure that one or more space can be between fields (e.g. <em>[DEBUG] root:</em> there is one space between the text '[DEBUG]' and 'root:' now but can it be more?) then please select that one space and defined it as UNKNOWN field with a ' ' pattern. It means that field can have 1 or more space.</p>
-<p>The created pattern can be checked if it can be used to extract the values from a real log entry. <br />You have to define a real log entry (like <em>2017-11-24 08:49:24,166 [DEBUG] root: get_queryset - admin_system.views| filter :{'parent': '2'}, order: ['name', 'id']</em>) and by clicking on the <em>Check</em> button the extracted values will be displayed if the pattern is good (the ouput will be here: <em>The following values were found: DATE: 2017-11-24T08:49:24.166&nbsp;&nbsp; LOG LEVEL: DEBUG&nbsp;&nbsp; UNKNOWN: root</em>).</p>
+<p>The created pattern can be checked if it can be used to extract the values from a real log entry. <br />You have to define a real log entry (like <em>2017-11-24 08:49:24,166 [DEBUG] root: get_queryset - admin_system.views| filter :{'parent': '2'}, order: ['name', 'id']</em>) and by clicking on the <em>Check</em> button the extracted values will be displayed if the pattern is good (the output will be here: <em>The following values were found: DATE: 2017-11-24T08:49:24.166&nbsp;&nbsp; LOG LEVEL: DEBUG&nbsp;&nbsp; UNKNOWN: root</em>).</p>
 <h4 id="2_3_4_4_Administration_executionflow">2.3.4.4. Administration - execution flow</h4>
 <p><strong>List</strong></p>
 <p>In the execution flow list page the existing execution flows can be viewed.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_executionflow-list.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_executionflow-list.png'%}" style="width: 80%;"/></span>
 <p>By clicking the <em>Copy the execution flow</em> button (which is not displayed for invalid flows) the flow can be copied with all its tasks. Whit this function it is easy to create a new version of an existing flow.</p>
 <p><strong>Edit</strong></p>
 <p>An existing execution flow can be edited or a new one can be created.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_executionflow-details.png' %}" style="width: 100%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_executionflow-details.png'%}" style="width: 100%;"/></span>
 <p>On the top part of the page the fields of the execution flow can be edited / added (see at the reference data / execution flow).</p>
-<p>At the bottom the exection flow can be edited / created. It basically means that new tasks can be added to the flow, an existing one can be altered or deleted. <br />
+<p>At the bottom the execution flow can be edited / created. It basically means that new tasks can be added to the flow, an existing one can be altered or deleted. <br />
 It is important to note when creating a new flow the flow has to be saved first before adding any task to it.</p>
-<p>If the execution flow was in use already then it has history (i.e. events saved that can be monitored) so it cannot be edited (otherwise the history couldn't be reviewed correctly in the monitroing page - i.e. if a task is deleted then the new flow will contain less tasks). In this case the execution flow is in read-only mode (FROZEN status).<br/>However a new version of this can be made by clicking on the <em>Copy</em> button in the List view. If this history is not needed and the current flow has to be modified then by clicking on the <em>Unfreeze it by deleting its history</em> -&gt; the full history of this flow will be deleted and the flow can be edited again (please be careful with this operation).</p>
+<p>If the execution flow was in use already then it has history (i.e. events saved that can be monitored) so it cannot be edited (otherwise the history couldn't be reviewed correctly in the monitoring page - i.e. if a task is deleted then the new flow will contain less tasks). In this case the execution flow is in read-only mode (FROZEN status).<br/>However a new version of this can be made by clicking on the <em>Copy</em> button in the List view. If this history is not needed and the current flow has to be modified then by clicking on the <em>Unfreeze it by deleting its history</em> -&gt; the full history of this flow will be deleted and the flow can be edited again (please be careful with this operation).</p>
 <p>There is one rule that will apply for the flow: before every if-else condition an external task command has to be executed (to get the value to evaluate the if-else). If this rule breaks then the flow becomes invalid (INVALID status) and it cannot be copied and it cannot be used in an error detector.</p>
 <p>When creating a new flow only the <em>Start</em> task can be seen. It is just the beginning point of the flow it doesn't do anything. When clicking on the <em>Start</em> button then a window will appear when the data of a new external task can be added and it will be inserted after the Start (i.e. it will be the first task). <br />All the other action (like add a new task, etc.) can be begun by clicking on an existing task. The window that will appear looks like as follows:</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_executionflow_task-details.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_executionflow_task-details.png'%}" style="width: 80%;"/></span>
 <p>The top part of the window contains the data of the task that varies depending on the task type (see reference data / execution flow task).</p>
 <p>In the bottom part operations can be done with a task:</p>
 <ul>
@@ -1023,7 +1023,7 @@ It is important to note when creating a new flow the flow has to be saved first 
 After clicking on the Insert button a new window is displayed to fill the data of the chosen task.<br />If the type is if-else condition then you can choose
 <ul>
 <li><em>with empty TRUE and FALSE branches</em> - it means that 1-1 dummy external task will be put to the 2 branches</li>
-<li><em>and add the subsequent existing tasks to the TRUE/FALSE branch</em><br />for example there are 2 external commands A and B that are executed sequentially; later it turns out that B has to be executed only if a condition is fulfilled so insert an if-else condition afer A with the <em>and add the subsequent existing tasks to the TRUE branch</em> option</li>
+<li><em>and add the subsequent existing tasks to the TRUE/FALSE branch</em><br />for example there are 2 external commands A and B that are executed sequentially; later it turns out that B has to be executed only if a condition is fulfilled so insert an if-else condition after A with the <em>and add the subsequent existing tasks to the TRUE branch</em> option</li>
 </ul>
 </li>
 <li>copy and insert the current task - copy the current task after a specific task. This option cannot be used for if-else condition.</li>
@@ -1032,35 +1032,35 @@ After clicking on the Insert button a new window is displayed to fill the data o
 <h4 id="2_3_4_5_Administration_errordetector">2.3.4.5. Administration - error detector</h4>
 <p><strong>List</strong></p>
 <p>On the list page the existing error detectors can be viewed.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_errordetector-list.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_errordetector-list.png'%}" style="width: 80%;"/></span>
 <p><strong>Edit</strong></p>
 <p>An existing error detector can be edited or a new one can be created.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_errordetector-details.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_errordetector-details.png'%}" style="width: 80%;"/></span>
 <h4 id="2_3_4_6_Scheduler">2.3.4.6. Scheduler</h4>
 <p><strong>List</strong></p>
 <p>The scheduled execution flows can be viewed on this page.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_scheduler-list.png' %}" style="width: 80%;"/></span>
-<p>First the scheduled execution flow (which is basically an execution flow and a crontab expression) has to be created but by default it won't be scheduled. It can be scheduled by clicking on <em>Schedule it!</em> button. <br />If the scheduled flow ran successfully then it will rescheduled based on the crontab expression. If it didn't run successfully then the scheduled task will be descheduled (i.e. won't be rescheduled). It can be scheduled again by clicking on the button again.</p>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_scheduler-list.png'%}" style="width: 80%;"/></span>
+<p>First the scheduled execution flow (which is basically an execution flow and a crontab expression) has to be created but by default it won't be scheduled. It can be scheduled by clicking on <em>Schedule it!</em> button. <br />If the currently running instance of the scheduled flow ran successfully then it will rescheduled based on the crontab expression. If it didn't run successfully then the scheduled task will be descheduled (i.e. won't be rescheduled). It can be scheduled again by clicking on the button again.</p>
 <p>The started instance of the scheduled execution flow can be monitored on the Monitoring page by filtering on the Scheduler column.</p>
 <p><strong>Edit</strong></p>
 <p>An existing scheduled execution flow can be edited or a new one can be created.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_scheduler-details.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_scheduler-details.png'%}" style="width: 80%;"/></span>
 <p>The crontab expression has a text description after being saved and the next possible run is displayed too. The next run date is calculated in the Reaction Engine (i.e. it is a REST call to it) so if the Engine doesn't run then an error message can be seen here (like <em>The server cannot be called! 500(Internal Server Error)...</em>)</p>
 <h4 id="2_3_4_7_Executor">2.3.4.7. Executor</h4>
 <p>An execution flow can be started immediately (select the <em>Now</em> option) or at a specific time in the future (select the <em>on the following date</em> option and choose a datetime).<br />A reason can be added (not mandatory) to explain why it was needed.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_executor.png' %}" style="width: 80%;"/></span>
-<p>We'll have a immediate feedback about the start and in case of the successful start the identifier of the started flow will be displayed (it is a link).</p>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_executor.png'%}" style="width: 80%;"/></span>
+<p>We'll have immediate feedback about the start and in case of the successful start the identifier of the started flow will be displayed (it is a link).</p>
 <h4 id="2_3_4_8_Approval">2.3.4.8. Approval</h4>
 <p><strong>List</strong></p>
 <p>The list of execution flows are enlisted here that have to be manually approved (by the user) before they will be started (when defining an error detector it can be set if the flow has to be manually approved before starting it).</p>
 <p><strong>Approval</strong></p>
 <p>The flow can be approved or rejected by filtering an event on the list view and clicking on the <em>Details</em> link.</p><p>The top part of the page contains the main data of the event.<br />At the bottom the flow can be seen.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_approval_details.png' %}" style="width: 80%;"/></span>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_approval_details.png'%}" style="width: 80%;"/></span>
 <p>There are 4 buttons on the top right corner:</p>
 <ul>
 <li><em>Approve it!</em> : approving the flow and
 <ul>
-<li>start it if it is in the maintenance window (i.e. the maintenance window open on Starturday between 08:00 and 20:00 and now it's Saturday 12:20) or no window is defined</li>
+<li>start it if it is in the maintenance window (i.e. the maintenance window open on Saturday between 08:00 and 20:00 and now it's Saturday 12:20) or no window is defined</li>
 <li>schedule it if it is NOT in the maintenance window</li>
 </ul>
 </li>
@@ -1072,8 +1072,8 @@ After clicking on the Insert button a new window is displayed to fill the data o
 <h4 id="2_3_4_9_Statistics">2.3.4.9. Statistics</h4>
 <p><strong>Incidents by flow</strong></p>
 <p>Statistics can be collected by a flow.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_stat-by-flow.png' %}" style="width: 80%;"/></span>
-<p>You can review how many events 
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_stat-by-flow.png'%}" style="width: 80%;"/></span>
+<p>You can review how many events
 <ul>
 <li>of a specific execution flow were</li>
 <li>in operation (started, scheduled, ignored, etc.)</li>
@@ -1081,21 +1081,21 @@ After clicking on the Insert button a new window is displayed to fill the data o
 <li>that were initiated manually, by the log file (an incident was reported by the reader worker) or by the scheduler</li>
 <li>between 2 dates</li>
 </ul>
-The status of the event can be displayed as a separate column on the diagram (not mandatory). <br />The timeframe can be minute, hour, day or month. The events will be summarized by minute, hour, day or month and will be displayed.</p>
+The status of the event can be displayed as a separate column on the diagram (not mandatory). <br />The timeframe can be minute, hour, day or month. The events will be summarised by minute, hour, day or month and will be displayed.</p>
 <p>It is possible to zoom in to the diagram by selecting a rectangle with the mouse.</p>
 <p><strong>Incidents by system</strong></p>
 <p>Statistics can be collected by a system.</p>
 <h4 id="2_3_4_10_Worker_status">2.3.4.10. Worker status</h4>
 <p>Whenever a reader worker refreshes its system list, reports an incident or an executor worker gets the commands to be executed, sends back the output/result of the executed command the Engine will store the timestamp of this last happening.</p>
-<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_workerstatus.png' %}" style="width: 80%;"/></span>
-<p>On this page all the workers can be seen that has ever comunicated with the Engine and it can be checked when it happened. Possible errors with the workers can be found.<br />The reader's activity is considered too old (i.e. likely it stopped on the host machine or not able to communicated -&gt; highlighted in red) if it got the system list 24 hours ago last. Similarly the executor is too old if no new REST call was sent to get the commands to be executed in the last 2 hours.</p>
+<span style="display: inline-block;text-align:center;"><img src="{% static 'images/screen_workerstatus.png'%}" style="width: 80%;"/></span>
+<p>On this page all the workers can be seen that has ever communicated with the Engine and it can be checked when it happened. Possible errors with the workers can be found.<br />The reader's activity is considered too old (i.e. likely it stopped on the host machine or not able to communicated -&gt; highlighted in red) if it got the system list 24 hours ago last. Similarly the executor is too old if no new REST call was sent to get the commands to be executed in the last 2 hours.</p>
 <h4 id="2_3_4_11_User_management">2.3.4.11. User management</h4>
-<p>The users of the web management GUI can be administred on the following link: http://<em>[host]:[port]/[context root]/admin</em> (for example: <em><a href="http://localhost/reaction-management/admin/">http://localhost/reaction-management/admin/</a></em> if a web server is used on the port 80).<br />It is important to note that this application is part of the Django framework and not the Reaction application. Some minor changes are possible but no big alteration can be done.</p>
+<p>The users of the web management GUI can be administered on the following link: http://<em>[host]:[port]/[context root]/admin</em> (for example: <em><a href="http://localhost/reaction-management/admin/">http://localhost/reaction-management/admin/</a></em> if a web server is used on the port 80).<br />It is important to note that this application is part of the Django framework and not the Reaction application. Some minor changes are possible but no big alteration can be done.</p>
 <p>The users can be added to groups (not detailed).</p>
-<p>Permissions can be added and removed. It is importan to make sure that the following permissions have to exist (these permissions were inserted during 2.3.3. Database - step 5):</p>
+<p>Permissions can be added and removed. It is important to make sure that the following permissions have to exist (these permissions were inserted during 2.3.3. Database - step 5):</p>
 <ul>
 <li>Can use Monitoring - the monitoring page is visible in the menu and the user can open it</li>
-<li>Can use System adminstration - the system adminstration page is visible in the menu and the user can open it</li>
+<li>Can use System administration - the system administration page is visible in the menu and the user can open it</li>
 <li>Can use Execution Flow administration - the execution Flow administration page is visible in the menu and the user can open it</li>
 <li>Can use Errordetector administration - the errordetector administration page is visible in the menu and the user can open it</li>
 <li>Can use Scheduler - the scheduler page is visible in the menu and the user can open it</li>
@@ -1104,19 +1104,19 @@ The status of the event can be displayed as a separate column on the diagram (no
 <li>Can use Statistics - the statistics page is visible in the menu and the user can open it</li>
 <li>Can use Worker status - the worker status page is visible in the menu and the user can open it</li>
 </ul>
-<p>If the database was initialized properly then this page doesn't have to be used.</p>
+<p>If the database was initialised properly then this page doesn't have to be used.</p>
 <p>On the Users page can be the users managed. If a new user has to be created then click on the <em>Add User</em> button on the top right corner. To edit an existing user just click on his/her name. In order to delete one or more users first select it in the table, select the <em>Delete selected users</em> option and click on the <em>Go</em> button.<br />On the user detail page the following fields has to be filled:</p>
 <ul>
 <li>username</li>
 <li>first / last name</li>
-<li>email address - the Engine will send notifications (e.g. a flow has to be approved, error occurred while executin the flow, etc.) to this email address</li>
+<li>email address - the Engine will send notifications (e.g. a flow has to be approved, error occurred while executing the flow, etc.) to this email address</li>
 <li>permissions - please assign permissions (see above) to the user<br />e.g. if a user should be able to approve flows only (no administration, etc.) then assign only the <em>Can use Approval</em> permission</li>
-<li>access groups - the user can be added to one or more access groups and he/she will see only those execution flows (and the events that belong to the flows) on the management web GUI that have the access groups<br />for example: Mary is in the <em>DBA</em> access group and the access group of <em>flow1</em> is <em>Middleware</em> and <em>DBA</em>, <em>flow2</em>'s group is <em>UNIX</em> so <em>Mary</em> can have access to the <em>flow1</em> on the web GUI<br />Only those access groups can be used that are defined in the config file of the managemen app (see in 2.3.5. -&gt; ACCESS_GROUPS)! If more than one group is specified then the group names have to be separeted by comma (for example: <em>DBA, Middleware</em>). The order of the groups is not important.</li>
+<li>access groups - the user can be added to one or more access groups and he/she will see only those execution flows (and the events that belong to the flows) on the management web GUI that have the access groups<br />for example: Mary is in the <em>DBA</em> access group and the access group of <em>flow1</em> is <em>Middleware</em> and <em>DBA</em>, <em>flow2</em>'s group is <em>UNIX</em> so <em>Mary</em> can have access to the <em>flow1</em> on the web GUI<br />Only those access groups can be used that are defined in the config file of the management app (see in 2.3.5. -&gt; ACCESS_GROUPS)! If more than one group is specified then the group names have to be separated by comma (for example: <em>DBA, Middleware</em>). The order of the groups is not important.</li>
 </ul>
 <p>Make sure the user is active and the management web GUI's users shouldn't be staff user or superuser.</p>
 <h3 id="2_3_5_Config file">2.3.5. Config file</h3>
 <p>The configuration file resides in the <em>management_app</em> folder. The application supports different configuration file per environment; e.g. a separate file for the local environment (when the management app locally on your machine), for development (when it is deployed to the development server), etc. The environment can be specified by setting the <em>REACTION_ENVIRONMENT</em> system variable (see in 2.3.2.).<br />The following environments are supported at the moment: local, development, test, production. If more environments have to be supported then please edit the <em>management_app/setting.py</em> file (at the end of the python file).</p>
-<p>If you want to deploy the application to production the set <em>REACTION_ENVIRONMENT=production</em> and the <em>settings.py</em> and <em>settings_production.py</em> files must exist in the <em>management_app</em> folder.<br />The <em>settings_production.py</em> file contains those configuration which are environment-dependant so they have to be altered:</p>
+<p>If you want to deploy the application to production the set <em>REACTION_ENVIRONMENT=production</em> and the <em>settings.py</em> and <em>settings_production.py</em> files must exist in the <em>management_app</em> folder.<br />The <em>settings_production.py</em> file contains those configurations which are environment-dependent so they have to be altered:</p>
 <table class="t_config_file">
 <tbody>
 <tr>
@@ -1139,7 +1139,7 @@ The status of the event can be displayed as a separate column on the diagram (no
 <tr>
 <td>DATABASES</td>
 <td>
-<p>Specifying the database connection details<br /><em>NAME</em>: the name of the database<br /><em>ENGINE</em>: the database backend to use<br />&nbsp;&nbsp; for example: <em>django.db.backends.mysql</em> or<em> django.db.backends.oracle</em><br /><em>USER</em>: the database user to connect with<br /><em>PASSWORD</em>: the password of the database user<br /><em>HOST</em>: the host where the database resides<br /><em>PORT</em>: the database's port<br /><em>OPTIONS</em>: Extra parameters to use when connecting to the database. For example at mysql the autocommit paramter can be set<br /><br />Sample:<br /><em>DATABASES = {</em><br /><em>&nbsp;&nbsp;&nbsp; 'default': {</em><br /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 'NAME': 'reactionstore',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'ENGINE': 'django.db.backends.mysql',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'USER': 'reaction',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'PASSWORD': 'reaction',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'HOST': 'localhost',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'PORT': '3306',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'OPTIONS': {</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; 'autocommit': False,</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; },</em><br /><em>&nbsp;&nbsp;&nbsp; }</em><br /><em>}</em></p>
+<p>Specifying the database connection details<br /><em>NAME</em>: the name of the database<br /><em>ENGINE</em>: the database backend to use<br />&nbsp;&nbsp; for example: <em>django.db.backends.mysql</em> or<em> django.db.backends.oracle</em><br /><em>USER</em>: the database user to connect with<br /><em>PASSWORD</em>: the password of the database user<br /><em>HOST</em>: the host where the database resides<br /><em>PORT</em>: the database's port<br /><em>OPTIONS</em>: Extra parameters to use when connecting to the database. For example at mysql the autocommit parameter can be set<br /><br />Sample:<br /><em>DATABASES = {</em><br /><em>&nbsp;&nbsp;&nbsp; 'default': {</em><br /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 'NAME': 'reactionstore',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'ENGINE': 'django.db.backends.mysql',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'USER': 'reaction',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'PASSWORD': 'reaction',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'HOST': 'localhost',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'PORT': '3306',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'OPTIONS': {</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; 'autocommit': False,</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; },</em><br /><em>&nbsp;&nbsp;&nbsp; }</em><br /><em>}</em></p>
 <p>or<br /><br /><em>DATABASES = {</em><br /><em>&nbsp;&nbsp;&nbsp; 'default': {</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'NAME': 'xe',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'ENGINE': 'django.db.backends.oracle',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'USER': 'reaction',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'PASSWORD': 'reaction',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'HOST': '127.0.0.1',</em><br /><em>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; 'PORT': '1521',</em><br /><em>&nbsp;&nbsp;&nbsp; }</em><br /><em>}</em></p>
 </td>
 </tr>
@@ -1177,7 +1177,7 @@ The status of the event can be displayed as a separate column on the diagram (no
 </tr>
 <tr>
 <td>REACTION_REST_AUTH_PUBLIC_KEY<br />REACTION_REST_AUTH_PRIVATE_KEY</td>
-<td>Public/private key (username/password) for authenticating the request that is sent to the Reaction Engine REST. The same username / password pair has to be inthe credentails file of Reaction Engine (see 2.2.7 -&gt; reaction.security.credentials_file).<br />Sample value:<br /><em>REACTION_REST_AUTH_PUBLIC_KEY = 'reaction-management-web-app'</em><br /><em>REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'</em><br /><br /></td>
+<td>Public/private key (username/password) for authenticating the request that is sent to the Reaction Engine REST. The same username / password pair has to be in the credentials file of Reaction Engine (see 2.2.7 -&gt; reaction.security.credentials_file).<br />Sample value:<br /><em>REACTION_REST_AUTH_PUBLIC_KEY = 'reaction-management-web-app'</em><br /><em>REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'</em><br /><br /></td>
 </tr>
 </tbody>
 </table>
@@ -1185,8 +1185,8 @@ The status of the event can be displayed as a separate column on the diagram (no
 <h2 id="A_1">1. Creating certificates</h2>
 <p>If encryption between the worker and the engine is needed then there are 2 options:</p>
 <ul>
-<li>CREDENTIAL_BASED: symmetric encryption - using the the user/pasword that is used for HMAC authentication</li>
-<li>CERTIFICATE_BASED: asymmetric encryption ie. public and private keys are used to encrypt the REST call</li>
+<li>CREDENTIAL_BASED: symmetric encryption - using the the user/password that is used for HMAC authentication</li>
+<li>CERTIFICATE_BASED: asymmetric encryption i.e. public and private keys are used to encrypt the REST call</li>
 </ul>
 <p>Here I will describe how to create self-signed certificates for the server and the workers.</p>
 <h3>creating the server's public / private key to serverkeystore.jck</h3>
@@ -1233,7 +1233,7 @@ Is CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknow
 <p>Execute the following command:<br/><em>keytool -export -alias server -storetype jceks -keystore serverkeystore.jck -storepass password -file server.crt</em></p>
 <p>The output is:</p>
 <p><em>Certificate stored in file server.crt</em></p>
-<h3>importing the server's public key to the client's (ADNLT653 worker) trustore</h3>
+<h3>importing the server's public key to the client's (ADNLT653 worker) truststore</h3>
 <p>Execute the following command:<br/><em>keytool -importcert -alias server -file server.crt -keystore client_ADNLT653_truststore.jck -keypass password -storepass password</em></p>
 <p>The output is:</p>
 <p><em>Owner: CN=Reaction Engine, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK<br/>
@@ -1259,8 +1259,8 @@ KeyIdentifier [<br/>
 <br/>
 Trust this certificate? [no]:  yes<br/>
 Certificate was added to keystore</em></p>
-<h3>importing the client's (ADNLT653 worker) public key to the server's trustore</h3>
-<p>The server's trustore must contain all the public keys of those workers where certificate based encryption should be used.</p>
+<h3>importing the client's (ADNLT653 worker) public key to the server's truststore</h3>
+<p>The server's truststore must contain all the public keys of those workers where certificate based encryption should be used.</p>
 <p>Execute the following command:<br/><em>keytool -importcert -alias ADNLT653 -file client_ADNLT653.crt -keystore servertruststore.jck -keypass password -storepass password</em></p>
 <p>The output is:</p>
 <p><em>Owner: CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK<br/>
@@ -1358,5 +1358,4 @@ The flow restarts Weblogic managed servers on two different hosts. It also conta
 <p>The other one (<em>Record current time</em>) is a sample flow that creates a folder if it doesn't exist yet and record the current time to <em>afternoon.txt</em> file if it's in the afternoon and to the <em>morning.txt</em> file otherwise.<br/>
 The flow can be executed by the Executor or by the Scheduler.<br/>The automatic incident resolving can be tried out too: in order to do that a log file entry is already created in the system resource (<em>local Reaction Management App log</em>) and an error detector is created too (<em>Recording when the user clicked on the worker status in management app</em>).<br/>The log file points to the log file of the management app GUI itself. The error detector checks if the following pattern occurs in the log file: <em>.+Getting the status of the workers.+GET.+</em>. You'll get similar texts in the log file if you click on the Worker status menu in the management app GUI i.e. any time when you open the Worker Status page then the flow will be started.<br/>
 The error detector is not activated by default so the flow will be started automatically only if the error detector will be set to active. First the flow has to be approved (please set the  <a href="#2_2_7_Configuration">mail settings of the Engine</a> if mail has to be sent) as it is set in the error detector. After the approval the flow might be scheduled (if not selecting the 'approve and force to start' button) if it is outside the maintenance window (check the details of the <em>local Reaction Management App log</em> system entry).</p>
-
 {% endblock %}
