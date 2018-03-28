@@ -7,6 +7,7 @@ public enum OperationEnum {
 	GREATER_THAN(">", x -> x > 0),
 	GREATER_THAN_OR_EQUAL_TO(">=" , x -> x > 0 || x == 0),
 	EQUAL_TO("=", x -> x == 0),
+	NOT_EQUAL_TO("!=", x -> x != 0),
 	LESS_THAN_OR_EQUAL_TO("<=", x -> x < 0 || x == 0),
 	LESS_THAN("<", x -> x < 0);
 	
@@ -23,7 +24,7 @@ public enum OperationEnum {
 	}
 	
 	public boolean evaluate(int comparison) {
-		return evalFunct.equals(comparison);
+		return evalFunct.apply(comparison);
 	}
 	
 }

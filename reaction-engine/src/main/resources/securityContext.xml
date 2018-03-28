@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:security="http://www.springframework.org/schema/security"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans      http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/security   http://www.springframework.org/schema/security/spring-security-4.2.xsd">
+
+    <security:http create-session="stateless" use-expressions="false" auto-config="true" pattern="/status/**">
+        <!-- permit the status page (see the hmacAuthenticationFilter bean definition too) -->
+        <security:intercept-url pattern="/status" access="IS_AUTHENTICATED_ANONYMOUSLY" />
+    </security:http>
+    <security:http create-session="stateless" use-expressions="false" auto-config="true" pattern="/pages/**">
+        <!-- permit the status page (see the hmacAuthenticationFilter bean definition too) -->
+        <security:intercept-url pattern="/pages/status.html" access="IS_AUTHENTICATED_ANONYMOUSLY" />
+    </security:http>
+
+ 	<!-- ******************** rules with encryption and HMAC authentication ******************** -->
+    <security:http create-session="stateless" use-expressions="true" authentication-manager-ref="authenticationManager" auto-config="true" 
+    			entry-point-ref="http403EntryPoint" pattern="/**" >
+    	<!-- HMAC only -->
+        <security:intercept-url pattern="/utils/logheaderpattern/check" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/approve" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/approve_and_forced_start" access="authenticated" />
+        <security:intercept-url pattern="/utils/maintenancewindow/next/**" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/manual" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/eventlife" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/skip/eventlife" access="authenticated" />
+        <security:intercept-url pattern="/executionflow/start/scheduled" access="authenticated" />
+        <security:intercept-url pattern="/utils/cron/nextrun" access="authenticated" />
+    	<!-- HMAC and encryption (set in encryptionFilter) -->
+        <security:intercept-url pattern="/worker/command/**" access="authenticated" />
+        <security:intercept-url pattern="/worker/event" access="authenticated" />
+        <security:intercept-url pattern="/worker/system/**" access="authenticated" />
+    	<!-- deny all others -->
+        <security:intercept-url pattern="/**" access="denyAll" />
+        
+        <security:csrf disabled="true" />
+        <security:custom-filter ref="encryptionFilter" before="FORM_LOGIN_FILTER"/>
+        <security:custom-filter ref="hmacAuthenticationFilter" after="FORM_LOGIN_FILTER"/>
+    </security:http>
+    
+    
+	<!-- ******************** Defining the authentication manager ******************** -->
+    <security:authentication-manager erase-credentials="false" id="authenticationManager">
+        <security:authentication-provider user-service-ref="fileBasedUserDetailsService">
+        </security:authentication-provider>
+    </security:authentication-manager>
+
+	<!-- ******************** Defining the filters ******************** -->
+    <bean id="hmacAuthenticationFilter" class="org.reaction.engine.security.filter.HmacAuthenticationFilter">
+        <property name="userDetailsService" ref="fileBasedUserDetailsService"/>
+    	<property name="endpointsToBeIgnored">
+    		<list>
+    			<value>^/status$</value>
+    			<value>^/pages/status.html$</value>
+    		</list>
+    	</property>
+    </bean>
+
+    <bean id="encryptionFilter" class="org.reaction.engine.security.filter.EncryptionFilter">
+    	<property name="cryptoTool" ref="cryptoTool"/>
+    	<property name="credentialLoader" ref="credentialLoader"/>
+    	<property name="endpointsWhereEncryptionIsNeeded">
+    		<list>
+    			<value>worker/command/.+</value>
+    			<value>worker/system/.+</value>
+    			<value>worker/command/result</value>
+    			<value>worker/event</value>
+    		</list>
+    	</property>
+    </bean>
+
+	<!-- ******************** Defining the custom UserDetailsService ******************** -->
+    <bean id="fileBasedUserDetailsService" class="org.reaction.engine.security.FileBasedUserDetailsService" scope="singleton">
+        <property name="credentialLoader" ref="credentialLoader"/>
+    </bean>
+    
+	<!-- ******************** Other beans ******************** -->
+    <bean id="http403EntryPoint" class="org.springframework.security.web.authentication.Http403ForbiddenEntryPoint"/>
+    
+   	<bean id="credentialLoader" class="org.reaction.engine.security.CredentialLoader" scope="singleton"/>
+    
+</beans>

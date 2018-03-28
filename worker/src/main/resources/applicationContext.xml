@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.2.xsd">
+
+	<context:annotation-config/>
+	
+	<bean id="executor" class="org.reaction.worker.ExecutorWorker" scope="singleton">
+		<property name="osCommandExecutor" ref="osCommandExecutor"/>
+		<property name="restClient" ref="restClient"/>
+		<property name="retryRestClient" ref="retryRestClient"/>
+	</bean>
+	
+	<bean id="osCommandExecutor" class="org.reaction.worker.execution.OSCommanExecutor" scope="prototype">
+		<property name="runtime" ref="runtime"/>
+		<aop:scoped-proxy/>
+	</bean>
+
+	<bean id="runtime" class="java.lang.Runtime" factory-method="getRuntime">
+	</bean>
+	
+	<bean id="reader" class="org.reaction.worker.ReaderWorker" scope="singleton">
+		<property name="storage" ref="storage"/>
+		<property name="restClient" ref="restClient"/>
+		<property name="threadManager" ref="threadManager"/>
+	</bean>
+	
+	<bean id="logReader" class="org.reaction.worker.log.LogReader" scope="prototype">
+		<property name="retryRestClient" ref="retryRestClient"/>
+		<property name="logAnalyzer" ref="logAnalyzer"/>
+		<property name="storage" ref="storage"/>
+	</bean>
+
+	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype">
+	</bean>
+
+	<bean id="storage" class="org.reaction.worker.utils.Storage" scope="singleton"/>
+	
+	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="prototype">
+		<property name="restTemplate" ref="restTemplate"/>
+		<property name="credentialLoader" ref="credentialLoader"/>
+		<property name="cryptoTool" ref="cryptoTool"/>
+		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
+	</bean>
+	
+	<bean id="retryRestClient" class="org.reaction.worker.call.RetryRestClient" scope="prototype" parent="restClient"/>
+
+	<bean id="threadManager" class="org.reaction.worker.thread.ThreadManager" scope="singleton"/>
+	
+	<bean id="credentialLoader" class="org.reaction.worker.utils.CredentialLoader" scope="singleton"/>
+	
+	<bean id="encryptionEnvironmentLoader" class="org.reaction.common.security.EncryptionEnvironmentLoader" scope="singleton">
+		<property name="keystoreLocation" value="${rest_call.encryption.keystore.location:''}"/>
+		<property name="keystorePassword" value="${rest_call.encryption.keystore.password:''}"/>
+		<property name="keystoreType" value="${rest_call.encryption.keystore.type:''}"/>
+		<property name="keystoreAlias" value="${rest_call.encryption.keystore.key_alias:''}"/>
+		<property name="truststoreLocation" value="${rest_call.encryption.truststore.location:''}"/>
+		<property name="truststorePassword" value="${rest_call.encryption.truststore.password:''}"/>
+		<property name="truststoreType" value="${rest_call.encryption.truststore.type:''}"/>
+		<property name="truststoreAlias" value="${rest_call.encryption.truststore.key_alias:''}"/>
+		<property name="transformation" value="${rest_call.encryption.transformation:''}"/>
+		<property name="encryptionType" value="${rest_call.encryption.type}"/>
+		<property name="keySize" value="${rest_call.encryption.key_size:''}"/>
+		<property name="usedBy" value="worker"/>
+	</bean>
+	
+	<bean id="cryptoTool" class="org.reaction.common.security.CryptoTool" scope="singleton">
+		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
+	</bean>
+	
+	<!-- ******************************************************************************* -->
+	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate" scope="singleton">
+		<constructor-arg ref="httpComponentsClientHttpRequestFactory"/>
+			<!-- the interceptor consumes the body of the response and getting 'Attempted read from closed stream' -->
+<!-- 		<property name="interceptors"> -->
+<!--             <list> -->
+<!--                 <bean class="org.reaction.worker.call.LoggingRequestInterceptor" /> -->
+<!--             </list> -->
+<!--         </property>	 -->
+	</bean>
+    <bean id="httpComponentsClientHttpRequestFactory" class="org.springframework.http.client.HttpComponentsClientHttpRequestFactory">
+        <property name="readTimeout" value="${rest_call.url_read_timeout}" />
+        <property name="connectTimeout" value="${rest_call.url_connection_timeout}"/>
+    </bean>
+	
+	<bean id="yamlProperties" class="org.springframework.beans.factory.config.YamlPropertiesFactoryBean">
+		<property name="resources" value="classpath:worker.yml"/>
+	</bean>
+	
+	<context:property-placeholder properties-ref="yamlProperties"/>
+	
+</beans>

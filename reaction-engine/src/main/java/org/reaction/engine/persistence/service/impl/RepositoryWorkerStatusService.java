@@ -1,0 +1,114 @@
+package org.reaction.engine.persistence.service.impl;
+
+import java.util.Calendar;
+
+import javax.transaction.Transactional;
+
+import org.reaction.common.domain.EventLife;
+import org.reaction.common.domain.Systm;
+import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.engine.persistence.model.WorkerStatusEntity;
+import org.reaction.engine.persistence.repository.WorkerStatusEntityRepository;
+import org.reaction.engine.persistence.service.SystmService;
+import org.reaction.engine.persistence.service.WorkerStatusService;
+import org.reaction.engine.tasks.ExternalTaskCommand;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class RepositoryWorkerStatusService implements WorkerStatusService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(RepositoryWorkerStatusService.class);
+	
+	@Autowired
+	private SystmService systmService; 
+	@Autowired
+	private WorkerStatusEntityRepository workerStatusEntityRepository; 
+
+	
+	@Transactional
+	@Override
+	public void refreshReaderReportEvent(Long systmId) {
+		try {
+			// getting the host (recursive call is needed as the host name might be on its parent)
+			String hostName = getHostName(systmService.getSystm(systmId));
+			// insert / update the WorkerStatusEntity
+			WorkerStatusEntity entity = workerStatusEntityRepository.findByHost(hostName);
+			if (entity == null) {
+				entity = WorkerStatusEntity.builder().reportEvent(Calendar.getInstance())
+						                             .host(hostName).build();
+			} else {
+				entity.setReportEvent(Calendar.getInstance());
+			}
+			workerStatusEntityRepository.save(entity);
+		} catch(Exception e) {
+			LOGGER.error("Error occurred while refreshing the worker status!", e);
+		}
+	}
+
+	
+	@Transactional
+	@Override
+	public void refreshExecutorCheckCommands(String host) {
+		try {
+			// insert / update the WorkerStatusEntity
+			WorkerStatusEntity entity = workerStatusEntityRepository.findByHost(host);
+			if (entity == null) {
+				entity = WorkerStatusEntity.builder().checkCommands(Calendar.getInstance())
+						                             .host(host).build();
+			} else {
+				entity.setCheckCommands(Calendar.getInstance());
+			}
+			workerStatusEntityRepository.save(entity);
+		} catch(Exception e) {
+			LOGGER.error("Error occurred while refreshing the worker status!", e);
+		}
+	}
+
+	
+	@Transactional
+	@Override
+	public void refreshExecutorSendCommandResult(EventLife eventLife) {
+		try {
+			// getting the host name
+			String hostName = ( (ExternalTask)((ExternalTaskCommand)eventLife.getTask()).getSuperTask()).getHost();
+			// insert / update the WorkerStatusEntity
+			WorkerStatusEntity entity = workerStatusEntityRepository.findByHost(hostName);
+			if (entity == null) {
+				entity = WorkerStatusEntity.builder().sendCommandResult(Calendar.getInstance())
+						                             .host(hostName).build();
+			} else {
+				entity.setSendCommandResult(Calendar.getInstance());
+			}
+			workerStatusEntityRepository.save(entity);
+		} catch(Exception e) {
+			LOGGER.error("Error occurred while refreshing the worker status!", e);
+		}
+	}
+
+	
+	@Transactional
+	@Override
+	public void refreshReaderRefreshSystems(String host) {
+		try {
+			// insert / update the WorkerStatusEntity
+			WorkerStatusEntity entity = workerStatusEntityRepository.findByHost(host);
+			if (entity == null) {
+				entity = WorkerStatusEntity.builder().refreshSystems(Calendar.getInstance())
+						                             .host(host).build();
+			} else {
+				entity.setRefreshSystems(Calendar.getInstance());
+			}
+			workerStatusEntityRepository.save(entity);
+		} catch(Exception e) {
+			LOGGER.error("Error occurred while refreshing the worker status!", e);
+		}
+	}
+
+
+	private String getHostName(Systm systm) {
+		return systm.getHost() != null ? systm.getHost() : getHostName(systm.getParent());
+	}
+}

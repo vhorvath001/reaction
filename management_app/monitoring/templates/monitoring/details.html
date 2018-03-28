@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+
+{% block title %}Monitoring - event life details{% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
+    <link rel="stylesheet" href="{% static 'switch.css' %}" />
+
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+    <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        .hide {
+            display: none;
+        }
+    </style>
+
+	<script>
+   		// ---------------------- mermaid initialization ----------------------
+        var config = {
+            startOnLoad: true,
+            flowchart: {
+                useMaxWidth:false,
+                htmlLabels:true
+            }
+        };
+
+        $(document).ready(function () {
+            // building the mermaid flow
+            mermaid.initialize(config);
+            mermaid.init();
+
+            // the mermaid flow uses sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
+            $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+
+            $("#full_text_dialog").dialog({
+                autoOpen: false,
+                height: 550,
+                width: 1000,
+                modal: true,
+                position: { my: 'top', at: 'top+100' }
+            });
+
+            $("#history_dialog").dialog({
+                autoOpen: false,
+                height: 550,
+                width: 1000,
+                modal: true,
+                position: { my: 'top', at: 'top+100' }
+            });
+
+            $("#skip_task_dialog").dialog({
+                autoOpen: false,
+                height: 250,
+                width: 700,
+                modal: true,
+                position: { my: 'top', at: 'top+100' },
+                buttons: {
+                    "Skip the task": skipTask,
+                    Cancel: function() {
+                        $("#skip_task_dialog").dialog("close");
+                    }
+                }
+
+            });
+
+            // highlighting the tasks in the mermaid flow that were executed
+            var eventLifeIds = {{event_life_ids}};
+            $('[id^=execution_flow_node_').css('opacity', '0.4');
+            for (i = 0; i < eventLifeIds.length; i++) {
+                //$('[id=execution_flow_node_'+eventLifeIds[i]+'] > .label').css('color', 'red');
+                $('[id=execution_flow_node_'+eventLifeIds[i]+']').css('opacity', '1');
+            }
+
+            // displaying an error dialog if error occurred during the REST call
+            {% if successful %}
+                $("#l_error_message").html('{{errorMessage}}');
+                $("#d_error").removeClass("hide");
+                $("#d_error").dialog( "open" )
+            {% endif %}
+
+        });
+
+        function showFull(eventLifeId, what) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // getting the output / extracted value / error message
+            var url = '{% url "monitoring_event_life_full" pk="972563956385638462754838" what="ahfkvbnrzkdbvgeeidmqomyortyxdehf"%}';
+            $.ajax({
+                type: 'GET',
+                url: url = url.replace('972563956385638462754838', eventLifeId).replace('ahfkvbnrzkdbvgeeidmqomyortyxdehf', what),
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (_full, result) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // opening the dialog
+                    $( "#full_text_dialog" ).dialog( "open" );
+                    $( "#full_text_dialog" ).removeClass("hide");
+                    $( '#full_text_dialog' ).dialog('option', 'title', "Full "+what);
+                    // set the text area
+                    $( "#ta_full" ).val(_full);
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+        function openHistoryDialog(eventLifeId) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // calling the REST to get the history
+            var url = '{% url "monitoring_event_life_history" pk="5725739562856368462754838" %}';
+            $.ajax({
+                type: 'GET',
+                url: url = url.replace('5725739562856368462754838', eventLifeId),
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (_historyList, result) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // opening the dialog
+                    $( "#history_dialog" ).dialog( "open" );
+                    $( "#history_dialog" ).removeClass("hide");
+                    // build the history table
+                    $("#history_table > tbody").html("");
+                    $.each(_historyList, function(nr, _history) {
+                        var str = "";
+                        var clazz = (nr % 2 == 0) ? "data_table_even_line" : "data_table_event_odd";
+                        str += "<tr class='"+ clazz + "'>";
+                        str += "<td>" + _history.date + "</td>";
+                        str += "<td>" + _history.eventStatus + "</td>";
+                        str += "</tr>";
+                        $("#history_table tbody").append(str);
+                    });
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+
+        function openSkipTaskDialog(eventLifeId) {
+            // opening the dialog
+            $( "#skip_task_dialog" ).dialog( "open" );
+            $( "#skip_task_dialog" ).removeClass("hide");
+            $( "#skip_task_dialog" ).data("eventLifeId",eventLifeId);
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // calling the REST to check if the next task is an IF-ELSE
+            var url = '{% url "monitoring_check_next_task" pk="92364568282897562872346747857772426" %}';
+            $.ajax({
+                type: 'GET',
+                url: url = url.replace('92364568282897562872346747857772426', eventLifeId),
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (nextTask, result) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    if (nextTask == 'IF_ELSE') {
+                        $("#skip_task_dialog").dialog("option", "height", 250);
+                        $("#d_next_is_if_else").removeClass("hide");
+                        $("#d_next_is_if_else").show();
+                    } else {
+                        $("#d_next_is_if_else").hide();
+                        $("#skip_task_dialog").dialog("option", "height", 180);
+                    }
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+
+        function skipTask() {
+            var value = $("#i_value_for_if_else").val();
+            var eventLifeId = $( "#skip_task_dialog" ).data("eventLifeId");
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+            var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                        xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                    }
+                }
+            });
+            // calling the REST to skip the task
+            var url = '{% url "monitoring_skip_task" pk="1992643124628894745637383876473874" %}';
+            $.ajax({
+                type: 'POST',
+                url: url = url.replace('1992643124628894745637383876473874', eventLifeId ),
+                data: {'value':  value},
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (nextTask, result) {
+                    location.reload();
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+        function csrfSafeMethod(method) {
+            // these HTTP methods do not require CSRF protection
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
+
+
+        var reloading;
+
+        function checkReloading() {
+            if (window.location.hash=="#autoreload") {
+                reloading=setTimeout("window.location.reload();", 6000);
+                document.getElementById("reloadCB").checked=true;
+            }
+        }
+
+        function toggleAutoRefresh(cb) {
+            if (cb.checked) {
+                window.location.replace("#autoreload");
+                reloading=setTimeout("window.location.reload();", 6000);
+            } else {
+                window.location.replace("#");
+                clearTimeout(reloading);
+            }
+        }
+
+        window.onload=checkReloading;
+    </script>
+
+    {% csrf_token %}
+    <div class="container-fluid">
+        <h2>Monitoring details</h2>
+        <p>Please see below the life and the details of the event</p>
+        <span style="padding-bottom: 20px">Auto refresh
+            <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
+                <input type="checkbox" onclick="toggleAutoRefresh(this);" id="reloadCB">
+                <div class="slider"></div>
+            </label>
+        </span>
+
+        <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary pull-right" style="margin-top:15px; margin-bottom: 5px;">Back</a>
+        {% if event.status in 'CONFIRMED, SCHEDULED, WAITING_FOR_OTHERS, STARTED'|slice:',' %}
+        <a href="{% url 'monitoring_cancel' pk=event.id %}" onclick="return confirm('Are you sure to stop the flow?')" class="pull-right" title="Cancel the flow! (please be aware the currently running task won't be stopped...)" style="padding: 10px">
+            <span class="glyphicon glyphicon-thumbs-down" style="font-size: 40px"/>
+        </a>
+        {% endif %}
+
+
+        <table class="table table-condensed table-striped">
+            <tr>
+                <td colspan="2">
+                    <label>Identifier:</label>
+                    {{ event.identifier }}
+                </td>
+                <td colspan="2">
+                    <label>Start date:</label>
+                    {{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
+                </td>
+                <td colspan="2">
+                    <label>End date:</label>
+                    {{ event.end_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <label>Status:</label>
+                    {{ event.status }}
+                </td>
+                <td colspan="2">
+                    <label>Log level:</label>
+                    {{ event.log_level|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <label>Initiated by:</label>
+                    {{ event.initiated_by }}
+                </td>
+                <td colspan="2">
+                    <label>The counter of multiple events:</label>
+                    {{ event.multiple_events_counter|default_if_none:"" }}
+                </td>
+                <td colspan="2">
+                    <label>First event arrived on:</label>
+                    {{ event.first_event_arrived|date:'Y-m-d H:i:s'|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="6">
+                    <label>Reason:</label>
+                    {{ event.reason|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="6">
+                    <label>Log entry: <span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The log entry coming from worker that is initialized the event"></span> </label>
+                    {{ event.message|default_if_none:"" }}
+                </td>
+            </tr>
+            <tr>
+                <td title="{{event.scheduled_execution_flow|default_if_none:''}}" colspan="3">
+                    <label>Scheduler:</label>
+                    {{ event.scheduled_execution_flow.name|default_if_none:"" }}
+                </td>
+                <td title="{% if event.execution_flow %} {{ event.execution_flow|default_if_none:'' }} {% else %} {{ event.error_detector.execution_flow|default_if_none:'' }} {% endif %}" colspan="3">
+                    <label>Execution flow:</label>
+                    {% if event.execution_flow %} {{ event.execution_flow.name|default_if_none:'' }} {% else %} {{ event.error_detector.execution_flow.name|default_if_none:'' }} {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td title="{{event.error_detector|default_if_none:''}}" colspan="3">
+                    <label>Error detector:</label>
+                    {{ event.error_detector.name|default_if_none:"" }}
+                </td>
+                <td title="{{event.systm|default_if_none:''}}" colspan="3">
+                    <label>System:</label>
+                    {{ event.systm.name|default_if_none:"" }}
+                </td>
+            </tr>
+        </table>
+
+
+        <table class="data_table">
+            <tr>
+                <th class="data_table_header">Event life date</th>
+                <th class="data_table_header">Executed task name</th>
+                <th class="data_table_header">External command output</th>
+                <th class="data_table_header">Extracted output value</th>
+                <th class="data_table_header">External command successful</th>
+                <th class="data_table_header">Status</th>
+                <th class="data_table_header">By whom</th>
+                <th class="data_table_header">Error message</th>
+                <th/>
+            </tr>
+
+            {% for event_life in object_list %}
+            <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
+                <td>{{ event_life.event_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
+                <td title="{{ event_life.task|default_if_none:'' }}">
+                    {{ event_life.task.name|default_if_none:""|truncatechars:30 }} {% if event_life.task %}[{% endif %}{{event_life.task.internal_task}}{% if event_life.task %}]{% endif %}
+                </td>
+                <td >
+                    {{ event_life.output|default_if_none:""|truncatechars:80 }}
+                    {% if event_life.output %}<a href="#" style="float: right;" title="Show the full output" onclick="showFull({{event_life.id}},'output');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                </td>
+                <td>
+                    {{ event_life.extracted_value|default_if_none:""|truncatechars:30 }}
+                    {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                </td>
+                <td {% if event_life.ext_command_successful == True %}style="color:green"{% else %}style="color:red"{% endif %}>{{ event_life.ext_command_successful|default_if_none:"" }}</td>
+                <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' or event_life.status == 'FAILED_AND_SKIPPED' %}style="color:red"{% elif event_life.status == 'FINISHED' %}style="color:green"{% endif %}>
+                    {{ event_life.status }}
+                </td>
+                <td>{{ event_life.by_whom|default_if_none:"" }}</td>
+                <td>
+                    {{ event_life.error_message|default_if_none:""|truncatechars:50 }}
+                    {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                </td>
+                <td>
+                    {% if event_life.status == 'FAILED' and event_life.task.internal_task != 'IF_ELSE' %}
+                        <a href="{% url 'monitoring_restart' pk=event_life.id %}#" style="display:inline;"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task" onclick="return confirm('Are you sure to restart it?')"></span> </a>
+                    {% endif %}
+                    {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' %}
+                    {% if event_life.task.internal_task != 'IF_ELSE' %}
+                        <a onclick="openSkipTaskDialog({{event_life.id}})" style="display:inline;"> <span class="glyphicon glyphicon-step-forward" title="Skip the failed task (i.e. continue with the next task in the flow)."></span> </a>
+                    {% endif %}
+                    {% endif %}
+                    <a onclick="openHistoryDialog({{event_life.id}});return false;" href="#" style="display:inline;"> <span class="glyphicon glyphicon-search" title="View the history of event life"></span> </a>
+                </td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        <b>The tasks of the executed flow</b>
+        <div class="mermaid mermaid-container" id="flowDiv">
+            {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
+        </div>
+
+    </div>
+
+
+    <!-- the div element for displaying the full output / extracted value / error message -->
+    <div id="full_text_dialog" class="hide">
+        <textarea id="ta_full" style="resize: none; width: 100%;-webkit-box-sizing: border-box; -moz-box-sizing: border-box; box-sizing: border-box; height: 100%;"></textarea>
+    </div>
+
+
+    <!-- the div element for displaying the full output / extracted value / error message -->
+    <div id="history_dialog" title="The full history of the event life" class="hide">
+        <table class="data_table" id="history_table">
+
+            <thead>
+            <tr>
+                <th class="data_table_header">Date</th>
+                <th class="data_table_header">Status</th>
+                <th/>
+            </tr>
+            </thead>
+
+            <tbody>
+            <!--{% for history in object_list %}-->
+            <!--<tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">-->
+                <!--<td>{{ history.date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>-->
+                <!--<td>{{ history.status }}</td>-->
+            <!--</tr>-->
+            <!--{% endfor %}-->
+            </tbody>
+
+        </table>
+    </div>
+
+
+    <!-- the div element for displaying the skip_task_dialog -->
+    <div id="skip_task_dialog" title="Confirm to skip the task!" class="hide">
+        <div class="form-group">
+            <span>Are you sure you want to skip the task?</span>
+        </div>
+        <div class="form-group" id="d_next_is_if_else" class="hide">
+            <label>The following task is an IF-ELSE so please specify a value to evaluate it!</label>
+            <input type="text" id="i_value_for_if_else" class="form-control" style="width: 100%">
+        </div>
+    </div>
+
+
+{% endblock %}

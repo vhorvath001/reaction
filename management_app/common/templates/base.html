@@ -1,0 +1,169 @@
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+	{% load static %}
+	<link rel="stylesheet" href="{% static 'management_app.css' %}">
+
+    <!-- Bootstrap -->
+    <link href="{% static 'bootstrap-3.3.7-dist/css/bootstrap.min.css' %}" rel="stylesheet">
+
+	<title>{% block title %}{% endblock %}</title>
+</head>
+
+<body>
+    <script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+    <script src="{% static 'bootstrap-3.3.7-dist/js/bootstrap.min.js' %}"></script>
+
+    <script>
+    	$(document).ready(function () {
+			$("#d_error").dialog({
+                autoOpen: false,
+                height: 240,
+                width: 600,
+                modal: true,
+                position: { my: 'top', at: 'top+100' },
+                buttons: {
+					Ok: function() {
+          				$( this ).dialog( "close" );
+        			}
+                }
+            });
+        });
+
+        function handleError(request, status, error) {
+            // hiding the loading DIV
+            $("#loadingDiv").hide();
+            // displaying the error
+            var errorMessage;
+            if (request.readyState == 0) {
+                errorMessage = 'Network error occured!';
+            }
+            // error occurred
+            else if (request.status >= 400) {
+                errorMessage = request.responseText;
+                try {
+                    ttemp = JSON.parse(request.responseText).errorMessage;
+                    if (ttemp) {
+                    	errorMessage = ttemp;
+                    }
+                } catch(e) { }
+            }
+            $("#l_error_message").html(error + ' - ' + errorMessage);
+            $("#d_error").removeClass("hide");
+            $("#d_error").dialog( "open" )
+        }
+    </script>
+
+
+	<!-- --------------------------- HEADER --------------------------- -->
+ 	<nav class="navbar navbar-inverse navbar-fixed-top">
+		<div class="container-fluid">
+			<div class="navbar-header">
+				<a class="navbar-brand" href="#" style="color:#e6e6e6;">Reaction Engine Administration</a>
+    		</div>
+    		<ul class="nav navbar-nav">
+				{% if perms.auth.can_use_monitoring %}
+      			<li><a href="{% url 'monitoring_list'%}?by_date=STARTED_LAST_24HOURS&nr_future_events=4">Monitoring</a></li>
+				{% endif %}
+				{% if perms.auth.can_use_admin_errordetector or perms.auth.can_use_admin_execution_flow or perms.auth.can_use_admin_system %}
+      			<li class="dropdown">
+        			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Administration
+        				<span class="caret"></span>
+					</a>
+        			<ul class="dropdown-menu">
+						{% if perms.auth.can_use_admin_system %}
+          				<li><a href="{% url 'admin_system_list' %}">System administration</a></li>
+						{% endif %}
+						{% if perms.auth.can_use_admin_execution_flow %}
+          				<li><a href="{% url 'admin_execution_flow_list' %}">Execution Flow administration</a></li>
+						{% endif %}
+						{% if perms.auth.can_use_admin_errordetector %}
+          				<li><a href="{% url 'admin_errordetector_list' %}">Error Detector administration</a></li>
+						{% endif %}
+        			</ul>
+      			</li>
+				{% endif %}
+				{% if perms.auth.can_use_scheduler %}
+      			<li><a href="{% url 'scheduler_list' %}">Scheduler</a></li>
+				{% endif %}
+				{% if perms.auth.can_use_executor %}
+				<li><a href="{% url 'executor' %}">Executor</a></li>
+				{% endif %}
+				{% if perms.auth.can_use_approval %}
+				<li><a href="{% url 'approval_list' %}">Approval</a></li>
+				{% endif %}
+				{% if perms.auth.can_use_statistics %}
+      			<li class="dropdown">
+        			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Statistics
+        				<span class="caret"></span>
+					</a>
+        			<ul class="dropdown-menu">
+          				<li><a href="{% url 'stat_by_flow' %}">Incidents by flow</a></li>
+          				<li><a href="{% url 'stat_by_system' %}">Incidents by system</a></li>
+        			</ul>
+      			</li>
+				{% endif %}
+				{% if perms.auth.can_use_worker_status %}
+				<li><a href="{% url 'worker_status' %}">Worker status</a></li>
+				{% endif %}
+			</ul>
+			<ul class="nav navbar-nav navbar-right">
+				<li>
+				{% if user.is_authenticated %}
+					<a href="{% url 'helpp'%}"><span class="glyphicon glyphicon-question-sign"></span> Help</a>
+   				{% endif %}
+				</li>
+				<li>
+				{% if user.is_authenticated %}
+					<a href="{% url 'logout'%}?next={{request.path}}"><span class="glyphicon glyphicon-log-out"></span> Logout</a>
+				{% else %}
+					<a href="{% url 'login'%}?next={{request.path}}"><span class="glyphicon glyphicon-log-in"></span> Login</a>
+   				{% endif %}
+				</li>
+    		</ul>
+  		</div>
+	</nav>
+    <hr style="display: block; height: 1px; border: 0; border-top: 2px solid #ccc; margin: 1em 0; padding: 0; margin-top:51px;"/>
+
+
+	<!-- --------------------------- CONTENT --------------------------- -->
+	<div class="container-fluid" style="padding-top:80px; padding-bottom: 120px;">
+		<div style="position:relative;">
+			<div id="loadingDiv" style="display:none; text-align: center;vertical-align: middle;line-height: 90px;">
+				<img src="{% static 'images/pleasewait.gif' %}" class="img-responsive center-block" style="width:300px;height:300px;padding-top:80px;">
+				<h1 style="color:white">Please wait...</h1>
+			</div>
+			{% block content %}{% endblock %}
+		</div>
+
+	</div>
+
+	<!-- --------------------------- FOOTER --------------------------- -->
+	<footer class="footer">
+        <hr style="display: block; height: 1px; border: 0; border-top: 2px solid #ccc; padding: 0px; margin: 0px;"/>
+		<div class="container-fluid">
+			<div class="row" style="padding-top:15px;">
+ 				<div class="col-md-6"> <span class="glyphicon glyphicon-user"></span>: {{user.get_username }}</div>
+  				<div class="col-md-6"><p class="pull-right"><b>Last refresh:</b> {% now "jS F Y H:i:s" %}</p></div>
+			</div>
+		</div>
+	</footer>
+
+<div id="d_error" title="Error occured!" class="hide">
+	<p>
+		<span class="glyphicon glyphicon-warning-sign" style="float:left; margin:0 7px 50px 0;"></span>
+		<label style="color:red;">Warning! Error occured when trying to execute the operation!</label>
+	</p>
+	<p>
+	  The error message is as follows: <br>
+	  <label id="l_error_message"/>
+	</p>
+</div>
+
+</body>
+
+</html>

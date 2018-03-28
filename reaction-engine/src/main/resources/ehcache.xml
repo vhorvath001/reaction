@@ -1,6 +1,6 @@
 <ehcache name="REACTION-STORE">
     <diskStore path="java.io.tmpdir"/>
-    <cache name="errorSource"
+    <cache name="errorDetector"
            maxElementsInMemory="1000"
            eternal="tru"
            timeToIdleSeconds="0"

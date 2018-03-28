@@ -1,0 +1,41 @@
+<configuration debug="false" scan="true" scanPeriod="15 seconds">
+
+
+    <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${BASE_FOLDER}/logs/worker.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- daily rollover -->
+            <fileNamePattern>${BASE_FOLDER}/logs/worker.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- keep 30 days' worth of history -->
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] - %msg %n</pattern>
+        </encoder>
+    </appender>
+
+
+	<!-- for logging everything -->
+	<logger name="org.reaction" level="INFO"/>
+	
+	<!-- for logging when the log file is modified -->
+	<logger name="org.reaction.worker.log.LogReader" level="INFO"/>
+
+	<!-- for logging the lines to be processed -->
+<!-- 	<logger name="org.reaction.common.log.LogAnalyzer" level="TRACE"/> -->
+
+	<!-- for logging OS command execution -->
+	<logger name="org.reaction.worker.execution.OSCommanExecutor" level="DEBUG"/>
+	
+	<!-- for logging to get the commands to be executed -->
+	<logger name="org.reaction.worker.ExecutorWorker" level="INFO"/>	
+
+	<!-- for logging the REST calls -->
+	<logger name="org.reaction.worker.call.RetryRestClient" level="INFO"/>	
+	<logger name="org.reaction.worker.call.RestClient" level="INFO"/>
+
+	<root level="INFO">
+		<appender-ref ref="ROLLING_FILE" />
+	</root>
+
+</configuration>

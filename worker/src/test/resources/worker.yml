@@ -1,0 +1,38 @@
+host_name: ADNLT653
+rest_call:
+    engine_endpoint: http://localhost:8070/reaction-engine-0.1
+    url_read_timeout: 5000
+    url_connection_timeout: 1000
+    credential:
+        file: c:\work\reaction\src\reaction\worker\etc\security\credential
+    encryption:
+        type: CERTIFICATE_BASED
+        key_size: 128
+        transformation: RSA/ECB/PKCS1Padding
+        keystore:
+            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_keystore.jck
+            password: password
+            type: JCEKS
+            key_alias: ADNLT653
+        truststore:
+            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_truststore.jck
+            password: password
+            type: JCEKS
+            key_alias: server
+application:
+    reader:
+        sleeping: 30
+        multiline_error_supported: true
+        file_system_check_interval: 100
+        log_charset: US-ASCII
+        call:
+            queue_capacity: 2
+            validity_interval: 60
+            sleeping: 5000
+    executor:
+        sleeping: 10
+        max_nr_running_commands: 20
+        call:
+            queue_capacity: 400
+            validity_interval: 3600
+            sleeping: 5000

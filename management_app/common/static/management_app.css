@@ -1,0 +1,211 @@
+/* Sticky footer styles
+-------------------------------------------------- */
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    /* Margin bottom by footer height */
+    margin-bottom: 80px;
+}
+
+a {
+	cursor:pointer;
+}
+
+.footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    /* Set the fixed height of the footer here */
+    height: 60px;
+    background-color: #f5f5f5;
+}
+
+
+/* Custom page CSS
+-------------------------------------------------- */
+/* Not required for template or sticky footer method. */
+
+body > .container {
+    padding: 60px 15px 0;
+}
+.container .text-muted {
+    margin: 20px 0;
+}
+
+.footer > .container {
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+
+/* Data table CSS
+-------------------------------------------------- */
+.data_table {
+    border-collapse: collapse;
+    margin: 30px auto;
+    width: 100%;
+}
+
+.data_table td {
+    border-spacing: 0px;
+    padding: 5px;
+    border-bottom: 1px solid #ddd;
+}
+
+.data_table th {
+    text-align: center;
+    padding: 3px;
+}
+
+.data_table th a {
+    color: white;
+}
+
+.data_table_header {
+    background-color: #808080;
+    padding: 2px;
+    border: 1px solid #ddd;
+}
+
+.data_table_even_line {
+    background-color: #f5f5f5
+}
+
+.data_table_event_odd {
+    background-color: white;
+}
+
+
+/* System tree CSS
+-------------------------------------------------- */
+.tree ul {
+    list-style: none outside none;
+}
+.tree li a {
+    line-height: 25px;
+}
+.tree > ul > li > a {
+    #display: block;
+    position: relative;
+    text-decoration: none;
+}
+.tree li.parent > a {
+    padding: 0 0 0 28px;
+}
+.tree li.parent > a:before {
+    background-image: url('images/plus_minus_icons.png');
+    background-position: 25px center;
+    content: "";
+    display: block;
+    height: 21px;
+    left: 0;
+    position: absolute;
+    top: 2px;
+    vertical-align: middle;
+    width: 23px;
+}
+.tree ul li.active > a:before {
+    background-position: 0 center;
+}
+.tree ul li ul {
+    border-left: 1px solid #D9DADB;
+    display: none;
+    margin: 0 0 0 12px;
+    overflow: hidden;
+    padding: 0 0 0 25px;
+}
+.tree ul li ul li {
+    position: relative;
+}
+.tree ul li ul li:before {
+    border-bottom: 1px dashed #E2E2E3;
+    content: "";
+    left: -20px;
+    position: absolute;
+    top: 12px;
+    width: 15px;
+}
+
+.tree_node_application {
+    font-weight: bold;
+}
+.tree_node_group {
+    font-weight: normal;
+}
+.tree_node_log_file {
+    font-style: italic;
+}
+
+.system-tree-element-tooltip {
+    background: white;
+    border: 2px solid grey;
+    padding: 10px 20px;
+    color: black;
+    border-radius: 20px;
+    box-shadow: 0 0 7px black;
+    width: 1200px !important;
+    max-width: 1200px !important;
+    overflow:auto !important;
+}
+
+
+/* Mermaid
+-------------------------------------------------- */
+.mermaid-container {
+    background-color: #f7f7f7;
+}
+
+
+/* Others
+-------------------------------------------------- */
+.path_at_system {
+    margin: 20px auto 0px;
+    width: 100%;
+    text-align: center;
+    background-color: #f5f5f5;
+}
+
+#loadingDiv {
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:1000;
+    background-color:grey;
+    opacity: .8;
+}
+
+.del_ifelse_warning {
+    color: red;
+    font-weight: bold;
+}
+
+.log_header_pattern_textarea {
+    width: 100%;
+    margin-bottom: 10px;
+    height: 250px;
+    resize: vertical;
+}
+
+.log_header_pattern_this_is tr td {
+    padding-top: 15px;
+    padding-left: 5px;
+}
+
+.future_event {
+    font-style: italic;
+    font-weight: bold;
+}
+
+.hide {
+    display: none;
+}
+
+.errorlist {
+    font-weight: bold;
+    color: red;
+}

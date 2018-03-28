@@ -1,4 +1,21 @@
+group = 'org.reaction'
+version = '1.0'
 
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'eclipse'
+    
+    repositories {
+        mavenCentral()
+    }
+    
+	sourceCompatibility = 1.8
+	targetCompatibility = 1.8
+}
 
+allprojects {
+   version = '1.0'
+}
+    
 assert JavaVersion.current().java8Compatible:
         'At least Java $javaVersion is required, current JVM is ${JavaVersion.current()}'

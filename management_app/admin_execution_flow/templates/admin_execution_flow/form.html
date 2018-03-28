@@ -1,0 +1,866 @@
+{% extends "base.html" %}
+
+{% block title %} {% if form_operation == "update" %}Edit an existing execution flow{% else %}Create a new execution flow{% endif %} {% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+    <link rel="stylesheet" href="{% static 'switch.css' %}" />
+    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
+    <link rel="stylesheet" href="{% static 'select2/select2.min.css' %}" />
+
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+    <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+    <script src="{% static 'select2/select2.full.min.js' %}"></script>
+
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        /* changing bootstrap CSS classes to make it condensed */
+        .form-group {
+            margin-bottom: 1px;
+        }
+        input[type=text]{
+            margin-bottom:1px;
+            margin-top:1px;
+        }
+        .tight-hr {
+            margin-bottom:8px;
+            margin-top:8px;
+        }
+        textarea:disabled {
+            background:#dddddd;
+        }
+        .disabled_label {
+            color:#ccc;
+        }
+    </style>
+
+    <script>
+        var task;
+        var tasks;
+        var isHoverActive = true;
+
+        // ---------------------- mermaid initialization ----------------------
+        var config = {
+            startOnLoad: true,
+            flowchart: {
+                useMaxWidth:false,
+                htmlLabels:true
+            }
+        };
+
+
+        $(document).ready(function () {
+            mermaid.initialize(config);
+            mermaid.init();
+
+            // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
+            $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+
+            // building the tooltip for the command
+            $(function() {
+                $( '#icon_question_command' ).tooltip({
+                    content: $('#t_command').html(),
+                    open: function (event, ui) {
+                        ui.tooltip.css("max-width", "800px");
+                    }
+                });
+                $( '#icon_question_new_command' ).tooltip({
+                    content: $('#t_command').html(),
+                    open: function (event, ui) {
+                        ui.tooltip.css("max-width", "800px");
+                    }
+                });
+            });
+
+            // ---------------------- jQuery for configuring the task details dialog ----------------------
+            $("#execution_flow_task_details_dialog").dialog({
+                autoOpen: false,
+                height: 700,
+                width: 1020,
+                modal: true,
+                position: { my: 'top', at: 'top+70' },
+                buttons: {
+                    "Save": saveTask,
+                    Cancel: function() {
+                        isHoverActive = true;
+                        $("#execution_flow_node_" + task.id + "> .label" ).css('color', '');
+                        $("#execution_flow_task_details_dialog").dialog("close");
+                    }
+                }
+            });
+
+            // ---------------------- jQuery for configuring the new task data dialog ----------------------
+            $("#execution_flow_task_insert_dialog").dialog({
+                autoOpen: false,
+                height: 350,
+                width: 950,
+                modal: true,
+                position: { my: 'top', at: 'top+70' },
+                buttons: {
+                    "Execute the insertion": saveNewTask,
+                    Cancel: function() {
+                        $("#execution_flow_task_insert_dialog").dialog("close");
+                    }
+                }
+            });
+
+            // ---------------------- handling the click events on the execution_flow nodes ----------------------
+            // change the mouse to pointer when moving to the label
+            if ("{{object.status}}" != "FROZEN") {
+                $('[id^=execution_flow_node_] > .label').css('cursor', 'pointer');
+                $('[id=execution_flow_start] > .label').css('cursor', 'pointer');
+                $('[id^=execution_flow_] > .label').hover(
+                    function() {
+                        if (isHoverActive)
+                            $( this ).css('color', 'red');
+                    }, function() {
+                        if (isHoverActive)
+                            $( this ).css('color', '');
+                    }
+                );
+                // handling the left and right click
+                $('[id^=execution_flow_node_] > .label').mousedown(function(event) {
+                    switch (event.which) {
+                        case 1:
+                            $( event.currentTarget ).css('color', 'red');
+                            isHoverActive = false;
+                            open_details_dialog(event.currentTarget.parentElement.id.substr(20));
+                            break;
+                    }
+                });
+                $('[id=execution_flow_start] > .label').mousedown(function(event) {
+                    switch (event.which) {
+                        case 1:
+                            $( event.currentTarget ).css('color', 'red');
+                            isHoverActive = false;
+                            // when clicking on the 'Start' node then an EXTERNAL task can be inserted only. In order to do that the following things have to be initialized.
+                            $("#s_insert_new_task_type").val("EXTERNAL");
+                            task = {id:-1};
+                            $("#s_insert_after_task").append('<option value="START_'+getExecutionFlowId()+'">Start [START]</option>');
+                            $("#s_insert_after_task").val('START_'+getExecutionFlowId());
+                            $("#s_insert_if_else_type").val("");
+                            // opening the dialog
+                            insertTask();
+                            break;
+                    }
+                });
+            }
+
+            // ---------------------- adding the select2 to support access group ----------------------
+            // the filtered_initiated_by contains the previously chosen initiated_by entries
+            var access_group = [{% for f in access_group %}'{{f}}',{% endfor %}];
+            // all the access_groups that have to be displayed
+            var access_groups = {% autoescape off %} {{access_groups}} {% endautoescape %};
+            // building the select2 drop down
+            $('#id_access_group').select2({
+                closeOnSelect: false,
+                data: access_groups,
+                dropdownAutoWidth : true,
+                placeholder: "Click..."
+            });
+            // adding the previously chosen entries
+            if (access_group.length > 0) {
+                $('#id_access_group').val(access_group).trigger('change');
+            }
+
+            // ---------------------- handling the change event on the 's_insert_new_task_type' dropdown ----------------------
+            $("#s_insert_new_task_type").change(function() {
+                if ($(this).val() == "IF_ELSE") {
+                    $("#s_insert_if_else_type").removeClass("hide");
+                } else {
+                    $("#s_insert_if_else_type").addClass("hide");
+                }
+            });            
+
+            // ---------------------- handling the change event on the 's_move_where' dropdown ----------------------
+            $("#s_move_where").change(function() {
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                $("#s_move_after_task").empty();
+                $("#s_move_after_task").append(options);
+            });
+
+            // ---------------------- handling the change event on the 's_insert_where' dropdown ----------------------
+            $("#s_insert_where").change(function() {
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                $("#s_insert_after_task").empty();
+                $("#s_insert_after_task").append(options);
+            });
+
+            // ---------------------- handling the change event on the 's_copy_where' dropdown ----------------------
+            $("#s_copy_where").change(function() {
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                $("#s_copy_after_task").empty();
+                $("#s_copy_after_task").append(options);
+            });
+        });
+
+        function dummyFunc(nodeId) { }
+
+        // ---------------------- opening the details dialog and call the REST to get the details ----------------------
+        function open_details_dialog(taskId) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // resetting the copy/move/insert values
+            $("#s_move_where").val($("#s_move_where option:first").val());
+            $("#s_copy_where").val($("#s_copy_where option:first").val());
+            $("#s_insert_where").val($("#s_insert_where option:first").val());
+            $("#s_insert_new_task_type").val($("#s_insert_new_task_type option:first").val());
+            $("#s_insert_if_else_type").val($("#s_insert_if_else_type option:first").val());
+            // calling the REST service to fill the textfields for the task
+            var url = '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}';
+            $.ajax({
+                type: 'GET',
+                url: url = url.replace('972563956385638462754839', taskId),
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (_task, text) {
+                    task = _task;
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // opening the dialog
+                    $( "#execution_flow_task_details_dialog" ).dialog( "open" );
+                    $( "#execution_flow_task_details_dialog" ).removeClass("hide");
+                    // based on the task type the info of the other task type has to be hidden and fill the textboxes
+                    $("#i_name").val(task.name);
+                    if (task.internal_task == 'EMAIL_SENDING') {
+                        $("#l_internal_task").html("Sending an email");
+                    } else if (task.internal_task == 'EXTERNAL') {
+                        $("#l_internal_task").html("Executing an external command");
+                    } else if (task.internal_task == 'FAILURE') {
+                        $("#l_internal_task").html("Failing the flow");
+                    } else {
+                        $("#l_internal_task").html("Evaluating an IF-ELSE condition");
+                    }
+                    // hiding / showing the necessary fields
+                    $("#tr_command").toggle(task.internal_task == "EXTERNAL");
+                    $("#tr_os_user").toggle(task.internal_task == "EXTERNAL");
+                    $("#tr_host").toggle(task.internal_task == "EXTERNAL");
+                    $("#tr_output_pattern").toggle(task.internal_task == "EXTERNAL");
+                    $("#tr_if").toggle(task.internal_task == "IF_ELSE");
+                    $("#tr_mail_recipients").toggle(task.internal_task == "EMAIL_SENDING");
+                    $("#tr_mail_subject").toggle(task.internal_task == "EMAIL_SENDING");
+                    $("#tr_mail_content").toggle(task.internal_task == "EMAIL_SENDING");
+                    // showing the copy task option
+                    $("#div_copy_task").toggle(task.internal_task != "IF_ELSE");
+                    $("#hr_copy_task").toggle(task.internal_task != "IF_ELSE");
+                    // setting the textfields
+                    if (task.internal_task == "IF_ELSE") {
+                        $("#s_if_operation").val(task.if_operation);
+                        $("#i_if_value").val(task.if_value);
+                        $("#i_if_value_number").prop('checked', task.if_value_number);
+                    } else if (task.internal_task == "EXTERNAL") {
+                        $("#i_command").val(task.command);
+                        $("#i_os_user").val(task.os_user);
+                        $("#i_host").val(task.host);
+                        $("#i_output_pattern").val(task.output_pattern);
+                    } else if (task.internal_task == "EMAIL_SENDING") {
+                        $("#i_mail_recipients").val(task.mail_recipients);
+                        $("#i_mail_subject").val(task.mail_subject);
+                        $("#i_mail_content").val(task.mail_content);
+                    }
+                    // showing the warning message that belongs to IF-ELSE
+                    $(".del_ifelse_warning").removeClass("hide");
+                    // populating the tasks drop-down
+                    var url = '{% url "admin_execution_flow_tasks" pk="972563956385638462754838" %}';
+                    var execution_flowId = getExecutionFlowId();
+                    $.ajax({
+                        type: 'GET',
+                        url: url = url.replace('972563956385638462754838', execution_flowId),
+                        timeout: 20000,
+                        accepts: {
+                            text: "application/json"
+                        },
+                        success: function (_tasks, text) {
+                            //var options = '<option value="START_'+execution_flowId+'">Start [START]</option>';
+                            //$.each(_tasks, function(nr, _task) {
+                            //    options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
+                            //});
+                            tasks = _tasks;
+                            var options = buildTaskDropDown(execution_flowId, true);
+                            $("#s_move_after_task").empty();
+                            $("#s_move_after_task").append(options);
+                            $("#s_insert_after_task").empty();
+                            $("#s_insert_after_task").append(options);
+                            $("#s_copy_after_task").empty();
+                            $("#s_copy_after_task").append(options);
+                        },
+                        error: function (request, status, error) {
+                            handleError(request, status, error);
+                        }
+                    });
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+        function buildTaskDropDown(execution_flowId, all) {
+            if (all) {
+                var options = '<option value="START_'+execution_flowId+'">Start [START]</option>';
+            }
+            //$.each(tasks, function(nr, _task) {
+            var arrayLength = tasks.length;
+            for (var i = 0; i < arrayLength; i++) {
+                var _task = tasks[i];
+                if (all || _task.internal_task == 'IF_ELSE') {
+                    options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+ _task.internal_task+']' + '</option>';
+                }
+            }
+            return options;
+        }
+
+        function getExecutionFlowId() {
+            var str = document.documentURI;
+            var matches = str.match('administration/execution_flow/([0-9]+)/update$');
+            if (matches) {
+                return matches[1];
+            } else {
+                alert('There is a problem with the URL to be called! The pattern is "administration/execution_flow/([0-9]+)/update$"');
+            }
+        }
+
+
+        // ---------------------- calling the REST to save the task ----------------------
+        function saveTask() {
+            // building the task to be saved
+            task['name'] = $("#i_name").val();
+            if (task.internal_task == "IF_ELSE") {
+                task['if_operation'] = $("#s_if_operation").val();
+                task['if_value'] = $("#i_if_value").val();
+                task['if_value_number'] = $('#i_if_value_number').is(":checked");
+            } else if (task.internal_task == "EXTERNAL") {
+                task['host'] = $("#i_host").val();
+                task['command'] = $("#i_command").val();
+                task['os_user'] = $("#i_os_user").val();
+                task['output_pattern'] = $("#i_output_pattern").val();
+            } else if (task.internal_task == "EMAIL_SENDING") {
+                task['mail_recipients'] = $("#i_mail_recipients").val();
+                task['mail_subject'] = $("#i_mail_subject").val();
+                task['mail_content'] = $("#i_mail_content").val();
+            }
+            doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}', task);
+        }
+
+        function saveNewTask() {
+            var taskType = $("#s_insert_new_task_type").val();
+            // building the task to be saved
+            var data = {
+                newTask : {
+                    name : $("#i_new_name").val(),
+                    internal_task : taskType,
+                    if_operation : taskType == "IF_ELSE" ? $("#s_new_if_operation").val() : null,
+                    if_value : taskType == "IF_ELSE" ? $("#i_new_if_value").val() : null,
+                    if_value_number : taskType == "IF_ELSE" ? $('#i_new_if_value_number').is(":checked") : null,
+                    host : taskType == "EXTERNAL" ? $("#i_new_host").val() : null,
+                    command : taskType == "EXTERNAL" ? $("#i_new_command").val() : null,
+                    os_user : taskType == "EXTERNAL" ? $("#i_new_os_user").val() : null,
+                    output_pattern : taskType == "EXTERNAL" ? $("#i_new_output_pattern").val() : null,
+                    mail_recipients : taskType == "EMAIL_SENDING" ? $("#i_new_mail_recipients").val() : null,
+                    mail_subject : taskType == "EMAIL_SENDING" ? $("#i_new_mail_subject").val() : null,
+                    mail_content : taskType == "EMAIL_SENDING" ? $("#i_new_mail_content").val() : null,
+                }
+            };
+            data.if_else_type = $("#s_insert_if_else_type").val();
+            data.where = $("#s_insert_where").val();
+            data.task_destination = $("#s_insert_after_task").val();
+            data.operation = "INSERT";
+
+            doAnOperationAndRefreshPage('POST', '{% url "admin_execution_flow_insert_task" %}', data);
+        }
+
+        // ---------------------- node operations ----------------------
+        function deleteTask() {
+            if (confirm('Are you sure to delete the task?')) {
+                doAnOperationAndRefreshPage('DELETE', '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}', {});
+            }
+        }
+
+
+        function unfreezeHistory() {
+            if (confirm('WARNING!!! Are you sure to delete the FULL history of the execution flow?')) {
+                $("#loadingDiv").show();
+                link = '{% url 'admin_execution_flow_unfreeze' pk=object.id %}';
+                window.location = link;
+            }
+        }
+
+
+        function moveTask() {
+            if (confirm('Are you sure to move the task?')) {
+                var data = new Object();
+                data.where = $("#s_move_where").val();
+                data.task_destination = $("#s_move_after_task").val();
+                data.operation = "MOVE";
+                doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_move_task" pk="972563956385638462754839" %}', data);
+            }
+        }
+
+
+        function copyTask() {
+            if (confirm('Are you sure to copy the task?')) {
+                var data = new Object();
+                data.where = $("#s_copy_where").val();
+                data.task_destination = $("#s_copy_after_task").val();
+                data.operation = "COPY";
+                doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_copy_task" pk="972563956385638462754839" %}', data);
+            }
+        }
+
+
+        function insertTask() {
+            // opening the dialog
+            $( "#execution_flow_task_insert_dialog" ).dialog( "open" );
+            $( "#execution_flow_task_insert_dialog" ).removeClass("hide");
+            // as per the chosen task type the data of the other task type has to be hidden
+            $( "#sp_new_task_display" ).html( $("#s_insert_new_task_type").val() );
+            // hiding / showing the necessary fields
+            var taskType = $("#s_insert_new_task_type").val();
+            $("#tr_new_command").toggle(taskType == "EXTERNAL");
+            $("#tr_new_os_user").toggle(taskType == "EXTERNAL");
+            $("#tr_new_host").toggle(taskType == "EXTERNAL");
+            $("#tr_new_output_pattern").toggle(taskType == "EXTERNAL");
+            $("#tr_new_if").toggle(taskType == "IF_ELSE");
+            $("#tr_new_mail_recipients").toggle(taskType == "EMAIL_SENDING");
+            $("#tr_new_mail_subject").toggle(taskType == "EMAIL_SENDING");
+            $("#tr_new_mail_content").toggle(taskType == "EMAIL_SENDING");
+            // cleaning the text fields
+            $("#i_new_name").val("");
+            $("#i_new_command").val("");
+            $("#i_new_os_user").val("");
+            $("#i_new_host").val("");
+            $("#i_new_output_pattern").val("");
+            $("#i_new_if_value").val("");
+            $("#i_new_mail_recipients").val("");
+            $("#i_new_mail_subject").val("");
+            $("#i_new_mail_content").val("");
+        }
+
+
+        function csrfSafeMethod(method) {
+            // these HTTP methods do not require CSRF protection
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
+
+        function doAnOperationAndRefreshPage(operation, reverseUrl, data) {
+            // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+            var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                        xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                    }
+                }
+            });
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // calling the REST service
+            $.ajax({
+                type: operation,
+                url: reverseUrl.replace('972563956385638462754839', task.id),
+                data: JSON.stringify(data),
+                timeout: 20000,
+                contentType: "application/json; charset=utf-8",
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (_task, text) {
+                    // closing the details dialog
+                    $("#execution_flow_task_details_dialog").dialog("close");
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // refreshing the execution_flow
+                    location.reload();
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+
+        function insertExtractionExpr(elid) {
+            var el = $(elid);
+            var extr = "(?<VALUETOBEEXTRACTED>[0-9a-zA-Z]*)";
+            var cursor = el.getCursorPosition();
+            var pattern = el.val();
+            if (pattern) {
+                el.val(pattern.substr(0,cursor) + extr + pattern.substr(cursor));
+            } else {
+                el.val(extr);
+            }
+        }
+
+
+        new function ($) {
+            $.fn.getCursorPosition = function () {
+                var pos = 0;
+                var el = $(this).get(0);
+                // IE Support
+                if (document.selection) {
+                    el.focus();
+                    var Sel = document.selection.createRange();
+                    var SelLength = document.selection.createRange().text.length;
+                    Sel.moveStart('character', -el.value.length);
+                    pos = Sel.text.length - SelLength;
+                }
+                // Firefox support
+                else if (el.selectionStart || el.selectionStart == '0')
+                    pos = el.selectionStart;
+                return pos;
+            }
+        } (jQuery);
+    </script>
+
+    <div class="container">
+        <h2>{% if form_operation == "update" %}Edit an existing execution flow{% else %}Create a new execution flow{% endif %}</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="form-group">
+                {% if object.status != 'FROZEN' %}
+                    <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                {% else %}
+                    <label >Name :</label>
+                    {{ object.name }}
+                    <input type="hidden" name="name" value="{{object.name}}" >
+                {% endif %}
+            </div>
+            <div class="row">
+                <div class="col-md-5 .col-md-offset-1">
+                    <div class="form-group">
+                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec): <span class="glyphicon glyphicon-question-sign" title="How many seconds does the engine have to wait to run the same flow again. Sometimes it is not recommended to execute the same flow in every minute..."></span> </label>
+                        {{ form.time_between_exec }}
+                        {{ form.time_between_exec.errors }}
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min): <span class="glyphicon glyphicon-question-sign" title="The approximate execution time of the flow.&#10;If it is long running flow then it shouldn't be executed just before the end of the maintenance window (i.e. the execution time is 60 min, the maintenance window is between 19:00 and 23:30 and the event occurred at 22:50 then it won't be executed).&#10;If it cannot be executed on a specific day then it will be rescheduled."></span> </label>
+                        {{ form.execution_time }}
+                        {{ form.execution_time.errors }}
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.access_group.id_for_label }}">Access group :</label>
+                {{ form.access_group }}
+                {{ form.access_group.errors }}
+            </div>
+
+            <br>
+
+            <div class="form-group">
+                <label for="{{ form.error_mail_sending_recipients.id_for_label }}">If an error occurs then send mail to the following email address(es) :</label>
+                <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma.&#10;If the field is left empty then mail will be sent to all the users that have the access groups that are assigned to the execution flow (e.g. the DBA access groups is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication)."></span>
+                {{ form.error_mail_sending_recipients }}
+                {{ form.error_mail_sending_recipients.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.start_mail_sending_recipients.id_for_label }}">If the flow is started (automatically) by a log event then send mail to the following email address(es) :</label>
+                <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma.&#10;If the field is left empty then mail will be sent to all the users that have the access groups that are assigned to the execution flow (e.g. the DBA access groups is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication)."></span>
+                {{ form.start_mail_sending_recipients }}
+                {{ form.start_mail_sending_recipients.errors }}
+            </div>
+
+            <br>
+            <input type="submit" value="Save" class="btn btn-primary"/>
+            <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
+            {% if object.status == 'FROZEN' %}
+                <a href="{% url 'admin_execution_flow_unfreeze' pk=object.id %}" class="btn btn-danger pull-right" onclick="unfreezeHistory()" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow).&#10;If the history is big (i.e. lots of events are created) then the operation can last long (it might be worth to remove the records in database shell).">Unfreeze it by deleting its history</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="container">
+        <h2>Building the execution flow</h2>
+        {% if form_operation == 'update' %}
+            {% csrf_token %}
+            {% if object.status == 'VALID' %}
+                <div class="alert alert-success" role="alert">
+                    <label>The execution flow is valid.</label>
+                </div>
+            {% elif object.status == 'FROZEN' %}
+                <div class="alert alert-warning" role="alert">
+                    <label>The execution flow is frozen.</label>
+                </div>
+            {% else %}
+                <label style="color:brown;">The execution flow is INVALID! It cannot be used to add to an error detector.</label>
+                {% if validation_error %}
+                    <div class="alert alert-danger" role="alert">
+                        <label style="color:red">{{validation_error}}</label>
+                    </div>
+                {% endif %}
+                {% if deactivated_error_detectors %}
+                    <div class="alert alert-warning" role="alert">
+                        <label>Warning!! As the execution flow is invalid the following error detectors got deactivated:</label>
+                        <ul>
+                            {% for deactivated_error_detector in deactivated_error_detectors %}
+                            <li> <a class="alert-link" href="{% url 'admin_errordetector_update' pk=deactivated_error_detector.id %}">{{deactivated_error_detector.name}}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+    </div>
+    <div class="container-fluid">
+        <div class="mermaid mermaid-container" id="flowDiv">
+            {% if form_operation == 'update' %}
+                {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
+            {% else %}
+                <b>The execution flow can be started to build only if it is saved already! Please save it first and come back to edit it.</b>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-------------------------------------------- the div element for displaying the details dialog of execution_flow task -------------------------------------------->
+    <div id="execution_flow_task_details_dialog" title="Execution flow task details" class="hide">
+        <div class="form-horizontal">
+            <div class="form-group">
+                <label class="control-label col-md-2">Task type:</label>
+                <div class="col-md-10">
+                    <spam id="l_internal_task" class="col-md-10" style="padding-top: 7px; text-align: left;"/>
+                </div>
+            </div>
+            <div class="form-group" id="tr_name">
+                <label class="control-label col-md-2">Name:<span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-10">
+                    <input type="text" id="i_name" class="form-control" maxlength="200">
+                </div>
+            </div>
+            <div class="form-group" id="tr_command">
+                <label class="control-label col-md-2">
+                    Command:
+                    <span class="glyphicon glyphicon-asterisk"></span>
+                    <span id="icon_question_command" class="glyphicon glyphicon-question-sign" title=""></span>
+                </label>
+                <div class="col-md-10">
+                    <input type="text" id="i_command" class="form-control" required="true">
+                </div>
+            </div>
+            <div class="form-group" id="tr_os_user">
+                <label class="control-label col-md-2">OS user:<span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <div class="col-md-10">
+                    <input type="text" id="i_os_user" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_host">
+                <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-10">
+                    <input type="text" id="i_host" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_output_pattern">
+                <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span> </label>
+                <div class="col-md-8">
+                    <input type="text" id="i_output_pattern" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <input type="button" value="Insert extraction expr" title="Insert the extraction regular expression -> (?<VALUETOBEEXTRACTED>[0-9a-zA-Z]*)" onclick="insertExtractionExpr('#i_output_pattern');" class="btn btn-primary pull-right" />
+                </div>
+            </div>
+            <div class="form-group" id="tr_if">
+                <label class="control-label col-md-2">IF condition: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-10">
+                    <select id="s_if_operation" class="form-control-static" style="width: 45px;">
+                        <option value="GREATER_THAN">&gt;</option>
+                        <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
+                        <option value="EQUAL_TO">=</option>
+                        <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
+                        <option value="LESS_THAN">&lt;</option>
+                    </select>
+                    <input type="text" id="i_if_value" class="form-control" style="width: 70%; display:inline;">
+                    Number? : <input type="checkbox" id="i_if_value_number" style="display:inline;">
+                    <span class="glyphicon glyphicon-question-sign" title="Please specify if the value must be a number!&#10;Please use '.' in the text box if floating number has to be specified! For example: 456.82" style="display:inline;"></span>
+                </div>
+            </div>
+            <div class="form-group" id="tr_mail_recipients">
+                <label class="control-label col-md-2">Recipients: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma."></span></label>
+                <div class="col-md-10">
+                    <input type="text" id="i_mail_recipients" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_mail_subject">
+                <label class="control-label col-md-2">Subject: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-10">
+                    <input type="text" id="i_mail_subject" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_mail_content">
+                <label class="control-label col-md-2">Content: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-10">
+                    <textarea type="text" id="i_mail_content" class="form-control"></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <hr class="tight-hr">
+            </div>
+
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-remove-sign" style="padding-right: 10px;"></span>
+                <label>Delete the current task:&nbsp;</label> <label class="del_ifelse_warning hide">Warning! All the child elements will be removed!</label>
+                <input id="b_delete" type="button" value="Delete" onclick="deleteTask();" class="btn btn-primary pull-right" />
+            </div>
+            <div>
+                <hr class="tight-hr">
+            </div>
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-move" style="padding-right: 10px;"></span>
+                <label>Move the current task
+                    <select id="s_move_where" class="form-control-static">
+                        <option value="AFTER">after</option>
+                        <option value="TO_TRUE">to TRUE branch of</option>
+                        <option value="TO_FALSE">to FALSE branch of</option>
+                    </select> the following task
+                    <select id="s_move_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
+                </label>&nbsp;
+                <input id="b_move" type="button" value="Move " onclick="moveTask();" class="btn btn-primary pull-right" />
+            </div>
+            <div>
+                <hr class="tight-hr">
+            </div>
+            <div class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-import" style="padding-right: 10px;"></span>
+                <label style="display:inline;">Insert a new
+                    <select id="s_insert_new_task_type" class="form-control-static">
+                        <option value="EXTERNAL">External</option>
+                        <option value="IF_ELSE">If-Else</option>
+                        <option value="EMAIL_SENDING">Email sending</option>
+                        <option value="FAILURE">Failure</option>
+                    </select> task &nbsp;
+                    <select id="s_insert_if_else_type" class="hide form-control-static">
+                        <option value="WITH_TRUE_AND_FALSE" title="Creating a new IF-ELSE task with empty TRUE and FALSE branches">with empty TRUE and FALSE branches</option>
+                        <option value="ADD_TO_TRUE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the TRUE branch of the new task">and add the subsequent existing tasks to the TRUE branch</option>
+                        <option value="ADD_TO_FALSE" title="Creating a new IF-ELSE task and all the subsequent tasks after the new IF-ELSE task will be added to the FALSE branch of the new task">and add the subsequent existing tasks to the FALSE branch</option>
+                    </select>
+                    <select id="s_insert_where" class="form-control-static" style="margin-top: 5px; margin-left: 15px;">
+                        <option value="AFTER">after</option>
+                        <option value="TO_TRUE">to the beginning of the TRUE branch of</option>
+                        <option value="TO_FALSE">to the beginning of the FALSE branch of</option>
+                    </select> the following task
+                    <select id="s_insert_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
+                </label>&nbsp;
+                <input id="b_insert" type="button" value="Insert" onclick="insertTask();" class="btn btn-primary pull-right" style="display:inline;"/> <br>
+            </div>
+            <div id="hr_copy_task">
+                <hr class="tight-hr">
+            </div>
+            <div id="div_copy_task" class="form-group" style="padding-left: 30px; padding-right: 30px;">
+                <span class="glyphicon glyphicon-copy" style="padding-right: 10px;"></span>
+                <label style="display:inline;">Copy and insert the current task &nbsp;
+                    <select id="s_copy_where" class="form-control-static" style="margin-top: 5px; margin-left: 15px;">
+                        <option value="AFTER">after</option>
+                        <option value="TO_TRUE">to the beginning of the TRUE branch of</option>
+                        <option value="TO_FALSE">to the beginning of the FALSE branch of</option>
+                    </select> the following task
+                    <select id="s_copy_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
+                </label>&nbsp;
+                <input id="b_copy" type="button" value="Copy" onclick="copyTask();" class="btn btn-primary pull-right" style="display:inline;"/> <br>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-------------------------------------------- the div element for displaying the dialog to insert a new task -------------------------------------------->
+    <div id="execution_flow_task_insert_dialog" title="New execution flow task data" class="hide">
+        <label>Inserting a new <span id="sp_new_task_display"></span> task</label>
+        <div class="form-horizontal">
+            <div class="form-group">
+                <label class="control-label col-md-3">Name:<span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_name" class="form-control" maxlength="200">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_command">
+                <label class="control-label col-md-3">Command:<span class="glyphicon glyphicon-asterisk"></span><span id="icon_question_new_command" class="glyphicon glyphicon-question-sign" title=""></span></label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_command" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_os_user">
+                <label class="control-label col-md-3">OS users:<span class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_os_user" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_host">
+                <label class="control-label col-md-3">Host: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_host" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_output_pattern">
+                <label class="control-label col-md-3">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the external command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span></label>
+                <div class="col-md-7">
+                    <input type="text" id="i_new_output_pattern" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <input type="button" value="Insert extraction expr" title="Insert the extraction regular expression -> (?<VALUETOBEEXTRACTED>[0-9a-zA-Z]*)" onclick="insertExtractionExpr('#i_new_output_pattern');" class="btn btn-primary pull-right" />
+                </div>
+
+            </div>
+            <div class="form-group" id="tr_new_if">
+                <label class="control-label col-md-3">IF condition: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-9">
+                    <select id="s_new_if_operation" class="form-control-static" style="width: 45px;">
+                        <option value="GREATER_THAN">&gt;</option>
+                        <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
+                        <option value="EQUAL_TO">=</option>
+                        <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
+                        <option value="LESS_THAN">&lt;</option>
+                    </select>
+                    <input type="text" id="i_new_if_value" class="form-control" style="width: 70%; display:inline;">
+                    Number? : <input type="checkbox" id="i_new_if_value_number" style="display:inline;">
+                    <span class="glyphicon glyphicon-question-sign" title="Please specify if the value must be a number!&#10;Please use '.' in the text box if floating number has to be specified! For example: 456.82" style="display:inline;"></span>
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_mail_recipients">
+                <label class="control-label col-md-3">Recipients: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma."></span> </label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_mail_recipients" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_mail_subject">
+                <label class="control-label col-md-3">Subject: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_mail_subject" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_mail_content">
+                <label class="control-label col-md-3">Content: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-9">
+                    <textarea type="text" id="i_new_mail_content" class="form-control"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- TOOLTIP for date pattern: the table is for displaying when defining the log header pattern -->
+<div id="t_command"  style="width: 800px;display:none">
+    The command will be executed by the root user (or with the user that is started the executer -> see in manage_executor.sh) by default.<br>
+    If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:
+    <br><br>
+    <b>sudo -u [user] bash -c "[command]"</b>
+    <br><br>
+    Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck...<br>
+    The recommendation is to use Windows service in this case.
+    <br><br>
+    If Linux shell built-in command has to be used (like <b>[ -d /tmp/reactionflow ] && echo ...</b>) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command
+    will be executed with <b>bash -c</b> so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like <b>echo "Current time:`date +%Y%m%d%H%M%S`"</b>) then also recommended to use the <b>bash -c</b> (i.e. specifying the OS user).
+</div>
+
+{% endblock %}

@@ -1,7 +1,9 @@
 package org.reaction.common.domain;
 
+import org.reaction.common.exception.ReactionExecutionFlowException;
+
 public interface Command {
 
-	public String execute(String value);
+	public void execute(EventLife eventLife) throws ReactionExecutionFlowException;
 	
 }

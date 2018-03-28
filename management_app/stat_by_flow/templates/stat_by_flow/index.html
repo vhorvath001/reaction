@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Statistics (by flow){% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+    <link rel="stylesheet" href="{% static 'datetimepicker/jquery.datetimepicker.css' %}" />
+    <link rel="stylesheet" href="{% static 'select2/select2.min.css' %}" />
+
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+    <script src="{% static 'datetimepicker/jquery.datetimepicker.full.js' %}"></script>
+    <script type="text/javascript" src="{% static 'googlechart/loader.js' %}"></script>
+    <script src="{% static 'select2/select2.min.js' %}"></script>
+
+    <script type="text/javascript">
+        var data = {{graph_data|safe}};
+
+        $(document).ready(function() {
+            // Load the Visualization API and the corechart package.
+            google.charts.load('current', {'packages':['corechart']});
+
+            // Callback that creates and populates a data table, instantiates the chart, passes in the data and draws it.
+            function drawChart() {
+                // Create the data table.
+                var dataTable = google.visualization.arrayToDataTable(data);
+                if (dataTable.getNumberOfRows() > 0) {
+                    $("#h2_no_data").addClass("hide");
+                    // Set chart options
+                    var options = {
+                                    'title':'Incidents by execution flow',
+                                    'height':'700',
+                                    explorer: {
+                                        actions: ['dragToZoom', 'rightClickToReset'],
+                                        maxZoomIn: 0.05,
+                                        maxZoomOut:10,
+                                        zoomDelta: 3
+                                    },
+                                    legend: { position: 'bottom' }};
+
+                    // Instantiate and draw our chart, passing in some options.
+                    var chart = new google.visualization.ColumnChart(document.getElementById('chart_div'));
+                    chart.draw(dataTable, options);
+                } else {
+                    $("#h2_no_data").removeClass("hide");
+                }
+            }
+
+            // Set a callback to run when the Google Visualization API is loaded.
+            google.charts.setOnLoadCallback(drawChart);
+
+            // ---------------------- adding the select2 to support status ----------------------
+            // the filtered_statuses contains the previously chosen statuses
+            var filtered_statuses = [{% for f in selected_status %}'{{f}}',{% endfor %}];
+            // all the statuses that have to be displayed
+            var statuses = [{
+                id: 'CANCELLED',
+                text: "CANCELLED"
+            }, {
+                id: 'CONFIRMATION_NEEDED',
+                text: "CONFIRMATION_NEEDED"
+            }, {
+                id: 'FAILED',
+                text: "FAILED"
+            }, {
+                id: 'FINISHED',
+                text: "FINISHED"
+            }, {
+                id: 'IGNORED',
+                text: "IGNORED"
+            }, {
+                id: 'REJECTED',
+                text: "REJECTED"
+            }, {
+                id: 'SCHEDULED',
+                text: "SCHEDULED"
+            }, {
+                id: 'STARTED',
+                text: "STARTED"
+            }, {
+                id: 'WAITING_FOR_OTHERS',
+                text: "WAITING_FOR_OTHERS"
+            }, {
+            }];
+            // building the select2 drop down
+            buildSelect2(filtered_statuses, statuses, 'selected_status');
+
+        });
+
+        function buildSelect2(filtered, all, componentId) {
+            // building the select2 drop down
+            $('#'+componentId).select2({
+                closeOnSelect: false,
+                data: all,
+                dropdownAutoWidth : true,
+                placeholder: "Click..."
+            });
+            // adding the previously chosen entries
+            if (filtered.length > 0) {
+                $('#'+componentId).val(filtered).trigger('change');
+            }
+        }
+    </script>
+
+    <div class="container">
+        <h2>Statistics - incidents by flow</h2>
+        <br><br>
+
+        <form method="post" action="{% url 'stat_by_flow' %}">
+            {% csrf_token %}
+            <div class="row" style="padding-bottom:13px;">
+                Show the statistics of the execution flow
+                <select id="s_execution_flow" name="execution_flow_id" class="form-control" style="width: 100%;display: inline;">
+                    {% for execution_flow in execution_flows %}
+                    <option value="{{ execution_flow.id }}" {% if execution_flow.id == selected_execution_flow_id|add:0 %}selected="selected"{% endif %}>{{ execution_flow.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="row" style="padding-bottom:13px;">
+                between
+                <span id="sp_date_period">
+                    <input id="dtp_start_date" name="start_date" value="{{start_date}}" type="text" required>
+                    and
+                    <input id="dtp_end_date" name="end_date" value="{{end_date}}" type="text" required>
+                </span>
+                initiated
+                <select id="s_initiator" name="initiator" class="form-control" style="width: auto;display: inline;">
+                    {% for i in initiators %}
+                    <option value="{{ i }}" {% if i == initiator %}selected="selected"{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                </select>
+                on the time scale
+                <select id="s_time_scale" name="time_scale" >
+                    <option value="minute" {% if 'minute' == selected_time_scale %}selected="selected"{% endif %}>minute</option>
+                    <option value="hour" {% if 'hour' == selected_time_scale %}selected="selected"{% endif %}>hour</option>
+                    <option value="day" {% if 'day' == selected_time_scale %}selected="selected"{% endif %}>day</option>
+                    <option value="month" {% if 'month' == selected_time_scale %}selected="selected"{% endif %}>month</option>
+                </select>
+            </div>
+            <div class="row" style="padding-bottom:13px;">
+                with the statuses <select value="{{selected_status}}" name="selected_status" id="selected_status" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>
+            </div>
+            <div class="row" style="padding-bottom:13px;">
+                <input id="b_do_it" type="submit" name="operation" value="Do it!" class="btn btn-info" >
+            </div>
+        </form>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div id="chart_div"></div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row">
+            <h2 id="h2_no_data" class="hide">No data found!</h2>
+        </div>
+    </div>
+
+
+    <script type="text/javascript">
+        $.datetimepicker.setLocale('en');
+
+        $('#dtp_start_date').datetimepicker({
+            format:'Y.m.d H:i:s',
+            lang:'en'
+        });
+        $('#dtp_end_date').datetimepicker({
+            format:'Y.m.d H:i:s',
+            lang:'en'
+        });
+    </script>
+
+{% endblock %}

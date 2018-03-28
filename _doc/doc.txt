@@ -1,0 +1,561 @@
+1. Introduction
+We love softwares. They really make our live easier ... if they work. 
+If it it happens (i.e. the application doesn't work) then we have to call / send a mail to somebody and ... wait. For a firm it is definitely not a good news as the employees cannot work and it can cost a lot of money. 
+That was the side of the user (which wants to use the application). The other side is the maintenance that will get the call / mail eventually and has to resolve the problem. Usually there are known processes who to solve the issue (e.g. in case of OutOfMemoryError the application has to be restarted or if "ImportDataException: Not enough space on drive" occurs then first delete the old import files and restart the import, etc.). So all the database / middleware / Unix / ... administrator has to do is to find the right process that will remedy the problem. I am not saying that it is all that the gentlemen mentioned in the previous sentence only do but sometimes they have to do these boring, not very interesing tasks. 
+
+One more important fact is what the applications do with the errors / exceptions occur : basically nothing. They write errors in their log files and that is all. There are 3rd party tools that can monitor the log files and send a mail / text message but that's all
+
+So there are tasks that can be done automatically:
+- monitor the application log files (managed centrally )
+- if an incident occurs then select a process (a flow of commands) to be executed
+- execute series of commands on one / more hosts
+What needs to be done is to define what log files (host, log file location) have to be monitored, specify the flow of commands (host, operating system command) like an activiy diagram and bind these together i.e. define the execution flow that has to be run if an error is detected (i.e. OutOfMemoryError) in an application log file.
+
+It is what Reaction was born for.
+
+
+  1.1. What is Reaction for?
+Shortly Reaction can perceive the incidents  by monitoring the application log files, if a known regular expression pattern (e.g. .*java\.lang\.OutOfMemoryError.*) is detected there then select the execution flow that can fix the problem and execute its tasks one by one on one/more hosts.
+
+How can it do all of these? 
+First of all the log file has to be set that needs to be monitorod. Here you can create hierachy like we have the 'Hermes' CRM clustered system that works on 4 server machines with different files per hosts.
+Then the execution flow has to be created which can contain
+ * operating system (Unix or Windows) commands
+ * if-else conditions
+ * sending a mail commands.
+Finally these two has to be glued together by creating a so-called error detector where you can set the pattern that will be examined in the log file and select the system (log file) and the flow.
+If these data is set then all you have to do is to start the worker as a background process on the machine where the log file is or where the OS command has to be executed.
+
+Reaction has 3 main components:
+ - workers
+    - reader
+    - executor
+ - engine
+ - administration web application
+The administration web application is the tool where all the information can be specified. Also you can find detailed information about the progress of the started / scheduled flow, flow can be scheduled or started manually, etc.
+The reaction engine is responsible for communicating with the workers, starting/approving/scheduling a flow, managing the flow execution with the workers, etc.
+There are 2 kind of workers:
+ - reader - it can read the log file(s) on a host machine and report the events
+ - executor - it can execute the OS commands and send back the result
+These 2 can be started / stopped separately. It is important to note that they will operate in the background, so all have to be done is to start them. Only the configuration file has to be set up correctly. All the information (i.e. the location of the log file, etc.) will be synchronized automatically.
+  
+  
+  1.2. How does it work?
+First of all have a look at the picture below.
+       (architecture diagram)
+The Reaction Engine and the Administration web application have to deployed first. The engine is a Java application and tested on Tomcat 8, on Wildfly 10 and on Weblogic 12. The admin web application is a python web application and tested on Apache (with mod_wsgi).
+The reader worker has to be started on all the hosts where those systems run whose log files have to be monitored. The executor worker has to be started on the host machines which are involved in any of the execution flows (i.e. where external commands have to be executed).
+After the deployment of the engine and admin web application and the start of the workers only the Administration web application has to be used to manage the reference data. All the data synchronisation, etc. will be done in the background, automatically. If new hosts have to be monitored or involved in the execution flow that can be done any time.
+
+	   
+2. Components
+
+
+  2.1. Worker
+  
+    2.1.1. Quick introduction
+The workers are to monitor the log files, report an incident, execute an operation system command and send back the result of the command.
+	
+	2.1.2. How to install
+The installation is easy, just copy the zip to the host machine and extract it. The configuration file (conf/worker.yml) has to be set up properly and add the credentials (security/credential) for the REST authentication.
+The worker can be used in Linux and in Windows. Both the reader and the executor have the same options so only describe the reader worker.
+
+      2.1.2.1. on Linux
+The worker has to run as root.
+Executing the worker without paramters it will enlist the available options.
+	ric_flair@mylaptop:/local/ric_flair/reaction/worker> sudo ./manage_reader.sh 
+	[sudo] password for vikhor: 
+	Usage: sudo ./manage_reader.sh {start|stop|restart|status}
+ - start:   Starting the worker and getting the log file locations immediately at reader worker or getting the commands to be executed at executor worker.
+            If the start wasn't successful then check the error in the 'log' folder.
+ - stop:    Stopping the worker.
+ - restart: Restarting the worker.
+ - status:  Displaying if the worker is started.
+
+      2.1.2.2. on Windows
+On Windows the worker has to be installed as service so the options are different:
+	c:\work\reaction\worker>manage_reader.bat
+	"Usage: manage_reader.bat {install|deinstall|start|stop}"
+ - install:   Install the worker as service (the worker won't be started). 
+              The name of the service comes from the NAME variable in manage_XXX.bat.
+ - deinstall: Uninstall the worker as service
+ - start:     Start the installed worker service (the installed worker can be started with the Services windows program too).
+ - status:    Stop the installed worker service (the installed worker can be stopped with the Services windows program too).
+	
+	2.1.3. Communication
+	  2.1.3.1. Retry
+There are two 2 types of calls from the worker to the engine that are crucial to be done or at least everything must try to complete them:
+ - reporting an incident (missing a possible incident)
+ - sending back the result of the OS command (interrupting an execution flow as it will wait for the result forever)
+If the engine is not available (it is restarted for example) then these calls have to be retried. A queue of the messages to be sent will be created and all these requests will be put to this queue until the back-end is online again. The messages will be removed from this queue if
+1. the message is sent (the engine is available again)
+2. the message is too old (expired) -> it can configured (application.reader/executor.call.validity_interval)
+If the number of the events in the queue is higher than the capacity of the queue then the new message won't be put to the queue.
+It is worth to mention the this retry mechanism will occur in a separate thread so it won't interfere with the main processing.
+
+	  2.1.3.2. Security
+Authentication
+If the worker calls the engine then first it has to authentincate itself. HMAC authentication (https://en.wikipedia.org/wiki/Hash-based_message_authentication_code) is used i.e. the clean-text password is not sent (HTTPS is not needed) and it cannot be decrypted as it is not a static hash.
+The user + pasword can be specified in 'security/credential' file where the first line will contain the user name and the second is the password. The same credential has to be stored in the engine too (see later).
+Message encryption
+Message-level encryption can be utilized which has the advantage over HTTPS that it can go through any firewall / router without remaking the HTTPS connection (and maintaining the credentials on these stations, etc.).
+Two types of encryption can be used:
+ - CREDENTIAL_BASED: symmetric encryption, only a string key will be the base of the encryption
+                     the key will be taken from 'security/credential' file i.e. the same key (password) is used for authentication and encryption
+					 the key for encryption will be generated from the credential
+ - CERTIFICATE_BASED: asymmetric encryption ie. public and private keys are used to encrypt the REST call
+                      the details of the keystore (the certificate of the client (worker)) and trustore (the certificate of the server (engine)) have to be added at rest_call.encryption.keystore/truststore -> the same certificate have to be installed on server's side too
+                      first a key is generated (its size can be specified here) to encrypt the content and the public key in trustore will be used to encrypt this key and send it to the other side
+
+	2.1.4. Reader worker
+The reader retrieves the log file locations that have to be monitored from the engine, it reads the log file(s) and examines every line that are put there and if necessary (i.e. the pattern can be found in the line) an incident will be reported to the engine.
+	           (communication diagram)
+The reader starts as many threads as the count of the log files are to be monitored.
+As I mentioned before the synchronization (getting the log file locations) is automatic (it can be configured how often the reaction engine is called by the reader). When there was a change (i.e. the location is slightly modified) then the current thread that monitores the log file has to be stopped and a new one has to be started with the new data. It might mean that the reader will lose some line that was inserted to the log file during the thread stop and start but basically it is not correct, no line from log file will be lost.
+
+	2.1.5. Executor worker
+The executor executes the OS command (that is defined in the execution flow) and sends back the result to the engine. It is recommended to set the executor to call the engine regularly to check if there is a command to execute so the flow execution will seem smooth.
+	           (communication diagram)
+It is possible that more than one command is sent by the engine to execute. If the commands are different then they will be executed parallel. If 2 or more commands are the same then they will run sequentially. fFr example: arrives the following commands arrives(command-C, user-U, pattern-P): (C1, U1, P1) and (C2, U1, P2) and (C1, U1, P1) => 2 threads will be started and one of the threads will execute 2 commands.
+The executor performs command and usually every command has an output. The executor can do 2 things with the output:
+1. capture the last 15 lines and send back to the engine (and the engine will store these lines for the event and can be checked on the web GUI)
+2. if an output pattern is defined for the command then it tries to match this regular expression to every line and send back the last match as an extracted output value.
+			   
+    2.1.6. Configuration file
+The location of the configuration file is 'conf/worker.yml'. The content is as follows:
+host_name: The name of the machine, it is important that it has to match with the name of the system specified in the admin GUI (system -> host). It can be anything but highly recommended to use the real name of the host. Sample value: ADNLT653
+rest_call.engine_endpoint: The endpoint of the engine that is used by the REST client. Sample value: http://localhost:7003/reaction-engine
+rest_call.url_read_timeout: The read timeout in millisec is the timeout on waiting to read data. Specifically, if the server fails to send a byte <timeout> seconds after the last byte, a read timeout error will be raised. Sample value: 5000
+rest_call.url_connection_timeout: The connection timeout in millisec is the timeout in making the initial connection; i.e. completing the TCP connection handshake. Sample value: 1000
+rest_call.credential.file: The location of the credential file that contains the username / password for authenticating against the REST service of the Reaction Engine. Sample value: /local/vikhor/reaction/worker/ADNLT653/security/credential
+rest_call.encryption.type: Specifying if the encryption will be symmetric (credential-based) or asymmetric (certificate-based)
+         values: - CREDENTIAL_BASED  : symmetric encryption, only a string key will be the base of the encryption; the key will be taken from rest_call.credential.file i.e. the same key (password) is used for authentication and encryption keystore and trustore don't have to be defined
+                 - CERTIFICATE_BASED : asymmetric encryption ie. public and private keys are used to encrypt the REST call
+                 - NONE              : no encryption is needed
+		 Sample value: NONE
+rest_call.encryption.key_size: The key size in bits. The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google). If AES 256 or AES 512 is used than the server mus be ready too! i.e. the JDK on the server has to be updated too. Sample value: 128
+rest_call.encryption.transformation: The name of the transformation, e.g. RSA/ECB/PKCS1Padding. For more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher. Sample value: RSA/ECB/PKCS1Padding
+rest_call.encryption.keystore.location: The location of the keystore where the private key of the Reaction Worker is to decrypt the message. Only required if 'credential-based' encryption is used. Sample value: /local/vikhor/reaction/worker/ADNLT653/security/clientkeystore.jck
+rest_call.encryption.keystore.password: The password of the keystore. Only required if 'credential-based' encryption is used. Sample value: password
+rest_call.encryption.keystore.type: The type of the keystore, e.g. JCEKS. Only required if 'credential-based' encryption is used. Sample value: JCEKS
+rest_call.encryption.keystore.key_alias: The alias in the keystore that points to the certificate. Only required if 'credential-based' encryption is used. Sample value: client
+rest_call.encryption.truststore.location: The location of the truststore where the public key of the Reaction Engine is to encrypt the message. Only required if 'credential-based' encryption is used. Sample value:/local/vikhor/reaction/worker/ADNLT653/security/clienttruststore.jck
+rest_call.encryption.truststore.password: The password of the truststore. Only required if 'credential-based' encryption is used. Sample value: password
+rest_call.encryption.truststore.type: The type of the truststore, e.g. JCEKS. Only required if 'credential-based' encryption is used. Sample value: JCEKS
+rest_call.encryption.truststore.key_alias: The alias in the truststore that points to the certificate. Only required if 'credential-based' encryption is used. Sample value: server
+application.reader.sleeping:The reader waits for the specified number of seconds until it tries to get the system list again. Sample value: 100
+application.reader.multiline_error_supported: It is possible that the header doesn't exist at the beginning of each lines, eg.
+        2017-02-14 16:34:00,203 default task-2  ch.adnovum.nevisidm.vasco.VascoWrapper   ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessable on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH
+             java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path
+                  at java.lang.ClassLoader.loadLibrary(ClassLoader.java:1867)
+                  ...
+
+        2017-02-14 16:34:01,298 INFO  [stdout] (default task-2) 16:34:01,298 ERROR [VascoWrapper] current java.library.path=${LD_LIBRARY_PATH}:/usr/java/packages/lib/amd64:/usr/lib64:/lib64:/lib:/usr/lib
+        values: - true  : the above scenario will be supported; disadvantage: if more than one applicaton uses the same log file with different heaeder pattern then they cannot be differentiated
+                - false : won't be supported
+		Sample value: false
+application.reader.file_system_check_interval: The amount of time in miliseconds to wait between checks of the file system when monitoring the log file to check if it changed. Sample value: 800
+application.reader.log_charset: The charset of the log file, eg.US-ASCII. It can be checked with the command 'file -i <filepath>'. Sample value: US-ASCII
+application.reader.call.queue_capacity: Capacity of the queue when retry is needed. When the engine back-end is offline the events that have to be reported mustn't be lost -> the reportEvent REST call is retried until
+            - the back-end is online again
+            - the event is too old (expired) -> it can configured
+            - the number of events is higher than the capacity of the queue
+            The capacity of the queue mustn't be too low as it can lead to loss events even if the back-end is online! The event is removed from the queue if the call is successful. If too many events arrive then the queue can be overflown. (e.g. the capacity is 8, the REST call needs 0.5 sec to finish and 10 new events arrive in 0.5 then 2 events will be lost -> the following entry can be seen in the log: "The following record is not added to the queue as it hits the limit..."
+			Sample value: 10000
+application.reader.call.validity_interval: How long will an possible incident (event) be valid if the engine is offline (in sec). I.e. there is an OutOfMemoryError in the log so the server has to be restarted but the reaction engine is offline -> it is not a valid scenario that the server will be restarted 2 days later because the event is valid forever. Sample value: 60
+application.reader.call.sleeping: If the reaction engine is offline the reader tries to resend the possible incident, the sleeping time can be set how much time to wait between two calls (in millisec). Sample value: 3000
+application.executor.sleeping: The executor waits for the specified number of seconds until it tries to get the commands to be executed. Sample value: 4
+application.executor.max_nr_running_commands: The maximum number of the running commands. The commands to be executed will run parallel in different threads. The settings tells how many threads can be started. Sample value: 20
+application.executor.call.queue_capacity: see at application.reader.call.queue_capacity
+application.executor.call.validity_interval: After the execution of a command the result (successful, output, etc.) has to be sent back to the reaction engine; if the engine is offline then the result will be resent but it needs a validity interval (in sec). Similar to application.reader.call.validity_interval. Sample value: 3600
+application.executor.call.sleeping: The executor waits for the specified number of milliseconds until it tries to send the result of the executed command (in millisec). Sample value: 3000	
+	
+    2.1.7. Folder
+Log file
+The log file can be found in 'log' folder. The worker.log file contains all the log entries that the reader and executor workers produces. The logs can be configured runtime (without starting / stopping the worker) by altering the 'conf/logback.xml' file, after the few sec (default 5 sec, configured in the same file -> scanPeriod="5 seconds") the changes will be picked up.
+There are 2 other log files in the 'log' folder: [worker name].out, [worker name].err (the [worker name] is configured in manage_reader.sh/bat files -> see NAME variable). They are maintained by jsvc (in Linux) / prunsrv.exe (in Windows) program that starts / stops the worker.
+
+Security
+The following 3 files might be found in the folder:
+ - credential: The file contains credentials for REST authentication. In the first line the user name can be found, the second line contains the password.
+ - clientkeystore.jck: If CERTIFICATE_BASED encryption is chosen for the message-level security (i.e. the message is encrypted on the message level -> one level above then HTTPS) then this keystore contains the client (the worker) certificate.
+ - clienttruststore.jck: If CERTIFICATE_BASED encryption is chosen for the message-level security (i.e. the message is encrypted on the message level -> one level above then HTTPS) then this keystore contains the client (the worker) certificate.
+
+Dependencies
+All the JAR files that the workers need can be found in the 'lib' folder.
+
+Configuration
+The worker configuration file and the logging configuration file are in the 'conf' folder.
+
+
+  2.2. Reaction Engine
+
+    2.2.1. What does it do?
+The engine's tasks are as follows:
+- communicating with the workers (see the communication diagrams of reader and executor)
+- executing the execution flow
+
+    2.2.2. State machine
+		(state diagram)
+The process starts when the workers reports an incident (i.e. it finds a match to the pattern in the log file -> the pattern is a regular expression like '.*OutOfMemoryError [0-9]+.*'). The engines tries to find a matching error detector (see at the reference data, it means that it looks for a matching regular expression in the error detector records and the system (log file) has to match too -> be aware that the system might have hierarchy so it might find an error detector with its parent system). 
+If it cannot then the event won't processed (saved) but indicating in the log of the engine that it is ignored. 
+If it finds an error detector record then the following scenarios can happen:
+ - the same execution flow is already in operation so this event will be ignored (however it will be stored to the database with IGNORED status)
+     the following logic will be applied:
+       IF the status of the other execution flow which is in operation is FINISHED or FAILED AND (the end date of this other flow) + (timeBetweenExecutions (see reference data) of the execution flow) >= (current date) THEN
+		  the execution flow cannot be started as the time limit has already passed when a new flow cannot be started -> IGNORED status
+		  (for example: the application servers have been just restarted and we don't want to restarted them in every mninute (but max. in every 15 mins) but a new incident arrived then this incident will be ignored)
+       ELSE IF the status of the other execution flow (in operation) is STARTED or CONFIRMATION_NEEDED or SCHEDULED THEN 
+	      the execution flow cannot be started -> IGNORED status
+		  (it doesn't make any sense to start, approve or schedule the same flow if another same flow is in the same status)
+       ELSE
+	      processing goes on
+ - if multiple event is needed to start the flow and not enough event arrived yet then the status of the event will beWAITING_FOR_EVENT
+ - if all the events arrived to start the flow or one event is needed only but the flow has to be approved manually before starting it then the event will have the CONFIRMATION_NEEDED status
+ - if no confirmation is needed but maintenance window is defined for the system and currently we are not in that windown then the flow has to be scheduled -> SCHEDULED status
+ - if no maintenance window is defined for the system then the flow can be started -> STARTED status
+As per the state diagram from the WAITING_FOR_OTHERS state the event can go to
+ - CONFORMATION_NEEDED : if the flow has to be approved
+ - SCHEUDLED: if maintenance window is specified and we are not in it
+ - STARTED
+The flow can be rejected ( -> REJECTED) or approved. If the normal approval is chosen on the web application then the event has to be scheduled (-> maintenance window) or started. If the flow is forced to start (CONFIRMED_AND_FORCED_START) then it will be started immediately regardless if we are in the maintenance window (if there is any defined at all).
+If the flow is started (STARTED) then something can go wrong (FAILED) which might mean the end of the flow. The flow can go back to STARTED from FAILED if the failed task is restarted on the web application or the failed task is skipped.
+If everything went well then the event will have the FINISHED status which means that the flow ran successfully.
+		  
+    2.2.3. Reference data
+System
+Here the log file locations and the related information can be stored. I named it as system as we can build hierarchy here so a parent system can be created and attached the locations to it. For example: the Hermes CRM application has 2 web application servers and 2 backend (REST, SOAP, SOA, etc) servers and one log files to be monitored per server. So the following hierarchy can be built:
+	Hermes
+		Hermes web
+			Hermes web 0
+			Hermes web 1
+		Hermes backend
+			Hermes backend 0
+			Hermes backend 1
+The log file locations are specified at Hermes web 0, Hermes web 1, Hermes backend 0 and Hermes backend 1. However all the other information can be set on higher level and the children will inherit them. For example the log header pattern is the same for Hermes web 0 and Hermes web 1 so it can be added to Hermes web. The maintenance window is the same for all servers so define it for Hermes only (the maintenance window has to leave empty at the children).
+Name: The name of the system
+Description: The description of the system
+Host: The host where the system (log file) resides. It can be any text but it has to be equal to the host name defined in the config file of the worker (2.1.6. Configuration file -> host_name)
+Parent system: The parent system of the current one
+Log file path: The log file location. Sample value: /etc/httpd/logs/error_log
+Log level: Usually every log entry has a log level, like INFO or ERROR. It can be defined the monitoring level this property. For example: we are only interested in the ERROR logs so set it to ERROR. Even if the pattern in detector matches the log entry and its log level is INFO then it won't be reported as the log level of the system is ERROR.
+Log header pattern: Usually every log entry in 'Log file path' has a header. For example: '<Nov 10, 2017 3:12:34,698 PM CET> <Notice> <WebLogicServer> <BEA-000396>'. It needs to define if the 'Log level' property is set. (how? -> see later at web GUI)
+Type: 3 possible value are 'Application', 'Group' and 'Log file'. In the example above the 'Hermes' will be an 'Application', the 'Hermes web' will be a 'Group' and 'Hermes web 0' would be a 'Log file'. It is important to mention that only 'Log file' systems will be sent back to the reader worker when it gets the list of systems (log file locations). It means if a 'GROUP' or 'APPLICATION' system is assigned to the error detector the engine can handle it so when the reader executors asks for the log file locations to monitor each related hosts (reader worker) will be notified.
+Maintenance window: Time periods can be defined when the execution flow cannot be executed so it will be scheduled outside the window. For example: the maintenance window is '22:30-05:30' and the incident is reported at 12:30 then the flow will scheduled to run at 22:30 (the flow can be forced to run immediately if the confirmation needed option is set on error detector and during the confirmation the 'confirmed and forced started' option is chosen on web GUI).
+You can enter date range like '20:00-23:00, 23:30-06:00'. More date ranges can be set separated by comma. The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00 If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day. The '19:00-23:59' means that the maintenance window is open between 7PM and the end of the day (i.e. it is open at 23:59:59,999 too). WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day! If you define the following time ranges for Monday '23:00-02:00, 04:00-05:30' then it means that the maintenance window will be open on Monday morning between 04:00 and 05:30 and on Monday night between 23:00-24:00 and on Tuesday morning between 00:00-02:00!
+			
+Execution flow
+Name: The name of the execution flow. When creating a new version of the flow by copying it then it is recommended to add the version number at the end. For example: Restart Hermes servers - v2
+Period between executions: How many seconds does the engine have to wait to run the same flow again. Sometimes it is not recommended to execute the same flow (i.e. restart a server) in every minute...
+Approximate execution time: The approximate execution time of the flow. If it is long running flow then it shouldn't be executed just before the end of the maintenance window (i.e. the execution time is 60 min, the maintenance window is between 19:00 and 23:30 and the event occurred at 22:50 then it won't be executed). If it cannot be executed on a specific day then it will be rescheduled.
+Access group: Groups of users can be set to the execution flow who can monitor, change, etc. the flow. For example: the execution flow 'Restart the Weblogic app server' execution flow won't be interesting for DBAs or UNIX specialist or they are not permitted to see them at all! In the config file of the web GUI the groups can be specified and they can be attached to the users on the user admin page ([host]:[port]/[context root]/admin) of web GUI.
+The users in other group won't be able to see the flow in monitoring, statistics, etc. in the web GUI.
+If an error occurs then send mail to the following email address(es): If an unexpected error occurs then a mail will be sent to these email addresses.
+More email adresses can be specified separated by comma.&#10;If the field is left empty then mail will be sent to all the users that have the access groups that are assigned to the execution flow (e.g. the DBA access groups is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication).
+If the flow is started (automatically) by a log event then send mail to the following email address(es): 
+
+Execution flow task
+Every task must have a name. The names mustn't be the same on the same level.
+			(sample flow)
+There 4 types of task:
+
+- external command execution
+This task is for executing an OS (operating system) command on a host where the specific executor worker runs. The command execution was tested on Linux and on Windows.
+Command: The command that will be executed on the host. Any command can be specified that the operating system can execute. For example:
+. /local/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && echo "nmConnect('weblogic','weblogic','localhost','5556','base_domain','/local/wls12213/user_projects/domains/base_domain','plain')" | java weblogic.WLST
+This command will set the environment variables of the Weblogic domain and will connect to the nodemanager.
+MANDATORY
+OS user: The OS user has to be set that will run the command (used on Linux only). The executor worker runs as root so by default the root user will execute the command set above. If we want the command to be executed by another OS user then it can be set here.
+Please be aware that the root user must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:
+    sudo -u [user] bash -c "[command]"
+Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck. The recommendation is to use Windows service in this case.
+Host: The host where the command has to be executed. It can be any text but it has to be equal to the host name defined in the config file of the worker (2.1.6. Configuration file -> host_name)
+MANDATORY
+Output pattern: The value to be extracted from the output of the external command and to be used to evaulate the subsequent if-else condition.
+Usually every command has an output, like 
+      ...
+      [sql] Executing resource: /home/build/generated/sql/oracle/gen_create_synonyms.sql
+      [sql] Executing resource: /home/build/generated/sql/oracle/gen_create_synonyms_customized_views.sql
+      [sql] 257 of 257 SQL statements executed successfully
+If we want a logic like 'if the SQL command execution was successful then execute another command otherwise send a mail to a user' then
+1. define an otuput pattern like '\[sql\] 257 of 257 SQL statements executed (?<VALUETOBEEXTRACTED>[a-z]*)'
+2. add an if-else condition right after this external command and set '= successfully' and add the next external command to the TRUE branch, and the mail sending to the FALSE branch
+Regular expression can be used but the following named capturing group has to be specified: (?<VALUETOBEEXTRACTED>[a-zA-Z ]*)    -> the desired pattern has to be set between [].
+
+- if-else condition
+Evaluating an if-else condition. The value that is used by the if-else is provided by a preceding external command so in front of every if-else an external command with output pattern defined must be.
+Condition: it can be one of the followings: =, !=, <, <=, >, >=
+MANDATORY
+Value: The value that the extracted ouput value of the external command will be compared against. It can indicate if it is number.
+MANDATORY
+
+- mail sending task
+Sending a mail.
+Recipients: The recipients of the mail separeted by comma.
+MANDATORY
+Subject: The subject of the mail.
+MANDATORY
+Content: The content of the mail.
+MANDATORY
+
+- failure task 
+The flow will be interrupted and marked it as FAILED.
+
+Error detector
+In the error detector you can define where you want to seach (system, i.e. log file location) what (the message pattern which is a regular expression) and what to do if you found it (execution flow).
+For example: There is a memory leak in the Hermes backend application (which is deployed to Hermes backend 0 and Hermes backend 1) which results 'java.lang.OutOfMemoryError: PermGen space' error message. So define an error detector with the pattern like '.*java.lang.OutOfMemoryError: PermGen space.*', assign the 'Hermes backend' system to it (I assigned the 'Hermes backend' and the 'Hermes backend 0' or 'Hermes backend 1'! So only one error detector has to be specified but both reader workers on the hosts of 'Hermes backend 0' and 'Hermes backend 1' will get the log file location to monitor.) and choose the execution flow to be executed.
+Name: The name of the error detector.
+Message pattern: A regular expression that the reader worker will use to check against the log file line by line.
+The number of events needed to start the execution: Sometimes it is not enough to start the flow that only one event arrives. Let's say there is a NullPointerException in the log but we don't get scared if we see one but if the 2nd or 3rd arrives in a timeframe then we might have a situation.
+Here we can define how many events should be reported before doing anything.
+Timeframe while the events have to arrive: The timeframe that the events (their number is defined above) have to arrive within. For example: to start the execution flow 3 incidents have to be reported by the reader in 15 mins.
+Confirmation needed: If manual confirmation (approval) is needed by a user on web GUI before starting the flow then set it true.
+Activated: An error detector is taken into account when reporting an incident if it is active.
+
+	2.2.4. Architecture
+The reaction engine is a Java web application that is tested on Tomcat 8, Wildfly 10 and Weblogic 12 (separate WAR files are shipped for each application servers).
+I has REST interface to the workers (see above) and to the web GUI (both needs HMAC authentication and scure communication can be switched on for the worker). Also it communicates with the database via JDBC.
+In case of heavy load the engine can be clustered or just use more instances with a load balancer the logic is prepared to handle more instance.
+
+    2.2.3. How to install
+As I mentioned above the engine is tested on Tomcat 8, Wildfly 10 and Weblogic 12 which means that there is separate WAT files to be deployed for these application servers: 
+- reaction-engine-tomcat-1.0.war
+- reaction-engine-weblogic-1.0.war
+- reaction-engine-wildfly-1.0.war
+
+Before deploying the file the following 3 system property must exist in the the JVM of the application server:
+ - spring.profiles.active: It has to be set for the scheduling in engine (when an event is not started immediately but in a specific time; e.g. not in the maintenance window). The possible values are:
+      - commonjWorkmanager: if the engine is deployed to Weblogic then this value has to be chosen
+	  - threadPool: for Tomcat
+	  - wildfly: for Wildfly
+	sample value: -Dspring.profiles.active=commonjWorkmanager
+ - spring.config.location: The locations of the config file
+    Sample value: /local/reaction/reaction-engine/reaction-engine-application.yml
+ - reaction.logback.config: The location of the logback configuration file. The logging can be changed runtime by altering this file.
+    Sample value: /local/reaction/reaction-engine/logback-include.xml
+In Weblogic these system properties have to be added to the managed server where the engine has been deployed to ([managed server] -> Configuration -> Server Start -> Arguments); sample values: -Dspring.profiles.active=commonjWorkmanager -Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml.
+For Wildfly please see https://docs.jboss.org/author/display/WFLY10/Command+line+parameters and for Tomcat add them to setenv.sh / setenv.bat.
+The default URL for Weblogic and Wildfly is [host]:[port]/reaction-engine. In order to have the same URL for Tomcat I recommend to rename the WAR file to 'reaction-engine.war' before deploying it.
+
+	2.2.4. Database
+	   The database design and building details will be discussed in 2.3.3.
+		   
+	2.2.5. Configuration
+The reaction engine has 2 files that can be configured:
+ - included logback config : the logging (logback) can be configured, it is defined with the reaction.logback.config system porperty
+                             it is important to note that the logging can be configured runtime without redeploying the application or restarting the application server; the logbck config is refreshed in every 30 sec
+
+ - engine config file: the configuration file for the engine, it is defined with the spring.config.location system porperty
+      I enlist only those properties that should be changed. The description of the properties can be found here: https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html
+spring.datasource.url: the JDBC URL of the database
+                       sample value: jdbc:oracle:thin:@localhost:1521:xe
+spring.datasource.username: the name of the database user to connect to the database
+                            sample value: reaction
+spring.datasource.password: the name of the database user to connect to the database
+                            sample value: reaction
+spring.jpa.database-platform: the database platform that is currently used
+                              the options are enlisted on https://docs.jboss.org/hibernate/orm/5.2/javadocs/org/hibernate/dialect/package-summary.html
+							  sample value: org.hibernate.dialect.Oracle10gDialect
+spring.mail.host: the host name of the mail server
+                  sample value: smtp.gmail.com
+spring.mail.port: the port of the mail server
+                  sample value: 587
+spring.mail.username: the name of the user that we want to connect to the mail server
+                      leave it empty if no username is needed
+                      sample value: reactiontesst
+spring.mail.password: the password of the user that we want to connect to the mail server
+                      leave it empty if no password is needed
+spring.mail.properties: additional JavaMail session properties can be defined to connect to the mail server, the full list can be found here: https://javaee.github.io/javamail/docs/api/com/sun/mail/smtp/package-summary.html
+                        for example the following 3 can be used for gmail (if you use a complany mail server then you might not need these):
+								mail.smtp.auth: true
+								mail.smtp.starttls.enable: true
+								mail.transport.protocol: smtp
+reaction.management_web_app.endpoint: the endpoint of the management web application
+                                      there is no communication from the engine to the web GUI, this endpoint is only used to put a valid URL to the mail that is sent
+									  sample value: http://localhost/reaction-management
+reaction.security.credentials_file: the location of the credentials file that contains the usernames / passwords of all the workers that want to call the engine, it is used for HMAC authentication
+                                    sample value: C:\work\reaction\src\reaction\reaction-engine\etc\security\credentials
+reaction.security.encryption.transformation: the name of the transformation
+                                             for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
+											 sample value: RSA/ECB/PKCS1Padding
+reaction.security.encryption.keystore.location: the location of the keystore where the private key of the Reaction Engine is to decrypt the message
+                                                sample value: c:/work/reaction/src/reaction/_security/serverkeystore.jck
+reaction.security.encryption.keystore.password: the password of the keystore
+reaction.security.encryption.keystore.type: the type of the keystore
+                                            sample value: JCEKS
+reaction.security.encryption.keystore.key_alias: the alias in the keystore that points to the certificate
+reaction.security.encryption.truststore.location: the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates
+                                                  i.e. it can happen that the trustore is not needed if all the workers use symmetric encryption
+												  WARNING! The aliases of worker certifcates must be the host name of the worker (that is defined in conf/worker.yml -> host_name, see 2.1.6.)! So when you import a worker certificate to this truststore then first have a look what its hostname is and use this text as an alias.
+                                                  sample value: c:/work/reaction/src/reaction/_security/servertruststore.jck
+reaction.security.encryption.truststore.password: the password of the truststore
+reaction.security.encryption.truststore.type: the type of the truststore
+                                              sample value: JCEKS
+
+
+
+
+  2.3. Web GUI
+
+    2.3.1. What does it do?
+The web GUI provides the following functions:
+ - managing the reference data (system, execution flow, error detector)
+ - monitoring the running / finished execution flows
+ - scheduling an execution flow
+ - manually starting an execution flow
+ - displaying statistics
+ - user management
+ 
+	2.3.2. How to install? 
+The web GUI is a Python-Django application which is recommended to use with Apache.
+Generally the following steps have to be done to install the web GUI to Apache:
+ 1. install Apache or use the existing httpd
+ 2. install python3 (recommended to create a virtual environment)
+ 3. install Django and the required dependencies (first activate the virtual environment if created)
+ 4. install database client
+ 5. install mod_wsgi to Apache
+ 6. copy the source of management app to the host of Apache
+ 7. configure the web GUI
+ 8. initialize the database (create tables and load the initial data)
+ 9. create superuser to be able log in to the user management and create the users in the user management
+I will describe a possible scenario to install Apache with mod_wsgi and deploy the application on Red Hat 7 with Oracle client using the existing httpd and by default python 2 is on Linux so pyhton 3 has to be installed to a virtual environment:
+    1. install Apache (http://httpd.apache.org/docs/2.4/install.html) or use the existing httpd (I used the existing httpd on Red Hat 7)
+	2. install python 3 (I used the following page : https://www.digitalocean.com/community/tutorials/how-to-install-python-3-and-set-up-a-local-programming-environment-on-centos-7)
+	  a) install python 3.6
+		 sudo yum -y install python36u
+		 sudo yum -y install python36u-devel
+	  b) install pip
+	     sudo yum -y install python36u-pip
+	  c) creating a virtual environment (I created in /local/reaction/environments)
+	     cd /local/reaction/environments
+	     python3.6 -m venv venv
+	  d) activate it
+	     source /local/reaction/environments/venv/bin/activate
+	  e) after activation install django and dependencies
+	     pip install django djangorestframework requests cron-descriptor python-dateutil django-concurrency
+    3. install mod_wsgi (http://modwsgi.readthedocs.io/en/develop/user-guides/quick-installation-guide.html)
+	  a) download it (https://github.com/GrahamDumpleton/mod_wsgi/archive/4.5.20.tar.gz)
+      b) setup the package ready for building
+	      if virtual env is used then first activate it (e.g. source /local/reaction/environments/venv/bin/activate)
+	      ./configure --with-python=/local/reaction/environments/venv/bin/python
+		  if not the default httpd is used then the apache folder can be set too with --with-apxs=...
+	  c) build and install the package
+	      ./make
+		  ./make install
+	4. install database client (Oracle)
+	    a) install Oracle client first
+	         Download from: http://www.oracle.com/technetwork/database/features/instant-client/index.html
+			 the Basic Light package is enough if only English language is needed
+			 Installation instructions: https://oracle.github.io/odpi/doc/installation.html#linux 
+  		     if the python is 32bit then it will install a 32bit cx_oracle so the Oracle Client has to be 32bit too! Even if the machine/windows is 64 bit
+			 type python and execute the following commands in the python shell
+					import struct
+					print(struct.calcsize("P") * 8)
+		b) install the python Oracle package
+	         See more information: https://oracle.github.io/python-cx_Oracle/
+			 pip install cx-Oracle
+			 on Linux please set the LD_LIBRARY_PATH system variable!
+				  export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH
+		c) due to an error I had to create a link
+		    cd /usr/lib/oracle/12.2/client64/lib/
+			ln libclntsh.so.12.1 libclntsh.so
+		d) set up the settings-XXXX.py config file
+				...
+				DATABASES = {
+					'default': {
+						'NAME': 'xe',
+						'ENGINE': 'django.db.backends.oracle',
+						'USER': 'reaction',
+						'PASSWORD': 'reaction',
+						'HOST': 'localhost',
+						'PORT': '1521',
+					}
+				}
+				...
+		
+			Note: if mysql has to be used then use the following steps:
+				1. install mysqlclient
+					on Linux
+						1. download the source of the mysqlclient from https://pypi.python.org/pypi/mysqlclient
+						2. build he package: python setup.py build (weird but I had to do it twice...)
+						3. activate python's virtual environment
+						4. install it: python setup.py install
+					on Windows
+						1. download the whl file from https://pypi.python.org/pypi/mysqlclient
+						2. install it: pip install mysqlclient-1.3.10-cp36-cp36m-win32.whl
+				2. set up the settings-XXXX.py config file
+					DATABASES = {
+						'default': {
+							'NAME': 'reactionstore',
+							'ENGINE': 'django.db.backends.mysql',
+							'USER': 'reaction',
+							'PASSWORD': 'reaction',
+							'HOST': 'localhost',
+							'PORT': '3306',
+							'OPTIONS': {
+								'autocommit': False,
+							 },
+						}
+					}
+	5. configure httpd
+	   a) Create a config file (django.conf) in /etc/httpd/conf.d with the following content
+				LoadModule wsgi_module modules/mod_wsgi.so
+
+				Alias /${REACTION_SUBDOMAIN}/static /local/reaction/management-app/static
+				<Directory /local/reaction/management-app/static>
+				  Allow from all
+				  Require all granted
+				</Directory>
+
+				<Directory /local/reaction/management-app/management-app>
+				  <Files wsgi.py>
+					Require all granted
+				  </Files>
+				</Directory>
+
+				WSGIDaemonProcess management-app python-path=/local/reaction/management-app/management-app:/local/reaction/environments/venv/lib/python3.6/site-packages
+				WSGIProcessGroup management-app
+				WSGIScriptAlias /${REACTION_SUBDOMAIN} /local/reaction/management-app/management-app/wsgi.py process-group=management-app
+				PassEnv LD_LIBRARY_PATH
+				PassEnv REACTION_SUBDOMAIN
+				PassEnv REACTION_ENVIRONMENT
+		b) set the LD_LIBRARY_PATH, REACTION_ENVIRONMENT and REACTION_SUBDOMAIN system variables
+           I added them to /etc/sysconfig/httpd : 
+                    LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH
+                    REACTION_ENVIRONMENT=local			(specify which environment you are on; if it is in production then use the value 'production' but be aware that the settings_production.py file must exist in [APP_ROOT]/management-app; for example /local/reaction/management-app/management-app)
+                    REACTION_SUBDOMAIN=reaction-management			(the application can be accessed on http://localhost/reaction-management)
+	6. configuring management app web GUI 
+		a) download and unzip the source of management app to the host of Apache (I stored it to /local/reaction/management-app)
+		b) configure the settings_[$REACTION_ENVIRONMENT].properties config file (DATABASES, REACTION_ENGINE_REST_URL, etc.)
+		c) set the log location to a folder where there is write permission (management-app/settings.py -> LOGGING / handlers / filename)
+		d) after having created the database create superuser to be able log in to the user management and create the users in the user management
+			First run the following command to create a superuser that can be used to login to the user management app (http://localhost/reaction-management/admin)
+				python manage.py createsuperuser
+			Then in the user management application you can create users (with permissions) to use the management app web GUI
+				Be aware if you log in to the management app web GUI with the super user and just open the reaction management app then 'User has no profile.' error will occur => log out from Django admin
+
+  	2.3.3. Database
+Python-Django commands are used to create / alter the database schema. The reason of that is that Django can handle many different database type so it is not needed to provide many diffent SQL scripts per database type.
+However if needed I am more than happy to provide an SQL script that can build the schema and load the initial data. Please open an issue  in !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! (https://bitbucket.org/ric_flair_wcw/reaction/issues?status=new&status=open)
+	1. create a user in the database and set the settings (DATABASES in settings_[$REACTION_ENVIRONMENT].properties config file)
+	2. go to [APP_ROOT]/management-app
+		cd /local/reaction/management-app/management-app
+	2. make migrations
+		python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status
+	3. migrate the changes to the database
+		python manage.py migrate
+	4. execute auth.sql
+It is important not to remoce the 'migrations' folder that are created durint the migration! If the database needs to be changed then these migrations will be used only to apply the changes to the database.
+
+
+
+
+
+
+		 
+	2.3.4. Modules
+	       (monitoring, administration, ...)
+		   user management 
+		   
+	2.3.5. Config file
+	

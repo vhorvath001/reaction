@@ -1,0 +1,111 @@
+# the name of the machine; it is important that it has to match with the name of the system specified in the admin GUI (system -> host)
+# ie. it can be anything but highly recommended to use the real name of the host
+host_name: ADNLT653
+rest_call:
+    # the endpoint of the engine that is used by the REST client
+    engine_endpoint: http://localhost:8080/reaction-engine
+    # the read timeout in millisec that is used by the REST client
+    # The read timeout is the timeout on waiting to read data. Specifically, if the server fails to send a byte <timeout> seconds after the last byte, a read timeout error will be raised.
+    url_read_timeout: 5000
+    # the connection timeout in millisec that is used by the REST client
+    # The connection timeout is the timeout in making the initial connection; i.e. completing the TCP connection handshake.
+    url_connection_timeout: 1000
+    credential:
+        # the location of the credential file that contains the username / password for authenticating against the REST service of the Reaction Engine
+        file: c:\work\reaction\src\reaction\worker\etc\security\credential
+    encryption:
+        # specifying if the encryption will be symmetric (credential-based) or asymmetric (certificate-based)
+        # values: - CREDENTIAL_BASED  : symmetric encryption, only a string key will be the base of the encryption; the key will be taken from 
+        #                               rest_call.credential.file i.e. the same key (password) is used for authentication and encryption
+        #                               keystore and trustore don't have to be defined
+        #         - CERTIFICATE_BASED : asymmetric encryption ie. public and private keys are used to encrypt the REST call
+        #         - NONE              : no encryption is needed
+        type: CREDENTIAL_BASED
+        # the key size in bits
+        #   - for CREDENTIAL_BASED the key for encryption will be generated from the credential (i.e. the key_size paramter is not used for CREDENTIAL_BASED )
+        #   - for CERTIFICATE_BASED first a key is generated (its size can be specified here) to encrypt the content and the public key in trustore will be used to encrypt this key and send it to the other side
+        # The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google)
+        # If AES 256 or AES 512 is used than the server mus be ready too! i.e. the JDK on the server has to be updated too
+        # only required if 'CERTIFICATE_BASED' encryption is used
+        key_size: 128
+        # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
+        # only required if 'CERTIFICATE_BASED' encryption is used
+        # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
+        transformation: RSA/ECB/PKCS1Padding
+        keystore:
+            # the location of the keystore where the private key of the Reaction Worker is to decrypt the message
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_keystore.jck
+            # the password of the keystore
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            password: password
+            # the type of the keystore, e.g. JCEKS
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            type: JCEKS
+            # the alias in the keystore that points to the certificate
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            key_alias: ADNLT653
+        truststore:
+            # the location of the truststore where the public key of the Reaction Engine is to encrypt the message
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_truststore.jck
+            # the password of the truststore
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            password: password
+            # the type of the truststore, e.g. JCEKS
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            type: JCEKS
+            # the alias in the truststore that points to the certificate
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            key_alias: server
+application:
+    reader:
+        # the reader waits for the specified number of seconds until it tries to get the system list again
+        sleeping: 100
+        # it is possible that the header doesn't exist at the beginning of each lines, eg.
+        #          2017-02-14 16:34:00,203 default task-2  org.acme.CustomWrapper   ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessable on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH
+        #              java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path
+        #                  at java.lang.ClassLoader.loadLibrary(ClassLoader.java:1867)
+        #                ...
+        #          2017-02-14 16:34:01,298 INFO  [stdout] (default task-2) 16:34:01,298 ERROR [VascoWrapper] current java.library.path=${LD_LIBRARY_PATH}:/usr/java/packages/lib/amd64:/usr/lib64:/lib64:/lib:/usr/lib
+        # values: - true  : the above scenario will be supported; disadvantage: if more than one applicaton uses the same log file with different heaeder pattern then they cannot be differentiated
+        #         - false : won't be supported
+        multiline_error_supported: true
+        # The amount of time in miliseconds to wait between checks of the file system when monitoring the log file to check if it changed
+        file_system_check_interval: 800
+        # The charset of the log file, eg.US-ASCII
+        # it can be checked with the command 'file -i <filepath>'
+        log_charset: US-ASCII
+        call:
+            # Capacity of the queue when retry is needed
+            # When the engine back-end is offline the events that have to be reported mustn't be lost -> the reportEvent REST call is retried until
+            #     - the back-end is online again
+            #     - the event is too old (expired) -> it can configured
+            #     - the number of events is higher than the capacity of the queue
+            # The capacity of the queue mustn't be too low as it can lead to loss events even if the back-end is online! The event is removed from the queue if the call is successful. If too many events arrive then the queue can be overflown.
+            #     (e.g. the capacity is 8, the REST call needs 0.5 sec to finish and 10 new events arrive in 0.5 then 2 events will be lost -> the following entry can be seen in the log: "The following record is not added to the queue as it hits the limit..."
+            queue_capacity: 10000
+            # how long will an possible incident (event) be valid if the engine is offline (in sec)
+            # ie. there is an OutOfMemoryException in the log so the server has to be restarted but the reaction engine is offline -> it is not a valid scenario that the server will be restarted 2 days later because the event is valid forever
+            validity_interval: 1200
+            # if the reaction engine is offline the reader tries to resend the possible incident, the sleeping time can be set how much time to wait between two calls (in millisec)
+            sleeping: 3000
+    executor:
+        # the executor waits for the specified number of seconds until it tries to get the commands to be executed
+        sleeping: 4
+        # the maximum number of the running commands
+        # The commands to be executed will run parallel in different threads. The settings tells how many threads can be started.
+        max_nr_running_commands: 20
+        call:
+            # Capacity of the queue when retry is needed
+            # When the engine back-end is offline the result of the executed command mustn't be lost -> the REST is retried until
+            #     - the back-end is online again
+            #     - the event is too old (expired) -> it can configured
+            #     - the number of events is higher than the capacity of the queue
+            # The capacity of the queue mustn't be too low!
+            queue_capacity: 10000
+            # after the execution of a command the result (successful, output, etc.) has to be sent back to the reaction engine; if the engine is offline then the result will be resent but it needs a validity interval (in sec)
+            # similar to application.reader.call.validity_interval
+            validity_interval: 3600
+            # the executor waits for the specified number of milliseconds until it tries to send the result of the executed command (in millisec)
+            sleeping: 3000

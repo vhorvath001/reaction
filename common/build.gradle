@@ -1,16 +1,20 @@
-apply plugin: 'eclipse'
-apply plugin: 'java'
-
-repositories {
-	maven {
-		url 'http://localhost:8081/nexus/content/groups/public'
-	}
-}
-
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+group = 'org.reaction.common'
 
 dependencies {
     compile 'org.projectlombok:lombok:1.16.6'
+    compile 'com.fasterxml.jackson.core:jackson-databind:2.6.5'
+    compileOnly 'org.slf4j:slf4j-api:1.7.21'
+    
+	testCompile ('org.springframework:spring-test:4.2.4.RELEASE') {
+		exclude group: 'commons-logging'
+	}
+	testCompile 'junit:junit:4.12'
+	testCompile 'org.mockito:mockito-all:1.10.19'
+	
+	testRuntime 'ch.qos.logback:logback-classic:1.1.7'
+}
+
+jar {
+    baseName 'common'
 }
 

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Server error (500){% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+
+    <h1>Oooops.....</h1>
+    I did my best to work but ...
+    <h3>Server Error <em>(500)</em></h3>
+    <p>There's been an error. Please report to the site administrators. Thanks for your patience.</p>
+    <br><br><br>
+    <b>The exception is</b><br>{{exception_value}}
+
+{% endblock %}
