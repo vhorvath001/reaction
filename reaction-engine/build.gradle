@@ -52,7 +52,7 @@ dependencies {
     // mysql driver
     runtime 'mysql:mysql-connector-java'
     // oracle driver
-    runtime files('c:/work/reaction/ojdbc8.jar')
+    runtime files('../_build/ojdbc8.jar')
 
 	// ---------------------- TESTING ----------------------
     testCompile 'com.jayway.restassured:rest-assured:2.9.0'
