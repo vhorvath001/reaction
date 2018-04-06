@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -299,7 +300,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 				                     .build();
 		// creating the expectations in mocks
 		//    for mockedClock
-		when(mockedClock.instant()).thenReturn(buildCalendar("2017-01-27T09:15:30.000+0100").toInstant());
+		when(mockedClock.instant()).thenReturn(buildCalendar("2017-01-27T09:15:30.000").toInstant());
 		when(mockedClock.getZone()).thenReturn(ZoneId.systemDefault());
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
@@ -309,12 +310,12 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		//    for mockedEventService
 		when(mockedEventService.save(event)).thenReturn(event);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
-		Calendar endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000+0100").toInstant(), ZoneId.systemDefault()  )  );
+		Calendar endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000").toInstant(), ZoneId.systemDefault()  )  );
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED)
 				                                   .executionFlow(executionFlow).build();
 		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);		
-		endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000+0100").toInstant().minus(25, ChronoUnit.HOURS), ZoneId.systemDefault()  )  );
+		endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000").toInstant().minus(25, ChronoUnit.HOURS), ZoneId.systemDefault()  )  );
 		Event latestScheduledEvent = Event.builder().startDate(endDate)
 				                                    .status(EventStatusEnum.SCHEDULED)
 				                                    .executionFlow(executionFlow).build();
@@ -329,7 +330,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
 		assertEquals(EventStatusEnum.SCHEDULED, captorEvent.getValue().getStatus());
-		assertEquals("2017-01-27T11:15:30.000+0100", org.reaction.common.contants.Constants.getDateFormat().format(captorEvent.getValue().getStartDate().getTime()) );
+		assertEquals("2017-01-27T11:15:30.000", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(captorEvent.getValue().getStartDate().getTime()) );
 		
 		verify(mockedEventService, times(1)).getClosestScheduledEventsByExecutionFlow(event.getExecutionFlow());
 		
@@ -628,7 +629,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 	
 	private Calendar buildCalendar(String dateText) throws ParseException {
 		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(Constants.getDateFormat().parse(dateText));
+		calendar.setTime(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").parse(dateText));
 		return calendar;
 	}
 	
