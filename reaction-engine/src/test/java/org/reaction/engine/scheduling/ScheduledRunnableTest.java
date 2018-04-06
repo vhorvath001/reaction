@@ -97,8 +97,8 @@ public class ScheduledRunnableTest {
 		ArgumentCaptor<Event> captorScheduledEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorScheduledEvent.capture());
 		//    second save
-		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		assertEquals("2017-02-06T22:00:00.000+0100", dateFormat.format(captorScheduledEvent.getValue().getStartDate().getTime()));
+		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
+		assertEquals("2017-02-06T22:00:00.000", dateFormat.format(captorScheduledEvent.getValue().getStartDate().getTime()));
 		assertEquals(EventInitiatorEnum.BY_SCHEDULER, captorScheduledEvent.getValue().getInitiatedBy());
 		assertEquals(EventStatusEnum.SCHEDULED, captorScheduledEvent.getValue().getStatus());
 		assertEquals(instance.event.getExecutionFlow(), captorScheduledEvent.getValue().getExecutionFlow());
