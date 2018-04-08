@@ -6,8 +6,8 @@ Please visit: https://reaction-engine.bitbucket.io
 ## Getting Started
 
 The best starting point is to make Reaction docker container and try the system out.    
-+ download Dockerfile: https://reaction-engine.bitbucket.io/download.html
-+ documentation: https://reaction-engine.bitbucket.io/doc.html
++ download Dockerfile: https://reaction-engine.bitbucket.io/download.html    
++ documentation: https://reaction-engine.bitbucket.io/doc.html    
 
 ## Installing
 
