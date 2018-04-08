@@ -151,8 +151,6 @@ public class Scheduled_butForcedStarted extends ParentIntegrationTest {
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(2).getFrom()[0]).toString());
 		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
 		
-		verify(mockedThreadPoolTaskScheduler, times(0)).schedule(any(ScheduledRunnable.class), any(Date.class));
-		
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	
     	//                                 the database
