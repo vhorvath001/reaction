@@ -1,7 +1,7 @@
 # Reaction - automatic incident detector and resolver
 
-Detecting incidents (e.g. app crasging due to memroy leak) in business applications and resolving it automatically by predefined execution flow (chain of OS commands).
-Please visit: https://reaction-engine.bitbucket.io
+Detecting incidents (e.g. app crasging due to memroy leak) in business applications and resolving it automatically by predefined execution flow (chain of OS commands).    
+Please visit: https://reaction-engine.bitbucket.io    
 
 ## Getting Started
 
