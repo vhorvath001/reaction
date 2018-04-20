@@ -29,6 +29,7 @@
 
     <script>
         var systemId = {% if object.pk is None%}null{% else %}{{object.pk}}{% endif %};
+        var accordion_active = {% if form.errors %}true{% else %}false{% endif %};
 
         function call_check_header_pattern(systemId, logEntry) {
             // displaying the loading DIV
@@ -59,7 +60,6 @@
                 }
 			});
         }
-
     </script>
 
 
@@ -100,30 +100,6 @@
                 <label for="{{ form.log_path.id_for_label }}">Log file path: <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="The OS (e.g. UNIX) user that runs the reader worker (usually it is the 'root' user) must be able to read the file!"></span></label>
                 {{ form.log_path }}
                 {{ form.log_path.errors }}
-            </div>
-            <div class="form-group">
-                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!&#10;If the length of a character (i.e. space) can vary then you can use the ~UNKNOWN there (e.g. [~UNKNOWN: ])."></span>
-                <div class="row">
-                    <div class="col-md-1">
-                        <div class="checkbox" style="position:relative; top:-10px; color:#555;">
-                            <!--<label for="{{ form.log_header_pattern_enabled.id_for_label }}">Enabled&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ form.log_header_pattern_enabled }}</label>-->
-                            <label class="pull-right">Enabled</label>
-                        </div>
-                    </div>
-                    <div class="col-md-1">
-                        {{ form.log_header_pattern_enabled }}
-                    </div>
-                    <div class="col-md-8">
-                        {{ form.log_header_pattern }}
-                        {{ form.log_header_pattern.errors }}
-                    </div>
-                    <div class="col-md-1">
-                        <button id="b_open_build_pattern" type="button" class="btn btn-info" style="width:100%">Build</button>
-                    </div>
-                    <div class="col-md-1">
-                        <button id="b_open_check_pattern" type="button" class="btn btn-info" style="width:100%">Check</button>
-                    </div>
-                </div>
             </div>
             <div class="row">
                 <div class="col-md-3">
@@ -193,6 +169,33 @@
                     <input id="i_maint_w_sunday" type="text" class="form-control" name="maint_w_sunday" value="{{maint_w_sunday|default_if_none:''}}"  placeholder="Please define the time range(s)!">
                 </div>
                 <label id="l_maint_w_sunday_error" style="color: red;"/>
+            </div>
+
+            <div id="d_advanced_settings" style="padding-bottom: 30px;">
+                <h3>Advanced settings</h3>
+                <div class="form-group">
+                    <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!&#10;If the length of a character (i.e. space) can vary then you can use the ~UNKNOWN there (e.g. [~UNKNOWN: ])."></span>
+                    <div class="row">
+                        <div class="col-md-1">
+                            <div class="checkbox" style="position:relative; top:-10px; color:#555;">
+                                <label class="pull-right">Enabled</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.log_header_pattern_enabled }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.log_header_pattern }}
+                            {{ form.log_header_pattern.errors }}
+                        </div>
+                        <div class="col-md-1">
+                            <button id="b_open_build_pattern" type="button" class="btn btn-info" style="width:100%">Build</button>
+                        </div>
+                        <div class="col-md-1">
+                            <button id="b_open_check_pattern" type="button" class="btn btn-info" style="width:100%">Check</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
