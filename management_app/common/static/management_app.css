@@ -209,3 +209,14 @@ body > .container {
     font-weight: bold;
     color: red;
 }
+
+.heading1 {
+    margin: 1em 0 0.5em 0;
+    color: #343434;
+	font-weight: normal;
+	font-size: 30px;
+	line-height: 42px;
+	text-transform: capitalize;
+	text-shadow: 0 1px white, 0 2px #777;
+	text-align: center;
+}

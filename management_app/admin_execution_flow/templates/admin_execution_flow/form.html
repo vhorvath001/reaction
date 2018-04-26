@@ -519,7 +519,7 @@
     </script>
 
     <div class="container">
-        <h2>{% if form_operation == "update" %}Edit an existing execution flow{% else %}Create a new execution flow{% endif %}</h2>
+        <div class="heading1">{% if form_operation == "update" %}Editing an existing execution flow{% else %}Creating a new execution flow{% endif %}</div>
 
         <form method="post">
             {% csrf_token %}

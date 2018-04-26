@@ -64,7 +64,7 @@
 
 
     <div class="container">
-        <h2>{% if form_operation == "update" %}Edit an existing system{% else %}Create a new system{% endif %}</h2>
+        <div class="heading1">{% if form_operation == "update" %}Editing an existing system{% else %}Creating a new system{% endif %}</div>
 
         <form method="post" id="f_system_update">
             {% csrf_token %}

@@ -70,7 +70,7 @@
     </script>
 
     <div class="container">
-        <h2>{% if form_operation == "update" %}Edit an existing scheduled execution flow{% else %}Create a new scheduled execution flow{% endif %}</h2>
+        <div class="heading1">{% if form_operation == "update" %}Editing an existing scheduled execution flow{% else %}Creating a new scheduled execution flow{% endif %}</div>
 
         <form method="post">
             {% csrf_token %}
