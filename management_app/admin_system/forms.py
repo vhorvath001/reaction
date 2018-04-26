@@ -27,7 +27,7 @@ class SystemForm(forms.ModelForm):
         self.fields['log_path'].widget.attrs['class'] = 'form-control'
         self.fields['log_header_pattern'].widget.attrs['class'] = 'form-control model_form_error'
         self.fields['description'].widget.attrs['class'] = 'form-control'
-        self.fields['description'].widget.attrs['style'] = 'height: 100px;'
+        self.fields['description'].widget.attrs['style'] = 'resize: vertical; height: 80px;'
         self.fields['type'].widget.attrs['class'] = 'form-control'
         self.fields['log_level'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['class'] = 'form-control'

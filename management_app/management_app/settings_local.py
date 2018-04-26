@@ -19,11 +19,11 @@ INTERNAL_IPS='127.0.0.1'
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
 DATABASES = {
     'default': {
-        'NAME': 'xe',
+        'NAME': 'reaction',
         'ENGINE': 'django.db.backends.oracle',
         'USER': 'reaction',
         'PASSWORD': 'reaction',
-        'HOST': '127.0.0.1',
+        'HOST': 'localhost',
         'PORT': '1521',
     }
 }

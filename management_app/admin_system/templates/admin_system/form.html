@@ -29,7 +29,7 @@
 
     <script>
         var systemId = {% if object.pk is None%}null{% else %}{{object.pk}}{% endif %};
-        var accordion_active = {% if form.errors %}true{% else %}false{% endif %};
+        var accordion_active = {% if form.errors.log_header_pattern or form.errors.log_level %}true{% else %}false{% endif %};
 
         function call_check_header_pattern(systemId, logEntry) {
             // displaying the loading DIV
@@ -88,13 +88,6 @@
                         {{ form.host.errors }}
                     </div>
                 </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label for="{{ form.parent.id_for_label }}">Parent system:</label>
-                        {{ form.parent }}
-                        {{ form.parent.errors }}
-                    </div>
-                </div>
             </div>
             <div class="form-group">
                 <label for="{{ form.log_path.id_for_label }}">Log file path: <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="The OS (e.g. UNIX) user that runs the reader worker (usually it is the 'root' user) must be able to read the file!"></span></label>
@@ -109,11 +102,11 @@
                         {{ form.type.errors }}
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-9">
                     <div class="form-group">
-                        <label for="{{ form.log_level.id_for_label }}">Log level:</label>
-                        {{ form.log_level }}
-                        {{ form.log_level.errors }}
+                        <label for="{{ form.parent.id_for_label }}">Parent system:</label>
+                        {{ form.parent }}
+                        {{ form.parent.errors }}
                     </div>
                 </div>
             </div>
@@ -195,7 +188,15 @@
                             <button id="b_open_check_pattern" type="button" class="btn btn-info" style="width:100%">Check</button>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="{{ form.log_level.id_for_label }}">Log level:</label><span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="With the log header pattern (see above) the level (INFO,ERROR,etc.) of the log entry in the log file can be extracted. The minimum log level can be defined here that will be taken into account when the reader worker examines the log (i.e. if WARN is defined here then no TRACE, DEBUG, INFO will be examined even if the pattern in the error detector would match)."></span>
+                            {{ form.log_level }}
+                            {{ form.log_level.errors }}
+                        </div>
+                    </div>
                 </div>
+
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
