@@ -1322,9 +1322,10 @@ Certificate was added to keystore</em></p>
 <em>docker build -t reaction/ubuntu:v1 .</em><br/>
 If you are behind a proxy then you can define the proxy with the <em>--build-arg</em>. For example: <br/><em>docker build --build-arg http_proxy=http://proxy.adnovum.hu:3128 --build-arg https_proxy=http://proxy.adnovum.hu:3128 -t reaction/ubuntu:v1 .</em></p>
 <p>After the build finished the image can be started with the following command:<br/>
-<em>docker run -u reaction -it reaction/ubuntu:v1 /bin/bash</em><br/>
+<em>docker run -u reaction -p 80:80 -p 8081:8080 -p 3307:3306 -it reaction/ubuntu:v1 /bin/bash</em><br/>
+If the 80, 3307 or 8081 ports are taken in your machine then pleae change it accordingly.<br/>
 Similarly if proxy has to be set then use the following:<br/>
-<em>docker run -u reaction -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reaction/ubuntu:v1 /bin/bash</em></p>
+<em>docker run -u reaction -p 80:80 -p 8081:8080 -p 3307:3306 -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reaction/ubuntu:v1 /bin/bash</em></p>
 <p>After starting the image with the command above the Linux user <em>reaction</em> will be logged in. A script is created to start all the Reaction services, just execute it when logged in with user <em>reaction</em>:<br/>
 <em>/local/reaction/start_reaction_services.sh</em><br/>
 It will start mariaDB, apache2, Tomcat8, Reaction Reader worker and Reaction executor worker.</p>
@@ -1332,12 +1333,11 @@ It will start mariaDB, apache2, Tomcat8, Reaction Reader worker and Reaction exe
 <em>root / root<br/>
 reaction / reaction</em></p>
 <h4>Use Reaction in Docker image</h4>
-<p>First check what the IP address of the Docker image is with executing the command <em>hostname -i</em>.<br/>
-The endpoint URLs to be used are as follows:
+The endpoint URLs to be used are as follows (the port comes from the forwarded port number that was set with <em>-p</em> when running the docker image):
 <ul>
-<li>management app web GUI: <em>http://&lt;IP address>/reaction-management</em></li>
-<li>user management of the management app web GUI: <em>http://&lt;IP address>/reaction-management/admin</em></li>
-<li>status page of Reaction Engine: <em>http://&lt;IP address>:8080/reaction-engine/status</em></li>
+<li>management app web GUI: <em>http://localhost:&lt;forwarded port of 80>/reaction-management</em></li>
+<li>user management of the management app web GUI: <em>http://localhost:&lt;forwarded port of 80></em>/reaction-management/admin</em></li>
+<li>status page of Reaction Engine: <em>http://localhost:&lt;forwarded port of 8080></em>/reaction-engine/status</em></li>
 </ul>
 <p>User to log in to the management app web GUI: <em>vikhor / reactionengine</em><br/>
 User to log in to the user management of the management app web GUI: <em>admin / reactionengine</em></p>
