@@ -152,20 +152,40 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
                 end_date = self.check_date(end_date_text)
                 filter['start_date__range'] = (start_date, end_date)
             else:
-                if by_date == 'STARTED_LAST_5MINS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(minutes=5)
+                if by_date == 'STARTED_LAST_10MINS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(minutes=10)
                 elif by_date == 'STARTED_LAST_30MINS':
                     start_date = datetime.datetime.now() - datetime.timedelta(minutes=30)
                 elif by_date == 'STARTED_LAST_1HOUR':
                     start_date = datetime.datetime.now() - datetime.timedelta(hours=1)
                 elif by_date == 'STARTED_LAST_3HOURS':
                     start_date = datetime.datetime.now() - datetime.timedelta(hours=3)
-                elif by_date == 'STARTED_LAST_24HOURS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(days=1)
-                elif by_date == 'STARTED_LAST_3DAYS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(days=3)
-                elif by_date == 'STARTED_LAST_7DAYS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(days=7)
+                elif by_date == 'STARTED_TODAY':
+                    start_date = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                    filter['start_date__lt'] = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) + datetime.timedelta(days=1)
+                elif by_date == 'STARTED_YESTERDAY':
+                    start_date = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - datetime.timedelta(days=1)
+                    filter['start_date__lt'] = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                elif by_date == 'STARTED_THIS_WEEK':
+                    today_midnight = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                    start_date = today_midnight - datetime.timedelta(days=today_midnight.weekday())
+                    filter['start_date__lt'] = datetime.datetime.now()
+                elif by_date == 'STARTED_LAST_WEEK':
+                    today_midnight = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                    # the Monday last week
+                    start_date = today_midnight - datetime.timedelta(days=today_midnight.weekday(), weeks=1)
+                    # the Sunday last week
+                    filter['start_date__lt'] = today_midnight - (datetime.timedelta(days=today_midnight.weekday() + 1))
+                elif by_date == 'STARTED_THIS_MONTH':
+                    start_date = datetime.datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                    filter['start_date__lt'] = datetime.datetime.now()
+                elif by_date == 'STARTED_LAST_MONTH':
+                    last_month = datetime.datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0) - datetime.timedelta(days=1)
+                    start_date = last_month.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                    filter['start_date__lt'] = datetime.datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                elif by_date == 'STARTED_THIS_YEAR':
+                    start_date = datetime.datetime.now().replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+                    filter['start_date__lt'] = datetime.datetime.now()
                 filter['start_date__gt'] = start_date
         elif by_date == 'NULL':
             return
