@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+    <script type="text/javascript" src="{% static 'googlechart/loader.js' %}"></script>
+
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+
+<style>
+    #d-panel1 path {cursor:pointer;}
+    #d-panel1 path ~ text {cursor:pointer;}
+  </style>
+
+    <script>
+        $(document).ready(function() {
+            google.charts.load('current', {'packages':['corechart']});
+
+            // loading the initial data and pass the function to build the dashboard
+            var url = "{% url 'dashboard_initial_data' %}";
+            serviceGETCall(url, handleInitialData, "loadingDiv");
+        });
+
+        function handleInitialData(initialData) {
+            // if auto refresh is needed then use the setInterval();
+            if (initialData.autoRefresh) {
+                setInterval( function(){ buildDashboard(); }, initialData.autoRefresh);
+            }
+            // otherwise run it only once
+            else {
+                buildDashboard();
+            }
+            // set the date period components
+            $("#s_tp_p1").val(initialData.dateperiod.p1);
+        }
+
+        function buildDashboard() {
+            // call REST & build the panel 1 (top right)
+            var url = "{% url 'dashboard_p1' %}";
+            serviceGETCall(url, buildTopRightPanel, "loadingDivP1");
+
+            // call REST & build the panel 2 (top left)
+            //url = "";
+            //serviceGETCall(url, buildTopLeftPanel, "loadingDivP2");
+
+            // call REST & build the panel 3 (bottom left)
+            //url = "";
+            //serviceGETCall(url, buildBottomLeftPanel, "loadingDivP3");
+
+            // call REST & build the panel 4 (bottom right)
+            //url = "";
+            //serviceGETCall(url, buildBottomRightPanel, "loadingDivP4");
+        }
+
+
+        //  FAILED / FINISHED / STARTED / IGNORED flows
+        function buildTopRightPanel(result) {
+            // preparing the data to feed the chart
+            result.unshift(['Status','Number']);
+            var data = google.visualization.arrayToDataTable( result );
+            // set colors to values
+            var colors = {
+                'FAILED': 'red',
+                'FINISHED': 'green',
+                'STARTED': 'blue',
+                'IGNORED': 'gray'
+            };
+            var slices = [];
+            for (var i = 0; i < data.getNumberOfRows(); i++) {
+                slices.push({
+                    color: colors[data.getValue(i, 0)]
+                });
+            }
+            // setting the chart options
+            var options = {
+                title: "The number of the FAILED / FINISHED / STARTED / IGNORED flows",
+                pieHole: 0.4,
+                legend: {
+                    position: 'right'
+                },
+                slices: slices,
+                chartArea: {
+                    // leave room for y-axis labels
+                    width: '100%',
+                    height: '80%'
+                },
+                width: '100%',
+            };
+            // drawing the chart
+            var chart = new google.visualization.PieChart( document.getElementById('d-panel1') );
+            // creating a listener to handle the select event on a slice
+            function selectHandler() {
+                var selectedItem = chart.getSelection()[0];
+                if (selectedItem) {
+                    var value = data.getValue(selectedItem.row, 0);
+                    var url = "{% url 'monitoring_list'%}?by_date=" + $('#s_tp_p1').val() + "&filter_status=" + value;
+                    location.replace(url);
+                }
+            }
+            google.visualization.events.addListener(chart, 'select', selectHandler);
+            chart.draw(data, options);
+        }
+
+        //  specific flows
+        function buildTopLeftPanel(result) {
+        }
+
+        //  specific systems
+        function buildBottomLeftPanel(result) {
+        }
+
+        // tree of STATUS, HOST and INITIATED BY
+        function buildBottomRightPanel(result) {
+        }
+
+
+        function serviceGETCall(url, buildFunc, idLoadingDiv) {
+            // displaying the loading DIV
+            $("#" + idLoadingDiv).show();
+            // calling the server to get the data for donut chart (top right)
+            $.ajax({
+                type: 'GET',
+                url: url,
+                timeout: 20000,
+                accepts: {
+                    text: 'application/json'
+                },
+                success: function(result) {
+                    // hiding the loading DIV
+                    $("#" + idLoadingDiv).hide();
+                    buildFunc(result);
+                },
+                error: function(request, status, error) {
+                    // hiding the loading DIV
+                    $("#" + idLoadingDiv).hide();
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+
+        function servicePOSTCall(url, value, buildFunc, idLoadingDiv) {
+            // displaying the loading DIV
+            $("#"+idLoadingDiv).show();
+            // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+            var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                        xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                    }
+                }
+            });
+            // calling the server to get the data for donut chart (top right)
+            $.ajax({
+                type: 'POST',
+                url: url,
+                data: value,
+                timeout: 20000,
+                accepts: {
+                    text: 'application/json'
+                },
+                success: function(result) {
+                    // hiding the loading DIV
+                    $("#" + idLoadingDiv).hide();
+                    buildFunc(result);
+                },
+                error: function(request, status, error) {
+                    // hiding the loading DIV
+                    $("#" + idLoadingDiv).hide();
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+
+        function saveDatePeriodPanel1() {
+            // call REST to save the time period
+            var url = "{% url 'dashboard_dateperiod' %}";
+            var value = new Object();
+            value.panel = 'p1';
+            value.dateperiod = $("#s_tp_p1").val();
+            servicePOSTCall(url,
+                            value,
+                            function() {serviceGETCall("{% url 'dashboard_p1' %}", buildTopRightPanel, "loadingDivP1");},
+                            "loadingDivP1");
+        }
+
+    </script>
+
+    <div class="container-fluid">
+        {% csrf_token %}
+        <div class="heading1">Dashboard</div>
+        <div class="row">
+            <div class="col-md-8">
+                <div class="panel panel-default">
+                    <div class="panel-heading">Panel 2 - Info about selected execution flows</div>
+                    <div class="panel-body">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="panel panel-default">
+                    <div class="panel-heading">Panel 1 - General status of execution flows</div>
+                    <div class="panel-body">
+                        <div class="row pull-right" style="padding-bottom: 5px; padding-right: 10px;">
+                            {% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p1' 'saveDatePeriodPanel1()' %}{% endautoescape %}
+                        </div>
+                        <div class="row">
+                            <div style="position:relative;">
+                                <div id="d-panel1" class="col-md-12" style="height: 250px;"></div>
+                                <div id="loadingDivP1" class="loadingDivPanel" style="display:none;height: 250px;">
+                                    <!--img src="{% static 'images/pleasewait.gif' %}" class="img-responsive center-block" style="width:300px;height:300px;padding-top:80px;"-->
+                                    <div style="padding-top: 50px;"></div>
+                    				<div class="loader_small center-block"></div>
+                                    <h1 style="color:white">Please wait...</h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-8">
+                <div class="panel panel-default">
+                    <div class="panel-heading">Panel 3 - Info about selected systems</div>
+                    <div class="panel-body">Panel Content</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="panel panel-default">
+                    <div class="panel-heading">Panel 4 - General info</div>
+                    <div class="panel-body">Panel Content</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

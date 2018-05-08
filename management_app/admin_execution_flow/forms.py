@@ -22,9 +22,9 @@ class ExecutionFlowForm(forms.ModelForm):
         self.fields['access_group'].widget.attrs['style'] = 'width: 100%;'
         self.fields['access_group'].widget.attrs['multiple'] = 'multiple'
         self.fields['error_mail_sending_recipients'].widget.attrs['class'] = 'form-control'
-        self.fields['error_mail_sending_recipients'].widget.attrs['style'] = 'vertical-align: text-top;'
+        self.fields['error_mail_sending_recipients'].widget.attrs['style'] = 'resize: vertical; height: 55px; vertical-align: text-top;'
         self.fields['start_mail_sending_recipients'].widget.attrs['class'] = 'form-control'
-        self.fields['start_mail_sending_recipients'].widget.attrs['style'] = 'vertical-align: text-top;'
+        self.fields['start_mail_sending_recipients'].widget.attrs['style'] = 'resize: vertical; height: 55px; vertical-align: text-top;'
 
     def clean(self):
         cleaned_data = super(ExecutionFlowForm, self).clean()

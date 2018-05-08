@@ -31,11 +31,6 @@
             refreshNextRun();
         });
 
-        function csrfSafeMethod(method) {
-            // these HTTP methods do not require CSRF protection
-            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
-        }
-
         function refreshNextRun() {
             var cron = $("#id_cron_expression").val();
             if (cron){

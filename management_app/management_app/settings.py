@@ -34,12 +34,13 @@ INSTALLED_APPS = [
     'stat_by_flow',
     'stat_by_system',
     'worker_status',
-    # 'debug_toolbar',
+    'dashboard',
+    'debug_toolbar',
 ]
 
 MIDDLEWARE_CLASSES = [
     'django.middleware.security.SecurityMiddleware',
-    # 'debug_toolbar.middleware.DebugToolbarMiddleware',
+    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

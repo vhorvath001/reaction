@@ -19,7 +19,6 @@
 
     <div class="container-fluid">
         <div class="heading1">Approval</div>
-        <p>Please find below the flows to be confirmed</p>
 
         <table class="data_table">
             <tr>
@@ -136,6 +135,7 @@
     </div>
 
     <script>
+        $("#loadingDiv").show();
         $.datetimepicker.setLocale('en');
 
         $('#dtp_start_date').datetimepicker({
@@ -206,6 +206,8 @@
             }];
             // building the select2 drop down
             buildSelect2(filtered_initiated_by, initiated_by, 'initiated_by');
+
+            $("#loadingDiv").hide();
         });
 
 

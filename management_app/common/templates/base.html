@@ -32,6 +32,7 @@
             });
         });
 
+
         function handleError(request, status, error) {
             // hiding the loading DIV
             $("#loadingDiv").hide();
@@ -54,6 +55,13 @@
             $("#d_error").removeClass("hide");
             $("#d_error").dialog( "open" )
         }
+
+
+        function csrfSafeMethod(method) {
+            // these HTTP methods do not require CSRF protection
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
+
     </script>
 
 
@@ -65,7 +73,8 @@
     		</div>
     		<ul class="nav navbar-nav">
 				{% if perms.auth.can_use_monitoring %}
-      			<li><a href="{% url 'monitoring_list'%}?by_date=STARTED_LAST_24HOURS&nr_future_events=4">Monitoring</a></li>
+				<li><a href="{% url 'dashboard'%}">Dashboard</a></li>
+      			<li><a href="{% url 'monitoring_list'%}?by_date=STARTED_TODAY&nr_future_events=4">Monitoring</a></li>
 				{% endif %}
 				{% if perms.auth.can_use_admin_errordetector or perms.auth.can_use_admin_execution_flow or perms.auth.can_use_admin_system %}
       			<li class="dropdown">
@@ -131,8 +140,10 @@
 	<!-- --------------------------- CONTENT --------------------------- -->
 	<div class="container-fluid" style="padding-top:10px; padding-bottom: 30px;">
 		<div style="position:relative;">
-			<div id="loadingDiv" style="display:none; text-align: center;vertical-align: middle;line-height: 90px;">
-				<img src="{% static 'images/pleasewait.gif' %}" class="img-responsive center-block" style="width:300px;height:300px;padding-top:80px;">
+			<div id="loadingDiv" class="loadingDiv" style="display:none;">
+				<!--img src="{% static 'images/pleasewait.gif' %}" class="img-responsive center-block" style="width:30px;height:30px;padding-top:80px;"-->
+				<div style="padding-top: 180px;"></div>
+				<div class="loader center-block"></div>
 				<h1 style="color:white">Please wait...</h1>
 			</div>
 			{% block content %}{% endblock %}

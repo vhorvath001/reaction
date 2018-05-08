@@ -443,11 +443,6 @@
         }
 
 
-        function csrfSafeMethod(method) {
-            // these HTTP methods do not require CSRF protection
-            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
-        }
-
         function doAnOperationAndRefreshPage(operation, reverseUrl, data) {
             // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
             var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
