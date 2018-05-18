@@ -12,19 +12,52 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
 
-<style>
-    #d-panel1 path {cursor:pointer;}
-    #d-panel1 path ~ text {cursor:pointer;}
-  </style>
+    <!-- displaying pointer when hovering over the slices of donut chart -->
+    <style>
+        #d-panel1 path {cursor:pointer;}
+        #d-panel1 path ~ text {cursor:pointer;}
+    </style>
 
     <script>
         $(document).ready(function() {
+
+            $("#select_flow_p2_dialog").dialog({
+                autoOpen: false,
+                height: 180,
+                width: 700,
+                modal: true,
+                position: { my: 'top', at: 'top+100' },
+                buttons: {
+                    "Select the flow": selectFlow,
+                    Cancel: function() {
+                        $("#select_flow_p2_dialog").dialog("close");
+                    }
+                }
+            });
+
+            $("#remove_flow_dialog").dialog({
+                autoOpen: false,
+                height: 160,
+                width: 440,
+                modal: true,
+                position: { my: 'top', at: 'top+100' },
+                buttons: {
+                    "Yes": removeFlowFromSquare,
+                    Cancel: function() {
+                        $("#select_flow_p2_dialog").dialog("close");
+                    }
+                }
+            });
+
+
+
             google.charts.load('current', {'packages':['corechart']});
 
             // loading the initial data and pass the function to build the dashboard
             var url = "{% url 'dashboard_initial_data' %}";
-            serviceGETCall(url, handleInitialData, "loadingDiv");
+            serviceCall(url, handleInitialData, 'loadingDiv', 'GET');
         });
+
 
         function handleInitialData(initialData) {
             // if auto refresh is needed then use the setInterval();
@@ -36,33 +69,45 @@
                 buildDashboard();
             }
             // set the date period components
-            $("#s_tp_p1").val(initialData.dateperiod.p1);
+            setDatePeriodDropdown("s_tp_p1", initialData.dateperiod.p1);
+            setDatePeriodDropdown("s_tp_p2", initialData.dateperiod.p2);
         }
+
+
+        function setDatePeriodDropdown(compId, value) {
+            if (value) {
+                $("#" + compId).val(value);
+            } else {
+                $("#" + compId).val("STARTED_LAST_1HOUR");
+            }
+        }
+
 
         function buildDashboard() {
             // call REST & build the panel 1 (top right)
             var url = "{% url 'dashboard_p1' %}";
-            serviceGETCall(url, buildTopRightPanel, "loadingDivP1");
+            serviceCall(url, buildTopRightPanel, 'loadingDivP1', 'GET');
 
             // call REST & build the panel 2 (top left)
-            //url = "";
-            //serviceGETCall(url, buildTopLeftPanel, "loadingDivP2");
+            url = "{% url 'dashboard_p2' %}";
+            serviceCall(url, buildTopLeftPanel, 'loadingDivP2', 'GET');
 
             // call REST & build the panel 3 (bottom left)
             //url = "";
-            //serviceGETCall(url, buildBottomLeftPanel, "loadingDivP3");
+            //serviceCall(url, buildBottomLeftPanel, 'loadingDivP3', 'GET');
 
             // call REST & build the panel 4 (bottom right)
             //url = "";
-            //serviceGETCall(url, buildBottomRightPanel, "loadingDivP4");
+            //serviceCall(url, buildBottomRightPanel, 'loadingDivP4', 'GET');
         }
 
 
-        //  FAILED / FINISHED / STARTED / IGNORED flows
-        function buildTopRightPanel(result) {
+        //  *****************************************************************************************************
+        //  **************************** FAILED / FINISHED / STARTED / IGNORED flows ****************************
+        function buildTopRightPanel(response) {
             // preparing the data to feed the chart
-            result.unshift(['Status','Number']);
-            var data = google.visualization.arrayToDataTable( result );
+            response.unshift(['Status','Number']);
+            var data = google.visualization.arrayToDataTable( response );
             // set colors to values
             var colors = {
                 'FAILED': 'red',
@@ -78,7 +123,6 @@
             }
             // setting the chart options
             var options = {
-                title: "The number of the FAILED / FINISHED / STARTED / IGNORED flows",
                 pieHole: 0.4,
                 legend: {
                     position: 'right'
@@ -90,6 +134,10 @@
                     height: '80%'
                 },
                 width: '100%',
+                tooltip: {
+                    ignoreBounds: true,
+                    isHtml: true
+                }
             };
             // drawing the chart
             var chart = new google.visualization.PieChart( document.getElementById('d-panel1') );
@@ -106,34 +154,107 @@
             chart.draw(data, options);
         }
 
-        //  specific flows
-        function buildTopLeftPanel(result) {
+
+        //  *****************************************************************************************************
+        //  ******************************************** specific flows *****************************************
+        function buildTopLeftPanel(response) {
+            // processing the REST reponse
+            //  - displaying the flow name and count
+            //  - building the chart
+            for (var i=0; i < 4; i++) {
+                // if the flow is not empty then show the name, cnt and the graph
+                if (!jQuery.isEmptyObject(response.flows[i])) {
+                    $("#d_panel2_" + i).show();
+                    var flow = response.flows[i];
+                    var data = makeGraphData(flow.graph);
+                    var formatter = new google.visualization.DateFormat( {pattern: response.date_format} );
+                    formatter.format(data, 0);
+                    //var tickMarks = [];
+                    //var graph = flow.graph;
+                    //for (var j = 0; j < graph.length; j++) {
+                    //    tickMarks.push(new Date(parseInt(graph[j][0])));
+                    //}
+                    //   ticks: tickMarks    <- in hAxis
+                    var options = {
+                        hAxis: {
+                            title: 'Date',
+                            format: response.date_format,
+                        },
+                        vAxis: {
+                            title: 'Incidents',
+                            gridlines: {
+                                count: -1
+                            },
+                            minValue: 0,
+                        },
+                        legend: {
+                            position: 'none'
+                        },
+                        chartArea: {
+                            // leave room for y-axis labels
+                            width: '80%',
+                            height: '80%',
+                        },
+                        // the color is set in dashboard_square.html
+                        backgroundColor: window['d_panel2_' + i + '_color'],
+                        tooltip: {
+                            ignoreBounds: true,
+                            isHtml: true,
+                        },
+                    };
+                    // displaying the flow name and count
+                    $("#d_panel2_" + i + "_name").text(flow.name);
+                    $("#d_panel2_" + i + "_name").attr('title', flow.name);
+                    $("#d_panel2_" + i + "_count").text(flow.count);
+                    // building the chart
+                    var chart = new google.visualization.LineChart(document.getElementById("d_panel2_" + i + "_graph"));
+                    chart.draw(data, options);
+                }
+                // if the flow is empty then show the flow selection component
+                else {
+                    $("#d_panel2_" + i + "_flow_selection").show();
+                }
+            }
         }
 
-        //  specific systems
-        function buildBottomLeftPanel(result) {
+
+        //  *****************************************************************************************************
+        //  ******************************************** specific systems *****************************************
+        function buildBottomLeftPanel(response) {
         }
 
-        // tree of STATUS, HOST and INITIATED BY
-        function buildBottomRightPanel(result) {
+
+        //  *****************************************************************************************************
+        //  ********************************* tree of STATUS, HOST and INITIATED BY *****************************
+        function buildBottomRightPanel(response) {
         }
 
 
-        function serviceGETCall(url, buildFunc, idLoadingDiv) {
+        // --------------------------------------- GET / POST / DELETE --------------------------------------
+        function serviceCall(url, buildFunc, idLoadingDiv, verb) {
             // displaying the loading DIV
             $("#" + idLoadingDiv).show();
+            // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+            var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                        xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                    }
+                }
+            });
             // calling the server to get the data for donut chart (top right)
             $.ajax({
-                type: 'GET',
+                type: verb,
                 url: url,
                 timeout: 20000,
                 accepts: {
                     text: 'application/json'
                 },
-                success: function(result) {
+                success: function(response) {
                     // hiding the loading DIV
                     $("#" + idLoadingDiv).hide();
-                    buildFunc(result);
+                    buildFunc(response);
                 },
                 error: function(request, status, error) {
                     // hiding the loading DIV
@@ -142,7 +263,6 @@
                 }
             });
         }
-
 
         function servicePOSTCall(url, value, buildFunc, idLoadingDiv) {
             // displaying the loading DIV
@@ -165,10 +285,10 @@
                 accepts: {
                     text: 'application/json'
                 },
-                success: function(result) {
+                success: function(response) {
                     // hiding the loading DIV
                     $("#" + idLoadingDiv).hide();
-                    buildFunc(result);
+                    buildFunc(response);
                 },
                 error: function(request, status, error) {
                     // hiding the loading DIV
@@ -179,18 +299,118 @@
         }
 
 
-        function saveDatePeriodPanel1() {
+        function saveDatePeriodPanel(panelNumber) {
             // call REST to save the time period
             var url = "{% url 'dashboard_dateperiod' %}";
             var value = new Object();
-            value.panel = 'p1';
-            value.dateperiod = $("#s_tp_p1").val();
+            value.panel = "p" + panelNumber;
+            value.dateperiod = $("#s_tp_p" + panelNumber).val();
+            var builPanelUrl = "{% url 'dashboard_p1' %}";
+            var buildFunction = buildTopRightPanel;
+            if (panelNumber == 2) {
+                builPanelUrl = "{% url 'dashboard_p2' %}";
+                buildFunction = buildTopLeftPanel;
+            } else if (panelNumber == 3) {
+                builPanelUrl = "{% url 'dashboard_p3' %}";
+                buildFunction = buildBottomLeftPanel;
+            } else if (panelNumber == 4) {
+                builPanelUrl = "{% url 'dashboard_p4' %}";
+                buildFunction = buildBottomRightPanel;
+            }
             servicePOSTCall(url,
                             value,
-                            function() {serviceGETCall("{% url 'dashboard_p1' %}", buildTopRightPanel, "loadingDivP1");},
-                            "loadingDivP1");
+                            function() {  serviceCall(builPanelUrl, buildFunction, 'loadingDivP' + panelNumber, 'GET');  },
+                            "loadingDivP" + panelNumber);
         }
 
+
+        function makeGraphData(responseGraphData) {
+            var data = new google.visualization.DataTable();
+            data.addColumn('date', 'Date');
+            data.addColumn('number', 'Incidents');
+            //for(var index in responseGraphData) {
+            for (var i=0; i < responseGraphData.length; i++) {
+                data.addRow([ new Date(parseInt(responseGraphData[i][0])),
+                              parseInt(responseGraphData[i][1]) ]);
+            }
+
+            return data;
+        }
+
+
+        function clickOnEmptyDashboardSquare(squareDivId) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // getting the flows
+            $.ajax({
+                type: 'GET',
+                url: url = '{% url "admin_execution_flow" %}',
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (result) {
+                    // hiding the loading DIV
+                    $("#loadingDiv").hide();
+                    // opening the dialog
+                    $( "#select_flow_p2_dialog" ).dialog( "open" );
+                    $( "#select_flow_p2_dialog" ).removeClass("hide");
+                    // set the text area
+                    $("#s_p2_flows").empty();
+                    var options = '';
+                    for (var i = 0; i < result.length; i++) {
+                        options += '<option value="'+ result[i].id + '">' + result[i].name + '</option>';
+                    }
+                    $("#s_p2_flows").append(options);
+                    $("#square_div_id").val(squareDivId);
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
+
+
+        function selectFlow() {
+            var squareDivId = $("#square_div_id").val();
+            // save the selected flow to panel2
+            value = {'squareNumber': squareDivId.replace('d_panel2_',''),
+                     'executionFlowId': $("#s_p2_flows").val()}
+            servicePOSTCall('{% url "dashboard_p2_select_flow" %}',
+                            value,
+                            function() {
+                                $("#" + squareDivId + "_flow_selection").hide();
+                                serviceCall("{% url 'dashboard_p2' %}", buildTopLeftPanel, 'loadingDivP2', 'GET');
+                            },
+                            'loadingDivP2');
+            // close the dialog
+            $("#select_flow_p2_dialog").dialog("close");
+        }
+
+
+        function openRemoveFlowDialog(squareDivId) {
+            // opening the dialog
+            $( "#remove_flow_dialog" ).dialog( "open" );
+            $( "#remove_flow_dialog" ).removeClass("hide");
+            $("#flow_to_be_removed_id").val(squareDivId);
+        }
+
+
+        function removeFlowFromSquare() {
+            var squareDivId = $("#flow_to_be_removed_id").val();
+            // building the url
+            var url = '{% url "dashboard_p2_remove_flow" squareNr="34398774428521225956856329237" %}';
+            url = url.replace('34398774428521225956856329237', squareDivId.replace('d_panel2_',''));
+            // call the DELETE REST service
+            serviceCall(url,
+                        function() {
+                            $('#remove_flow_dialog').dialog("close");
+                            $('#' + squareDivId).hide();
+                            serviceCall("{% url 'dashboard_p2' %}", buildTopLeftPanel, 'loadingDivP2', 'GET');
+                        },
+                        'loadingDivP2',
+                        'DELETE');
+        }
     </script>
 
     <div class="container-fluid">
@@ -198,24 +418,43 @@
         <div class="heading1">Dashboard</div>
         <div class="row">
             <div class="col-md-8">
+                <!-- ----------------------- Panel 2 ----------------------- -->
                 <div class="panel panel-default">
-                    <div class="panel-heading">Panel 2 - Info about selected execution flows</div>
+                    <div class="panel-heading">Panel 2 - Information about selected execution flows</div>
                     <div class="panel-body">
+                        <div class="row">
+                            <div class="pull-right" style="padding-bottom: 5px; padding-right: 10px;">
+                                {% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p2' 'saveDatePeriodPanel(2)' %}{% endautoescape %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div style="position:relative;">
+                                {% dashboard_square 'd_panel2_0' '#1BC98E' %}
+                                {% dashboard_square 'd_panel2_1' '#E64759' %}
+                                {% dashboard_square 'd_panel2_2' '#9F86FF' %}
+                                {% dashboard_square 'd_panel2_3' '#E4D836' %}
+                                <div id="loadingDivP2" class="loadingDivPanel" style="display:none;">
+                                    <div style="padding-top: 50px;"></div>
+                    				<div class="loader_small center-block"></div>
+                                    <h1 style="color:white">Please wait...</h1>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
+                <!-- ----------------------- Panel 1 ----------------------- -->
                 <div class="panel panel-default">
-                    <div class="panel-heading">Panel 1 - General status of execution flows</div>
+                    <div class="panel-heading">Panel 1 - The FAILED / FINISHED / STARTED / IGNORED flows</div>
                     <div class="panel-body">
                         <div class="row pull-right" style="padding-bottom: 5px; padding-right: 10px;">
-                            {% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p1' 'saveDatePeriodPanel1()' %}{% endautoescape %}
+                            {% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p1' 'saveDatePeriodPanel(1)' %}{% endautoescape %}
                         </div>
                         <div class="row">
                             <div style="position:relative;">
                                 <div id="d-panel1" class="col-md-12" style="height: 250px;"></div>
                                 <div id="loadingDivP1" class="loadingDivPanel" style="display:none;height: 250px;">
-                                    <!--img src="{% static 'images/pleasewait.gif' %}" class="img-responsive center-block" style="width:300px;height:300px;padding-top:80px;"-->
                                     <div style="padding-top: 50px;"></div>
                     				<div class="loader_small center-block"></div>
                                     <h1 style="color:white">Please wait...</h1>
@@ -228,17 +467,39 @@
         </div>
         <div class="row">
             <div class="col-md-8">
+                <!-- ----------------------- Panel 3 ----------------------- -->
                 <div class="panel panel-default">
                     <div class="panel-heading">Panel 3 - Info about selected systems</div>
-                    <div class="panel-body">Panel Content</div>
+                    <div class="panel-body">
+
+                    </div>
                 </div>
             </div>
             <div class="col-md-4">
+                <!-- ----------------------- Panel 4 ----------------------- -->
                 <div class="panel panel-default">
                     <div class="panel-heading">Panel 4 - General info</div>
-                    <div class="panel-body">Panel Content</div>
+                    <div class="panel-body">
+
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+
+    <!-- the div element for displaying a dialog to select a flow -->
+    <div id="select_flow_p2_dialog" title="Select a flow!" class="hide">
+        Execution flows: <select id="s_p2_flows" class="form-control-static" style="width: 100%;"></select>
+        <input type="hidden" id="square_div_id" name="square_div_id" value="" />
+    </div>
+
+
+    <!-- the div element for displaying a dialog to remove the flow from square -->
+    <div id="remove_flow_dialog" title="Confirm to remove the flow from the square!" class="hide">
+        <input type="hidden" id="flow_to_be_removed_id" name="flow_to_be_removed_id" value="" />
+        <div class="form-group">
+            <span>Are you sure you want to remove the flow from the square?</span>
         </div>
     </div>
 

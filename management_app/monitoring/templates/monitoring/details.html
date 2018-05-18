@@ -14,12 +14,6 @@
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
 
-    <!-- only for hidden the div of the dialog -->
-    <style>
-        .hide {
-            display: none;
-        }
-    </style>
 
 	<script>
    		// ---------------------- mermaid initialization ----------------------
@@ -67,7 +61,6 @@
                         $("#skip_task_dialog").dialog("close");
                     }
                 }
-
             });
 
             // highlighting the tasks in the mermaid flow that were executed

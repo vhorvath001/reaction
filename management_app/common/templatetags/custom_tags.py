@@ -50,7 +50,7 @@ def dashboard_dateperiod_combobox(id, on_change_func):
            '<option value="STARTED_LAST_10MINS">In the last 10 mins</option>' + \
            '<option value="STARTED_LAST_30MINS">In the last 30 mins</option>' + \
            '<option value="STARTED_LAST_1HOUR">In the last 1 hr</option>' + \
-           '<option value="STARTED_LAST_3HOURS">In the last 3 hrs</option>' + \
+           '<option value="STARTED_LAST_4HOURS">In the last 4 hrs</option>' + \
            '<option value="STARTED_TODAY">Today</option>' + \
            '<option value="STARTED_YESTERDAY">Yesterday</option>' + \
            '<option value="STARTED_THIS_WEEK">This week</option>' + \
@@ -65,3 +65,10 @@ def dashboard_dateperiod_combobox(id, on_change_func):
 @register.filter
 def hash(h, key):
     return h[key]
+
+
+# displaying the system and flow squares on panel 2 & 3 of dashboard
+@register.inclusion_tag('tags/dashboard_square.html')
+def dashboard_square(dashboard_square_id, background_color):
+    return {'dashboard_square_id': dashboard_square_id,
+            'background_color': background_color}

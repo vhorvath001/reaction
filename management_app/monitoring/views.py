@@ -158,8 +158,8 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
                     start_date = datetime.datetime.now() - datetime.timedelta(minutes=30)
                 elif by_date == 'STARTED_LAST_1HOUR':
                     start_date = datetime.datetime.now() - datetime.timedelta(hours=1)
-                elif by_date == 'STARTED_LAST_3HOURS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(hours=3)
+                elif by_date == 'STARTED_LAST_4HOURS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(hours=4)
                 elif by_date == 'STARTED_TODAY':
                     start_date = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
                     filter['start_date__lt'] = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) + datetime.timedelta(days=1)

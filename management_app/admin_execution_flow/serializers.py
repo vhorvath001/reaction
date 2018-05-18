@@ -29,3 +29,11 @@ class TaskSerializer(serializers.ModelSerializer):
                 self.fields['host'] = serializers.CharField(allow_blank=False, allow_null=False)
             elif self.instance.internal_task == 'IF_ELSE':
                 self.fields['if_value'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
+
+
+class ExecutionFlowSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+
+    class Meta:
+        model = models.ExecutionFlow
+        fields = ('id', 'name',)

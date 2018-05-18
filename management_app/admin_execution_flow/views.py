@@ -8,12 +8,11 @@ from rest_framework.response import Response
 import logging
 from .mermaid import FlowNodes, FlowBuilder, ParentType
 from .models import ExecutionFlow, Task
-from .serializers import TaskSerializer
+from .serializers import TaskSerializer, ExecutionFlowSerializer
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from django.db.models import F
 from rest_framework.decorators import api_view
-from django.db.models import Q
 from django.db import transaction
 import uuid
 from .forms import ExecutionFlowForm
@@ -26,6 +25,7 @@ from django.conf import settings
 from rest_framework.exceptions import NotAcceptable
 import copy
 from common.rest_utils import login_required_for_rest
+from common.utils import *
 
 
 logger = logging.getLogger('root')
@@ -254,6 +254,19 @@ def copy_task(request, pk):
     resp, task = insert_or_move_task(request, pk)
     return resp
 
+
+@login_required_for_rest
+@permission_required('auth.can_use_admin_execution_flow')
+@api_view(['GET'])
+@transaction.atomic
+def get_flows(request):
+    logger.info('Getting the flow list. request={}'.format(request))
+
+    access_groups_conditions = build_filter_access_groups(request.user.profile.access_groups, False, '')
+    flow_entites = ExecutionFlow.objects.filter(access_groups_conditions).order_by('name','id')
+
+    serializer = ExecutionFlowSerializer(flow_entites, many=True)
+    return Response(serializer.data, status=status.HTTP_200_OK)
 
 # -------------------------------------------------- utility functions --------------------------------------------------
 
