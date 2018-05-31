@@ -5,16 +5,42 @@
 
 <div style="position:relative; background-color: {{ background_color }}; border: 2px solid {{ background_color }};" class="dashboard_square">
     <div id="{{ dashboard_square_id }}" class="dashboard_square_non_empty">
-        <div class="row" style="margin-right: 0px; margin-left: 0px;">
+        <div class="row" style="padding-right: 0px; padding-left: 0px;">
             <div class="col-md-12">
-                <label id="{{ dashboard_square_id }}_name" class="pull-left vertical-align dashboard_p2_flowname" ></label>
-                <a onclick="openRemoveFlowDialog( '{{dashboard_square_id}}' )" style="display:inline;"><span class="pull-right vertical-align glyphicon glyphicon-remove"></span></a>
-                <label id="{{ dashboard_square_id }}_count" class="pull-right vertical-align dashboard_p2_flowcount"></label>
+                <a href="#" id="{{ dashboard_square_id }}_name" class="pull-left vertical-align dashboard_p2_flowname" ></a>
+                <a onclick="openRemoveFlowDialog( '{{dashboard_square_id}}' )" style="display: inline;"><span class="pull-right vertical-align glyphicon glyphicon-remove" style="padding: 3px;"></span></a>
             </div>
         </div>
-        <div class="row" style="margin-right: 0px; margin-left: 0px;">
-            <div id="{{ dashboard_square_id }}_graph" class="col-md-12" style="height: 80%; border-radius: 4px; border: none; filter: brightness(97%);" >
+        <div class="row dashboard_square_separator_div">
+            <hr size="4" style="border-color: {{ background_color }}; background-color: {{ background_color }}; color: {{ background_color }}; filter: brightness(93%); margin-top: 10px; margin-bottom: 0px; box-shadow: 0 0 3px 1px;"/>
+        </div>
+        <div class="row" style="padding-right: 0px; padding-left: 0px;">
+            <div class="col-md-5">
+                <label class="vertical-align pull-right dashboard_p2_total_inc_label" style="padding-left: 20px;">Total events:</label>
+                <br>
+                <label id="{{ dashboard_square_id }}_count" class="vertical-align pull-right dashboard_p2_flowcount"></label>
             </div>
+            <div class="col-md-7">
+                <div>
+                    <span class="dashboard_p2_total_inc_label" >FAILED:</span>
+                    <span id="{{ dashboard_square_id }}_count_FAILED" class="dashboard_p2_total_inc_label"></span>
+                    <br>
+                    <span class="dashboard_p2_total_inc_label" style="margin: -10px 0px 0px 0px;">FINISHED:</span>
+                    <span id="{{ dashboard_square_id }}_count_FINISHED" class="dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;"></span>
+                    <br>
+                    <span class="vertical-align dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;">IGNORED:</span>
+                    <span id="{{ dashboard_square_id }}_count_IGNORED" class="vertical-align dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;"></span>
+                    <br>
+                    <span class="vertical-align dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;">REJECTED:</span>
+                    <span id="{{ dashboard_square_id }}_count_REJECTED" class="vertical-align dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row dashboard_square_separator_div">
+            <hr size="4" style="border-color: {{ background_color }}; background-color: {{ background_color }}; color: {{ background_color }}; filter: brightness(93%); margin-top: 10px; margin-bottom: 0px; box-shadow: 0 0 3px 1px;"/>
+        </div>
+        <div class="row" style="padding-right: 0px; padding-left: 0px; height: 100%; width: 100%;">
+            <canvas id="{{ dashboard_square_id }}_graph" style="padding: 15px; position: absolute;  bottom: 0;"></canvas>
         </div>
     </div>
     <div id="{{ dashboard_square_id }}_flow_selection" class="dashboard_square_empty"

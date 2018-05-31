@@ -8,7 +8,7 @@
     {% load custom_tags %}
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
-    <script type="text/javascript" src="{% static 'googlechart/loader.js' %}"></script>
+    <script type="text/javascript" src="{% static 'chartjs/Chart.bundle.min.js' %}"></script>
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
 
@@ -19,8 +19,10 @@
     </style>
 
     <script>
-        $(document).ready(function() {
+        var squareCharts = [];
+        var intervalForRefresh = null;
 
+        $(document).ready(function() {
             $("#select_flow_p2_dialog").dialog({
                 autoOpen: false,
                 height: 180,
@@ -44,14 +46,10 @@
                 buttons: {
                     "Yes": removeFlowFromSquare,
                     Cancel: function() {
-                        $("#select_flow_p2_dialog").dialog("close");
+                        $("#remove_flow_dialog").dialog("close");
                     }
                 }
             });
-
-
-
-            google.charts.load('current', {'packages':['corechart']});
 
             // loading the initial data and pass the function to build the dashboard
             var url = "{% url 'dashboard_initial_data' %}";
@@ -61,16 +59,25 @@
 
         function handleInitialData(initialData) {
             // if auto refresh is needed then use the setInterval();
-            if (initialData.autoRefresh) {
-                setInterval( function(){ buildDashboard(); }, initialData.autoRefresh);
+            if (initialData.autoRefresh && initialData.autoRefresh != 'OFF') {
+                buildDashboard();
+                intervalForRefresh = setInterval( function(){ buildDashboard(); }, initialData.autoRefresh * 1000);
             }
             // otherwise run it only once
             else {
                 buildDashboard();
             }
+            // set the auto refresh dropdown
+            if (initialData.autoRefresh) {
+                $("#s_auto_refresh").val(initialData.autoRefresh);
+            } else {
+                $("#s_auto_refresh").val("OFF");
+            }
             // set the date period components
             setDatePeriodDropdown("s_tp_p1", initialData.dateperiod.p1);
             setDatePeriodDropdown("s_tp_p2", initialData.dateperiod.p2);
+            setDatePeriodDropdown("s_tp_p3", initialData.dateperiod.p3);
+            setDatePeriodDropdown("s_tp_p4", initialData.dateperiod.p4);
         }
 
 
@@ -97,8 +104,8 @@
             //serviceCall(url, buildBottomLeftPanel, 'loadingDivP3', 'GET');
 
             // call REST & build the panel 4 (bottom right)
-            //url = "";
-            //serviceCall(url, buildBottomRightPanel, 'loadingDivP4', 'GET');
+            url = "{% url 'dashboard_p4' %}";
+            serviceCall(url, buildBottomRightPanel, 'loadingDivP4', 'GET');
         }
 
 
@@ -106,7 +113,7 @@
         //  **************************** FAILED / FINISHED / STARTED / IGNORED flows ****************************
         function buildTopRightPanel(response) {
             // preparing the data to feed the chart
-            response.unshift(['Status','Number']);
+            /*response.unshift(['Status','Number']);
             var data = google.visualization.arrayToDataTable( response );
             // set colors to values
             var colors = {
@@ -151,7 +158,7 @@
                 }
             }
             google.visualization.events.addListener(chart, 'select', selectHandler);
-            chart.draw(data, options);
+            chart.draw(data, options);*/
         }
 
 
@@ -164,51 +171,92 @@
             for (var i=0; i < 4; i++) {
                 // if the flow is not empty then show the name, cnt and the graph
                 if (!jQuery.isEmptyObject(response.flows[i])) {
+                    // show the graph inside the square
                     $("#d_panel2_" + i).show();
                     var flow = response.flows[i];
-                    var data = makeGraphData(flow.graph);
-                    var formatter = new google.visualization.DateFormat( {pattern: response.date_format} );
-                    formatter.format(data, 0);
-                    //var tickMarks = [];
-                    //var graph = flow.graph;
-                    //for (var j = 0; j < graph.length; j++) {
-                    //    tickMarks.push(new Date(parseInt(graph[j][0])));
-                    //}
-                    //   ticks: tickMarks    <- in hAxis
-                    var options = {
-                        hAxis: {
-                            title: 'Date',
-                            format: response.date_format,
+                    var labels = Array.from( flow.graph_FINISHED, x => new Date(parseInt( x[0] )) );
+                    var data_FAILED = Array.from( flow.graph_FAILED, x => parseInt( x[1] ));
+                    var data_FINISHED = Array.from( flow.graph_FINISHED, x => parseInt( x[1] ));
+                    // the configuration of the graph
+                    var config = {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'FAILED',
+                                data: data_FAILED,
+                                borderColor: 'red',
+                            }, {
+                                label: 'FINISHED',
+                                data: data_FINISHED,
+                                borderColor: 'green',
+                            }]
                         },
-                        vAxis: {
-                            title: 'Incidents',
-                            gridlines: {
-                                count: -1
+                        options: {
+                            responsive: true,
+                            tooltips: {
+                                mode: 'index',
+                                position: 'nearest',
+                                intersect: false,
+                                yPadding: 15,
+                                xPadding: 15    ,
+                                caretSize: 8,
+                                borderColor: 'rgba(0,0,0,1)',
+                                borderWidth: 2,
+                                titleFontSize: 16,
+                                bodyFontSize: 15,
+                                footerFontSize: 15
+
                             },
-                            minValue: 0,
-                        },
-                        legend: {
-                            position: 'none'
-                        },
-                        chartArea: {
-                            // leave room for y-axis labels
-                            width: '80%',
-                            height: '80%',
-                        },
-                        // the color is set in dashboard_square.html
-                        backgroundColor: window['d_panel2_' + i + '_color'],
-                        tooltip: {
-                            ignoreBounds: true,
-                            isHtml: true,
-                        },
+                            legend: {
+                                display: false
+                            },
+                            scales: {
+                                xAxes: [{
+                                    display: false,
+                                    type: 'time',
+                                    distribution: 'series',
+                                    time: {
+                                        displayFormats: {
+                                            'millisecond': response.date_format,
+                                            'second': response.date_format,
+                                            'minute': response.date_format,
+                                            'hour': response.date_format,
+                                            'day': response.date_format,
+                                            'week': response.date_format,
+                                            'month': response.date_format,
+                                            'quarter':response.date_format,
+                                            'year': response.date_format,
+                                        }
+                                    }
+                                }],
+                                yAxes: [{
+                                    ticks: {
+                                        beginAtZero: true,
+                                        callback: function(value) {if (value % 1 === 0) {return value;}}
+                                    }
+                                }]
+                            },
+                        }
                     };
+
                     // displaying the flow name and count
+                    var url = "{% url 'monitoring_list'%}?by_date=" + $('#s_tp_p2').val() + "&filter_execution_flow__name=" + flow.name;
                     $("#d_panel2_" + i + "_name").text(flow.name);
+                    $("#d_panel2_" + i + "_name").attr('href', url);
                     $("#d_panel2_" + i + "_name").attr('title', flow.name);
                     $("#d_panel2_" + i + "_count").text(flow.count);
+                    $("#d_panel2_" + i + "_count_IGNORED").text(flow.count_IGNORED);
+                    $("#d_panel2_" + i + "_count_REJECTED").text(flow.count_REJECTED);
+                    $("#d_panel2_" + i + "_count_FINISHED").text(flow.count_FINISHED);
+                    $("#d_panel2_" + i + "_count_FAILED").text(flow.count_FAILED);
+
                     // building the chart
-                    var chart = new google.visualization.LineChart(document.getElementById("d_panel2_" + i + "_graph"));
-                    chart.draw(data, options);
+                    var ctx = document.getElementById("d_panel2_" + i + "_graph").getContext("2d");
+                    if (squareCharts[i] != null) {
+                        squareCharts[i].destroy();
+                    }
+                    squareCharts[i] = new Chart(ctx, config);
                 }
                 // if the flow is empty then show the flow selection component
                 else {
@@ -218,6 +266,7 @@
         }
 
 
+
         //  *****************************************************************************************************
         //  ******************************************** specific systems *****************************************
         function buildBottomLeftPanel(response) {
@@ -225,8 +274,30 @@
 
 
         //  *****************************************************************************************************
-        //  ********************************* tree of STATUS, HOST and INITIATED BY *****************************
+        //  ********************************* tree of STATUS, HOST and INITIATED BY (general info) **************
         function buildBottomRightPanel(response) {
+            buildBadger(response.status, "filter_status", "dashboard_p4_status", "(NO STATUS)");
+            buildBadger(response.initiated_by, "filter_initiated_by", "dashboard_p4_initiated_by", "(NO INITIATOR)");
+            buildBadger(response.host, "filter_hosts", "dashboard_p4_host", "(NO HOSTNAME)");
+
+        }
+
+        function buildBadger(data, filterText, elementId, emptyValue) {
+            $("#" + elementId).html("");
+            // if the data is not empty then show the text and the numbers
+            if (!jQuery.isEmptyObject(data)) {
+                var html = '';
+                for (var i=0; i < data.length; i++) {
+                    var rec = data[i];
+                    var url = "{% url 'monitoring_list'%}?by_date=" + $('#s_tp_p4').val() + "&" + filterText + "=" + rec[0];
+                    if (rec[0] == null || rec[0] == "") {
+                        html = html + '<label style="color:gray">' + emptyValue + ' <span class="badge">' + rec[1] + '</span></label><br>';
+                    } else {
+                        html = html + '<a href="' + url + '">' + rec[0] + ' <span class="badge">' + rec[1] + '</span></a><br>';
+                    }
+                }
+                $("#" + elementId).html(html);
+            }
         }
 
 
@@ -388,6 +459,23 @@
         }
 
 
+        function changeAutoRefresh() {
+            var autoRefresh = $("#s_auto_refresh").val();
+            // save the selected auto refresh value
+            value = {'autoRefresh': autoRefresh};
+            servicePOSTCall('{% url "dashboard_save_auto_refresh" %}',
+                            value,
+                            function() {
+                                if (autoRefresh != 'OFF') {
+                                    intervalForRefresh = setInterval( function(){ buildDashboard(); }, autoRefresh * 1000);
+                                } else {
+                                    clearInterval(intervalForRefresh);
+                                }
+                            },
+                            'loadingDiv');
+        }
+
+
         function openRemoveFlowDialog(squareDivId) {
             // opening the dialog
             $( "#remove_flow_dialog" ).dialog( "open" );
@@ -415,63 +503,71 @@
 
     <div class="container-fluid">
         {% csrf_token %}
+
         <div class="heading1">Dashboard</div>
+
         <div class="row">
-            <div class="col-md-8">
-                <!-- ----------------------- Panel 2 ----------------------- -->
-                <div class="panel panel-default">
-                    <div class="panel-heading">Panel 2 - Information about selected execution flows</div>
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="pull-right" style="padding-bottom: 5px; padding-right: 10px;">
-                                {% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p2' 'saveDatePeriodPanel(2)' %}{% endautoescape %}
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div style="position:relative;">
-                                {% dashboard_square 'd_panel2_0' '#1BC98E' %}
-                                {% dashboard_square 'd_panel2_1' '#E64759' %}
-                                {% dashboard_square 'd_panel2_2' '#9F86FF' %}
-                                {% dashboard_square 'd_panel2_3' '#E4D836' %}
-                                <div id="loadingDivP2" class="loadingDivPanel" style="display:none;">
-                                    <div style="padding-top: 50px;"></div>
-                    				<div class="loader_small center-block"></div>
-                                    <h1 style="color:white">Please wait...</h1>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <!-- ----------------------- Panel 1 ----------------------- -->
-                <div class="panel panel-default">
-                    <div class="panel-heading">Panel 1 - The FAILED / FINISHED / STARTED / IGNORED flows</div>
-                    <div class="panel-body">
-                        <div class="row pull-right" style="padding-bottom: 5px; padding-right: 10px;">
-                            {% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p1' 'saveDatePeriodPanel(1)' %}{% endautoescape %}
-                        </div>
-                        <div class="row">
-                            <div style="position:relative;">
-                                <div id="d-panel1" class="col-md-12" style="height: 250px;"></div>
-                                <div id="loadingDivP1" class="loadingDivPanel" style="display:none;height: 250px;">
-                                    <div style="padding-top: 50px;"></div>
-                    				<div class="loader_small center-block"></div>
-                                    <h1 style="color:white">Please wait...</h1>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="pull-right" style="padding-bottom:10px; padding-right: 15px;">
+                <label style="padding-right: 5px;">Auto refresh:</label>
+                <select id="s_auto_refresh" class="form-control-static" onchange="changeAutoRefresh()">
+                   <option value="OFF">off</option>
+                   <option value="5">every 5 sec</option>
+                   <option value="15">every 15 sec</option>
+                   <option value="30">every 30 sec</option>
+                   <option value="60">every 1 min</option>
+                   <option value="300">every 5 min</option>
+                   <option value="600">every 10 min</option>
+                </select>
             </div>
         </div>
+
         <div class="row">
             <div class="col-md-8">
-                <!-- ----------------------- Panel 3 ----------------------- -->
-                <div class="panel panel-default">
-                    <div class="panel-heading">Panel 3 - Info about selected systems</div>
-                    <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <!-- ----------------------- Panel 2 ----------------------- -->
+                        <div class="panel panel-default">
+                            <div class="panel-heading">Panel 2 - Information about selected execution flows</div>
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="pull-right" style="padding-bottom: 5px; padding-right: 10px;">
+                                        {% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p2' 'saveDatePeriodPanel(2)' %}{% endautoescape %}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div style="position:relative; margin: 10px;">
+                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                            {% dashboard_square 'd_panel2_0' '#1BC98E' %}
+                                        </div>
+                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                            {% dashboard_square 'd_panel2_1' '#E64759' %}
+                                        </div>
+                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                            {% dashboard_square 'd_panel2_2' '#9F86FF' %}
+                                        </div>
+                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                            {% dashboard_square 'd_panel2_3' '#E4D836' %}
+                                        </div>
+                                        <div id="loadingDivP2" class="loadingDivPanel" style="display:none;">
+                                            <div style="padding-top: 50px;"></div>
+                                            <div class="loader_small center-block"></div>
+                                            <h1 style="color:white">Please wait...</h1>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <!-- ----------------------- Panel 3 ----------------------- -->
+                        <div class="panel panel-default">
+                            <div class="panel-heading">Panel 3 - Info about selected systems</div>
+                            <div class="panel-body">
 
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -480,10 +576,59 @@
                 <div class="panel panel-default">
                     <div class="panel-heading">Panel 4 - General info</div>
                     <div class="panel-body">
+                        <div class="row pull-right" style="padding-bottom: 5px; padding-right: 10px;">
+                            {% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p4' 'saveDatePeriodPanel(4)' %}{% endautoescape %}
+                        </div>
 
+                        <div class="row">
+                            <div style="position:relative;">
+                                <div id="d-panel4" class="col-md-12" style="overflow: auto; height: 25w; width: 100%;">
+                                    <div class="dashboard_p4_label">STATUS</div>
+                                    <div id="dashboard_p4_status" class="dashboard_p4_data"></div>
+                                    <div class="dashboard_p4_label">INITIATED BY</div>
+                                    <div id="dashboard_p4_initiated_by" class="dashboard_p4_data"></div>
+                                    <div class="dashboard_p4_label">HOST</div>
+                                    <div id="dashboard_p4_host" class="dashboard_p4_data"></div>
+                                </div>
+                                <div id="loadingDivP4" class="loadingDivPanel" style="display:none;height: 250px;">
+                                    <div style="padding-top: 50px;"></div>
+                    				<div class="loader_small center-block"></div>
+                                    <h1 style="color:white">Please wait...</h1>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
             </div>
+        </div>
+
+
+
+
+
+            <!--</div>-->
+            <!--<div class="col-md-4">-->
+                <!--&lt;!&ndash; -&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45; Panel 1 -&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45; &ndash;&gt;-->
+                <!--<div class="panel panel-default">-->
+                    <!--<div class="panel-heading">Panel 1 - The FAILED / FINISHED / STARTED / IGNORED flows</div>-->
+                    <!--<div class="panel-body">-->
+                        <!--<div class="row pull-right" style="padding-bottom: 5px; padding-right: 10px;">-->
+                            <!--{% autoescape off %}{% dashboard_dateperiod_combobox 's_tp_p1' 'saveDatePeriodPanel(1)' %}{% endautoescape %}-->
+                        <!--</div>-->
+                        <!--<div class="row">-->
+                            <!--<div style="position:relative;">-->
+                                <!--<div id="d-panel1" class="col-md-12" style="height: 250px;"></div>-->
+                                <!--<div id="loadingDivP1" class="loadingDivPanel" style="display:none;height: 250px;">-->
+                                    <!--<div style="padding-top: 50px;"></div>-->
+                    				<!--<div class="loader_small center-block"></div>-->
+                                    <!--<h1 style="color:white">Please wait...</h1>-->
+                                <!--</div>-->
+                            <!--</div>-->
+                        <!--</div>-->
+                    <!--</div>-->
+                <!--</div>-->
+            <!--</div>-->
         </div>
     </div>
 

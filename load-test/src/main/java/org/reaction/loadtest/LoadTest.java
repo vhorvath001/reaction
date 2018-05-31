@@ -25,7 +25,7 @@ public class LoadTest {
 	
 	public static void main(String[] args) throws InterruptedException {
 		// the length of the load test (in sec)
-		int testLength = 60 * 60 * 2;
+		int testLength = 45 * 60;
 //		// the number of the flows that will be initiated (it doesn't mean that they will be started...)
 //		int startedAllFlows = 100;
 //		// the number of the flows that will be started
@@ -44,9 +44,9 @@ public class LoadTest {
 				"    at ch.nevis.idm.policy.PolicyPluginImpl.checkPolicy(PolicyPluginImpl.java:41)\r\n" + 
 				"    at ch.nevis.idm.policy.PolicyModuleImpl.checkPolicy(PolicyModuleImpl.java:47)\r\n" + 
 				"";
-		LOGGER.error(logMessage);
-		System.exit(-1);
-		int periodBetweenExecutions = 000;
+//		LOGGER.error(logMessage);
+//		System.exit(-1);
+		int periodBetweenExecutions = 80;
 		
 		int nrOfStartedFlows = 1;
 		
@@ -60,7 +60,7 @@ public class LoadTest {
 		
 		while (Calendar.getInstance().getTimeInMillis() < startingTime + testLength*1000) {
 			LOGGER.error(logMessage);
-			long waitingPeriod = ThreadLocalRandom.current().nextLong(200+100*modifier, 800+200*modifier);
+			long waitingPeriod = ThreadLocalRandom.current().nextLong(100+80*modifier, 300+100*modifier);
 			//
 			long loopStartingTime = Calendar.getInstance().getTimeInMillis();
 			while(Calendar.getInstance().getTimeInMillis() < loopStartingTime + waitingPeriod) {

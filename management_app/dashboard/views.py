@@ -1,12 +1,13 @@
 import logging
 from datetime import datetime, timedelta
+
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Count, DateTimeField
 import calendar
 from django.db.models.functions import Trunc
 from django.shortcuts import render
 from common.rest_utils import login_required_for_rest
-from monitoring.models import Event
+from monitoring.models import Event, EventLife
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
@@ -51,7 +52,7 @@ def feed_p1(request):
 def load_initial_data(request):
     logger.info('Loading the initial data for dashboard.')
 
-    return Response({'autorefresh': request.user.profile.dashboard_autorefresh,
+    return Response({'autoRefresh': request.user.profile.dashboard_autorefresh,
                      'dateperiod': {
                          'p1': request.user.profile.dashboard_p1_dateperiod,
                          'p2': request.user.profile.dashboard_p2_dateperiod,
@@ -96,24 +97,39 @@ def feed_p2(request):
              request.user.profile.dashboard_p2_flow2, request.user.profile.dashboard_p2_flow3]
 
     # loop through the systems and query the events
+    # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
+    events = Event.objects.filter(execution_flow__in=flows, **date_filter) \
+        .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
+        .values('execution_flow', 'date') \
+        .annotate(cnt=Count('execution_flow')) \
+        .values('execution_flow', 'date', 'status', 'cnt') \
+        .order_by('execution_flow', 'date', 'status')
+
     flows_data = []
     for flow in flows:
         if flow:
-            # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
-            events = Event.objects.filter(execution_flow = flow, **date_filter) \
-                                  .annotate(date = Trunc('start_date', detail, output_field=DateTimeField())) \
-                                  .values('date') \
-                                  .annotate(cnt = Count('execution_flow')) \
-                                  .values('date', 'cnt') \
-                                  .order_by('date')
             # looping through all the dates in the dateperiod and if there is value in the query then put it there
-            graph = [[d.timestamp()*1000, get_cnt(events, d)] for d in date_array]
+            graph_FAILED = [[d.timestamp()*1000, get_cnt(events, d, flow, 'FAILED')] for d in date_array]
+            graph_FINISHED = [[d.timestamp() * 1000, get_cnt(events, d, flow, 'FINISHED')] for d in date_array]
             # calculating the sum
-            cnt = reduce(lambda x,y: x + y['cnt'], events, 0)
+            cnt = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id, events), 0)
+            # calculating the sum of IGNORED flow
+            cnt_IGNORED = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id and y['status'] == 'IGNORED', events), 0)
+            # calculating the sum of REJECTED flow
+            cnt_REJECTED = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id and y['status'] == 'REJECTED', events), 0)
+            # calculating the sum of FINISHED flow
+            cnt_FINISHED = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id and y['status'] == 'FINISHED', events), 0)
+            # calculating the sum of FAILED flow
+            cnt_FAILED = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id and y['status'] == 'FAILED', events), 0)
 
             flows_data.append({'name': flow.name,
                                'count': cnt,
-                               'graph': graph})
+                               'count_IGNORED': cnt_IGNORED,
+                               'count_REJECTED': cnt_REJECTED,
+                               'count_FINISHED': cnt_FINISHED,
+                               'count_FAILED': cnt_FAILED,
+                               'graph_FAILED': graph_FAILED,
+                               'graph_FINISHED': graph_FINISHED})
         else:
             flows_data.append({})
     result = {
@@ -151,6 +167,21 @@ def manage_flow_in_square(request):
             return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The squareNumber and/or executionFlowId attributes are missing!')
     else:
         return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
+@api_view(['POST'])
+def save_auto_refresh(request):
+    logger.info('Saving the auto refresh value. method={}, data={}', request.method, request.data)
+
+    if request.data['autoRefresh']:
+        profile = request.user.profile
+        profile.dashboard_autorefresh = request.data['autoRefresh']
+        profile.save()
+        return Response(status=status.HTTP_200_OK)
+    else:
+        return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The autoRefresh attribute is missing!')
 
 
 @login_required_for_rest
@@ -223,20 +254,60 @@ def feed_p3(request):
 @permission_required('auth.can_use_monitoring')
 @api_view(['GET'])
 def feed_p4(request):
-    logger.info('Feeding the panel4 of dashboard.')
+    logger.info('Feeding the panel4 (general info) of dashboard.')
 
-    return Response({}, status = status.HTTP_200_OK)
+    # query the dateperiod of logged in user
+    date_filter, detail, date_array, date_format = process_date_period(request.user.profile.dashboard_p4_dateperiod)
+
+    # query by host
+    flow_date_filter = {}
+    flow_date_filter['event__start_date__gte'] = date_filter['start_date__gte']
+    flow_date_filter['event__start_date__lt'] = date_filter['start_date__lt']
+    by_host = EventLife.objects.filter(**flow_date_filter) \
+                               .exclude(task__isnull=True)\
+                               .values('task__host') \
+                               .annotate(cnt = Count('event', distinct=True)) \
+                               .values('task__host', 'cnt') \
+                               .order_by('task__host')
+    # calculating the sum
+    sum = reduce(lambda x, y: x + y['cnt'], by_host, 0)
+    # looping through all the events and put the host string and the number of events (and the percentage) next to each other in an array[2]
+    host_cnt = [[e['task__host'], str(e['cnt']) + '   (' + "{0:.2f}".format(e['cnt'] / sum * 100) + ' %)'] for e in by_host]
+
+
+
+    result = {
+        'status': get_panel4_data(date_filter, 'status'),
+        'initiated_by': get_panel4_data(date_filter, 'initiated_by'),
+        'host': host_cnt,
+    }
+
+    return Response(result, status = status.HTTP_200_OK)
 
 
 # -------------------------------------------------- others --------------------------------------------------
+
+def get_panel4_data(date_filter, group_by):
+    # query the events
+    # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
+    events = Event.objects.filter(**date_filter) \
+                          .values(group_by) \
+                          .annotate(cnt = Count(group_by)) \
+                          .values(group_by, 'cnt') \
+                          .order_by(group_by)
+    # calculating the sum
+    sum = reduce(lambda x, y: x + y['cnt'], events, 0)
+    # looping through all the events and put the status string and the number of events (and the percentage) next to each other in an array[2]
+    return [[e[group_by], str(e['cnt']) + '   (' + "{0:.2f}".format(e['cnt'] / sum * 100) + ' %)'] for e in events]
+
 
 def calculate_start_date(timeframe):
     return datetime.now() - timedelta(seconds = timeframe)
 
 
-def get_cnt(events, d):
+def get_cnt(events, d, flow, status):
     for event in events:
-        if event['date'].timestamp() == d.timestamp():
+        if event['date'].timestamp() == d.timestamp() and event['execution_flow'] == flow.id and event['status'] == status:
             return event['cnt']
     return 0
 
@@ -252,39 +323,39 @@ def process_date_period(dateperiod_text):
         start_date = now - timedelta(minutes=10)
         detail = 'minute'
         date_array = [now.replace(second=0, microsecond=0) - timedelta(minutes=1 * x) for x in list(range(0, 10))]
-        date_format = 'yyyy.MM.dd HH:mm'
+        date_format = 'hh:mm'
     elif dateperiod_text == 'STARTED_LAST_30MINS':
         start_date = now - timedelta(minutes=30)
         detail = 'minute'
         date_array = [now.replace(second=0, microsecond=0) - timedelta(minutes=1 * x) for x in list(range(0, 30))]
-        date_format = 'yyyy.MM.dd HH:mm'
+        date_format = 'hh:mm'
     elif dateperiod_text == 'STARTED_LAST_1HOUR' or dateperiod_text == '':
         start_date = now - timedelta(hours=1)
         detail = 'minute'
         date_array = [now.replace(second=0, microsecond=0) - timedelta(minutes=1 * x) for x in list(range(0, 60))]
-        date_format = 'yyyy.MM.dd HH:mm'
+        date_format = 'hh:mm'
     elif dateperiod_text == 'STARTED_LAST_4HOURS':
         start_date = now - timedelta(hours=4)
         detail = 'hour'
         date_array = [now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=1 * x) for x in list(range(0, 4))]
-        date_format = 'yyyy.MM.dd ha'
+        date_format = 'ha'
     elif dateperiod_text == 'STARTED_TODAY':
         start_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
         detail = 'hour'
         date_array = [now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=1 * x) for x in list(range(0, now.hour+1))]
-        date_format = 'yyyy.MM.dd ha'
+        date_format = 'ha'
     elif dateperiod_text == 'STARTED_YESTERDAY':
         start_date = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
         end_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
         detail = 'hour'
         date_array = [now.replace(hour=23, minute=0, second=0, microsecond=0) - timedelta(hours=1 * x) - timedelta(days=1) for x in list(range(0, 24))]
-        date_format = 'yyyy.MM.dd ha'
+        date_format = 'ha'
     elif dateperiod_text == 'STARTED_THIS_WEEK':
         today_midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
         start_date = today_midnight - timedelta(days=today_midnight.weekday())
         detail = 'day'
         date_array = [now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1 * x) for x in list(range(0, now.weekday()+1))]
-        date_format = 'yyyy.MM.dd'
+        date_format = 'YYYY.MM.D'
     elif dateperiod_text == 'STARTED_LAST_WEEK':
         today_midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
         # the Monday last week
@@ -294,12 +365,12 @@ def process_date_period(dateperiod_text):
         detail = 'day'
         last_Sunday = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days = now.weekday() + 1)
         date_array = [last_Sunday - timedelta(days=1 * x) for x in list(range(0, 7))]
-        date_format = 'yyyy.MM.dd'
+        date_format = 'YYYY.MM.D'
     elif dateperiod_text == 'STARTED_THIS_MONTH':
         start_date = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         detail = 'day'
         date_array = [now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1 * x) for x in list(range(0, now.day))]
-        date_format = 'yyyy.MM.dd'
+        date_format = 'YYYY.MM.D'
     elif dateperiod_text == 'STARTED_LAST_MONTH':
         last_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
         start_date = last_month.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -308,12 +379,12 @@ def process_date_period(dateperiod_text):
         month_length = calendar.monthrange(now.year, now.month-1)[1]
         previous_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
         date_array = [previous_month.replace(day=month_length, hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1 * x) for x in list(range(0, month_length))]
-        date_format = 'yyyy.MM.dd'
+        date_format = 'YYYY.MM.D'
     elif dateperiod_text == 'STARTED_THIS_YEAR':
         start_date = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
         detail = 'month'
         date_array = [now.replace(month=x, day=1, hour=0, minute=0, second=0, microsecond=0) for x in list(range(now.month, 0, -1))]
-        date_format = 'yyyy MMM'
+        date_format = 'YYYY MMM'
     else:
         raise Exception('Invalid date period filter! - ' + dateperiod_text)
     date_filter['start_date__gte'] = start_date

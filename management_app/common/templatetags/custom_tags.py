@@ -61,6 +61,7 @@ def dashboard_dateperiod_combobox(id, on_change_func):
            '</select>'
 
 
+
 # See: https://push.cx/2007/django-template-tag-for-dictionary-access
 @register.filter
 def hash(h, key):
