@@ -8,31 +8,24 @@
         <div class="row" style="padding-right: 0px; padding-left: 0px;">
             <div class="col-md-12">
                 <a href="#" id="{{ dashboard_square_id }}_name" class="pull-left vertical-align dashboard_p2_flowname" ></a>
-                <a onclick="openRemoveFlowDialog( '{{dashboard_square_id}}' )" style="display: inline;"><span class="pull-right vertical-align glyphicon glyphicon-remove" style="padding: 3px;"></span></a>
+                <a onclick="openRemoveDialog( '{{dashboard_square_id}}', '{{resource_name}}' )" style="display: inline;"><span class="pull-right vertical-align glyphicon glyphicon-remove" style="padding: 3px;"></span></a>
             </div>
         </div>
         <div class="row dashboard_square_separator_div">
             <hr size="4" style="border-color: {{ background_color }}; background-color: {{ background_color }}; color: {{ background_color }}; filter: brightness(93%); margin-top: 10px; margin-bottom: 0px; box-shadow: 0 0 3px 1px;"/>
         </div>
-        <div class="row" style="padding-right: 0px; padding-left: 0px;">
-            <div class="col-md-5">
-                <label class="vertical-align pull-right dashboard_p2_total_inc_label" style="padding-left: 20px;">Total events:</label>
+        <div class="row">
+            <div class="col-md-5" style="padding-right: 0px; padding-left: 0px;">
+                <label class="vertical-align dashboard_p2_total_inc_label" style="padding-left: 25px;">Total events:</label>
                 <br>
-                <label id="{{ dashboard_square_id }}_count" class="vertical-align pull-right dashboard_p2_flowcount"></label>
+                <label id="{{ dashboard_square_id }}_count" class="vertical-align dashboard_p2_flowcount" style="padding-left: 25px;"></label>
             </div>
-            <div class="col-md-7">
+            <div class="col-md-7" style="padding-right: 0px; padding-left: 0px;">
                 <div>
-                    <span class="dashboard_p2_total_inc_label" >FAILED:</span>
-                    <span id="{{ dashboard_square_id }}_count_FAILED" class="dashboard_p2_total_inc_label"></span>
-                    <br>
-                    <span class="dashboard_p2_total_inc_label" style="margin: -10px 0px 0px 0px;">FINISHED:</span>
-                    <span id="{{ dashboard_square_id }}_count_FINISHED" class="dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;"></span>
-                    <br>
-                    <span class="vertical-align dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;">IGNORED:</span>
-                    <span id="{{ dashboard_square_id }}_count_IGNORED" class="vertical-align dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;"></span>
-                    <br>
-                    <span class="vertical-align dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;">REJECTED:</span>
-                    <span id="{{ dashboard_square_id }}_count_REJECTED" class="vertical-align dashboard_p2_total_inc_label" style="margin:  -10px 0px 0px 0px;"></span>
+                    <p class="dashboard_p2_total_inc_label" style="margin: 0px 0px 0px 10px;">FAILED: <label id="{{ dashboard_square_id }}_count_FAILED"></label></p>
+                    <p class="dashboard_p2_total_inc_label" style="margin: -8px 0px 0px 10px;">FINISHED: <label id="{{ dashboard_square_id }}_count_FINISHED"></label></p>
+                    <p class="dashboard_p2_total_inc_label" style="margin: -8px 0px 0px 10px;">IGNORED: <label id="{{ dashboard_square_id }}_count_IGNORED"></label></p>
+                    <p class="dashboard_p2_total_inc_label" style="margin: -8px 0px 0px 10px;">REJECTED: <label id="{{ dashboard_square_id }}_count_REJECTED"></label></p>
                 </div>
             </div>
         </div>
@@ -43,8 +36,8 @@
             <canvas id="{{ dashboard_square_id }}_graph" style="padding: 15px; position: absolute;  bottom: 0;"></canvas>
         </div>
     </div>
-    <div id="{{ dashboard_square_id }}_flow_selection" class="dashboard_square_empty"
+    <div id="{{ dashboard_square_id }}_{{resource_name}}_selection" class="dashboard_square_empty"
             onclick="clickOnEmptyDashboardSquare('{{ dashboard_square_id }}')">
-        <label class="dashboard_square_empty_label">Please click here to select a flow!</label>
+        <label class="dashboard_square_empty_label">Please click here to select a {{resource_name}}!</label>
     </div>
 </div>

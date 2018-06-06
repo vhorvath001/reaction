@@ -70,6 +70,7 @@ def hash(h, key):
 
 # displaying the system and flow squares on panel 2 & 3 of dashboard
 @register.inclusion_tag('tags/dashboard_square.html')
-def dashboard_square(dashboard_square_id, background_color):
+def dashboard_square(dashboard_square_id, background_color, resource_name):
     return {'dashboard_square_id': dashboard_square_id,
-            'background_color': background_color}
+            'background_color': background_color,
+            'resource_name': resource_name}

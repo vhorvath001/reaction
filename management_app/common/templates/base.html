@@ -78,7 +78,7 @@
 				{% endif %}
 				{% if perms.auth.can_use_admin_errordetector or perms.auth.can_use_admin_execution_flow or perms.auth.can_use_admin_system %}
       			<li class="dropdown">
-        			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Administration
+        			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Admin
         				<span class="caret"></span>
 					</a>
         			<ul class="dropdown-menu">
@@ -144,7 +144,7 @@
 				<!--img src="{% static 'images/pleasewait.gif' %}" class="img-responsive center-block" style="width:30px;height:30px;padding-top:80px;"-->
 				<div style="padding-top: 180px;"></div>
 				<div class="loader center-block"></div>
-				<h1 style="color:white">Please wait...</h1>
+				<h1 style="color:white; ">Please wait...</h1>
 			</div>
 			{% block content %}{% endblock %}
 		</div>

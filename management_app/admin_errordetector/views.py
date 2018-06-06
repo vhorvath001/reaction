@@ -10,6 +10,7 @@ import logging
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from admin_system.views import *
 
 
 # Create your views here.
@@ -48,8 +49,9 @@ class ErrorDetectorUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin)
             context['form'].fields['execution_flow'].choices = choices
         # setting the system id and name to the dropdown
         choices = []
-        for ef in Systm.objects.all().order_by('parent', 'name'):
-            choices.append((ef.id, ef.name))
+        complemented_systems = build_complemented_system_names()
+        for ef in complemented_systems:
+            choices.append((ef['id'], ef['name']))
             context['form'].fields['systm'].choices = choices
         context['form_operation'] = 'update' if self.__class__.__name__ == 'ErrorDetectorUpdate' else 'create'
         return context

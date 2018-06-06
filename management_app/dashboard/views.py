@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from admin_execution_flow.models import ExecutionFlow
+from admin_system.models import Systm
 from functools import reduce
 
 logger = logging.getLogger('root')
@@ -26,25 +27,6 @@ def index(request):
 
 
 # -------------------------------------------------- for REST --------------------------------------------------
-@login_required_for_rest
-@permission_required('auth.can_use_monitoring')
-@api_view(['GET'])
-def feed_p1(request):
-    logger.info('Feeding the panel1 (FAILED / FINISHED / STARTED / IGNORED flows) of dashboard.')
-
-    # query the dateperiod of logged in user
-    date_filter, detail, date_array, date_format = process_date_period(request.user.profile.dashboard_p1_dateperiod)
-
-    # query the events
-    statuses = ['FAILED', 'FINISHED', 'IGNORED', 'STARTED']
-    result = Event.objects.filter(status__in = statuses, **date_filter) \
-                          .values('status') \
-                          .annotate(cnt = Count('status')) \
-                          .order_by('cnt') \
-                          .values_list('status', 'cnt')
-
-    return Response(result, status = status.HTTP_200_OK)
-
 
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
@@ -96,59 +78,7 @@ def feed_p2(request):
     flows = [request.user.profile.dashboard_p2_flow0, request.user.profile.dashboard_p2_flow1,
              request.user.profile.dashboard_p2_flow2, request.user.profile.dashboard_p2_flow3]
 
-    # loop through the systems and query the events
-    # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
-    events = Event.objects.filter(execution_flow__in=flows, **date_filter) \
-        .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
-        .values('execution_flow', 'date') \
-        .annotate(cnt=Count('execution_flow')) \
-        .values('execution_flow', 'date', 'status', 'cnt') \
-        .order_by('execution_flow', 'date', 'status')
-
-    flows_data = []
-    for flow in flows:
-        if flow:
-            # looping through all the dates in the dateperiod and if there is value in the query then put it there
-            graph_FAILED = [[d.timestamp()*1000, get_cnt(events, d, flow, 'FAILED')] for d in date_array]
-            graph_FINISHED = [[d.timestamp() * 1000, get_cnt(events, d, flow, 'FINISHED')] for d in date_array]
-            # calculating the sum
-            cnt = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id, events), 0)
-            # calculating the sum of IGNORED flow
-            cnt_IGNORED = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id and y['status'] == 'IGNORED', events), 0)
-            # calculating the sum of REJECTED flow
-            cnt_REJECTED = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id and y['status'] == 'REJECTED', events), 0)
-            # calculating the sum of FINISHED flow
-            cnt_FINISHED = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id and y['status'] == 'FINISHED', events), 0)
-            # calculating the sum of FAILED flow
-            cnt_FAILED = reduce(lambda x,y: x + y['cnt'], filter(lambda y: y['execution_flow'] == flow.id and y['status'] == 'FAILED', events), 0)
-
-            flows_data.append({'name': flow.name,
-                               'count': cnt,
-                               'count_IGNORED': cnt_IGNORED,
-                               'count_REJECTED': cnt_REJECTED,
-                               'count_FINISHED': cnt_FINISHED,
-                               'count_FAILED': cnt_FAILED,
-                               'graph_FAILED': graph_FAILED,
-                               'graph_FINISHED': graph_FINISHED})
-        else:
-            flows_data.append({})
-    result = {
-        'flows': flows_data,
-        # 'systems': [{},
-        #             {},
-        #             {
-        #                 'name': '???????',
-        #                 'count': '1',
-        #                 'graph': [
-        #                     ['1524063300000', '1'],     # 2018-04-08 16:55:00
-        #                     ['1524063360000', '3'],     # 2018-04-08 16:56:00
-        #                     ['1524063420000', '0'],
-        #                     ['1524063480000', '5'],
-        #                 ]
-        #             },
-        #             {}],
-        'date_format': date_format,
-    }
+    result = build_data_for_feeding(date_array, date_filter, date_format, detail, flows, 'execution_flow')
     return Response(result, status = status.HTTP_200_OK)
 
 
@@ -171,6 +101,59 @@ def manage_flow_in_square(request):
 
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
+@api_view(['DELETE'])
+def remove_flow_from_square(request, squareNr):
+    logger.info('Removing the flow from dashboard. squareNumber={}', squareNr)
+
+    profile = request.user.profile
+    return set_profile_dashboard_flow(profile, None, squareNr)
+
+
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
+@api_view(['GET'])
+def feed_p3(request):
+    logger.info('Feeding the panel3 (information about selected systms) of dashboard.')
+
+    # query the dateperiod of logged in user
+    date_filter, detail, date_array, date_format = process_date_period(request.user.profile.dashboard_p3_dateperiod)
+
+    systms = [request.user.profile.dashboard_p2_system0, request.user.profile.dashboard_p2_system1,
+              request.user.profile.dashboard_p2_system2, request.user.profile.dashboard_p2_system3]
+
+    result = build_data_for_feeding(date_array, date_filter, date_format, detail, systms, 'systm')
+    return Response(result, status = status.HTTP_200_OK)
+
+
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
+@api_view(['POST'])
+def manage_systm_in_square(request):
+    logger.info('Managing the selected systm on dashboard. method={}, data={}', request.method, request.data)
+
+    profile = request.user.profile
+    if request.method == 'POST':
+        if request.data['squareNumber'] and request.data['systmId']:
+            systm = get_object_or_404(Systm, id=int(request.data['systmId']))
+            return set_profile_dashboard_systm(profile, systm, request.data['squareNumber'])
+        else:
+            return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The squareNumber and/or systmId attributes are missing!')
+    else:
+        return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
+@api_view(['DELETE'])
+def remove_systm_from_square(request, squareNr):
+    logger.info('Removing the systm from dashboard. squareNumber={}', squareNr)
+
+    profile = request.user.profile
+    return set_profile_dashboard_systm(profile, None, squareNr)
+
+
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
 @api_view(['POST'])
 def save_auto_refresh(request):
     logger.info('Saving the auto refresh value. method={}, data={}', request.method, request.data)
@@ -186,75 +169,9 @@ def save_auto_refresh(request):
 
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
-@api_view(['DELETE'])
-def remove_flow_from_square(request, squareNr):
-    logger.info('Removing the flow from dashboard. squareNumber={}', squareNr)
-
-    profile = request.user.profile
-    return set_profile_dashboard_flow(profile, None, squareNr)
-
-
-@login_required_for_rest
-@permission_required('auth.can_use_monitoring')
 @api_view(['GET'])
-def feed_p3(request):
-    logger.info('Feeding the panel3 (information about selected systems) of dashboard.')
-
-    # query the dateperiod of logged in user
-    date_filter, detail, date_array, date_format = process_date_period(request.user.profile.dashboard_p2_dateperiod)
-
-    systems = [request.user.profile.dashboard_p2_system0, request.user.profile.dashboard_p2_system1,
-               request.user.profile.dashboard_p2_system2, request.user.profile.dashboard_p2_system3]
-
-    # loop through the systems and query the events
-    systems_data = []
-    for system in systems:
-        if system:
-            # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
-            events = Event.objects.filter(systm = system, **date_filter) \
-                                  .annotate(date = Trunc('start_date', detail, output_field=DateTimeField())) \
-                                  .values('date') \
-                                  .annotate(cnt = Count('systm')) \
-                                  .values('date', 'cnt') \
-                                  .order_by('date')
-            # looping through all the dates in the dateperiod and if there is value in the query then put it there
-            graph = [[d.timestamp()*1000, get_cnt(events, d)] for d in date_array]
-
-            systems_data.append({'name': system.name,
-                                 'count': 23,
-                                 'graph': graph})
-        else:
-            systems_data.append({})
-
-
-    result = {
-        'systems': systems_data,
-        # 'systems': [{},
-        #             {},
-        #             {
-        #                 'name': '???????',
-        #                 'count': '1',
-        #                 'graph': [
-        #                     ['1524063300000', '1'],     # 2018-04-08 16:55:00
-        #                     ['1524063360000', '3'],     # 2018-04-08 16:56:00
-        #                     ['1524063420000', '0'],
-        #                     ['1524063480000', '5'],
-        #                 ]
-        #             },
-        #             {}],
-        'date_format': date_format,
-        '_a_': events,
-        '_graph': graph
-    }
-
-    return Response(result, status = status.HTTP_200_OK)
-
-
-@login_required_for_rest
-@permission_required('auth.can_use_monitoring')
-@api_view(['GET'])
-def feed_p4(request):
-    logger.info('Feeding the panel4 (general info) of dashboard.')
+def feed_p1(request):
+    logger.info('Feeding the panel1 (general info) of dashboard.')
 
     # query the dateperiod of logged in user
     date_filter, detail, date_array, date_format = process_date_period(request.user.profile.dashboard_p4_dateperiod)
@@ -274,8 +191,6 @@ def feed_p4(request):
     # looping through all the events and put the host string and the number of events (and the percentage) next to each other in an array[2]
     host_cnt = [[e['task__host'], str(e['cnt']) + '   (' + "{0:.2f}".format(e['cnt'] / sum * 100) + ' %)'] for e in by_host]
 
-
-
     result = {
         'status': get_panel4_data(date_filter, 'status'),
         'initiated_by': get_panel4_data(date_filter, 'initiated_by'),
@@ -286,6 +201,67 @@ def feed_p4(request):
 
 
 # -------------------------------------------------- others --------------------------------------------------
+
+def build_data_for_feeding(date_array, date_filter, date_format, detail, selected_resources, resource_name):
+    # loop through the systems and query the events
+    # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
+    if resource_name == 'execution_flow':
+        events = Event.objects.filter(**{resource_name + '__in': selected_resources}, **date_filter) \
+            .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
+            .values(resource_name, 'date') \
+            .annotate(cnt=Count(resource_name)) \
+            .values(resource_name, 'date', 'status', 'cnt') \
+            .order_by(resource_name, 'date', 'status')
+    resource_data = []
+    for selected_resource in selected_resources:
+        if selected_resource:
+            if resource_name == 'systm':
+                system_ids = []
+                get_system_ids(get_object_or_404(Systm, id=selected_resource.id), system_ids)
+                events = Event.objects.filter(**{resource_name + '__in': system_ids}, **date_filter) \
+                    .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
+                    .values(resource_name, 'date') \
+                    .annotate(cnt=Count(resource_name)) \
+                    .values(resource_name, 'date', 'status', 'cnt') \
+                    .order_by(resource_name, 'date', 'status')
+            # looping through all the dates in the dateperiod and if there is value in the query then put it there
+            graph_FAILED = [[d.timestamp() * 1000, get_cnt(events, d, selected_resource, 'FAILED', resource_name)] for d in date_array]
+            graph_FINISHED = [[d.timestamp() * 1000, get_cnt(events, d, selected_resource, 'FINISHED', resource_name)] for d in date_array]
+            # calculating the sum
+            cnt = reduce(lambda x, y: x + y['cnt'], filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id), events), 0)
+            # calculating the sum of IGNORED records
+            cnt_IGNORED = reduce(lambda x, y: x + y['cnt'],
+                                 filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id) and y['status'] == 'IGNORED', events),
+                                 0)
+            # calculating the sum of REJECTED records
+            cnt_REJECTED = reduce(lambda x, y: x + y['cnt'],
+                                  filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id) and y['status'] == 'REJECTED', events),
+                                  0)
+            # calculating the sum of FINISHED records
+            cnt_FINISHED = reduce(lambda x, y: x + y['cnt'],
+                                  filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id) and y['status'] == 'FINISHED', events),
+                                  0)
+            # calculating the sum of FAILED records
+            cnt_FAILED = reduce(lambda x, y: x + y['cnt'],
+                                filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id) and y['status'] == 'FAILED', events),
+                                0)
+
+            resource_data.append({'name': selected_resource.name,
+                               'count': cnt,
+                               'count_IGNORED': cnt_IGNORED,
+                               'count_REJECTED': cnt_REJECTED,
+                               'count_FINISHED': cnt_FINISHED,
+                               'count_FAILED': cnt_FAILED,
+                               'graph_FAILED': graph_FAILED,
+                               'graph_FINISHED': graph_FINISHED})
+        else:
+            resource_data.append({})
+    result = {
+        resource_name + 's': resource_data,
+        'date_format': date_format,
+    }
+    return result
+
 
 def get_panel4_data(date_filter, group_by):
     # query the events
@@ -305,9 +281,11 @@ def calculate_start_date(timeframe):
     return datetime.now() - timedelta(seconds = timeframe)
 
 
-def get_cnt(events, d, flow, status):
+def get_cnt(events, d, resource, status, resource_name):
     for event in events:
-        if event['date'].timestamp() == d.timestamp() and event['execution_flow'] == flow.id and event['status'] == status:
+        if event['date'].timestamp() == d.timestamp() and \
+           (resource_name == 'systm' or event[resource_name] == resource.id) and \
+           event['status'] == status:
             return event['cnt']
     return 0
 
@@ -405,3 +383,24 @@ def set_profile_dashboard_flow(profile, value, squareNumber):
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The squareNumber attribute has and invalid value!')
     profile.save()
     return Response(status=status.HTTP_200_OK)
+
+
+def set_profile_dashboard_systm(profile, value, squareNumber):
+    if squareNumber == '0':
+        profile.dashboard_p2_system0 = value
+    elif squareNumber == '1':
+        profile.dashboard_p2_system1 = value
+    elif squareNumber == '2':
+        profile.dashboard_p2_system2 = value
+    elif squareNumber == '3':
+        profile.dashboard_p2_system3 = value
+    else:
+        return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The squareNumber attribute has and invalid value!')
+    profile.save()
+    return Response(status=status.HTTP_200_OK)
+
+
+def get_system_ids(system, systems):
+    systems.append(system.id)
+    for child in Systm.objects.filter(parent_id = system.id):
+        get_system_ids(child, systems)
