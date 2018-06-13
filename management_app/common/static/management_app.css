@@ -19,10 +19,25 @@ a {
     bottom: 0;
     width: 100%;
     /* Set the fixed height of the footer here */
-    height: 60px;
+    height: 35px;
     background-color: #f5f5f5;
 }
 
+.footer_separator {
+    display: block;
+    height: 1px;
+    border: 0;
+    border-top: 2px solid #ccc;
+    padding: 0px;
+    margin: 0px;
+}
+
+.content {
+    padding-top: 7px;
+    padding-bottom: 30px;
+    padding-left: 46px;
+    padding-right: 7px;
+}
 
 /* Custom page CSS
 -------------------------------------------------- */
@@ -38,6 +53,50 @@ body > .container {
 .footer > .container {
     padding-right: 15px;
     padding-left: 15px;
+}
+
+
+/* fixed header
+-------------------------------------------------- */
+.header {
+    height: 35px;
+    background: #555;
+    color: #f1f1f1;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1;
+}
+
+.header_separator {
+    display: block;
+    height: 1px;
+    border: 0;
+    border-top: 2px solid #ccc;
+    margin: 1em 0;
+    padding: 0;
+    margin-top: 35px;
+}
+
+.brand_name {
+    font-size: 18px;
+    padding: 5px 5px 5px 40px;
+    display: inline-block;
+}
+
+.header_icon {
+    display: inline-block;
+    padding-top: 5px;
+}
+
+.header_icon a {
+    padding-left: 10px;
+    font-size: 20px;
+    color: white;
+}
+
+.header_icon a:hover {
+    color: #bababa;
 }
 
 
@@ -162,6 +221,124 @@ body > .container {
     background-color: #f7f7f7;
 }
 
+
+/* menu
+-------------------------------------------------- */
+.sidenav {
+    height: 100%;
+    width: 39px;
+    position: fixed;
+    top: 0; /* Stay at the top */
+    left: 0;
+    background-color: #111; /* Black */
+    overflow-x: hidden; /* Disable horizontal scroll */
+    padding-top: 20px;
+    z-index: 1;
+}
+
+.sidenav-icon {
+    cursor: pointer;
+    z-index: 0;
+    /*padding: 2px;*/
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 5px;
+}
+
+.sidenav-icon a span {
+    font-size: 25px;
+}
+
+.sidenav-icon a {
+    color: white;
+}
+
+.sidenav-icon a:hover {
+    color: #bababa;
+}
+
+
+.sidenav-bar1, .sidenav-bar2, .sidenav-bar3 {
+    width: 25px;
+    height: 4px;
+    background-color: white;
+    margin: 6px 0;
+    transition: 0.4s;
+    z-index: 1;
+}
+
+.sidenav-change .sidenav-bar1 {
+    -webkit-transform: rotate(-45deg) translate(-7px, 6px);
+    transform: rotate(-45deg) translate(-7px, 6px);
+}
+
+.sidenav-change .sidenav-bar2 {
+    opacity: 0;
+}
+
+.sidenav-change .sidenav-bar3 {
+    -webkit-transform: rotate(45deg) translate(-8px, -8px);
+    transform: rotate(45deg) translate(-8px, -8px);
+}
+
+/*.menu-icon {
+    font-size: 25px;
+    cursor: pointer;
+    z-index: 1;
+    color: white;
+}*/
+
+.menunav {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    top: 0;
+    left: 39px;
+    background-color: #111;
+    overflow-x: hidden;
+    transition: 0.5s;
+    padding-top: 0px;
+    z-index: 1;
+}
+
+.menunav a {
+    text-decoration: none;
+    color: #818181;
+    display: block;
+    transition: 0.3s;
+}
+
+.menunav a:hover {
+    color: #f1f1f1;
+}
+
+.menunav .closebtn {
+    position: absolute;
+    top: 0;
+    right: 25px;
+    font-size: 36px;
+    margin-left: 50px;
+}
+
+.menu-sub-item {
+    padding-left: 25px;
+    color: white;
+}
+
+.menu-item a {
+    font-size: 18px;
+    padding: 5px 0px 0px 10px;
+}
+.menu-item a > span {
+    font-size: 18px;
+    padding-right: 7px;
+}
+
+.menu_h1 {
+    font-size: 18px;
+    color: white;
+    padding: 10px 0px 0px 10px;
+}
 
 /* loader
 -------------------------------------------------- */

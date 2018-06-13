@@ -66,96 +66,141 @@
 
 
 	<!-- --------------------------- HEADER --------------------------- -->
- 	<nav class="navbar navbar-inverse navbar-fixed-top">
-		<div class="container-fluid">
-			<div class="navbar-header">
-				<a class="navbar-brand" href="#" style="color:#e6e6e6;">Reaction Engine Administration</a>
-    		</div>
-    		<ul class="nav navbar-nav">
-				{% if perms.auth.can_use_monitoring %}
-				<li><a href="{% url 'dashboard'%}">Dashboard</a></li>
-      			<li><a href="{% url 'monitoring_list'%}?by_date=STARTED_TODAY&nr_future_events=4">Monitoring</a></li>
-				{% endif %}
-				{% if perms.auth.can_use_admin_errordetector or perms.auth.can_use_admin_execution_flow or perms.auth.can_use_admin_system %}
-      			<li class="dropdown">
-        			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Admin
-        				<span class="caret"></span>
-					</a>
-        			<ul class="dropdown-menu">
-						{% if perms.auth.can_use_admin_system %}
-          				<li><a href="{% url 'admin_system_list' %}">System administration</a></li>
-						{% endif %}
-						{% if perms.auth.can_use_admin_execution_flow %}
-          				<li><a href="{% url 'admin_execution_flow_list' %}">Execution Flow administration</a></li>
-						{% endif %}
-						{% if perms.auth.can_use_admin_errordetector %}
-          				<li><a href="{% url 'admin_errordetector_list' %}">Error Detector administration</a></li>
-						{% endif %}
-        			</ul>
-      			</li>
-				{% endif %}
-				{% if perms.auth.can_use_scheduler %}
-      			<li><a href="{% url 'scheduler_list' %}">Scheduler</a></li>
-				{% endif %}
-				{% if perms.auth.can_use_executor %}
-				<li><a href="{% url 'executor' %}">Executor</a></li>
-				{% endif %}
-				{% if perms.auth.can_use_approval %}
-				<li><a href="{% url 'approval_list' %}">Approval</a></li>
-				{% endif %}
-				{% if perms.auth.can_use_statistics %}
-      			<li class="dropdown">
-        			<a class="dropdown-toggle" data-toggle="dropdown" href="#">Statistics
-        				<span class="caret"></span>
-					</a>
-        			<ul class="dropdown-menu">
-          				<li><a href="{% url 'stat_by_flow' %}">Incidents by flow</a></li>
-          				<li><a href="{% url 'stat_by_system' %}">Incidents by system</a></li>
-        			</ul>
-      			</li>
-				{% endif %}
-				{% if perms.auth.can_use_worker_status %}
-				<li><a href="{% url 'worker_status' %}">Worker status</a></li>
-				{% endif %}
-			</ul>
-			<ul class="nav navbar-nav navbar-right">
-				<li>
-				{% if user.is_authenticated %}
-					<a href="{% url 'helpp'%}"><span class="glyphicon glyphicon-question-sign"></span> Help</a>
-   				{% endif %}
-				</li>
-				<li>
-				{% if user.is_authenticated %}
-					<a href="{% url 'logout'%}?next={{request.path}}"><span class="glyphicon glyphicon-log-out"></span> Logout</a>
-				{% else %}
-					<a href="{% url 'login'%}?next={{request.path}}"><span class="glyphicon glyphicon-log-in"></span> Login</a>
-   				{% endif %}
-				</li>
-    		</ul>
-  		</div>
-	</nav>
-    <hr style="display: block; height: 1px; border: 0; border-top: 2px solid #ccc; margin: 1em 0; padding: 0; margin-top:51px;"/>
+	<div class="container-fluid header">
+		<span class="brand_name">Reaction Engine Administration</span>
+		<span class="pull-right header_icon">
+		{% if user.is_authenticated %}
+			<a href="{% url 'helpp'%}" title="Help"><span class="glyphicon glyphicon-question-sign"></span></a>
+		{% endif %}
+		{% if user.is_authenticated %}
+			<a href="{% url 'logout'%}?next={{request.path}}" title="Logout"><span class="glyphicon glyphicon-log-out"></span></a>
+		{% else %}
+			<a href="{% url 'login'%}?next={{request.path}}" title="Login"><span class="glyphicon glyphicon-log-in"></span></a>
+		{% endif %}
+		</span>
+	</div>
+    <hr class="header_separator"/>
 
 
 	<!-- --------------------------- CONTENT --------------------------- -->
-	<div class="container-fluid" style="padding-top:10px; padding-bottom: 30px;">
-		<div style="position:relative;">
+	<div class="container-fluid content" >
+		<script>
+		function openNav(x) {
+			x.classList.toggle("sidenav-change");
+			if (document.getElementById("d_sidenav").style.width == "250px") {
+				document.getElementById("d_sidenav").style.width = "0";
+			} else {
+				document.getElementById("d_sidenav").style.width = "250px";
+			}
+		}
+		</script>
+		<!-- ----------- side menu ----------- -->
+		<!-- the menu, dashboard, monitoring icons -->
+		{% if user.is_authenticated %}
+		<div class="sidenav">
+			<div style="padding-bottom: 25px; width: 35px;" class="sidenav-icon" title="Open/close menu" onclick="openNav(this)">
+				<div class="sidenav-bar1"></div>
+				<div class="sidenav-bar2"></div>
+				<div class="sidenav-bar3"></div>
+			</div>
+			{% if perms.auth.can_use_monitoring %}
+			<div class="sidenav-icon">
+				<a href="{% url 'dashboard'%}" title="Dashboard"><span class="glyphicon glyphicon-dashboard"></span></a>
+			</div>
+			<div class="sidenav-icon">
+				<a href="{% url 'monitoring_list'%}?by_date=STARTED_TODAY&nr_future_events=4" title="Monitoring"><span class="glyphicon glyphicon-list-alt"></span></a>
+			</div>
+			{% endif %}
+			{% if perms.auth.can_use_executor %}
+			<div class="sidenav-icon">
+				<a href="{% url 'executor' %}" title="Executor"><span class="glyphicon glyphicon-expand"></span></a>
+			</div>
+			{% endif %}
+			{% if perms.auth.can_use_approval %}
+			<div class="sidenav-icon">
+				<a href="{% url 'approval_list' %}" title="Approval"><span class="glyphicon glyphicon-ok-circle"></span></a>
+			</div>
+			{% endif %}
+		</div>
+		<!-- the whole menu -->
+		<div id="d_sidenav" class="menunav">
+			<div class="text-center" style="background-color: gray; width: 100%; height: 35px; font-size: 25px;"></div>
+			{% if perms.auth.can_use_admin_errordetector or perms.auth.can_use_admin_execution_flow or perms.auth.can_use_admin_system %}
+				<div class="menu_h1">Administration</div>
+				{% if perms.auth.can_use_admin_system %}
+				<div class="menu-item menu-sub-item">
+					<a href="{% url 'admin_system_list' %}"><span class="glyphicon glyphicon-knight"></span>System</a>
+				</div>
+				{% endif %}
+				{% if perms.auth.can_use_admin_execution_flow %}
+				<div class="menu-item menu-sub-item">
+					<a href="{% url 'admin_execution_flow_list' %}"><span class="glyphicon glyphicon-bishop"></span>Execution flow</a>
+				</div>
+				{% endif %}
+				{% if perms.auth.can_use_admin_errordetector %}
+				<div class="menu-item menu-sub-item">
+					<a href="{% url 'admin_errordetector_list' %}"><span class="glyphicon glyphicon-king"></span>Error detector</a>
+				</div>
+				{% endif %}
+			{% endif %}
+			{% if perms.auth.can_use_monitoring %}
+			<div class="menu-item">
+				<a href="{% url 'dashboard'%}"><span class="glyphicon glyphicon-dashboard"></span>Dashboard</a>
+			</div>
+			<div class="menu-item">
+				<a href="{% url 'monitoring_list'%}?by_date=STARTED_TODAY&nr_future_events=4"><span class="glyphicon glyphicon-list-alt"></span>Monitoring</a>
+			</div>
+			{% endif %}
+			{% if perms.auth.can_use_scheduler %}
+			<div class="menu-item">
+				<a href="{% url 'scheduler_list' %}"><span class="glyphicon glyphicon-hourglass"></span>Scheduler</a>
+			</div>
+			{% endif %}
+			{% if perms.auth.can_use_executor %}
+			<div class="menu-item">
+				<a href="{% url 'executor' %}"><span class="glyphicon glyphicon-expand"></span>Executor</a>
+			</div>
+			{% endif %}
+			{% if perms.auth.can_use_approval %}
+			<div class="menu-item">
+				<a href="{% url 'approval_list' %}"><span class="glyphicon glyphicon-ok-circle"></span>Approval</a>
+			</div>
+			{% endif %}
+			{% if perms.auth.can_use_worker_status %}
+			<div class="menu-item">
+				<a href="{% url 'worker_status' %}"><span class="glyphicon glyphicon-th"></span>Worker status</a>
+			</div>
+			{% endif %}
+			{% if perms.auth.can_use_statistics %}
+				<div class="menu_h1">Statistics</div>
+				<div class="menu-item menu-sub-item">
+					<a href="{% url 'stat_by_flow' %}"><span class="glyphicon glyphicon-object-align-horizontal"></span>Incidents by flow</a>
+				</div>
+				<div class="menu-item menu-sub-item">
+					<a href="{% url 'stat_by_system' %}"><span class="glyphicon glyphicon-object-align-vertical"></span>Incidents by system</a>
+				</div>
+			{% endif %}
+		</div>
+		{% endif %}
+		<!-- main content-->
+		<div style="position:relative;" >
 			<div id="loadingDiv" class="loadingDiv" style="display:none;">
-				<!--img src="{% static 'images/pleasewait.gif' %}" class="img-responsive center-block" style="width:30px;height:30px;padding-top:80px;"-->
 				<div style="padding-top: 180px;"></div>
 				<div class="loader center-block"></div>
 				<h1 style="color:white; ">Please wait...</h1>
 			</div>
-			{% block content %}{% endblock %}
+			<div>
+				{% block content %}{% endblock %}
+			</div>
 		</div>
 
 	</div>
 
 	<!-- --------------------------- FOOTER --------------------------- -->
 	<footer class="footer">
-        <hr style="display: block; height: 1px; border: 0; border-top: 2px solid #ccc; padding: 0px; margin: 0px;"/>
+		<hr class="footer_separator"/>
 		<div class="container-fluid">
-			<div class="row" style="padding-top:15px;">
+			<div class="row" style="padding-top:8px; padding-left: 45px;">
  				<div class="col-md-6"> <span class="glyphicon glyphicon-user"></span>: {{user.get_username }}</div>
   				<div class="col-md-6"><p class="pull-right"><b>Last refresh:</b> {% now "jS F Y H:i:s" %}</p></div>
 			</div>
