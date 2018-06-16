@@ -23,55 +23,93 @@
 			{% csrf_token %}
 			{{ form.non_field_errors }}
 
-            <div class="form-group">
-                <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
-                {{ form.name }}
-                {{ form.name.errors }}
+            <div class="row" style="padding-bottom: 10px;">
+                <div class="col-md-1">
+                    <label for="{{ form.name.id_for_label }}" style="padding-top: 8px;">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                </div>
+                <div class="col-md-11">
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                </div>
             </div>
-            <div class="form-group">
-                <label for="{{ form.message_pattern.id_for_label }}">Message pattern :</label> <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Regular expression can be defined here. Please be aware that the following characters have to be escaped (if they are not part of the regular expression)!&#10;. $ ^ { [ ( | ) * + ? \&#10;For example: 'filter :{}' -> 'filter :\{\},'"></span>
-                {{ form.message_pattern }}
-                {{ form.message_pattern.errors }}
+
+
+
+            <div class="row ed_step">
+                <div class="col-md-1">
+                    <div class="ed_step_text">Step</div>
+                    <div class="ed_step_nr">1</div>
+                </div>
+                <div class="col-md-11">
+                    <div class="ed_step_header">Please specify WHERE to investigate (select a system to be observed)!</div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="{{ form.systm.id_for_label }}" style="padding-top: 8px;">System:</label> <span class="glyphicon glyphicon-asterisk"></span>
+                        </div>
+                        <div class="col-md-10">
+                            {{ form.systm }}
+                            {{ form.systm.errors }}
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <div class="row">
-                    <input type="button" id="b_escape" value="Escape the reserved characters" onclick="escapeMessagePattern()" class="btn btn-primary pull-right" title="Escaping the reserved characters in the message pattern textfield.&#10;All the reserved characters will be escaped even if they are part of a valid regular expression! I.e. [a-z]*  ->  \[a\-z\]\*"/>
+            <div class="row ed_step">
+                <div class="col-md-1">
+                    <div class="ed_step_text">Step</div>
+                    <div class="ed_step_nr">2</div>
+                </div>
+                <div class="col-md-11">
+                    <div class="ed_step_header">Please specify WHAT to investigate (define a pattern that will be monitored in the log files(s))!</div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="{{ form.message_pattern.id_for_label }}" style="padding-top: 8px;">Pattern:</label> <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Regular expression can be defined here. Please be aware that the following characters have to be escaped (if they are not part of the regular expression)!&#10;. $ ^ { [ ( | ) * + ? \&#10;For example: 'filter :{}' -> 'filter :\{\},'"></span>
+                        </div>
+                        <div class="col-md-10">
+                            {{ form.message_pattern }}
+                            {{ form.message_pattern.errors }}
+                        </div>
+                    </div>
+                    <div class="row" style="padding-right: 12px; padding-top: 10px;">
+                        <input type="button" id="b_escape" value="Escape the reserved characters" onclick="escapeMessagePattern()" class="btn btn-primary pull-right" title="Escaping the reserved characters in the message pattern textfield.&#10;All the reserved characters will be escaped even if they are part of a valid regular expression! I.e. [a-z]*  ->  \[a\-z\]\*"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row ed_step">
+                <div class="col-md-1">
+                    <div class="ed_step_text">Step</div>
+                    <div class="ed_step_nr">3</div>
+                </div>
+                <div class="col-md-11">
+                    <div class="ed_step_header">Please specify HOW to resolve the incident (select a flow that will remedy the problem)!</div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="{{ form.execution_flow.id_for_label }}" style="padding-top: 8px;">Execution flow:</label> <span class="glyphicon glyphicon-asterisk"></span>
+                        </div>
+                        <div class="col-md-10">
+                            {{ form.execution_flow }}
+                            {{ form.execution_flow.errors }}
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-5 .col-md-offset-1">
-                    <div class="form-group">
-                        <label for="{{ form.multiple_events_cnt.id_for_label }}">The number of events needed to start the execution: <span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the number of the error can be specified here."></span> </label>
-                        {{ form.multiple_events_cnt }}
-                        {{ form.multiple_events_cnt.errors }}
-                    </div>
+                <div class="col-md-4">
+                    <label for="{{ form.multiple_events_cnt.id_for_label }}" style="padding-top: 8px;">The number of events needed to start the flow:<span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the number of the error can be specified here."></span> </label>
                 </div>
-                <div class="col-md-5">
-                    <div class="form-group">
-                        <label for="{{ form.multiple_events_timefr.id_for_label }}">Timeframe while the events have to arrive (sec): <span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the time frame of the errors can be specified here (i.e. 3 NullPointerExceptions have to arrive in 10 minutes)."></span> </label>
-                        {{ form.multiple_events_timefr }}
-                        {{ form.multiple_events_timefr.errors }}
-                    </div>
+                <div class="col-md-2">
+                    {{ form.multiple_events_cnt }}
+                    {{ form.multiple_events_cnt.errors }}
                 </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label for="{{ form.execution_flow.id_for_label }}">Execution flow :</label> <span class="glyphicon glyphicon-asterisk"></span>
-                        {{ form.execution_flow }}
-                        {{ form.execution_flow.errors }}
-                    </div>
+                <div class="col-md-4">
+                    <label for="{{ form.multiple_events_timefr.id_for_label }}" style="padding-top: 8px;">Timeframe while the events have to arrive (sec):<span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the time frame of the errors can be specified here (i.e. 3 NullPointerExceptions have to arrive in 10 minutes)."></span> </label>
                 </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label for="{{ form.systm.id_for_label }}">System :</label> <span class="glyphicon glyphicon-asterisk"></span>
-                        {{ form.systm }}
-                        {{ form.systm.errors }}
-                    </div>
+                <div class="col-md-2">
+                    {{ form.multiple_events_timefr }}
+                    {{ form.multiple_events_timefr.errors }}
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-6">
+                <div class="col-md-4">
                         <label for="{{ form.activated.id_for_label }}">Activated :</label>
                         No
                         <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
@@ -81,7 +119,7 @@
                         Yes
                         {{ form.activated.errors }}
                     </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                         <label for="{{ form.confirmation_needed.id_for_label }}">Confirmation needed: <span class="glyphicon glyphicon-question-sign" title="The flow to be executed has to be approved manually first. It will be only applied for events initiated by the log file (i.e. if a flow is executed manually or by the scheduler then it doesn't have to be confirmed)."></span> </label>
                         No
                         <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">

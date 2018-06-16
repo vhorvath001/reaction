@@ -533,3 +533,27 @@ body > .container {
 	text-shadow: 0 1px white, 0 2px #777;
 	text-align: center;
 }
+
+.ed_step_text {
+    font-size: 20px;
+    font-weight: bold;
+    color: #a8a8a8;
+    text-align: center;
+}
+
+.ed_step_nr {
+    font-size: 35px;
+    font-weight: bolder;
+    color: #a8a8a8;
+    text-align: center;
+}
+
+.ed_step {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.ed_step_header {
+    padding-top: 3px;
+    padding-bottom: 10px;
+}

@@ -189,7 +189,7 @@ def build_complemented_system_names():
     # looping through the system on the highest level (APPLICATION)
     for systm_entity in systm_entites:
         if systm_entity.parent is None:
-            systm_list.append({'name': systm_entity.name,
+            systm_list.append({'name': systm_entity.name + ' [' + systm_entity.type + ']',
                                'id': systm_entity.id})
             complement_system(systm_list, systm_entites, systm_entity, systm_entity.name)
     return systm_list
@@ -208,7 +208,7 @@ def complement_system(systm_list, systm_entites, current_systm_entity, complemen
     for systm_entity in systm_entites:
         if systm_entity.parent == current_systm_entity:
             already_found = True
-            systm_list.append({'name': complemented_system_name + ' / ' + systm_entity.name,
+            systm_list.append({'name': complemented_system_name + ' / ' + systm_entity.name + ' [' + systm_entity.type + ']',
                                'id': systm_entity.id})
             complement_system(systm_list, systm_entites, systm_entity, complemented_system_name + ' / ' + systm_entity.name)
         elif already_found:
