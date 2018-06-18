@@ -16,9 +16,9 @@
         }
     </script>
 
-    <div class="container">
-        <div class="heading1">{% if form_operation == "update" %}Editing an existing error detector{% else %}Creating a new error detector{% endif %}</div>
+    <div class="heading1">Error Detector administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
+    <div class="container" style="padding-top: 30px;">
 		<form method="post">
 			{% csrf_token %}
 			{{ form.non_field_errors }}
@@ -32,8 +32,6 @@
                     {{ form.name.errors }}
                 </div>
             </div>
-
-
 
             <div class="row ed_step">
                 <div class="col-md-1">
@@ -132,13 +130,10 @@
             </div>
 
             <br>
-
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
 
-
 		</form>
-
 	</div>
 
 {% endblock %}

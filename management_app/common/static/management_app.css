@@ -33,10 +33,10 @@ a {
 }
 
 .content {
-    padding-top: 7px;
-    padding-bottom: 30px;
-    padding-left: 46px;
-    padding-right: 7px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+    padding-left: 39px;
+    padding-right: 0px;
 }
 
 /* Custom page CSS
@@ -70,16 +70,17 @@ body > .container {
 
 .header_separator {
     display: block;
-    height: 1px;
+    height: 0px;
     border: 0;
     border-top: 2px solid #ccc;
-    margin: 1em 0;
+    margin: 0px 0;
     padding: 0;
     margin-top: 35px;
 }
 
 .brand_name {
     font-size: 18px;
+    font-weight: bolder;
     padding: 5px 5px 5px 40px;
     display: inline-block;
 }
@@ -523,7 +524,7 @@ body > .container {
     color: red;
 }
 
-.heading1 {
+/*.heading1 {
     margin: 1em 0 0.5em 0;
     color: #343434;
 	font-weight: normal;
@@ -532,6 +533,14 @@ body > .container {
 	text-transform: capitalize;
 	text-shadow: 0 1px white, 0 2px #777;
 	text-align: center;
+}*/
+.heading1 {
+    width: 100%;
+    height: 45px;
+    background-color: #82b0ff;
+    font-size: 17px;
+    text-align: center;
+    padding-top: 10px;
 }
 
 .ed_step_text {

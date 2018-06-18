@@ -104,10 +104,10 @@
         }
     </script>
 
-    <div class="container">
-        <div class="heading1">Statistics - incidents by system</div>
-        <br><br>
 
+    <div class="heading1">Statistics - incidents by system</div>
+
+    <div class="container" style="padding-top: 30px;">
         <form method="post" action="{% url 'stat_by_system' %}">
             {% csrf_token %}
             <div class="row" style="padding-bottom:13px;">

@@ -62,10 +62,9 @@
         }
     </script>
 
+    <div class="heading1">System administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
-    <div class="container">
-        <div class="heading1">{% if form_operation == "update" %}Editing an existing system{% else %}Creating a new system{% endif %}</div>
-
+    <div class="container" style="padding-top: 30px;">
         <form method="post" id="f_system_update">
             {% csrf_token %}
             {{ form.non_field_errors }}
