@@ -31,8 +31,7 @@ urlpatterns = [
     url(r'^',      include('scheduler.urls')),
     url(r'^',      include('executor.urls')),
     url(r'^',      include('approval.urls')),
-    url(r'^',      include('stat_by_flow.urls')),
-    url(r'^',      include('stat_by_system.urls')),
+    url(r'^',      include('statistics.urls')),
     url(r'^',      include('worker_status.urls')),
     url(r'^',      include('dashboard.urls')),
 

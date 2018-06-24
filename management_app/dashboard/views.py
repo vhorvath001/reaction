@@ -207,11 +207,11 @@ def build_data_for_feeding(date_array, date_filter, date_format, detail, selecte
     # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
     if resource_name == 'execution_flow':
         events = Event.objects.filter(**{resource_name + '__in': selected_resources}, **date_filter) \
-            .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
-            .values(resource_name, 'date') \
-            .annotate(cnt=Count(resource_name)) \
-            .values(resource_name, 'date', 'status', 'cnt') \
-            .order_by(resource_name, 'date', 'status')
+                              .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
+                              .values(resource_name, 'date') \
+                              .annotate(cnt=Count(resource_name)) \
+                              .values(resource_name, 'date', 'status', 'cnt') \
+                              .order_by(resource_name, 'date', 'status')
     resource_data = []
     for selected_resource in selected_resources:
         if selected_resource:
@@ -219,11 +219,11 @@ def build_data_for_feeding(date_array, date_filter, date_format, detail, selecte
                 system_ids = []
                 get_system_ids(get_object_or_404(Systm, id=selected_resource.id), system_ids)
                 events = Event.objects.filter(**{resource_name + '__in': system_ids}, **date_filter) \
-                    .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
-                    .values(resource_name, 'date') \
-                    .annotate(cnt=Count(resource_name)) \
-                    .values(resource_name, 'date', 'status', 'cnt') \
-                    .order_by(resource_name, 'date', 'status')
+                                      .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
+                                      .values(resource_name, 'date') \
+                                      .annotate(cnt=Count(resource_name)) \
+                                      .values(resource_name, 'date', 'status', 'cnt') \
+                                      .order_by(resource_name, 'date', 'status')
             # looping through all the dates in the dateperiod and if there is value in the query then put it there
             graph_FAILED = [[d.timestamp() * 1000, get_cnt(events, d, selected_resource, 'FAILED', resource_name)] for d in date_array]
             graph_FINISHED = [[d.timestamp() * 1000, get_cnt(events, d, selected_resource, 'FINISHED', resource_name)] for d in date_array]
@@ -247,13 +247,13 @@ def build_data_for_feeding(date_array, date_filter, date_format, detail, selecte
                                 0)
 
             resource_data.append({'name': selected_resource.name,
-                               'count': cnt,
-                               'count_IGNORED': cnt_IGNORED,
-                               'count_REJECTED': cnt_REJECTED,
-                               'count_FINISHED': cnt_FINISHED,
-                               'count_FAILED': cnt_FAILED,
-                               'graph_FAILED': graph_FAILED,
-                               'graph_FINISHED': graph_FINISHED})
+                                  'count': cnt,
+                                  'count_IGNORED': cnt_IGNORED,
+                                  'count_REJECTED': cnt_REJECTED,
+                                  'count_FINISHED': cnt_FINISHED,
+                                  'count_FAILED': cnt_FAILED,
+                                  'graph_FAILED': graph_FAILED,
+                                  'graph_FINISHED': graph_FINISHED})
         else:
             resource_data.append({})
     result = {

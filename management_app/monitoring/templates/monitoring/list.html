@@ -22,7 +22,7 @@
         <table class="data_table">
             <tr>
 
-            <form method="get" action="{% url 'monitoring_list' %}">
+            <form id="form_monitoring" method="get" action="{% url 'monitoring_list' %}">
             <tr style="background-color: #ddd">
                 <td colspan="7">
                     Events
@@ -52,7 +52,9 @@
                 <td colspan="5">
                     <span class="pull-right">
                         <input type="checkbox" name="include_event_life" value="yes">Include event life records
-                        <button type="submit" name="submit" value="Export to CVS" class="btn btn-warning" title="Export the filtered events to CVS"><span class="glyphicon glyphicon-floppy-disk"></span>Export</button>
+                        <button type="submit" name="submit" value="Export to CVS" class="btn btn-warning"
+                                title="Export the filtered events to CVS"
+                                onclick="$('#loadingDiv').show(); document.forms['form_monitoring'].submit();"><span class="glyphicon glyphicon-floppy-disk"></span>Export</button>
                     </span>
                 </td>
             </tr>
@@ -95,7 +97,8 @@
                         <input type="text" value="{{filter_hosts}}" name="filter_hosts" class="form-control" style="width: 100%;"/>
                     </td>
                     <td style="width: 20px;">
-                        <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
+                        <input type="submit" name="submit" value="Filter!" class="btn btn-info"
+                               onclick="$('#loadingDiv').show(); document.forms['form_monitoring'].submit();"/>
                     </td>
             </tr>
             </form>
