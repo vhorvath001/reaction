@@ -174,12 +174,11 @@ def feed_p1(request):
     logger.info('Feeding the panel1 (general info) of dashboard.')
 
     # query the dateperiod of logged in user
-    date_filter, detail, date_array, date_format = process_date_period(request.user.profile.dashboard_p4_dateperiod)
+    date_filter, detail, date_array, date_format = process_date_period(request.user.profile.dashboard_p1_dateperiod)
 
     # query by host
-    flow_date_filter = {}
-    flow_date_filter['event__start_date__gte'] = date_filter['start_date__gte']
-    flow_date_filter['event__start_date__lt'] = date_filter['start_date__lt']
+    flow_date_filter = {'event__start_date__gte': date_filter['start_date__gte'],
+                        'event__start_date__lt': date_filter['start_date__lt']}
     by_host = EventLife.objects.filter(**flow_date_filter) \
                                .exclude(task__isnull=True)\
                                .values('task__host') \

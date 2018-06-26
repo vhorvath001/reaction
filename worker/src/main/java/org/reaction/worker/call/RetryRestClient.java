@@ -104,6 +104,7 @@ public class RetryRestClient extends RestClient {
 
 	
 	public void stop() {
+		LOGGER.trace("The shouldRun of RetryRestClient is set to false.");
 		shouldRun = false;
 	}
 	

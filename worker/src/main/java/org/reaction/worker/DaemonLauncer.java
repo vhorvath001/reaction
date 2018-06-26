@@ -97,12 +97,7 @@ public class DaemonLauncer implements Daemon {
 	        Thread readerThread = new Thread() {
 	            @Override
 	            public void run() {
-	            	try {
-						READER.start();
-					} catch (InterruptedException e) {
-						LOGGER.error("Exception while running the reader worker!", e);
-						throw new RuntimeException(e);
-					}
+					READER.start();
 	            }
 	        };
 	        THREADS.put(WORKER_TYPE, readerThread);
@@ -111,12 +106,7 @@ public class DaemonLauncer implements Daemon {
 	        Thread executorThread = new Thread() {
 	            @Override
 	            public void run() {
-	            	try {
-						EXECUTOR.start();
-					} catch (InterruptedException e) {
-						LOGGER.error("Exception while running the executor worker!", e);
-						throw new RuntimeException(e);
-					}
+					EXECUTOR.start();
 	            }
 	        };
 	        THREADS.put(WORKER_TYPE, executorThread);

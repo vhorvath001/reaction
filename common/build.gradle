@@ -15,6 +15,7 @@ dependencies {
 }
 
 jar {
-    baseName 'common'
+    baseName 'reaction-common'
 }
+
 

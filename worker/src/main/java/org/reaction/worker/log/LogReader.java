@@ -123,9 +123,10 @@ public class LogReader implements Runnable, FileAlterationListener {
 			try {
 				monitor.stop();
 			} catch (Exception e) {
-				LOGGER.error("I cannot stop the file monitoring!", e);
+				LOGGER.error("The file monitoring cannot be stopped!", e);
 			}
 		}
+		LOGGER.info("The file monitoring is stopped.");
 		// record the previous position (which is the end position of file)  
 		Long previousPosition = new Long(new File(systm.getLogPath()).length());
 		storage.setPreviousPositionInLogFile(systm.getLogPath(), previousPosition);
