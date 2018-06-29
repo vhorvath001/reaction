@@ -107,7 +107,7 @@
 				<a href="{% url 'dashboard'%}" title="Dashboard"><span class="glyphicon glyphicon-dashboard"></span></a>
 			</div>
 			<div class="sidenav-icon">
-				<a href="{% url 'monitoring_list'%}?by_date=STARTED_TODAY&nr_future_events=4" title="Monitoring"><span class="glyphicon glyphicon-list-alt"></span></a>
+				<a href="{% url 'monitoring_list'%}?by_date=STARTED_TODAY&nr_future_events=2" title="Monitoring"><span class="glyphicon glyphicon-list-alt"></span></a>
 			</div>
 			{% endif %}
 			{% if perms.auth.can_use_executor %}
@@ -147,7 +147,7 @@
 				<a href="{% url 'dashboard'%}"><span class="glyphicon glyphicon-dashboard"></span>Dashboard</a>
 			</div>
 			<div class="menu-item">
-				<a href="{% url 'monitoring_list'%}?by_date=STARTED_TODAY&nr_future_events=4"><span class="glyphicon glyphicon-list-alt"></span>Monitoring</a>
+				<a href="{% url 'monitoring_list'%}?by_date=STARTED_TODAY&nr_future_events=2"><span class="glyphicon glyphicon-list-alt"></span>Monitoring</a>
 			</div>
 			{% endif %}
 			{% if perms.auth.can_use_scheduler %}
