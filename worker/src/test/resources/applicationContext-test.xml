@@ -44,6 +44,7 @@
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="mockedRestClient"/>
 		<property name="threadManager" ref="mockedThreadManager"/>
+		<lookup-method name="createLogReader" bean="logReader"/>
 	</bean>
 	
 	<bean id="storage" class="org.reaction.worker.utils.Storage" scope="singleton"/>

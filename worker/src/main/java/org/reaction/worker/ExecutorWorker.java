@@ -12,8 +12,10 @@ import java.util.stream.Collectors;
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.call.RetryRestClient;
 import org.reaction.worker.execution.OSCommanExecutor;
+import org.reaction.worker.utils.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
@@ -21,7 +23,6 @@ import org.springframework.context.ApplicationContext;
 
 public class ExecutorWorker {
 
-	
 	private static final Logger LOGGER = LoggerFactory.getLogger(ExecutorWorker.class);
 	
 	private OSCommanExecutor osCommandExecutor = null;
@@ -29,6 +30,7 @@ public class ExecutorWorker {
 	private RetryRestClient retryRestClient = null;
 	private volatile boolean shouldRun = true;
 	private ExecutorService threadPool = null;
+	private Storage storage = null;
 
 	@Value("${application.executor.sleeping}")
 	private int sleeping;
@@ -44,6 +46,7 @@ public class ExecutorWorker {
 	
 	void loop() {
 		LOGGER.info("The Executor worker thread has been started.");
+		storage.setWorkerType("executor");
 		LocalDateTime prevLoop = LocalDateTime.of(1984, 12, 16, 7, 45, 55);
 		try {
 			while (shouldRun) {
@@ -74,6 +77,7 @@ public class ExecutorWorker {
 			threadPool.submit(new Runnable() {
 				@Override
 				public void run() {
+					MDC.put("workerType", "executor");
 					// executing the same commands one after another
 					for(Map<String, String> c : l) {
 						LOGGER.info("Executing the command\n\t{}\nby the user '{}' and the output pattern is\n\t{}", c.get("command"), c.get("osUser"), c.get("outputPattern"));
@@ -155,6 +159,10 @@ public class ExecutorWorker {
 
 	public void setThreadPool(ExecutorService threadPool) {
 		this.threadPool = threadPool;
+	}
+
+	public void setStorage(Storage storage) {
+		this.storage = storage;
 	}
 
 }

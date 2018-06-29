@@ -13,6 +13,7 @@
 		<property name="osCommandExecutor" ref="osCommandExecutor"/>
 		<property name="restClient" ref="restClient"/>
 		<property name="retryRestClient" ref="retryRestClient"/>
+		<property name="storage" ref="storage"/>
 	</bean>
 	
 	<bean id="osCommandExecutor" class="org.reaction.worker.execution.OSCommanExecutor" scope="prototype">
@@ -27,6 +28,7 @@
 		<property name="storage" ref="storage"/>
 		<property name="restClient" ref="restClient"/>
 		<property name="threadManager" ref="threadManager"/>
+		<lookup-method name="createLogReader" bean="logReader"/>
 	</bean>
 	
 	<bean id="logReader" class="org.reaction.worker.log.LogReader" scope="prototype">
@@ -47,7 +49,9 @@
 		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
 	</bean>
 	
-	<bean id="retryRestClient" class="org.reaction.worker.call.RetryRestClient" scope="prototype" parent="restClient"/>
+	<bean id="retryRestClient" class="org.reaction.worker.call.RetryRestClient" scope="prototype" parent="restClient">
+		<property name="storage" ref="storage"/>
+	</bean>
 
 	<bean id="threadManager" class="org.reaction.worker.thread.ThreadManager" scope="singleton"/>
 	

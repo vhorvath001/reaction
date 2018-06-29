@@ -7,8 +7,10 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 
 import org.reaction.common.contants.LogLevelEnum;
+import org.reaction.worker.utils.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
@@ -33,6 +35,8 @@ public class RetryRestClient extends RestClient {
 	@Value("${application.executor.call.sleeping}") // in millisec!!!!!!!!!!
 	private int sleepingExecutor;
 
+	private Storage storage = null;
+	
 	// if the sending thread runs already then this method won't do anything as all it has to be done is to put the entry to the queue
 	private volatile Boolean isLoopWorking = false;
 	private volatile LinkedBlockingQueue<Map<String,Object>> queue = new LinkedBlockingQueue<>();
@@ -128,6 +132,7 @@ public class RetryRestClient extends RestClient {
 				return;
 			}
 			Thread t = new Thread(() -> {
+				MDC.put("workerType", storage.getWorkerType());
 				isLoopWorking = true;
 				boolean retry = true;
 				try {
@@ -192,6 +197,11 @@ public class RetryRestClient extends RestClient {
 			LOGGER.warn("The following record is not added to the queue (ie. it won't be sent) as it hits the limit ({}) of the queue!\n\t{}", queueCapacity, rec);
 			return false;
 		}
+	}
+
+
+	public void setStorage(Storage storage) {
+		this.storage = storage;
 	}
 	
 }

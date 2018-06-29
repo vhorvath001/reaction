@@ -26,6 +26,7 @@ import org.reaction.worker.call.RetryRestClient;
 import org.reaction.worker.utils.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 
 public class LogReader implements Runnable, FileAlterationListener {
@@ -52,6 +53,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 	
 	@Override
 	public void run() {
+		MDC.put("workerType", "reader");
 		LOGGER.info("The LogReader thread has been started!\n{}", systm);
 		
 		// http://stackoverflow.com/questions/37442784/java-file-tailer-implementation
@@ -150,21 +152,25 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	@Override
 	public void onDirectoryCreate(File directory) {
+		MDC.put("workerType", "reader");
 		LOGGER.trace("The onDirectoryCreate is fired. {}", directory);
 	}
 
 	@Override
 	public void onDirectoryChange(File directory) {
+		MDC.put("workerType", "reader");
 		LOGGER.trace("The onDirectoryChange is fired. {}", directory);
 	}
 
 	@Override
 	public void onDirectoryDelete(File directory) {
+		MDC.put("workerType", "reader");
 		LOGGER.trace("The onDirectoryDelete is fired. {}", directory);		
 	}
 
 	@Override
 	public void onFileCreate(File file) {
+		MDC.put("workerType", "reader");
 		LOGGER.trace("The onFileCreate is fired. {}", file);
 		previousPos = 0l;
 		
@@ -173,11 +179,13 @@ public class LogReader implements Runnable, FileAlterationListener {
 
 	@Override
 	public void onFileDelete(File file) {
+		MDC.put("workerType", "reader");
 		LOGGER.debug("The onFileDelete is fired. {}", file);
 	}
 
 	@Override
 	public void onFileChange(File file) {
+		MDC.put("workerType", "reader");
 		// how the log rotation should work (from internet):
 		//    - " 'current logfile is moved' Nope. It is copied, the old file gets emptied (moving would leave a slight option for the software that uses the log file to crash due to it expecting the log to be there)."
 		//    - "if the option truncate is enabled in configuration file, then the file will not be moved - its content will only be copied to another file which is newly created and the current file will be cleared, so the inode id will not change. Actually the file is never changed."

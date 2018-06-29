@@ -9,6 +9,7 @@ import org.apache.commons.daemon.DaemonContext;
 import org.apache.commons.daemon.DaemonInitException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
@@ -82,6 +83,7 @@ public class DaemonLauncer implements Daemon {
 
 
 	private static void build(String[] args) {
+		MDC.put("workerType", args[0]);
 		// checking the argument
 		LOGGER.debug("The command line arguments are {}", Arrays.toString(args));
         if (args.length != 1 || (!args[0].equals("reader") && !args[0].equals("executor"))) {
@@ -89,6 +91,8 @@ public class DaemonLauncer implements Daemon {
         } else {
         	WORKER_TYPE = args[0];
         }
+		// the following is used in logback.xml in order to separate the log files for reader and executor workers
+		MDC.put("workerType", WORKER_TYPE);
 	}
 
 
@@ -97,6 +101,7 @@ public class DaemonLauncer implements Daemon {
 	        Thread readerThread = new Thread() {
 	            @Override
 	            public void run() {
+	            	MDC.put("workerType", WORKER_TYPE);
 					READER.start();
 	            }
 	        };
@@ -106,6 +111,7 @@ public class DaemonLauncer implements Daemon {
 	        Thread executorThread = new Thread() {
 	            @Override
 	            public void run() {
+	            	MDC.put("workerType", WORKER_TYPE);
 					EXECUTOR.start();
 	            }
 	        };

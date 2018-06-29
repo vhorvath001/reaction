@@ -44,23 +44,23 @@ SET STARTUP_MODE=manual
 REM for details see at https://commons.apache.org/proper/commons-daemon/procrun.html
 IF "%1" == "install" (
 	REM Install the service 
-	ECHO "Installing the %DESC%"
+	ECHO Installing the %DESC%
 	REM %EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm=auto --StartMode=jvm --StartClass=%CLASS% --StartMethod=startWindowService --StartParams=reader --StopMode=jvm --StopClass=org.reaction.worker.DaemonLauncer --StopMethod=stopWindowService --StopParams=reader ++Environment="BASE_FOLDER=%BASE_FOLDER%" --JvmOptions="-Dapp.home=%LIB_PATH%/..;-Dcom.sun.management.jmxremote=true;-Dcom.sun.management.jmxremote.port=9011;-Dcom.sun.management.jmxremote.local.only=false;-Dcom.sun.management.jmxremote.authenticate=false;-Dcom.sun.management.jmxremote.ssl=false;-Djava.rmi.server.hostname=127.0.0.1" --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%J_HOME% --Startup=%STARTUP_MODE%
 	%EXEC% install %NAME% --Install=%EXEC% --DisplayName=%NAME% --Jvm=auto --StartMode=jvm --StartClass=%CLASS% --StartMethod=startWindowService --StartParams=reader --StopMode=jvm --StopClass=org.reaction.worker.DaemonLauncer --StopMethod=stopWindowService --StopParams=reader ++Environment="BASE_FOLDER=%BASE_FOLDER%" --JvmOptions="-Dapp.home=%LIB_PATH%/.." --LogPrefix=%NAME% --LogPath="%LOG_PATH%" --StdError="%LOG_ERROR%" --StdOutput="%LOG_OUT%" --Classpath=%CLASS_PATH% --JavaHome=%J_HOME% --Startup=%STARTUP_MODE%
 ) ELSE IF "%1" == "deinstall" (
 	REM Deinstall the service 
-	ECHO "Deleting the %DESC%"
+	ECHO Deleting the %DESC%
 	%EXEC% delete %NAME%
 ) ELSE IF "%1" == "start" (
 	REM Start the service
-	ECHO "Starting the %DESC%"
+	ECHO Starting the %DESC%
 	%EXEC% start %NAME%
 ) ELSE IF "%1" == "stop" (
 	REM Stop the service
-	ECHO "Stopping the %DESC%"
+	ECHO Stopping the %DESC%
 	%EXEC% stop %NAME%
 ) ELSE (
-	ECHO "Usage: manage_reader.bat {install|deinstall|start|stop}"
+	ECHO Usage: manage_reader.bat {install|deinstall|start|stop}
 )
 GOTO :EOF
 

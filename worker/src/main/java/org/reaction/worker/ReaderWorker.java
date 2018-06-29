@@ -15,12 +15,13 @@ import org.reaction.worker.thread.ThreadManager;
 import org.reaction.worker.utils.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 
 
-public class ReaderWorker {
+public abstract class ReaderWorker {
 
 	
 	@Autowired
@@ -45,6 +46,7 @@ public class ReaderWorker {
 	
 	void loop() {
 		LOGGER.info("The Reader worker has been started.");
+		storage.setWorkerType("reader");
 		LocalDateTime prevLoop = LocalDateTime.of(1984, 12, 16, 7, 45, 55);
 		try {
 			while (shouldRun) {
@@ -209,4 +211,6 @@ public class ReaderWorker {
 		this.threadManager = threadManager;
 	}
 
+	protected abstract LogReader createLogReader();
+	
 }
