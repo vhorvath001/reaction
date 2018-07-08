@@ -70,13 +70,13 @@ class ParentModel(models.Model):
 class Systm(ParentModel):
 	name = models.CharField(max_length=200, blank=False, unique=True)
 	host = models.CharField(max_length=200, blank=True, null=True)
-	log_path = models.TextField(blank=True, null=True)
-	log_header_pattern = models.TextField(blank=True, null=True)
+	log_path = models.CharField(max_length=2000, blank=True, null=True)
+	log_header_pattern = models.CharField(max_length=2000, blank=True, null=True)
 	log_header_pattern_enabled = models.BooleanField(default=False)
-	description = models.TextField(blank = True, null = True)
+	description = models.CharField(max_length=2000, blank=True, null=True)
 	type = models.CharField(choices=ParentModel.SYSTM_TYPES, max_length=40)
 	log_level = models.CharField(choices=ParentModel.LOG_LEVELS, max_length=40, blank=True, null=True)
-	maintenance_window = models.TextField(blank=True, null=True)
+	maintenance_window = models.CharField(max_length=2000, blank=True, null=True)
 	parent = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True, related_name="children")
 
 	class Meta:

@@ -5,7 +5,7 @@ from admin_execution_flow.models import ExecutionFlow
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    access_groups = models.TextField(blank=True)
+    access_groups = models.CharField(max_length=2000, blank=True, null=True)
     dashboard_autorefresh = models.CharField(max_length=50, blank=True, null=True)
     dashboard_p1_dateperiod = models.CharField(max_length=50, blank=True, null=True)
     dashboard_p2_dateperiod = models.CharField(max_length=50, blank=True, null=True)

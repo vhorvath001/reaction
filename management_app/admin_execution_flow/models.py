@@ -8,9 +8,9 @@ class ExecutionFlow(ParentModel):
 	execution_time = models.IntegerField(blank = True, null = True)
 	status = models.CharField(choices=ParentModel.EXECUTION_FLOW_STATUSES, max_length=40, blank = True, null = True)
 	access_group = models.CharField(max_length=200, blank = True, null = True)
-	error_mail_sending_recipients = models.TextField(blank = True, null = True)
-	start_mail_sending_recipients = models.TextField(blank = True, null = True)
-	hosts  = models.TextField(blank = True, null = True)
+	error_mail_sending_recipients = models.CharField(max_length=2000, blank=True, null=True)
+	start_mail_sending_recipients = models.CharField(max_length=2000, blank=True, null=True)
+	hosts = models.CharField(max_length=2000, blank=True, null=True)
 
 	class Meta:
 		db_table = 'EXECUTION_FLOW'
@@ -26,7 +26,7 @@ class ExecutionFlow(ParentModel):
 class Task(ParentModel):
 	name = models.CharField(max_length=200)
 	ordr = models.IntegerField(default=1)
-	command = models.TextField(blank = True, null = True)
+	command = models.CharField(max_length=2000, blank=True, null=True)
 	os_user = models.CharField(max_length=200, blank=True, null=True)
 	host = models.CharField(max_length=100, blank = True, null = True)
 	internal_task = models.CharField(choices=ParentModel.INTERNAL_TASKS, max_length = 40)
@@ -34,9 +34,9 @@ class Task(ParentModel):
 	if_value = models.CharField(max_length=500, blank = True, null = True)
 	if_value_number = models.NullBooleanField(blank = True, null = True)
 	output_pattern = models.CharField(max_length=300, blank = True, null = True)
-	mail_recipients = models.TextField(blank = True, null = True)
+	mail_recipients = models.CharField(max_length=2000, blank=True, null=True)
 	mail_subject = models.CharField(max_length=300, blank = True, null = True)
-	mail_content = models.TextField(blank=True, null=True)
+	mail_content = models.CharField(max_length=2000, blank=True, null=True)
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE, blank = True, null = True)
 	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task', blank = True, null = True)
 	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task', blank = True, null = True)
