@@ -37,6 +37,7 @@ import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -87,6 +88,8 @@ public class WorkerController extends ParentController {
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
+		String uuid = get("uuid", eventMap, String.class);	
+		MDC.put("uuid", uuid);
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "An event has just arrived: \n{}"+
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventMap);
@@ -94,7 +97,6 @@ public class WorkerController extends ParentController {
 		String message = get("message", eventMap, String.class);
 		Long systmId = get("systmId", eventMap, Long.class);
 		LogLevelEnum logLevel = eventMap.get("logLevel") == null ? null : LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
-		String uuid = get("uuid", eventMap, String.class);
 
 		// refreshing the status of the specific worker
 		workerStatusService.refreshReaderReportEvent(systmId);
@@ -170,12 +172,13 @@ public class WorkerController extends ParentController {
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", commandResult);
 		EventLife eventLife = null;
 		try {
-			// get the date from the req and retrieve the EventLife
+			// get the date from the request and retrieve the EventLife
 			Long eventLifeId = get("eventLifeId", commandResult, Long.class);
 			String output = get("output", commandResult, String.class);
 			String extractedValue = commandResult.get("extractedValue");
 			boolean successful = get("successful", commandResult, String.class).toUpperCase().equals("TRUE");
 			eventLife = eventLifeService.getEventLife(eventLifeId);
+			MDC.put("uuid", eventLife.getEvent().getIdentifier());
 			
 			workerStatusService.refreshExecutorSendCommandResult(eventLife);
 			

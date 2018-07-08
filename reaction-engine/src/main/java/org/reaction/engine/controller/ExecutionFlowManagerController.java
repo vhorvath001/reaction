@@ -25,6 +25,7 @@ import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.support.CronSequenceGenerator;
@@ -61,11 +62,11 @@ public class ExecutionFlowManagerController extends ParentController {
 	@RequestMapping(value = "/start/manual", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	public @ResponseBody String startExecutionFlowManually(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
+		String uuid = UUID.randomUUID().toString();
+		MDC.put("uuid", uuid);
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "A request arrived to start the following executionFlow manually. request={}"+
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", request);		
-		
-		String uuid = UUID.randomUUID().toString();
 		// getting the execution flow id from the request
 		Long executionFlowId = get("executionFlowId", request, Long.class);
 		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(executionFlowId);
@@ -122,6 +123,8 @@ public class ExecutionFlowManagerController extends ParentController {
 	@RequestMapping(value = "/start/scheduled", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	public void scheduleExecutionFlow(@RequestBody Map<String,String> request) {
+		String uuid = UUID.randomUUID().toString();
+		MDC.put("uuid", uuid);
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "A request arrived to schedule an executionFlow. request={}"+
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", request);		
@@ -143,7 +146,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		
 		// creating an Event and store it
 		Event event = Event.builder()
-						   .identifier(UUID.randomUUID().toString())
+						   .identifier(uuid)
 						   .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 						   .status(EventStatusEnum.SCHEDULED)
 						   .startDate(next)
@@ -168,6 +171,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		String user = get("byWhom", request, String.class);
 		// getting the event life DO and ...
 		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
+		MDC.put("uuid", eventLife.getEvent().getIdentifier());
 		// restart the it
 		executionFlowMachineService.restartEventLife(eventLife, user);
 	}	
@@ -185,6 +189,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		String user = get("byWhom", request, String.class);
 		// getting the event life DO and ...
 		EventLife eventLife = eventLifeService.getEventLife(eventLifeId);
+		MDC.put("uuid", eventLife.getEvent().getIdentifier());
 		// skip the it
 		executionFlowMachineService.skipEventLife(eventLife, user, value);
 	}	
@@ -215,6 +220,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		Long eventId = get("eventId", request, Long.class);
 		String user = get("byWhom", request, String.class);
 		Event event = eventService.getEvent(eventId);
+		MDC.put("uuid", event.getIdentifier());
 		if (EventStatusEnum.CONFIRMATION_NEEDED.equals(event.getStatus())) {
 			// set to CONFIRMED
 			event.setStatus(status);

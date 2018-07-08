@@ -2,13 +2,13 @@
 
 	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
 		<encoder>
-			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] - %msg %n</pattern>
+			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] %mdc{uuid} - %msg %n</pattern>
 		</encoder>
 	</appender>
 
 
     <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>reaction-engine.log</file>
+        <file>c:\work\reaction\src\reaction\reaction-engine\etc\logs\reaction-engine.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
             <!-- daily rollover -->
             <fileNamePattern>reaction-engine.%d{yyyy-MM-dd}.log</fileNamePattern>
@@ -16,14 +16,14 @@
             <maxHistory>30</maxHistory>
         </rollingPolicy>
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] - %msg %n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] %mdc{uuid} - %msg %n</pattern>
         </encoder>
     </appender>
 
 
 	<logger name="org.reaction" level="INFO"/>
 	
-	<logger name="org.reaction.engine.controller.WorkerController" level="WARN"/>
+	<logger name="org.reaction.engine.controller.WorkerController" level="INFO"/>
 	
 	<logger name="org.thymeleaf.TemplateEngine" level="WARN"/>
 	
