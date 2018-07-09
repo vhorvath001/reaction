@@ -87,6 +87,9 @@
 	        </property>
 	    </bean>
 	    <bean id="threadPoolScheduler" class="org.reaction.engine.scheduling.impl.ThreadPoolScheduler" scope="singleton" />
+	    <bean id="threadPoolHandler" class="org.reaction.engine.scheduling.impl.ThreadPoolHandler">
+	    	<property name="threadPoolTaskScheduler" ref="threadPoolTaskScheduler"/>
+	    </bean>
     </beans>
     <!-- scheduling for WildFly-->
     <beans profile="wildfly">
