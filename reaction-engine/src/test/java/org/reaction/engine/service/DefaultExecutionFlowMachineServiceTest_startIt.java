@@ -147,7 +147,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED)
 				                                   .executionFlow(executionFlow).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);
 		//    for mockedErrorDetectorService
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
 		
@@ -180,7 +180,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedCommand, times(1)).execute(captorEventLife.getValue());
 		
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 		
 		verify(mockedMailSender, times(1)).sendMailAboutStart(executionFlow, event);
 		
@@ -231,7 +231,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event savedEvent = Event.builder().build();
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(null);		
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(null);		
 		
 		// call the method to be tested
 		instance.startIt(event);
@@ -257,7 +257,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedTaskService, times(1)).getTopByExecutionFlowEntityOrderByOrderAsc(executionFlow);
 		
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);		
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);		
 
 		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
 	}
@@ -314,7 +314,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED)
 				                                   .executionFlow(executionFlow).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);		
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);		
 		endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000").toInstant().minus(25, ChronoUnit.HOURS), ZoneId.systemDefault()  )  );
 		Event latestScheduledEvent = Event.builder().startDate(endDate)
 				                                    .status(EventStatusEnum.SCHEDULED)
@@ -334,7 +334,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedEventService, times(1)).getClosestScheduledEventsByExecutionFlow(event.getExecutionFlow());
 		
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
@@ -484,7 +484,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED)
 				                                   .executionFlow(executionFlow).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);
 		//    for mockedErrorDetectorService
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
 		//    for 
@@ -508,7 +508,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		assertEquals(EventStatusEnum.STARTED, captorEvent.getValue().getStatus());
 		assertNotNull(captorEvent.getValue().getStartDate());
 		
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 
 		verify(mockedTaskService, times(1)).getTopByExecutionFlowEntityOrderByOrderAsc(executionFlow);
 		
@@ -587,7 +587,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FAILED)
 				                                   .executionFlow(executionFlow).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);
 		//    for mockedErrorDetectorService
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
 		
@@ -608,7 +608,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		assertEquals(EventStatusEnum.STARTED, captorEvent.getValue().getStatus());
 		assertNotNull(captorEvent.getValue().getStartDate());
 
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 		
 		verify(mockedTaskService, times(1)).getTopByExecutionFlowEntityOrderByOrderAsc(executionFlow);
 		

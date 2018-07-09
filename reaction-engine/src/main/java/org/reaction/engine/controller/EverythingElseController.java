@@ -41,7 +41,7 @@ public class EverythingElseController {
 	@RequestMapping(value = "/cron/nextrun", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody String getNextRun(@RequestBody Map<String,String> request) {
 		LOGGER.info("A request arrived to get the next run date of the following cron expression. request={}", request);
-		String cron = request.get("cron");
+		String cron = request.get("cron");	
 		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(cron);
 		Calendar next = Calendar.getInstance();
 		next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));

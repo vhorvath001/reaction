@@ -87,7 +87,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
 			LOGGER.trace("system: {}", system);
 			// if status is CONFIRMED_AND_FORCED_START then start it
-			// if it is started manually or by the scheduler or maintenance window is set for the system and we are in this window then start it			
+			// if it is started manually or by the scheduler or no maintenance window is set or maintenance window is set for the system and we are in this window then start it			
 			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) ||
 					(system.getMaintenanceWindow() == null || system.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime())) ) {
 				// SCHEDULED -> IGNORED, CONFIRMED -> IGNORED, CONFIRMED_AND_FORCED_START -> IGNORED if there is already a flow having STARTED or FINSIHED(with timeBetweenExecutions specified) status
@@ -302,7 +302,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 
 	private Event isSameFlowRunningOrFinished(Event event) {
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
-		Event latestStartedFinishedEvent = eventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		Event latestStartedFinishedEvent = eventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 		if (latestStartedFinishedEvent == null) {
 			return null;
 		} else if (EventStatusEnum.STARTED.equals(latestStartedFinishedEvent.getStatus())) {

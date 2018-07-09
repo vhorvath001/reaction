@@ -10,7 +10,7 @@ public interface EventService {
 
 	public Event save(Event event);
 	
-	public Event getLatestEventsByExecutionFlow(ExecutionFlow executionFlow, List<EventStatusEnum> statuses);
+	public Event getLatestEventsByExecutionFlow(ExecutionFlow executionFlow, List<EventStatusEnum> statuses, boolean withLock);
 	
 	public Event getLatestWaitingEventByExecutionFlow(ExecutionFlow executionFlow);
 	

@@ -12,7 +12,6 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.engine.errors.ErrorHandler;
-import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.service.ExecutionFlowMachineService;

@@ -37,7 +37,7 @@ public class DefaultEventMachineService implements EventMachineService {
 	 * case 1 - the executionFlow needs only one event to be started AND 
 	 *          the same executionFlow hasn't been started recently (the same executionFlow started/finished recently + ExecutionFlowEntity.timeBetweenExecutions > current time)
 	 *        => start it
-	 *        -> if the 2nd condition doesn't fulfill then ignore the exception
+	 *        -> if the 2nd condition doesn't fulfill then ignore the error
 	 * case 2 - the executionFlow needs more events to be started AND 
 	 *          this exception is the n-times one in the given period AND
 	 *          the same executionFlow hasn't been started recently
@@ -60,7 +60,7 @@ public class DefaultEventMachineService implements EventMachineService {
 			// get the latest event and latest waiting event
 			// SELECT ... FOR UPDATE when I check if the same flow is not started, under confirmation or finished already
 			List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-			Event latestButNotScheduledEvent = eventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+			Event latestButNotScheduledEvent = eventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 			LOGGER.trace("latestButNotScheduledEvent = {}", latestButNotScheduledEvent);
 			Event latestWaitingEvent = eventService.getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 			LOGGER.trace("latestWaitingEvent = {}", latestWaitingEvent);
@@ -90,7 +90,6 @@ public class DefaultEventMachineService implements EventMachineService {
 	//   - FINISHED - endDate is not null
 	//   - STARTED, CONFIRMATION_NEEDED, SCHEDULED - endDate is null
 	@Override
-	@Transactional
 	public boolean isSameExecutionFlowNotOperated(Event event, Event latestButNotScheduledEvent) {
 		if (latestButNotScheduledEvent == null) {
 			LOGGER.trace("There isn't a latest event yet.");

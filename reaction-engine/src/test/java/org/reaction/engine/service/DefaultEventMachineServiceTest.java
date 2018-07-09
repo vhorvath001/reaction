@@ -64,7 +64,7 @@ public class DefaultEventMachineServiceTest {
 		Event latestFailedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FAILED).build();
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFailedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestFailedEvent);
 		Event latestWaitingEvent = Event.builder().build();
 		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getExecutionFlow())).thenReturn(latestWaitingEvent);
 		//    for mockedExecutionFlowMachineService
@@ -75,7 +75,7 @@ public class DefaultEventMachineServiceTest {
 
 		// check & verify
 		verify(mockedExecutionFlowMachineService, times(1)).startIt(event);
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 		
 		verifyNoMoreInteractions(mockedEventService, mockedExecutionFlowMachineService, mockedErrorHandler);
@@ -98,7 +98,7 @@ public class DefaultEventMachineServiceTest {
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
 		Event latestConfEvent = Event.builder().endDate(null)
 				                                   .status(EventStatusEnum.CONFIRMATION_NEEDED).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestConfEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestConfEvent);
 		Event latestWaitingEvent = Event.builder().build();
 		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getExecutionFlow())).thenReturn(latestWaitingEvent);
 		when(mockedEventService.save(event)).thenReturn(null);
@@ -107,7 +107,7 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 		
@@ -139,7 +139,7 @@ public class DefaultEventMachineServiceTest {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED).build();
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestFinishedEvent);
 		Event latestEvent = Event.builder().build();
 		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getExecutionFlow())).thenReturn(latestEvent);
 		when(mockedEventService.save(event)).thenReturn(null);
@@ -148,7 +148,7 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
@@ -176,7 +176,7 @@ public class DefaultEventMachineServiceTest {
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().build();
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestFinishedEvent);
 		when(mockedEventService.getLatestWaitingEventByExecutionFlow(event.getExecutionFlow())).thenReturn(null);
 		Event savedEvent = Event.builder().id(11l).build();
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
@@ -185,7 +185,7 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService, times(1)).save(captorEvent.capture());
@@ -219,7 +219,7 @@ public class DefaultEventMachineServiceTest {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED).build();
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -30);
 		Event latestWaitingEvent = Event.builder().firstEventArrived(firstEventArrived)
@@ -234,7 +234,7 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 
@@ -273,7 +273,7 @@ public class DefaultEventMachineServiceTest {
 		endDate.add(Calendar.MINUTE, -40);
 		Event latestFinishedEvent = Event.builder().endDate(endDate).build();
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestFinishedEvent);
 		
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -30);
@@ -287,7 +287,7 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 		
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 		
@@ -321,7 +321,7 @@ public class DefaultEventMachineServiceTest {
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().id(12l).build();
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -30);
 		Event latestEvent = Event.builder().firstEventArrived(firstEventArrived)
@@ -333,7 +333,7 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 		
@@ -364,7 +364,7 @@ public class DefaultEventMachineServiceTest {
 		//    for mockedEventService
 		Event latestFinishedEvent = Event.builder().id(12l).build();
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestFinishedEvent);
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -90);
 		Event latestEvent = Event.builder().firstEventArrived(firstEventArrived)
@@ -378,7 +378,7 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 		
@@ -415,7 +415,7 @@ public class DefaultEventMachineServiceTest {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED).build();
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.CONFIRMATION_NEEDED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true)).thenReturn(latestFinishedEvent);
 		
 		Calendar firstEventArrived = Calendar.getInstance();
 		firstEventArrived.add(Calendar.MINUTE, -30);
@@ -429,7 +429,7 @@ public class DefaultEventMachineServiceTest {
 		instance.processEvent(event);
 
 		// check & verify
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, true);
 		
 		verify(mockedEventService, times(1)).getLatestWaitingEventByExecutionFlow(event.getExecutionFlow());
 		
