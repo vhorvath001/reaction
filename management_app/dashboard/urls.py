@@ -12,6 +12,8 @@ urlpatterns = [
 
     url(r'^dashboard/dateperiod$',                      views.save_dateperiod,            name = 'dashboard_dateperiod'),
 
+    url(r'^dashboard/top_markers$',                     views.feed_top_markers,           name = 'dashboard_top_markers'),
+
     url(r'^dashboard/p1$',                              views.feed_p1,                    name = 'dashboard_p1'),
 
     url(r'^dashboard/p2$',                              views.feed_p2,                    name = 'dashboard_p2'),

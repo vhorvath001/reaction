@@ -102,7 +102,7 @@ REST_FRAMEWORK = {
 CSRF_USE_SESSIONS = True
 
 # Redirect to home URL after login (Default redirects to /accounts/profile/)
-LOGIN_REDIRECT_URL = 'worker_status'
+LOGIN_REDIRECT_URL = 'dashboard'
 
 # if using subdomain (e.g. http://localhost/reaction-management) then the default Django login mechanism would use the http://localhost/accounts/login URL which is non-existing
 # the http://localhost/reaction-management/accounts/login has to be used instead

@@ -15,7 +15,7 @@ Including another URLconf
 """
 from django.conf.urls import include, url
 from django.contrib import admin
-from worker_status import views
+import dashboard
 from django.views.generic import TemplateView
 from django.conf import settings
 
@@ -44,7 +44,7 @@ urlpatterns = [
     url(r'^api-auth/',      include('rest_framework.urls', namespace='rest_framework')),
     
     # it is for displaying the worker status page as the home page
-    url(r'^$', views.index),
+    url(r'^$', dashboard.views.index),
     
 ]
 

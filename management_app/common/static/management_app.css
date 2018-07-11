@@ -441,10 +441,18 @@ body > .container {
     font-size: calc(5px + 0.68vw);
     padding: 8px 8px 0px 8px;
     text-overflow: ellipsis;
+    /* the following 3 lines make the 'text-overflow: ellipsis;' work after the 3rd line but only in Chrome at the moment */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
     overflow: hidden;
     width: 88%;
     line-height: calc(5px + 0.7vw);
-    height: calc(25px + 2.37vw);
+    height: calc(21px + 2.1vw);
+}
+
+.dashboard_p2_flowname:hover {
+    color: #e6e6e6;
 }
 
 .dashboard_p2_flowcount {
@@ -476,11 +484,42 @@ body > .container {
     padding: 0px;
 }
 
+.dashboard_p2_total_inc_label a {
+    color:#e6e6e6;
+}
+
 .dashboard_square_separator_div {
-    padding-top: 3px;
-    padding-bottom: 4px;
-    padding-right: 22px;
-    padding-left: 22px;
+    padding-top: 0px;
+    padding-bottom: 10px;
+    padding-right: 14px;
+    padding-left: 14px;
+}
+
+.dashboard_markers_top_icon {
+    font-size: 35px;
+    padding: 7px;
+}
+
+.dashboard_markers_top_value {
+    font-size: 25px;
+    font-weight: bold;
+    padding-left: 10px;
+    color: black;
+}
+
+.dashboard_markers_top_container {
+    background-color: #f5f5f5;
+    display: inline-block;
+    padding: 10px; 10px; 10px; 10px;
+    margin: 10px 10px 20px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.vcenter {
+    display: inline-block;
+    vertical-align: middle;
+    float: none;
 }
 
 

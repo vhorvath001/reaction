@@ -91,7 +91,10 @@
             // if auto refresh is needed then use the setInterval();
             if (initialData.autoRefresh && initialData.autoRefresh != 'OFF') {
                 buildDashboard();
-                intervalForRefresh = setInterval( function(){ buildDashboard(); }, initialData.autoRefresh * 1000);
+                intervalForRefresh = setInterval(
+                    function(){
+                        buildDashboard();
+                    }, initialData.autoRefresh * 1000);
             }
             // otherwise run it only once
             else {
@@ -120,6 +123,10 @@
 
 
         function buildDashboard() {
+            // call REST & build the top markers
+            url = "{% url 'dashboard_top_markers' %}";
+            serviceCall(url, buildTopMarkers, null, 'GET');
+
             // call REST & build the panel 1 (top right)
             url = "{% url 'dashboard_p1' %}";
             serviceCall(url, buildTopRightPanel, 'loadingDivP1', 'GET');
@@ -131,6 +138,19 @@
             // call REST & build the panel 3 (bottom left)
             url = "{% url 'dashboard_p3' %}";
             serviceCall(url, buildBottomLeftPanel, 'loadingDivP3', 'GET');
+        }
+
+
+        //  *****************************************************************************************************
+        //  ********************************************* top markers *******************************************
+        function buildTopMarkers(response) {
+            $("#top_marker_failed").text(response.FAILED);
+            $("#top_marker_finished").text(response.FINISHED);
+            $("#top_marker_started").text(response.STARTED);
+            $("#top_marker_ignored").text(response.IGNORED);
+            $("#top_marker_confirmation_needed").text(response.CONFIRMATION_NEEDED);
+            var now = new Date();
+            $("#top_markers_date").text(now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB'));
         }
 
 
@@ -256,6 +276,14 @@
             $("#" + panelId + "_name").text(resource.name);
             $("#" + panelId + "_name").attr('href', url);
             $("#" + panelId + "_name").attr('title', resource.name);
+            url = "{% url 'monitoring_list'%}?by_date=" + $('#s_tp_p2').val() + "&filter_status=FAILED&filter_" + resourceName + "__name=" + resource.name;
+            $("#" + panelId + "_failed").attr('href', url);
+            url = "{% url 'monitoring_list'%}?by_date=" + $('#s_tp_p2').val() + "&filter_status=FINISHED&filter_" + resourceName + "__name=" + resource.name;
+            $("#" + panelId + "_finished").attr('href', url);
+            url = "{% url 'monitoring_list'%}?by_date=" + $('#s_tp_p2').val() + "&filter_status=IGNORED&filter_" + resourceName + "__name=" + resource.name;
+            $("#" + panelId + "_ignored").attr('href', url);
+            url = "{% url 'monitoring_list'%}?by_date=" + $('#s_tp_p2').val() + "&filter_status=REJECTED&filter_" + resourceName + "__name=" + resource.name;
+            $("#" + panelId + "_rejected").attr('href', url);
             $("#" + panelId + "_count").text(resource.count);
             $("#" + panelId + "_count_IGNORED").text(resource.count_IGNORED);
             $("#" + panelId + "_count_REJECTED").text(resource.count_REJECTED);
@@ -273,6 +301,7 @@
 
         function buildBadger(data, filterText, elementId, emptyValue) {
             $("#" + elementId).html("");
+            color = {'CANCELLED': '#337ab7', 'CONFIRMATION_NEEDED': '#337ab7','FAILED': 'red', 'FINISHED': 'green', 'IGNORED': 'gray','REJECTED': '#337ab7','SCHEDULED': '#337ab7','STARTED': '#337ab7','WAITING_FOR_OTHERS': '#337ab7'}
             // if the data is not empty then show the text and the numbers
             if (!jQuery.isEmptyObject(data)) {
                 var html = '<table>';
@@ -280,9 +309,9 @@
                     var rec = data[i];
                     var url = "{% url 'monitoring_list'%}?by_date=" + $('#s_tp_p1').val() + "&" + filterText + "=" + rec[0];
                     if (rec[0] == null || rec[0] == "") {
-                        html = html + '<div style="padding-bottom: 5px;"><label class="dashboard_p1_value" style="color:gray">' + emptyValue + ' <span class="badge">' + rec[1] + '</span></label></div>';
+                        html = html + '<div style="padding-bottom: 5px;"><label class="dashboard_p1_value" style="color:gray; font-weight: bold;">' + emptyValue + ' <span class="badge" style="margin-left: 15px;">' + rec[1] + '</span></label></div>';
                     } else {
-                        html = html + '<div style="padding-bottom: 5px;"><a class="dashboard_p1_value" href="' + url + '">' + rec[0] + ' <span class="badge">' + rec[1] + '</span></a></div>';
+                        html = html + '<div style="padding-bottom: 5px;"><a class="dashboard_p1_value" style="color:' + color[rec[0]] + '; font-weight: bold;" href="' + url + '">' + rec[0] + ' <span class="badge" style="margin-left: 15px;">' + rec[1] + '</span></a></div>';
                     }
                 }
                 $("#" + elementId).html(html + '</table>');
@@ -293,7 +322,9 @@
         // --------------------------------------- GET / POST / DELETE --------------------------------------
         function serviceCall(url, buildFunc, idLoadingDiv, verb) {
             // displaying the loading DIV
-            $("#" + idLoadingDiv).show();
+            if (idLoadingDiv != null) {
+                $("#" + idLoadingDiv).show();
+            }
             // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
             var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
             $.ajaxSetup({
@@ -313,12 +344,16 @@
                 },
                 success: function(response) {
                     // hiding the loading DIV
-                    $("#" + idLoadingDiv).hide();
+                    if (idLoadingDiv != null) {
+                        $("#" + idLoadingDiv).hide();
+                    }
                     buildFunc(response);
                 },
                 error: function(request, status, error) {
                     // hiding the loading DIV
-                    $("#" + idLoadingDiv).hide();
+                    if (idLoadingDiv != null) {
+                        $("#" + idLoadingDiv).hide();
+                    }
                     handleError(request, status, error);
                 }
             });
@@ -546,17 +581,60 @@
         {% csrf_token %}
 
         <div class="row">
-            <div class="pull-right" style="padding-bottom:10px; padding-right: 15px;">
-                <label style="padding-right: 5px;">Auto refresh:</label>
-                <select id="s_auto_refresh" class="form-control-static" onchange="changeAutoRefresh()">
-                   <option value="OFF">off</option>
-                   <option value="10">every 10 sec</option>
-                   <option value="30">every 30 sec</option>
-                   <option value="60">every 1 min</option>
-                   <option value="300">every 5 min</option>
-                   <option value="600">every 10 min</option>
-                    <option value="1800">every 30 min</option>
-                </select>
+            <div class="col-md-8" style="padding-left: 40px; padding-bottom: 3px;">
+                <div style="padding-left: 10px; font-weight: bold;">Information about the events started in the last hour</div>
+                <div style="padding-left: 10px;">(current date is <span id="top_markers_date"></span>) :</div>
+                <div>
+                    <span class="dashboard_markers_top_container">
+                        <div>Failed events</div>
+                        <div>
+                            <span class="glyphicon glyphicon-exclamation-sign dashboard_markers_top_icon vcenter" style="color:red;"></span>
+                            <a id="top_marker_failed" class="dashboard_markers_top_value vcenter" href="{% url 'monitoring_list'%}?by_date=STARTED_LAST_1HOUR&filter_status=FAILED"></a>
+                        </div>
+                    </span>
+                    <span class="dashboard_markers_top_container">
+                        <div>Finished events</div>
+                        <div>
+                            <span class="glyphicon glyphicon-ok-sign dashboard_markers_top_icon vcenter" style="color:green;"></span>
+                            <a id="top_marker_finished" class="dashboard_markers_top_value vcenter" href="{% url 'monitoring_list'%}?by_date=STARTED_LAST_1HOUR&filter_status=FINISHED"></a>
+                        </div>
+                    </span>
+                    <span class="dashboard_markers_top_container">
+                        <div>Started events</div>
+                        <div>
+                            <span class="glyphicon glyphicon-plus-sign dashboard_markers_top_icon vcenter" style="color:blue;"></span>
+                            <a id="top_marker_started" class="dashboard_markers_top_value vcenter" href="{% url 'monitoring_list'%}?by_date=STARTED_LAST_1HOUR&filter_status=STARTED"></a>
+                        </div>
+                    </span>
+                    <span class="dashboard_markers_top_container">
+                        <div>Events to be confirmed</div>
+                        <div>
+                            <span class="glyphicon glyphicon-question-sign dashboard_markers_top_icon vcenter" style="color:black;"></span>
+                            <a id="top_marker_confirmation_needed" class="dashboard_markers_top_value vcenter" href="{% url 'monitoring_list'%}?by_date=STARTED_LAST_1HOUR&filter_status=CONFIRMATION_NEEDED"></a>
+                        </div>
+                    </span>
+                    <span class="dashboard_markers_top_container">
+                        <div>Ignored events</div>
+                        <div>
+                            <span class="glyphicon glyphicon-remove-sign dashboard_markers_top_icon vcenter" style="color:gray;"></span>
+                            <a id="top_marker_ignored" class="dashboard_markers_top_value vcenter" href="{% url 'monitoring_list'%}?by_date=STARTED_LAST_1HOUR&filter_status=IGNORED"></a>
+                        </div>
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4" style="padding-right:0px;">
+                <div class="pull-right" style="padding-bottom:10px; padding-right: 7px;">
+                    <label style="padding-right: 5px;">Auto refresh:</label>
+                    <select id="s_auto_refresh" class="form-control-static" onchange="changeAutoRefresh()">
+                       <option value="OFF">off</option>
+                       <option value="10">every 10 sec</option>
+                       <option value="30">every 30 sec</option>
+                       <option value="60">every 1 min</option>
+                       <option value="300">every 5 min</option>
+                       <option value="600">every 10 min</option>
+                        <option value="1800">every 30 min</option>
+                    </select>
+                </div>
             </div>
         </div>
 

@@ -69,6 +69,30 @@ def save_dateperiod(request):
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 @api_view(['GET'])
+def feed_top_markers(request):
+    now = datetime.now()
+    date_filter = {'start_date__gte': now - timedelta(hours=1),
+                   'start_date__lt': now}
+
+    events = Event.objects.filter(**{'status__in': ['FAILED','FINISHED','IGNORED','STARTED', 'CONFIRMATION_NEEDED']}, **date_filter) \
+                          .values('status') \
+                          .annotate(cnt = Count('status')) \
+                          .values('status', 'cnt') \
+                          .order_by('status')
+
+    result = {'FAILED': 0,
+              'FINISHED': 0,
+              'IGNORED': 0,
+              'STARTED': 0,
+              'CONFIRMATION_NEEDED': 0}
+    for event in events:
+        result[event['status']] = event['cnt']
+    return Response(result, status=status.HTTP_200_OK)
+
+
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
+@api_view(['GET'])
 def feed_p2(request):
     logger.info('Feeding the panel2 (information about selected execution flows) of dashboard.')
 
@@ -191,8 +215,8 @@ def feed_p1(request):
     host_cnt = [[e['task__host'], str(e['cnt']) + '   (' + "{0:.2f}".format(e['cnt'] / sum * 100) + ' %)'] for e in by_host]
 
     result = {
-        'status': get_panel4_data(date_filter, 'status'),
-        'initiated_by': get_panel4_data(date_filter, 'initiated_by'),
+        'status': get_panel1_data(date_filter, 'status'),
+        'initiated_by': get_panel1_data(date_filter, 'initiated_by'),
         'host': host_cnt,
     }
 
@@ -262,7 +286,7 @@ def build_data_for_feeding(date_array, date_filter, date_format, detail, selecte
     return result
 
 
-def get_panel4_data(date_filter, group_by):
+def get_panel1_data(date_filter, group_by):
     # query the events
     # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
     events = Event.objects.filter(**date_filter) \
@@ -274,10 +298,6 @@ def get_panel4_data(date_filter, group_by):
     sum = reduce(lambda x, y: x + y['cnt'], events, 0)
     # looping through all the events and put the status string and the number of events (and the percentage) next to each other in an array[2]
     return [[e[group_by], str(e['cnt']) + '   (' + "{0:.2f}".format(e['cnt'] / sum * 100) + ' %)'] for e in events]
-
-
-def calculate_start_date(timeframe):
-    return datetime.now() - timedelta(seconds = timeframe)
 
 
 def get_cnt(events, d, resource, status, resource_name):
