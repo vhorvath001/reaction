@@ -1,0 +1,10 @@
+docker run -it \
+   --expose=80 \
+   --cap-add=SYS_ADMIN \
+   -e "container=docker" \
+   -v /sys/fs/cgroup:/sys/fs/cgroup:ro \
+   -v ~/docker_merged_install_script:/local/reaction \
+   --expose=80 \
+   --tmpfs /run \
+   --tmpfs /run/lock \
+   vhorvath/centos_with_yum_update /sbin/init

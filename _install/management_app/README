@@ -1,0 +1,5 @@
+install-reaction-management-app_v1_1.sh: bash install script for Ubuntu and CentOS that install python3, apache2/httpd and management app
+
+generate_self_contained_executable/ : contains the bash script to create the self-executable install file
+
+Docker/ : it contains the Dockerfile that I used to test the install script and the self-executable file in Ubuntu and in CentOS
