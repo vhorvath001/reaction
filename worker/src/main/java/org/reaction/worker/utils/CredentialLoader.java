@@ -8,6 +8,7 @@ import javax.annotation.PostConstruct;
 
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.ResourceUtils;
 
 public class CredentialLoader {
 
@@ -21,7 +22,7 @@ public class CredentialLoader {
 	
 	@PostConstruct
 	public void loadCredentail() {
-		try(BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+		try(BufferedReader reader = new BufferedReader(new FileReader( ResourceUtils.getFile(filePath) ))) {
 			publicKey = reader.readLine();
 			if (publicKey == null || publicKey.isEmpty()) {
 				throw new ReactionRuntimeException("The public key cannot be found in '"+filePath+"', it has to be in the 1st line!");

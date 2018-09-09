@@ -3,7 +3,9 @@ group = 'org.reaction.common'
 dependencies {
     compile 'org.projectlombok:lombok:1.16.6'
     compile 'com.fasterxml.jackson.core:jackson-databind:2.6.5'
+    
     compileOnly 'org.slf4j:slf4j-api:1.7.21'
+    compileOnly 'org.springframework:spring-core:4.2.4.RELEASE'
     
 	testCompile ('org.springframework:spring-test:4.2.4.RELEASE') {
 		exclude group: 'commons-logging'

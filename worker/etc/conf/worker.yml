@@ -12,7 +12,7 @@ rest_call:
     url_connection_timeout: 1000
     credential:
         # the location of the credential file that contains the username / password for authenticating against the REST service of the Reaction Engine
-        file: c:\work\reaction\src\reaction\worker\etc\security\credential
+        file: classpath:credential
     encryption:
         # specifying if the encryption will be symmetric (credential-based) or asymmetric (certificate-based)
         # values: - CREDENTIAL_BASED  : symmetric encryption, only a string key will be the base of the encryption; the key will be taken from 
@@ -25,7 +25,7 @@ rest_call:
         #   - for CREDENTIAL_BASED the key for encryption will be generated from the credential (i.e. the key_size paramter is not used for CREDENTIAL_BASED )
         #   - for CERTIFICATE_BASED first a key is generated (its size can be specified here) to encrypt the content and the public key in trustore will be used to encrypt this key and send it to the other side
         # The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google)
-        # If AES 256 or AES 512 is used than the server mus be ready too! i.e. the JDK on the server has to be updated too
+        # If AES 256 or AES 512 is used than the server must be ready too! i.e. the JDK on the server has to be updated too
         # only required if 'CERTIFICATE_BASED' encryption is used
         key_size: 128
         # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
@@ -35,7 +35,7 @@ rest_call:
         keystore:
             # the location of the keystore where the private key of the Reaction Worker is to decrypt the message
             # only required if 'CERTIFICATE_BASED' encryption is used
-            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_keystore.jck
+            location: /location/reaction/worker-1.1/security/client_ADNLT653_keystore.jck
             # the password of the keystore
             # only required if 'CERTIFICATE_BASED' encryption is used
             password: password
@@ -48,7 +48,7 @@ rest_call:
         truststore:
             # the location of the truststore where the public key of the Reaction Engine is to encrypt the message
             # only required if 'CERTIFICATE_BASED' encryption is used
-            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_truststore.jck
+            location: /location/reaction/worker-1.1/security/client_ADNLT653_truststore.jck
             # the password of the truststore
             # only required if 'CERTIFICATE_BASED' encryption is used
             password: password

@@ -10,6 +10,7 @@ import javax.annotation.PostConstruct;
 
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.ResourceUtils;
 
 public class CredentialLoader {
 
@@ -25,7 +26,7 @@ public class CredentialLoader {
 	//    the public key (username) and the private key (password) will be trimmed so it mustn't contain space!!
 	@PostConstruct
 	public void loadCredentail() {
-		try(BufferedReader reader = new BufferedReader( new FileReader( credentialFilePath )) ) {
+		try(BufferedReader reader = new BufferedReader( new FileReader( ResourceUtils.getFile(credentialFilePath) )) ) {
 			String line = null;
 			while ((line = reader.readLine()) != null) {
 				String[] credentials = line.split("=",2);

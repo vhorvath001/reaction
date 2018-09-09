@@ -18,6 +18,12 @@ USER=root
 # ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 # ########################################################################################################
 
+echo ""
+echo "-----------------------------------"
+echo "| Reaction - Executor worker v$VERSION |"
+echo "-----------------------------------"
+echo ""
+
 # The folder where the worker resides
 SCRIPT=$(readlink -f "$0")
 export BASE_FOLDER=$(dirname "$SCRIPT")
@@ -29,7 +35,7 @@ DESC="Reaction Executor Daemon service v$VERSION"
 # Our classpath including our jar file and the Apache Commons Daemon library
 LIB_PATH=$BASE_FOLDER/lib
 CLASS_PATH="$(echo "$LIB_PATH"/*.jar | tr ' ' ':')"
-CLASS_PATH=$CLASS_PATH:$BASE_FOLDER/conf
+CLASS_PATH=$CLASS_PATH:$BASE_FOLDER/conf:$BASE_FOLDER/security
 
 # The fully qualified name of the class to execute
 CLASS=org.reaction.worker.DaemonLauncer
@@ -45,6 +51,13 @@ LOG_OUT=$BASE_FOLDER/logs/$NAME.out
 
 # System.err writes to this file...
 LOG_ERR=$BASE_FOLDER/logs/$NAME.err
+
+# check if JAVA_HOME is set correctly
+if [ -z "$J_HOME" ]; then
+    echo "Warning! The JDK home is not set properly either in the script (see J_HOME variable) or in the JAVA_HOME system variable in the context of the Linux user that runs the script (i.e. if the script is executed with sudo then the JAVA_HOME has to be set for the root user)!"
+    echo "Exiting..."
+    exit -1
+fi
 
 jsvc_exec()
 {
@@ -109,9 +122,6 @@ case "$1" in
         else
             STATUS=stopped
         fi
-        echo "-------------------------------"
-        echo "Reaction - Executor worker v$VERSION"
-        echo "-------------------------------"
         echo "Status                    : $STATUS"
         echo "Process id                : $PID"
         echo "Location of log files     : $BASE_FOLDER/logs"

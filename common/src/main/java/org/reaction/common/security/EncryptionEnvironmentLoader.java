@@ -13,6 +13,7 @@ import org.reaction.common.contants.EncryptionTypeEnum;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.ResourceUtils;
 
 public class EncryptionEnvironmentLoader {
 
@@ -88,12 +89,12 @@ public class EncryptionEnvironmentLoader {
 				
 				// loading the keystore
 				keystore = KeyStore.getInstance(keystoreType);
-				FileInputStream streamKs = new FileInputStream(keystoreLocation);
+				FileInputStream streamKs = new FileInputStream(ResourceUtils.getFile(keystoreLocation));
 				keystore.load(streamKs, keystorePassword.toCharArray());
 		
 				// loading the truststore
 				truststore = KeyStore.getInstance(truststoreType);
-				FileInputStream streamTs = new FileInputStream(truststoreLocation);
+				FileInputStream streamTs = new FileInputStream(ResourceUtils.getFile(truststoreLocation));
 				truststore.load(streamTs, truststorePassword.toCharArray());
 			}
 		}
@@ -115,7 +116,7 @@ public class EncryptionEnvironmentLoader {
 			} else {
 				// loading the keystore
 				keystore = KeyStore.getInstance(keystoreType);
-				FileInputStream streamKs = new FileInputStream(keystoreLocation);
+				FileInputStream streamKs = new FileInputStream(ResourceUtils.getFile(keystoreLocation));
 				keystore.load(streamKs, keystorePassword.toCharArray());
 			}
 			if (truststorePassword.isEmpty()) {
@@ -129,7 +130,7 @@ public class EncryptionEnvironmentLoader {
 			} else {
 				// loading the truststore
 				truststore = KeyStore.getInstance(truststoreType);
-				FileInputStream streamTs = new FileInputStream(truststoreLocation);
+				FileInputStream streamTs = new FileInputStream(ResourceUtils.getFile(truststoreLocation));
 				truststore.load(streamTs, truststorePassword.toCharArray());
 			}
 		} else {
