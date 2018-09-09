@@ -1,0 +1,7 @@
+Put the worker ZIP file (e.g. worker-1.1.zip) to the SOURCES folder.
+The SPECS contains how the RPM is built.
+
+Starting the build:
+    rpmbuild -ba /home/vikhor/rpm/SPECS/reaction_worker.spec
+    
+The created RPM can be found in RPMS/noarch.
