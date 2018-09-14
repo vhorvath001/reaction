@@ -1,3 +1,12 @@
+It is a Docker image (based on Ubunti) that contains all the component of Reaction
+  - database: mariadb
+  - management app: Apache2, python3
+  - engine: Tomcat 8, openjdk 8
+  - worker
+  
+Starting all the services after the docker container started: /local/reaction/start_reaction_services.sh
+  
+
 
 docker build --build-arg  http_proxy=http://proxy.adnovum.hu:3128 --build-arg  https_proxy=http://proxy.adnovum.hu:3128 -t reaction/ubuntu:v1 .
 
