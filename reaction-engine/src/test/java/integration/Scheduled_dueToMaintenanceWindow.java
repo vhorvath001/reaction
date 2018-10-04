@@ -68,7 +68,7 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 	
 	
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
-    //    - without maintenance window (I emptied it) => no scheduling
+    //    - without maintenance window (I emptied it, see from line 84) => no scheduling
     //    - no error
 	//    - no full test but only till the first command
 	//    ok, the issue is as follows: see in Scheduled_butForcedStarted

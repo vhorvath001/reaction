@@ -92,7 +92,7 @@
             </div>
             <div class="row">
                 <div class="col-md-4">
-                    <label for="{{ form.multiple_events_cnt.id_for_label }}" style="padding-top: 8px;">The number of events needed to start the flow:<span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) can start the execution flow then the number of the error can be specified here."></span> </label>
+                    <label for="{{ form.multiple_events_cnt.id_for_label }}" style="padding-top: 8px;">The number of events needed to start the flow:<span class="glyphicon glyphicon-question-sign" title="If more errors (i.e. NullPointerExceptions in the log file) are needed to start the execution flow then the number of the errors can be specified here. It can contain only positive integer higher than 1. If only one error can start the flow then please empty the text field."></span> </label>
                 </div>
                 <div class="col-md-2">
                     {{ form.multiple_events_cnt }}

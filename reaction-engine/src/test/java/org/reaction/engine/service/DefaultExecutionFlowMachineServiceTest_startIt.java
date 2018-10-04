@@ -152,6 +152,8 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
 		
 		// call the method to be tested
+		instance.sendMailWhenStartingFlow = true;
+		instance.sendMailWhenConfirmationIsNeeded = true;
 		instance.startIt(event);
 		
 		// check & verify

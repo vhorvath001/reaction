@@ -1,5 +1,7 @@
 package org.reaction.engine.scheduling.impl;
 
+import javax.annotation.PreDestroy;
+
 import org.reaction.common.domain.Event;
 import org.reaction.engine.scheduling.ScheduledRunnable;
 import org.reaction.engine.scheduling.SuperScheduler;
@@ -22,4 +24,5 @@ public class ThreadPoolScheduler extends SuperScheduler {
 		scheduledRunnable.setDate(event.getStartDate().getTime());
 		threadPoolTaskScheduler.schedule(scheduledRunnable, event.getStartDate().getTime());
     }
+	
 }

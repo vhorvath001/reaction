@@ -69,6 +69,10 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
+	@Value("#{new Boolean('${reaction.mail.enabled.when_starting_a_flow}'.trim())}")
+	Boolean sendMailWhenStartingFlow;
+	@Value("#{new Boolean('${reaction.mail.enabled.when_confirmation_is_needed}'.trim())}")
+	Boolean sendMailWhenConfirmationIsNeeded;
 	
 	
 	@Override
@@ -127,7 +131,9 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 						eventLife.setId(savedEventLife.getId());
 						command.execute( eventLife );
 						// send a mail about the start
-						reactionMailSender.sendMailAboutStart(executionFlow, savedEvent);
+						if (sendMailWhenStartingFlow) {
+							reactionMailSender.sendMailAboutStart(executionFlow, savedEvent);
+						}
 					} else {
 						// no task in the execution flow but it means that it was successful... (the start and end date will be the same)
 						savedEvent.setStatus(EventStatusEnum.FINISHED);
@@ -214,7 +220,9 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
 			// send mail to the users who can approve or reject
-			sendMailAboutConfirmation(executionFlow, eventLife);
+			if (sendMailWhenConfirmationIsNeeded) {
+				sendMailAboutConfirmation(executionFlow, eventLife);
+			}
 		}
 		return savedEvent;
 	}
@@ -366,7 +374,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	        // sending the mail
 	        if (emailAddresses != null && emailAddresses.size() > 0) {
 				reactionMailSender.sendMail(emailAddresses, 
-						                    "Confirmation needed for the flow '" + executionFlow.getName() + "'",
+						                    "Reaction Engine - Confirmation needed for the flow '" + executionFlow.getName() + "'",
 						                    eventLife.getEvent(),
 						                    context,
 						                    "confirmationNeededMailTemplate");

@@ -32,7 +32,7 @@ public class RequestWrapper extends HttpServletRequestWrapper {
 	}
 
 	public void resetInputStream(byte[] newRawData) {
-		LOGGER.debug("resetInputStream - {}", Arrays.toString(newRawData));
+		LOGGER.trace("resetInputStream - {}", Arrays.toString(newRawData));
 		servletStream.stream = new ByteArrayInputStream(newRawData);
 		rawData = newRawData;
 	}
@@ -40,9 +40,9 @@ public class RequestWrapper extends HttpServletRequestWrapper {
 	@Override
 	public ServletInputStream getInputStream() throws IOException {
 		if (rawData == null) {
-			LOGGER.debug("getInputStream - rawData == null");
+			LOGGER.trace("getInputStream - rawData == null");
 			rawData = IOUtils.toByteArray(this.request.getReader(), StandardCharsets.UTF_8);
-			LOGGER.debug("getInputStream - rawData: {}", Arrays.toString(rawData));
+			LOGGER.trace("getInputStream - rawData: {}", Arrays.toString(rawData));
 			servletStream.stream = new ByteArrayInputStream(rawData);
 		}
 		LOGGER.debug("getInputStream - servletStream: {}", servletStream);
@@ -52,17 +52,17 @@ public class RequestWrapper extends HttpServletRequestWrapper {
 	@Override
 	public BufferedReader getReader() throws IOException {
 		if (rawData == null) {
-			LOGGER.debug("getReader - rawData == null");
+			LOGGER.trace("getReader - rawData == null");
 			rawData = IOUtils.toByteArray(this.request.getReader(), StandardCharsets.UTF_8);
-			LOGGER.debug("getReader - rawData: {}", Arrays.toString(rawData));
+			LOGGER.trace("getReader - rawData: {}", Arrays.toString(rawData));
 			servletStream.stream = new ByteArrayInputStream(rawData);
 		}
-		LOGGER.debug("getInputStream - servletStream: {}", servletStream);
+		LOGGER.trace("getInputStream - servletStream: {}", servletStream);
 		return new BufferedReader(new InputStreamReader(servletStream));
 	}
 
 	public byte[] getRawData() {
-		LOGGER.debug("getRawData: {}", Arrays.toString(rawData));
+		LOGGER.trace("getRawData: {}", Arrays.toString(rawData));
 		return this.rawData;
 	}
 	

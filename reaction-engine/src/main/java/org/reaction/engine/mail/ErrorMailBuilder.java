@@ -7,8 +7,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.util.StringUtils;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
+import org.thymeleaf.templateresolver.FileTemplateResolver;
+import org.thymeleaf.templateresolver.TemplateResolver;
 
 public class ErrorMailBuilder {
 
@@ -18,6 +21,7 @@ public class ErrorMailBuilder {
 	private MimeMessage mimeMessage;
 	private String[] to;
 	private String from;
+	private String templateFolder;
 	private String emailTemplate;
 	private Context context;
 
@@ -31,8 +35,17 @@ public class ErrorMailBuilder {
         messageHelper.setSubject(subject);
         messageHelper.setTo(to);
         messageHelper.setFrom(from);
-
-        final String htmlContent = this.templateEngine.process(emailTemplate, context);
+        
+		if (!StringUtils.isEmpty(templateFolder)) {
+			TemplateResolver resolver = new FileTemplateResolver();
+			resolver.setPrefix(templateFolder);
+			resolver.setSuffix(".html");
+			resolver.setCacheable(true);
+			resolver.setCharacterEncoding("UTF-8");
+			resolver.setTemplateMode("HTML5");
+	        this.templateEngine.setTemplateResolver(resolver);
+		}
+		final String htmlContent = this.templateEngine.process(emailTemplate, context);
         messageHelper.setText(htmlContent, true);
 
         return mimeMessage;
@@ -65,6 +78,11 @@ public class ErrorMailBuilder {
     
     public ErrorMailBuilder emailTemplate(String emailTemplate) {
     	this.emailTemplate = emailTemplate;
+    	return this;
+    }
+
+    public ErrorMailBuilder templateFolder(String templateFolder) {
+    	this.templateFolder = templateFolder;
     	return this;
     }
 

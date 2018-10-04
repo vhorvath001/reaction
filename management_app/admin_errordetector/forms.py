@@ -23,3 +23,12 @@ class ErrorDetectorForm(forms.ModelForm):
 		self.fields['multiple_events_timefr'].widget.attrs['style'] = 'width: 150px;'
 		self.fields['execution_flow'].widget.attrs['class'] = 'form-control'
 		self.fields['systm'].widget.attrs['class'] = 'form-control'
+
+
+	def clean(self):
+		cleaned_data = super(ErrorDetectorForm, self).clean()
+		cnt = cleaned_data.get('multiple_events_cnt')
+		if cnt and int(cnt) < 2:
+			self.add_error('multiple_events_cnt', 'If the multiple event counter is set then it has to be bigger than 1!')
+		if not cnt:
+			cleaned_data['multiple_events_timefr'] = None

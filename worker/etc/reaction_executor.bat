@@ -23,7 +23,7 @@ REM Our classpath including our jar file and the Apache Commons Daemon library
 SET LIB_PATH=%BASE_FOLDER%/lib
 SET CLASS_PATH=
 FOR /R ./lib %%a in (*.jar) DO CALL :AddToPath %%a
-SET CLASS_PATH=%CLASS_PATH%;%BASE_FOLDER%/conf
+SET CLASS_PATH=%CLASS_PATH%;%BASE_FOLDER%\conf;%BASE_FOLDER%\security
 
 REM The fully qualified name of the class to execute
 SET CLASS=org.reaction.worker.DaemonLauncer
@@ -57,7 +57,7 @@ IF "%1" == "install" (
 	ECHO Stopping the %DESC% ...
 	%EXEC% stop %NAME%
 ) ELSE (
-	ECHO Usage: manage_executor.bat {install|deinstall|start|stop}
+	ECHO Usage: manage_executor.bat {install^|deinstall^|start^|stop}
 )
 GOTO :EOF
 

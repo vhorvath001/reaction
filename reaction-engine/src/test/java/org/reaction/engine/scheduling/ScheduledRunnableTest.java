@@ -70,9 +70,10 @@ public class ScheduledRunnableTest {
 		Event event = Event.builder().scheduledExecutionFlow(scheduledExecutionFlow)
                                      .executionFlow(executionFlow)
                                      .id(45l)
+                                     .startDate(new GregorianCalendar(2097, Calendar.JANUARY, 30, 22, 10, 0))
                                      .initiatedBy(EventInitiatorEnum.BY_SCHEDULER).build();
 		instance.setEvent(event);
-		instance.setDate( new GregorianCalendar(2017, Calendar.JANUARY, 30, 22, 10, 0).getTime() );
+		instance.setDate( new GregorianCalendar(2097, Calendar.JANUARY, 30, 22, 10, 0).getTime() );
 		
 		Event savedNextEvent = Event.builder().build();
 		
@@ -98,7 +99,7 @@ public class ScheduledRunnableTest {
 		verify(mockedEventService,times(1)).save(captorScheduledEvent.capture());
 		//    second save
 		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
-		assertEquals("2017-02-06T22:00:00.000", dateFormat.format(captorScheduledEvent.getValue().getStartDate().getTime()));
+		assertEquals("2097-02-04T22:00:00.000", dateFormat.format(captorScheduledEvent.getValue().getStartDate().getTime()));
 		assertEquals(EventInitiatorEnum.BY_SCHEDULER, captorScheduledEvent.getValue().getInitiatedBy());
 		assertEquals(EventStatusEnum.SCHEDULED, captorScheduledEvent.getValue().getStatus());
 		assertEquals(instance.event.getExecutionFlow(), captorScheduledEvent.getValue().getExecutionFlow());
@@ -124,9 +125,10 @@ public class ScheduledRunnableTest {
 		Event event = Event.builder().scheduledExecutionFlow(scheduledExecutionFlow)
                                      .executionFlow(executionFlow)
                                      .id(45l)
+                                     .startDate(new GregorianCalendar(2097, Calendar.JANUARY, 30, 22, 10, 0))
                                      .initiatedBy(EventInitiatorEnum.BY_LOG).build();
 		instance.setEvent(event);
-		instance.setDate( new GregorianCalendar(2017, Calendar.JANUARY, 30, 22, 10, 0).getTime() );
+		instance.setDate( new GregorianCalendar(2097, Calendar.JANUARY, 30, 22, 10, 0).getTime() );
 		
 		// creating the expectations in mocks
 		//    for mockedEventService

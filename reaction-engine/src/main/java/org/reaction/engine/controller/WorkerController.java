@@ -85,6 +85,9 @@ public class WorkerController extends ParentController {
     
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
+	@Value("#{new Boolean('${reaction.mail.enabled.error_when_executing_task_on_host}'.trim())}")
+	private Boolean sendMail;
+	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
@@ -197,8 +200,8 @@ public class WorkerController extends ParentController {
 				eventLife.getTask().setEventLife(eventLife);
 				eventLife.getTask().next(null);
 			} else {
-				LOGGER.warn("The command WASN'T executed successfully so I terminated the executionFlow.");
-				// altering the event
+				LOGGER.warn("The command WASN'T executed successfully so the execution flow will be terminated!");
+				// check if the event is not cancelled already
 				Event event = eventService.getEvent(eventLife.getEvent().getId());
 				if (!event.getStatus().equals(EventStatusEnum.CANCELLED)) {
 					event.setStatus(EventStatusEnum.FAILED);
@@ -218,15 +221,17 @@ public class WorkerController extends ParentController {
 			        context.setVariable("event_id", eventLife.getEvent().getId());
 			        context.setVariable("web_gui_url", managementWebAppEndpoint);
 			        // sending the mail
-			        List<String> recipients = null;
-			        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
-			        	// if the error mail sending is checked in the get recipients from there
-			        	recipients = executionFlow.getErrorMailSendingRecipients();
-			        } else {
-			        	// otherwise the recipients are the members of the access groups assigned to the flow
-			        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
+			        if (sendMail) {
+				        List<String> recipients = null;
+				        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
+				        	// if the error mail sending is checked in the get recipients from there
+				        	recipients = executionFlow.getErrorMailSendingRecipients();
+				        } else {
+				        	// otherwise the recipients are the members of the access groups assigned to the flow
+				        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
+				        }
+						mailSender.sendMail(recipients, "Reaction Engine - Error occured when executing a task of the execution flow on a host!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 			        }
-					mailSender.sendMail(recipients, "Reaction Engine - Error occured when running an execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 				} else {
 					LOGGER.info("The event was cancelled so no mail will be sent. event identifier = {}", event.getIdentifier());					
 				}

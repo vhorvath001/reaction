@@ -1,4 +1,4 @@
-package org.reaction.engine.utils;
+package org.reaction.engine.errors;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -80,6 +80,7 @@ public class DefaultErrorHandlerTest {
 		
 		// call the method to be tested
 		Throwable t = new RuntimeException("Something must have happened!");
+		instance.sendMail = true;
 		instance.handleError(event, t);
 		
 		// check & verify
