@@ -419,7 +419,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		verify(mockedAuthQuery, times(1)).getEmailsByPermissionsAndAccesGroups(permissions , accessGroups );
 		
 		verify(mockedMailSender, times(1)).sendMail(eq(Arrays.asList("a@b.c")), 
-				                                    eq("Confirmation needed for the flow '" + executionFlow.getName() + "'"), 
+				                                    eq("Reaction Engine - Confirmation needed for the flow '" + executionFlow.getName() + "'"), 
 				                                    any(Event.class), 
 				                                    any(), 
 				                                    eq("confirmationNeededMailTemplate"));

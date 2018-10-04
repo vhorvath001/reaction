@@ -99,7 +99,7 @@ public class DefaultErrorHandlerTest {
 		verify(mockedEventService, times(1)).getEventByIdentifier(event.getIdentifier());
 		
 		verify(mockedReactionMailSender, times(1)).sendMail(eq(recipients), 
-				                                            eq("Unknown error occured when running the execution flow!"), 
+				                                            eq("Reaction Engine - Unknown error occured when running the execution flow!"), 
 				                                            any(), 
 				                                            any(), 
 				                                            eq("unknownErrorMailTemplate"));
