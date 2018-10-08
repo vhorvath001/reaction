@@ -63,9 +63,8 @@ RUN echo '<VirtualHost *:80>\n\
   WSGIScriptAlias /reaction-management /local/reaction/management_app/management_app/wsgi.py process-group=management-app\n\
   PassEnv LD_LIBRARY_PATH\n\
   PassEnv REACTION_SUBDOMAIN\n\
-  PassEnv REACTION_ENVIRONMENT\n\
 </VirtualHost>' > /etc/apache2/sites-available/000-default.conf
-RUN echo "export REACTION_ENVIRONMENT=production" >> /etc/apache2/envvars && echo "export REACTION_SUBDOMAIN=reaction-management" >> /etc/apache2/envvars
+RUN echo "export REACTION_SUBDOMAIN=reaction-management" >> /etc/apache2/envvars
 
 
 EXPOSE 80

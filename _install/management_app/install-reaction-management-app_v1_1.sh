@@ -56,7 +56,7 @@ function final_message {
     echo "The URL of the user management"
     echo "  (please log in to this application with the "
     echo "   superuser and create the users):                      http://"$(hostname -i)"/$reaction_subdomain/admin"
-    echo "The configuration file of the Reaction management app:   $management_app_location/management_app/settings_$reaction_environment.py"
+    echo "The configuration file of the Reaction management app:   $management_app_location/management_app/settings_reaction.py"
     if [ $os_type == "c" ]; then
         echo "The configuration file of the web server:            /etc/httpd/conf.d/reaction.conf"
         echo "The log file of the web server:                      /var/log/httpd"
@@ -149,7 +149,7 @@ function is_the_reaction_database_already_created {
 
 function configure_the_management_app_by_altering_the_settings_xxxxx_properties {
     question_header
-    echo "Please configure the management app by altering the $management_app_location/management_app/settings_$reaction_environment.py config file!"
+    echo "Please configure the management app by altering the $management_app_location/management_app/settings_reaction.py config file!"
     echo "    - DATABASES: please see the seetings in https://docs.djangoproject.com/en/1.11/ref/settings/#databases"
     echo "    - LOGGING: 'filename' -> where the log file will reside (write permission is needed so please use absolute path!)"
     echo "    - Mail settings"
@@ -185,7 +185,6 @@ WSGIProcessGroup management-app
 WSGIScriptAlias /$R_SUBDOMAIN $R_M_APP_LOCATION/management_app/wsgi.py process-group=management-app
 PassEnv LD_LIBRARY_PATH
 PassEnv REACTION_SUBDOMAIN
-PassEnv REACTION_ENVIRONMENT
 
 EOF'
         if [ "$?" -ne "0" ]; then
@@ -204,9 +203,6 @@ EOF'
             echo "  ** The following command will be executed: $command"
             execute $command
         fi
-        local command="sudo bash -c 'echo \"REACTION_ENVIRONMENT=$reaction_environment\" >> /etc/sysconfig/httpd'"
-        echo "  ** The following command will be executed: $command"
-        execute $command
         local command="sudo bash -c 'echo \"REACTION_SUBDOMAIN=$reaction_subdomain\" >> /etc/sysconfig/httpd'"
         echo "  ** The following command will be executed: $command"
         execute $command
@@ -237,7 +233,6 @@ EOF'
   WSGIScriptAlias /$R_SUBDOMAIN $R_M_APP_LOCATION/management_app/wsgi.py process-group=management-app
   PassEnv LD_LIBRARY_PATH
   PassEnv REACTION_SUBDOMAIN
-  PassEnv REACTION_ENVIRONMENT
 </VirtualHost>
 EOF'
             if [ "$?" -ne "0" ]; then
@@ -273,7 +268,6 @@ EOF'
             echo "  WSGIScriptAlias /$R_SUBDOMAIN $R_M_APP_LOCATION/management_app/wsgi.py process-group=management-app"
             echo "  PassEnv LD_LIBRARY_PATH"
             echo "  PassEnv REACTION_SUBDOMAIN"
-            echo "  PassEnv REACTION_ENVIRONMENT"
             echo "</VirtualHost>"
             read -p "> Press enter to continue!"
         fi
@@ -283,20 +277,17 @@ EOF'
             echo "  ** The following command will be executed: $command"
             execute $command
         fi
-        local command="sudo bash -c 'echo \"export REACTION_ENVIRONMENT=$reaction_environment\" >> /etc/apache2/envvars'"
-        echo "  ** The following command will be executed: $command"
-        execute $command
         local command="sudo bash -c 'echo \"export REACTION_SUBDOMAIN=$reaction_subdomain\" >> /etc/apache2/envvars'"
         echo "  ** The following command will be executed: $command"
         execute $command
     fi
-    echo "Setting the DATABASES/ENGINE in settings_$reaction_environment.py file..."
+    echo "Setting the DATABASES/ENGINE in settings_reaction.py file..."
     if [ "$database_type" == "m" ]; then
-        local command="sed -i \"s/'ENGINE': 'django.db.backends.oracle'/'ENGINE': 'django.db.backends.mysql'/g\" $management_app_location/management_app/settings_$reaction_environment.py"
+        local command="sed -i \"s/'ENGINE': 'django.db.backends.oracle'/'ENGINE': 'django.db.backends.mysql'/g\" $management_app_location/management_app/settings_reaction.py"
         echo "  ** The following command will be executed: $command"
         execute $command
-        echo "Altering $management_app_location/management_app/settings_$reaction_environment.py file to initialize the mysql database driver"
-        execute "sed -i '1s/^/import pymysql\npymysql.install_as_MySQLdb()\n/' $management_app_location/management_app/settings_$reaction_environment.py"
+        echo "Altering $management_app_location/management_app/settings_reaction.py file to initialize the mysql database driver"
+        execute "sed -i '1s/^/import pymysql\npymysql.install_as_MySQLdb()\n/' $management_app_location/management_app/settings_reaction.py"
     fi
     configure_the_management_app_by_altering_the_settings_xxxxx_properties
 }
@@ -313,8 +304,8 @@ function may_i_perform_the_following_configuration {
         fi
         echo "    - adding variables to the file /etc/apache2/envvars"        
     fi
-    echo "    - setting the DATABASES/ENGINE in settings_$reaction_environment.py file"
-    echo "    - altering $management_app_location/management_app/settings_$reaction_environment.py file to initialize the mysql database driver"
+    echo "    - setting the DATABASES/ENGINE in settings_reaction.py file"
+    echo "    - altering $management_app_location/management_app/settings_reaction.py file to initialize the mysql database driver"
     local res=$(read_input_yn "[Y/n]")
     case $res in
         Y ) perform_the_following_configuration ;;
@@ -322,17 +313,8 @@ function may_i_perform_the_following_configuration {
     esac
 }
 
-function specify_environment_subdomain_of_management_app {
+function specify_subdomain_of_management_app {
     question_header
-    while true; do
-        read -p "Please specify what environment the Management App will be used in (possible values: local, development, test, production):`echo $'\n> '`" val
-        case $val in
-            local ) reaction_environment="$val"; break;;
-            development ) reaction_environment="$val"; break;;
-            test ) reaction_environment="$val"; break;;
-            production ) reaction_environment="$val"; break;;
-        esac
-    done
     reaction_subdomain=$(read_input_any_not_empty "Please specify the subdomain that the Management App can be accessed (e.g. at the URL 'http://localhost/reaction-management' the subdomain is 'reaction-management'):")
     if [ "$database_type" == "O" ]; then
         reaction_ld_library_path=$(read_input_any_not_empty "Please specify the value of LD_LIBRARY_PATH (e.g. /usr/lib/oracle/12.2/client64/lib):")
@@ -348,7 +330,7 @@ function specify_where_the_management_app_will_reside {
     local command="unzip $install_dir/management_app-1.1.zip -d $management_app_location"
     echo "  ** The following command will be executed: $command"
     execute $command
-    specify_environment_subdomain_of_management_app
+    specify_subdomain_of_management_app
 }
 
 function may_i_extract_the_management_app_zip {
@@ -356,7 +338,7 @@ function may_i_extract_the_management_app_zip {
     local res=$(read_input_yn "May I extract the management app ZIP? [Y/n]")
     case $res in
         Y ) specify_where_the_management_app_will_reside ;;
-        n ) management_app_location=$(read_input_any_not_empty "Please specify where the management app ZIP was extracted to:"); specify_environment_subdomain_of_management_app ;;
+        n ) management_app_location=$(read_input_any_not_empty "Please specify where the management app ZIP was extracted to:"); specify_subdomain_of_management_app ;;
     esac
 }
 
@@ -650,7 +632,7 @@ ____________n. I am going to install the python Oracle package?       (The follo
                             ln libclntsh.so.12.1 libclntsh.so"
 ____m. Is the python mysql/mariadb package already installed? [Y/n]
 ________n. I am going to install the mysql Python driver: pip install PyMySQL                   
-           I'll alter $management_app_location/management_app/management_app/settings_$reaction_environment.py file to initialize the mysql database driver!
+           I'll alter $management_app_location/management_app/management_app/settings_reaction.py file to initialize the mysql database driver!
                            import pymysql
                            pymysql.install_as_MySQLdb()
 ________Y. (jump to IV.)
@@ -662,7 +644,6 @@ ____Y.
       * May I extract the management app ZIP? [Y/n]
 ________Y. Please specify where the management app will reside (where to extract the management app ZIP to):  $management_app_location     (The following commands will be executed: unzip $install_dir/management_app-1.1.zip -d $management_app_location)
 ________n. Please specify where the management app ZIP was extracted to:  $management_app_location
-      * Please specify what environment the Management App will be used in (possible values: local, development, test, production):   $reaction_environment
       * Please specify the subdomain that the Management App can be accessed (e.g. at the URL 'http://localhost/reaction-management' the subdomain is 'reaction-management'):   $reaction_subdomain
       * Please specify the value of LD_LIBRARY_PATH (e.g. /usr/lib/oracle/12.2/client64/lib):     reaction_ld_library_path    !!! only if the database_type is oracle
       * May I perform the following configuration tasks? [Y/n]
@@ -685,15 +666,13 @@ ________n. Please specify where the management app ZIP was extracted to:  $manag
 					WSGIScriptAlias /${REACTION_SUBDOMAIN} /local/reaction/management-app/management-app/wsgi.py process-group=management-app
 					PassEnv LD_LIBRARY_PATH
 					PassEnv REACTION_SUBDOMAIN
-					PassEnv REACTION_ENVIRONMENT
            - adding the variables to the file /etc/sysconfig/httpd:
 					LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH
-					REACTION_ENVIRONMENT=local (specify which environment you are on; if it is in production then use the value 'production' but be aware that the settings_production.py file must exist in [APP_ROOT]/management-app; for example /local/reaction/management-app/management-app; possible values: local, development, test, production)
 					REACTION_SUBDOMAIN=reaction-management (the application can be accessed on http://localhost/reaction-management)
-           - set the DATABASES/ENGINE in settings_$reaction_environment.py file based on $database_type -> use like 
-					if mysql then sed -i "s/'ENGINE': 'django.db.backends.oracle'/'ENGINE': 'django.db.backends.mysql'/g" $management_app_location/management_app/settings_$reaction_environment.py
+           - set the DATABASES/ENGINE in settings_reaction.py file based on $database_type -> use like 
+					if mysql then sed -i "s/'ENGINE': 'django.db.backends.oracle'/'ENGINE': 'django.db.backends.mysql'/g" $management_app_location/management_app/settings_reaction.py
 					if oracle then don't do anything as oracle is the default database type
-      * Please configure the management app by altering the settings_$reaction_environment.py config file
+      * Please configure the management app by altering the settings_reaction.py config file
         The following settings should be changed:
               - DATABASES: please see the seetings in https://docs.djangoproject.com/en/1.11/ref/settings/#databases
               - LOGGING: 'filename' -> where the log file will reside

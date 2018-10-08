@@ -58,13 +58,13 @@ RUN /bin/bash -c "source /local/reaction/environments/reaction-venv/bin/activate
 # configure settings_local.py: altering the name of the database, the database type from Oracle to mysql, the port number and the path of the log file
 RUN sed -i "s/'NAME': 'xe'/'NAME': 'reaction_db'/g" /local/reaction/management_app/management_app/settings_local.py && sed -i "s/'ENGINE': 'django.db.backends.oracle'/'ENGINE': 'django.db.backends.mysql'/g" /local/reaction/management_app/management_app/settings_local.py && sed -i "s/'PORT': '1521',/'PORT': '3306','OPTIONS': {'autocommit': False,},/g" /local/reaction/management_app/management_app/settings_local.py && sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/tmp/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_local.py
 # initializing database schema of reaction by executing the 'makemigration' and 'migrate' Django command and execute the downloaded reaction_mysql.sql and the init_tables.sql (it contains sample data)
-RUN /bin/bash -c "export REACTION_ENVIRONMENT=local && source /local/reaction/environments/reaction-venv/bin/activate && service mysql start && cd /local/reaction/management_app && python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status && python manage.py migrate"
+RUN /bin/bash -c "source /local/reaction/environments/reaction-venv/bin/activate && service mysql start && cd /local/reaction/management_app && python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status && python manage.py migrate"
 COPY init_tables.sql /local/reaction/init_tables.sql
 RUN service mysql start && mysql -h "localhost" -u "reaction" "-preaction" "reaction_db" < "/local/reaction/reaction_mysql.sql" && mysql -h "localhost" -u "reaction" "-preaction" "reaction_db" < "/local/reaction/init_tables.sql"
 # configuring apache
 COPY 000-default.conf /etc/apache2/sites-available/000-default.conf
 RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf && touch /tmp/reaction_debug.log && chmod a+wr /tmp/reaction_debug.log
-RUN echo "export REACTION_SUBDOMAIN=reaction-management" >> /etc/apache2/envvars && echo "export REACTION_ENVIRONMENT=local" >> /etc/apache2/envvars
+RUN echo "export REACTION_SUBDOMAIN=reaction-management" >> /etc/apache2/envvars
 
 #############################################################################
 #                   2. install Reaction Engine

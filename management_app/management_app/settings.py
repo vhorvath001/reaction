@@ -126,14 +126,4 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 # Loading the environment specific variables
-django_environment = os.environ.get('REACTION_ENVIRONMENT','local')
-if django_environment == 'local':
-    from .settings_local import *
-elif django_environment == 'development':
-    from .settings_development import *
-elif django_environment == 'test':
-    from .settings_test import *
-elif django_environment == 'production':
-    from .settings_production import *
-else:
-    raise Exception('Unknown value of the REACTION_ENVIRONMENT system variable! Possible values: local, development, test, production')
+from .settings_reaction import *
