@@ -1,6 +1,7 @@
 package org.reaction.engine.scheduling.impl;
 
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 import javax.annotation.Resource;
 import javax.enterprise.concurrent.LastExecution;
@@ -23,7 +24,7 @@ public class WildflyScheduler extends SuperScheduler {
 	@Resource(lookup="java:jboss/ee/concurrency/scheduler/reaction/scheduled-executor-service")
     private ManagedScheduledExecutorService executorService;
  
-	
+	@Override
 	public void schedule(Event event) {
 		LOGGER.info("The following event will be scheduled: {}", event);
 		ScheduledRunnable scheduledRunnable = getTask();
@@ -33,6 +34,12 @@ public class WildflyScheduler extends SuperScheduler {
 		executorService.schedule(scheduledRunnable, trigger );
 	}
 	
+	@Override
+	public void schedule(Runnable task, long period) {
+		Date startTime = new Date(System.currentTimeMillis() + period);
+		executorService.scheduleAtFixedRate(task, period, period, TimeUnit.MILLISECONDS);
+	}
+
 /**
   * A trigger that only returns a single date.
   */

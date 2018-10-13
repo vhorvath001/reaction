@@ -33,6 +33,8 @@ import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EncryptionTypeEnum;
 import org.reaction.common.exception.ReactionRuntimeSecurityException;
 import org.reaction.common.security.CryptoTool;
+import org.reaction.engine.errors.BadRequestException;
+import org.reaction.engine.errors.SecurityRuntimeException;
 import org.reaction.engine.security.AuthHeader;
 import org.reaction.engine.security.CredentialLoader;
 import org.reaction.engine.security.HmacUtil;
@@ -75,7 +77,7 @@ public class EncryptionFilter extends OncePerRequestFilter {
 
 	    	final AuthHeader authHeader = HmacUtil.getAuthHeader(request);
 	    	if (authHeader == null) {
-	    		throw new RuntimeException("The AuthHeader is missing, the decryption cannot be performed!");
+	    		throw new BadRequestException("The AuthHeader is missing, the decryption cannot be performed!");
 	    	}
 	    	
 	    	// ***************************** decrypting *****************************
@@ -101,7 +103,7 @@ public class EncryptionFilter extends OncePerRequestFilter {
 				LOGGER.trace("decryptedContentAsBytesAsString: {}, its size is {}", decryptedContentAsBytesAsString, decryptedContentAsBytesAsString!=null?-1:decryptedContentAsBytesAsString.length());
 				LOGGER.trace("decryptedContentAsBytes: {}", Arrays.toString(decryptedContentAsBytes));
 			} catch (UnrecoverableKeyException | InvalidKeyException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | IllegalBlockSizeException | BadPaddingException | InvalidAlgorithmParameterException | InvalidKeySpecException e) {
-				throw new RuntimeException("Error occurred while decrypting!", e);
+				throw new SecurityRuntimeException("Error occurred while decrypting! Please check if the certificates or the passwords are correct.", e);
 			}
 	        // it has to be reset as the position of the ByteArrayInputStream is at the end -> the reset will get to the beginning so the subsequent filters / service can read the content
 	        requestWrapper.resetInputStream(decryptedContentAsBytes);	
@@ -110,7 +112,7 @@ public class EncryptionFilter extends OncePerRequestFilter {
 	    	ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
 	        filterChain.doFilter(requestWrapper, responseWrapper);
 	        byte[] dataResponse = responseWrapper.getDataStream();
-			LOGGER.trace("response: " + new String(dataResponse, StandardCharsets.UTF_8));
+			LOGGER.trace("response: {}", new String(dataResponse, StandardCharsets.UTF_8));
 			// if all the filters and the service are called then ...
 			
 	    	// ***************************** encrypting *****************************
@@ -133,7 +135,7 @@ public class EncryptionFilter extends OncePerRequestFilter {
 				// and send it
 				response.getOutputStream().write(encryptedDataResponse);
 			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeySpecException | InvalidParameterSpecException e) {
-				throw new ReactionRuntimeSecurityException("Error occurred while encrypting!", e);
+				throw new SecurityRuntimeException("Error occurred while encrypting!", e);
 			}
         }
     }

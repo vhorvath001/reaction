@@ -1,10 +1,10 @@
 package org.reaction.engine.mail;
 
+import java.io.File;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
-import java.io.File;
 
 import javax.annotation.PostConstruct;
 import javax.mail.internet.MimeMessage;

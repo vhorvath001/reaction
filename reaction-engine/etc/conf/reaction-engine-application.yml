@@ -40,25 +40,25 @@ spring:
 # ==============================================================================
     mail:
         # the host name of the mail server; e.g. smtp.gmail.com
-        host: smtp-dev.adnovum.ch
-        #host: smtp.gmail.com
+        #host: smtp-dev.adnovum.ch
+        host: smtp.gmail.com
         # the port number of the mail server
-        port: 25
-        #port: 587
+        #port: 25
+        port: 587
         # the username to connect to the mail server in order to send mail
-        username:
-        #username: reactiontesst
+        #username:
+        username: reactiontesst
         # the password of the user to connect to the mail server in order to send mail
-        password:
-        #password: Marcius29
+        #password:
+        password: Marcius29
         properties:
             mail.smtp.connectiontimeout: 8000
             mail.smtp.timeout: 5000
             mail.smtp.writetimeout: 7000
             # set the following if authorisation is needed to send a mail
-            #mail.smtp.auth: true              # true for gmail, false for company mail
-            #mail.smtp.starttls.enable: true   # only needed for gmail
-            #mail.transport.protocol: smtp     # only needed for gmail
+            mail.smtp.auth: true              # true for gmail, false for company mail
+            mail.smtp.starttls.enable: true   # only needed for gmail
+            mail.transport.protocol: smtp     # only needed for gmail
 # ==============================================================================
 # ================== THYMELEAF (ThymeleafAutoConfiguration)  ===================
 # ==============================================================================
@@ -82,13 +82,15 @@ security:
 # ==============================================================================
 reaction:
     management_web_app:
-        # the endpoint of the management web application (http://localhost/reaction-management)
+        # the endpoint of the management web application (for example: http://localhost/reaction-management)
         endpoint: http://localhost:7000
     security:
         # the location of the credentials file that contains the usernames / passwords of all the workers that want to call the engine
         #   - file can be used from classpath -> classpath:security/credentials
         #   - file with absolute path can be used -> file:/local/reaction/engine/security/credentials
         credentials_file: file:c:\work\reaction\src\reaction\reaction-engine\etc\security\credentials
+        # the credential file will be reloaded in every X sec specified below
+        credentials_file_reload_period: 20
         encryption:
             # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
             # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
