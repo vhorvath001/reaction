@@ -15,8 +15,14 @@ public class LimitedList<E> extends LinkedList<E> {
 
     @Override
     public boolean add(E o) {
+		if (o == null) {
+			throw new IllegalArgumentException("Null cannot be added to LimitedList!");
+		}
+    	
         super.add(o);
-        while (size() > limit) { super.remove(); }
+        while (size() > limit) { 
+        	super.remove(); 
+        }
         return true;
     }
 }

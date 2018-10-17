@@ -35,8 +35,10 @@
         <security:intercept-url pattern="/**" access="denyAll" />
         
         <security:csrf disabled="true" />
-        <security:custom-filter ref="encryptionFilter" before="FORM_LOGIN_FILTER"/>
-        <security:custom-filter ref="hmacAuthenticationFilter" after="FORM_LOGIN_FILTER"/>
+        
+        <security:custom-filter ref="uniqueRequestFilter" before="FORM_LOGIN_FILTER" />
+        <security:custom-filter ref="encryptionFilter" after="FORM_LOGIN_FILTER"/>
+        <security:custom-filter ref="hmacAuthenticationFilter" before="BASIC_AUTH_FILTER"/>
     </security:http>
     
     
@@ -69,6 +71,12 @@
     		</list>
     	</property>
     </bean>
+    
+    <bean id="uniqueRequestFilter" class="org.reaction.engine.security.filter.UniqueRequestFilter">
+    	<property name="nonceStorage" ref="nonceStorage"/>
+    	<property name="requestDelay" value="${reaction.security.nonce.delay}"/>
+    </bean>
+    
 
 	<!-- ******************** Defining the custom UserDetailsService ******************** -->
     <bean id="fileBasedUserDetailsService" class="org.reaction.engine.security.FileBasedUserDetailsService" scope="singleton">
@@ -78,6 +86,10 @@
 	<!-- ******************** Other beans ******************** -->
     <bean id="http403EntryPoint" class="org.springframework.security.web.authentication.Http403ForbiddenEntryPoint"/>
     
+   	<bean id="nonceStorage" class="org.reaction.engine.security.NonceStorage" scope="singleton">
+   		<constructor-arg name="limit" value="${reaction.security.nonce.limit}"/>
+   	</bean>
+   	
    	<bean id="credentialLoader" class="org.reaction.engine.security.CredentialLoader" scope="singleton"/>
     
 </beans>

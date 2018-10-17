@@ -55,6 +55,9 @@
 	<bean id="defaultErrorHandler" class="org.reaction.engine.errors.DefaultErrorHandler" scope="singleton"/>
 	<bean id="scheduledRunnable" class="org.reaction.engine.scheduling.ScheduledRunnable" scope="prototype"/>
 	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype"/>
+   	<bean id="nonceStorage" class="org.reaction.engine.security.NonceStorage" scope="singleton">
+   		<constructor-arg  name="limit" value="${reaction.security.nonce.limit}"/>
+   	</bean>
 	
 	<!-- ************** scheduling ************** -->
 	<bean id="mockedThreadPoolTaskScheduler" class="org.mockito.Mockito" factory-method="mock">

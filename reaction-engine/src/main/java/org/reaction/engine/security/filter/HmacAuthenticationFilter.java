@@ -45,8 +45,9 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
 	
 	        if (authHeader == null) {
 	            // invalid authorization token
-	            logger.warn("Authorization header is missing");
-	            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+	        	String message = "Authorization header is missing!";
+	            logger.error(message);
+	            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, message);
 	            return;
 	        }
 	
@@ -84,7 +85,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
 	        
 	        // comparing the hash values
 	        if (!signatureBuilder.isHashEquals(authHeader.getDigest())) {
-	            logger.error("HmacAuthenticationFilter.badSignature: The hash values are not matching! The REST client cannot be authenticated. Check the credentials files if the passwords are matching");
+	            logger.error("HmacAuthenticationFilter.badSignature: The hash values are not matching! The REST client cannot be authenticated. Check the credentials files if the passwords are matching!");
 	            response.sendError(HttpServletResponse.SC_FORBIDDEN, "HmacAuthenticationFilter.badSignature: Invalid authorization data");            
 	        } 
 	        else {

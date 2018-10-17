@@ -31,7 +31,6 @@ import javax.servlet.http.HttpServletResponseWrapper;
 import org.apache.commons.io.IOUtils;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EncryptionTypeEnum;
-import org.reaction.common.exception.ReactionRuntimeSecurityException;
 import org.reaction.common.security.CryptoTool;
 import org.reaction.engine.errors.BadRequestException;
 import org.reaction.engine.errors.SecurityRuntimeException;
