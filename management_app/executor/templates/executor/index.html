@@ -15,6 +15,11 @@
 	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
     <script src="{% static 'datetimepicker/jquery.datetimepicker.full.js' %}"></script>
 
+    <style>
+        .all_children > * {
+            margin: 7px;
+        }
+    </style>
 
     <div class="heading1">Execute a flow</div>
 
@@ -23,7 +28,7 @@
 
         <form method="post" action="{% url 'executor' %}">
             {% csrf_token %}
-            <div class="row">
+            <div class="row all_children">
                 Start the flow
                 <select id="s_execution_flow" onchange="this.form.submit()" name="execution_flow_id" class="form-control" style="width: auto;display: inline;">
                     <option value="" {% if not selected_execution_flow_id %}selected="selected"{% endif %}>---------</option>

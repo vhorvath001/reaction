@@ -2,6 +2,7 @@ from django import forms
 from .models import ScheduledExecutionFlow
 
 class SchedulerForm(forms.ModelForm):
+    reason = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 3}))
 
     class Meta:
         model = ScheduledExecutionFlow

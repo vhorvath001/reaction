@@ -397,6 +397,11 @@ body > .container {
 /* Dashboard
 -------------------------------------------------- */
 
+.dashboard_square_parent {
+    padding: 10px;
+    padding: 0.8vw;
+}
+
 .dashboard_square {
     border-radius: 6px;
     width: 100%;

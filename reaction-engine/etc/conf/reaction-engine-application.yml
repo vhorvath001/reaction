@@ -89,14 +89,14 @@ reaction:
         #   - file can be used from classpath -> classpath:security/credentials
         #   - file with absolute path can be used -> file:/local/reaction/engine/security/credentials
         credentials_file: file:c:\work\reaction\src\reaction\reaction-engine\etc\security\credentials
-        # the credential file will be reloaded in every X sec specified below
+        # the credential file will be reloaded in every X sec specified here
         credentials_file_reload_period: 20
         nonce:
             # the period that controls how long a request can be valid (in sec)
             delay: 900
             # In order to prevent replay attacks a nonce value (UUID) is sent from the client (it is used to create the HMAC hash token and also in the HTTP header in clear-text format)
             # on the server the last used nonce values are stored and checked if the nonce of the current HTTP request is already used
-            # the 'limit' can control how many nonce values will be kept per client
+            # the 'limit' can control how many nonce values will be kept
             limit: 10000
         encryption:
             # the name of the transformation, e.g. RSA/ECB/PKCS1Padding

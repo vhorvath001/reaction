@@ -149,10 +149,8 @@
     <div class="heading1">System administration</div>
 
     <div class="container" style="padding-top: 30px;">
-        <p>The system level can be changed with the 'Path' below. Clicking on the 'Tree' button the whole system tree can be seen.</p>
-
         <div class="path_at_system">
-            Path: <a href="{% url 'admin_system_list' %}"><span class="glyphicon glyphicon-home"></span></a> <b>/</b>
+            <strong>Path</strong>: <a href="{% url 'admin_system_list' %}"><span class="glyphicon glyphicon-home"></span></a> <b>/</b>
             {% for station in path %}
                 <a href="{% url 'admin_system_list' parent_id=station.id %}">{{ station.name }}</a>
                  <b>/</b>

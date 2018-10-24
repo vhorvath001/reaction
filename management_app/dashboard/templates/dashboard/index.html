@@ -301,7 +301,7 @@
 
         function buildBadger(data, filterText, elementId, emptyValue) {
             $("#" + elementId).html("");
-            color = {'CANCELLED': '#337ab7', 'CONFIRMATION_NEEDED': '#337ab7','FAILED': 'red', 'FINISHED': 'green', 'IGNORED': 'gray','REJECTED': '#337ab7','SCHEDULED': '#337ab7','STARTED': '#337ab7','WAITING_FOR_OTHERS': '#337ab7'}
+            color = {'CANCELLED': '#337ab7', 'CONFIRMATION_NEEDED': 'black','FAILED': 'red', 'FINISHED': 'green', 'IGNORED': 'gray','REJECTED': '#337ab7','SCHEDULED': '#337ab7','STARTED': 'blue','WAITING_FOR_OTHERS': '#337ab7'}
             // if the data is not empty then show the text and the numbers
             if (!jQuery.isEmptyObject(data)) {
                 var html = '<table>';
@@ -653,16 +653,16 @@
                                 </div>
                                 <div class="row">
                                     <div style="position:relative; margin: 10px;">
-                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                        <div class="col-md-3 dashboard_square_parent">
                                             {% dashboard_square 'd_panel2_0' '#1BC98E' 'flow' %}
                                         </div>
-                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                        <div class="col-md-3 dashboard_square_parent">
                                             {% dashboard_square 'd_panel2_1' '#E64759' 'flow' %}
                                         </div>
-                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                        <div class="col-md-3 dashboard_square_parent">
                                             {% dashboard_square 'd_panel2_2' '#9F86FF' 'flow' %}
                                         </div>
-                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                        <div class="col-md-3 dashboard_square_parent">
                                             {% dashboard_square 'd_panel2_3' '#cabe1c' 'flow' %}
                                         </div>
                                     </div>
@@ -689,16 +689,16 @@
                                 </div>
                                 <div class="row">
                                     <div style="position:relative; margin: 10px;">
-                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                        <div class="col-md-3 dashboard_square_parent">
                                             {% dashboard_square 'd_panel3_0' '#1BC98E' 'systm' %}
                                         </div>
-                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                        <div class="col-md-3 dashboard_square_parent">
                                             {% dashboard_square 'd_panel3_1' '#E64759' 'systm' %}
                                         </div>
-                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                        <div class="col-md-3 dashboard_square_parent">
                                             {% dashboard_square 'd_panel3_2' '#9F86FF' 'systm' %}
                                         </div>
-                                        <div class="col-md-3" style="padding-right: 2px; padding-left: 2px;">
+                                        <div class="col-md-3 dashboard_square_parent">
                                             {% dashboard_square 'd_panel3_3' '#cabe1c' 'systm' %}
                                         </div>
                                     </div>

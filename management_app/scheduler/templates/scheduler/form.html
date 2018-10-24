@@ -76,11 +76,6 @@
                 {{ form.name }}
                 {{ form.name.errors }}
             </div>
-            <div class="form-group">
-                <label for="{{ form.reason.id_for_label }}">Reason:</label>
-                {{ form.reason }}
-                {{ form.reason.errors }}
-            </div>
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
@@ -104,6 +99,11 @@
             <div class="form-group">
                 <label>The next possible run of the flow:</label>
                 <label id="l_next_run" style="font-weight: normal; font-style: italic;"></label>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.reason.id_for_label }}">Reason:</label>
+                {{ form.reason }}
+                {{ form.reason.errors }}
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
