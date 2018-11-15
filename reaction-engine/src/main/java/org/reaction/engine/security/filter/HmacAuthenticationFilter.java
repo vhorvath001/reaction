@@ -29,12 +29,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-public class HmacAuthenticationFilter extends OncePerRequestFilter {
+public class HmacAuthenticationFilter extends AbstractCanIgnoreUrlFilter {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(HmacAuthenticationFilter.class);
 	
     private UserDetailsService userDetailsService;
-    private List<String> endpointsToBeIgnored;
 
     
     @Override
@@ -109,24 +108,9 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
     	}
     }
 
-    private boolean isEndpointNeededToBeIgnored(String servletPath) {
-    	for (String patternText : endpointsToBeIgnored) {
-    		boolean hasFound = Pattern.compile(patternText).matcher(servletPath).find();
-    		LOGGER.trace("{} matches? {}  ->  {}", servletPath, patternText, hasFound);
-        	if (hasFound) {
-        		return true;
-        	}
-    	}
-		return false;
-	}
-
 	@Required
     public void setUserDetailsService(UserDetailsService userDetailsService) {
         this.userDetailsService = userDetailsService;
     }
-
-	public void setEndpointsToBeIgnored(List<String> endpointsToBeIgnored) {
-		this.endpointsToBeIgnored = endpointsToBeIgnored;
-	}
 
 }

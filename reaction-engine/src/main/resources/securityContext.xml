@@ -6,7 +6,7 @@
                            http://www.springframework.org/schema/security   http://www.springframework.org/schema/security/spring-security-4.2.xsd">
 
     <security:http create-session="stateless" use-expressions="false" auto-config="true" pattern="/status/**">
-        <!-- permit the status page (see the hmacAuthenticationFilter bean definition too) -->
+        <!-- permit the status page (see the hmacAuthenticationFilter and uniqueRequestFilter bean definition too) -->
         <security:intercept-url pattern="/status" access="IS_AUTHENTICATED_ANONYMOUSLY" />
     </security:http>
     <security:http create-session="stateless" use-expressions="false" auto-config="true" pattern="/pages/**">
@@ -75,6 +75,12 @@
     <bean id="uniqueRequestFilter" class="org.reaction.engine.security.filter.UniqueRequestFilter">
     	<property name="nonceStorage" ref="nonceStorage"/>
     	<property name="requestDelay" value="${reaction.security.nonce.delay}"/>
+    	<property name="endpointsToBeIgnored">
+    		<list>
+    			<value>^/status$</value>
+    			<value>^/pages/status.html$</value>
+    		</list>
+    	</property>
     </bean>
     
 
