@@ -34,7 +34,7 @@ public class CredentialLoader {
 		LOGGER.info("Loading the credential file for the 1st time and scheduling to reload it... ");
 		// 1. loading the credential file for the 1st time
 		loadCredentail();
-		// 2. starting the scheduler to reload the credential file in every 20 sec
+		// 2. starting the scheduler to reload the credential file in every X sec
 		scheduler.schedule(() -> loadCredentail(), credentialsFileReloadPperiod * 1000);
 	}
 

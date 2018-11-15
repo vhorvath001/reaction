@@ -25,6 +25,7 @@ import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.errors.ErrorHandler;
+import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.service.ExecutionFlowMachineService;
@@ -46,6 +47,8 @@ public class ScheduledRunnableTest {
 	private ScheduledExecutionFlowService mockedScheduledExecutionFlowService;
 	@MockBean
 	private EventService mockedEventService;
+	@MockBean
+	private EventLifeService mockedEventLifeService;
 	@MockBean
 	private ExecutionFlowMachineService mockedExecutionFlowMachineService;
 	@MockBean
@@ -228,6 +231,7 @@ public class ScheduledRunnableTest {
 	public void clearMocks() {
 		Mockito.reset(mockedScheduledExecutionFlowService);
 		Mockito.reset(mockedEventService);
+		Mockito.reset(mockedEventLifeService);
 		Mockito.reset(mockedExecutionFlowMachineService);
 		Mockito.reset(mockedErrorHandler);
 		Mockito.reset(mockedScheduler);

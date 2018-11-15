@@ -111,6 +111,13 @@ public class ExecutionFlowManagerController extends ParentController {
 							   .reason(reason).build();
 			Event savedEvent = eventService.save(event);
 			LOGGER.debug("The following Event is saved: \n{}", savedEvent);
+			EventLife eventLife = EventLife.builder()
+                                           .eventDate(Calendar.getInstance())
+                                           .event(event)
+                                           .eventStatus(EventStatusEnum.SCHEDULED)
+                                           .order(-2).build();
+			eventLife.addToHistory();
+			eventLifeService.save(eventLife);
 
 			// scheduling it
 			scheduler.schedule(savedEvent);
@@ -154,6 +161,13 @@ public class ExecutionFlowManagerController extends ParentController {
 						   .scheduledExecutionFlow(scheduledExecutionFlow).build();
 		Event savedEvent = eventService.save(event);
 		LOGGER.debug("The following Event is saved: \n{}", savedEvent);
+		EventLife eventLife = EventLife.builder()
+				                       .eventDate(Calendar.getInstance())
+				                       .event(event)
+				                       .eventStatus(EventStatusEnum.SCHEDULED)
+				                       .order(-2).build();
+		eventLife.addToHistory();
+		eventLifeService.save(eventLife);
 
 		// scheduling it
 		scheduler.schedule(savedEvent);
