@@ -1,7 +1,3 @@
-group = 'org.reaction.engine'
-
-apply plugin: 'org.springframework.boot'
-apply plugin: 'war'
 
 buildscript {
     repositories {
@@ -11,6 +7,17 @@ buildscript {
         classpath 'org.springframework.boot:spring-boot-gradle-plugin:1.5.8.RELEASE'
     }
 }
+
+plugins {
+	id "io.spring.dependency-management" version "0.6.0.RELEASE"
+}
+/* Above plugin is used to override default version in spring boot */
+ext['hibernate.version'] = '4.3.11.Final'
+
+group = 'org.reaction.engine'
+
+apply plugin: 'org.springframework.boot'
+apply plugin: 'war'
 
 test {
     testLogging.showStandardStreams = true

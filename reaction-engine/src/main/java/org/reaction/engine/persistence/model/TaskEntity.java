@@ -10,6 +10,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.reaction.common.contants.OperationEnum;
@@ -30,7 +31,8 @@ import lombok.NoArgsConstructor;
 public class TaskEntity {
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
+	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
+	@SequenceGenerator(name = "id_generator", sequenceName = "TASK_SQ")	
 	private Long id;
 
 	@Column(name = "NAME")

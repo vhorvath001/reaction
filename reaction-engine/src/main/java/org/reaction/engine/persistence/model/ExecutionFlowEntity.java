@@ -7,6 +7,7 @@ import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.reaction.common.contants.ExecutionFlowStatusEnum;
@@ -26,7 +27,8 @@ public class ExecutionFlowEntity {
 
 	
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
+	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
+	@SequenceGenerator(name = "id_generator", sequenceName = "EXECUTION_FLOW_SQ")	
 	private Long id;
 
 	@Column(name = "NAME")
