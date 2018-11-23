@@ -33,8 +33,8 @@ import lombok.NoArgsConstructor;
 public class EventLifeEntity {
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
-	@SequenceGenerator(name = "id_generator", sequenceName = "EVENT_LIFE_SQ")	
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_EventLifeEntity")
+	@SequenceGenerator(name="id_generator_EventLifeEntity", sequenceName = "EVENT_LIFE_SQ")
 	private Long id;
 	
 	@Column(name = "EVENT_DATE")

@@ -25,8 +25,8 @@ import lombok.NoArgsConstructor;
 public class ScheduledExecutionFlowEntity {
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
-	@SequenceGenerator(name = "id_generator", sequenceName = "SCHEDULED_EXECUTION_FLOW_SQ")	
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_ScheduledExecutionFlowEntity")
+	@SequenceGenerator(name="id_generator_ScheduledExecutionFlowEntity", sequenceName = "SCHEDULED_EXECUTION_FLOW_SQ")
 	private Long id;
 	
 	@Column(name = "NAME")

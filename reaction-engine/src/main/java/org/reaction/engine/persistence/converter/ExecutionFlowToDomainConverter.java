@@ -18,22 +18,22 @@ public class ExecutionFlowToDomainConverter<A, B> implements SuperConverter<Exec
 			return null;
 		}
 		List<String> errorMailSendingRecipients = null;
-		if (e.getErrorMailSendingRecipients() != null) {
+		if (e.getErrorMailSendingRecipients() != null && !e.getErrorMailSendingRecipients().trim().isEmpty()) {
 			errorMailSendingRecipients = Arrays.asList(e.getErrorMailSendingRecipients().split(",")).stream()
-																					.map(r -> r.trim())
-																					.collect(Collectors.toList());
+																					    .map(r -> r.trim())
+																					    .collect(Collectors.toList());
 		}
 		List<String> startMailSendingRecipients = null;
-		if (e.getStartMailSendingRecipients() != null) {
+		if (e.getStartMailSendingRecipients() != null && !e.getStartMailSendingRecipients().trim().isEmpty()) {
 			startMailSendingRecipients = Arrays.asList(e.getStartMailSendingRecipients().split(",")).stream()
-																					.map(r -> r.trim())
-																					.collect(Collectors.toList());
+																					    .map(r -> r.trim())
+																					    .collect(Collectors.toList());
 		}
 		List<String> accessGroups = null;
-		if (e.getAccessGroup() != null) {
+		if (e.getAccessGroup() != null && !e.getAccessGroup().trim().isEmpty()) {
 			accessGroups = Arrays.asList(e.getAccessGroup().split(",")).stream()
-                                                                    .map(r -> r.trim())
-                                                                    .collect(Collectors.toList());
+                                                                       .map(r -> r.trim())
+                                                                       .collect(Collectors.toList());
 		}
 		// setting the basic properties
 		ExecutionFlow executionFlow = ExecutionFlow.builder().id(e.getId())

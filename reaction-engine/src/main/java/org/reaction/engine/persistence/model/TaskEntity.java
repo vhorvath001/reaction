@@ -31,8 +31,8 @@ import lombok.NoArgsConstructor;
 public class TaskEntity {
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
-	@SequenceGenerator(name = "id_generator", sequenceName = "TASK_SQ")	
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_TaskEntity")
+	@SequenceGenerator(name="id_generator_TaskEntity", sequenceName = "TASK_SQ")
 	private Long id;
 
 	@Column(name = "NAME")

@@ -18,6 +18,10 @@ USER=root
 # ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 # ########################################################################################################
 
+VERSION=1.1
+NAME=reaction-worker-executor-daemon
+DESC="Reaction Executor Daemon service v$VERSION"
+
 echo ""
 echo "-----------------------------------"
 echo "| Reaction - Executor worker v$VERSION |"
@@ -27,10 +31,6 @@ echo ""
 # The folder where the worker resides
 SCRIPT=$(readlink -f "$0")
 export BASE_FOLDER=$(dirname "$SCRIPT")
-
-VERSION=1.1
-NAME=reaction-worker-executor-daemon
-DESC="Reaction Executor Daemon service v$VERSION"
 
 # Our classpath including our jar file and the Apache Commons Daemon library
 LIB_PATH=$BASE_FOLDER/lib

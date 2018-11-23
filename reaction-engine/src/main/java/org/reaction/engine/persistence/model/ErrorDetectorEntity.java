@@ -25,8 +25,8 @@ import lombok.NoArgsConstructor;
 public class ErrorDetectorEntity {
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
-	@SequenceGenerator(name = "id_generator", sequenceName = "ERROR_DETECTOR_SQ")	
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_ErrorDetectorEntity")
+	@SequenceGenerator(name="id_generator_ErrorDetectorEntity", sequenceName = "ERROR_DETECTOR_SQ")
 	private Long id;
 	
 	@Column(name = "NAME")

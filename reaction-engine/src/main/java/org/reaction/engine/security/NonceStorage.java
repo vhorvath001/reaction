@@ -8,8 +8,7 @@ import org.reaction.common.queue.LimitedList;
 
 public class NonceStorage {
 
-	
-	private LimitedList<String> nonceList = null;
+	private volatile LimitedList<String> nonceList = null;
 	
 	
 	public NonceStorage(int limit) {
@@ -18,7 +17,9 @@ public class NonceStorage {
 	
 	
 	public void add(String nonce) {
-		nonceList.add(nonce);
+		synchronized (nonceList) {
+			nonceList.add(nonce);
+		}
 	}
 	
 	
@@ -27,16 +28,18 @@ public class NonceStorage {
 			return false;
 		}
 		
-		List<String> reversedNonceList = nonceList.subList(0, nonceList.size());
-		Collections.reverse(reversedNonceList);
-
-		for(String n : reversedNonceList) {
-			if (nonce.equals(n)) {
-				return true;
+		synchronized (nonceList) {
+			List<String> reversedNonceList = nonceList.subList(0, nonceList.size());
+			Collections.reverse(reversedNonceList);
+	
+			for(String n : reversedNonceList) {
+				if (nonce.equals(n)) {
+					return true;
+				}
 			}
+			
+			return false;
 		}
-		
-		return false;
 	}
 
 }

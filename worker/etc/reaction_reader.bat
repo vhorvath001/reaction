@@ -15,6 +15,12 @@ SET VERSION=1.1
 SET NAME=reaction-worker-reader-daemon
 SET DESC=Reaction Reader Worker Daemon service v%VERSION%
 
+ECHO.
+ECHO ---------------------------------
+ECHO ^| Reaction - Reader worker v%VERSION% ^|
+ECHO ---------------------------------
+ECHO.
+
 REM The folder where the worker resides
 SET mypath=%~dp0
 SET BASE_FOLDER=%mypath:~0,-1%

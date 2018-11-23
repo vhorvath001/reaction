@@ -27,8 +27,8 @@ import lombok.NoArgsConstructor;
 public class WorkerStatusEntity {
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
-	@SequenceGenerator(name = "id_generator", sequenceName = "WORKER_STATUS_SQ")	
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_WorkerStatusEntity")
+	@SequenceGenerator(name="id_generator_WorkerStatusEntity", sequenceName = "WORKER_STATUS_SQ")
 	private Long id;
 
 	@Column(name = "HOST")

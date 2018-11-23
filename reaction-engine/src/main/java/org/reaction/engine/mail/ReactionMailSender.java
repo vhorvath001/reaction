@@ -110,6 +110,7 @@ public class ReactionMailSender {
 		        	// otherwise the recipients are the members of the access groups assigned to the flow
 		        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
 		        }
+		        LOGGER.debug("The recipients: '{}'", recipients.stream().collect(Collectors.joining(", ")));
 				// send the mail
 				sendMail(recipients, 
 						 "Reaction Engine - The execution flow '" + executionFlow.getName() + "' has just started!",

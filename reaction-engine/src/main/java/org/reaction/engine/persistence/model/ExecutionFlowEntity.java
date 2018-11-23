@@ -27,8 +27,8 @@ public class ExecutionFlowEntity {
 
 	
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
-	@SequenceGenerator(name = "id_generator", sequenceName = "EXECUTION_FLOW_SQ")	
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_ExecutionFlowEntity")
+	@SequenceGenerator(name="id_generator_ExecutionFlowEntity", sequenceName = "EXECUTION_FLOW_SQ")
 	private Long id;
 
 	@Column(name = "NAME")

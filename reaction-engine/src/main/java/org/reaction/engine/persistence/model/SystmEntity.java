@@ -31,8 +31,8 @@ public class SystmEntity {
 
 	
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO, generator = "id_generator")
-	@SequenceGenerator(name = "id_generator", sequenceName = "SYSTM_SQ")	
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_SystmEntity")
+	@SequenceGenerator(name="id_generator_SystmEntity", sequenceName = "SYSTM_SQ")
 	private Long id;
 
 	@Column(name = "NAME")

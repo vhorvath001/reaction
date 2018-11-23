@@ -10,12 +10,13 @@
 			<appender name="ROLLING_FILE"
 				class="ch.qos.logback.core.rolling.RollingFileAppender">
 				<file>${BASE_FOLDER}/logs/worker-${workerType}.log</file>
-				<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+				<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
 					<!-- daily rollover -->
-					<fileNamePattern>${BASE_FOLDER}/logs/worker-${workerType}.%d{yyyy-MM-dd}.log
-					</fileNamePattern>
-					<!-- keep 30 days' worth of history -->
+					<fileNamePattern>${BASE_FOLDER}/logs/worker-${workerType}.%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+					<!-- each file should be at most 20MB, keep 30 days worth of history, but at most 2GB -->
+					<maxFileSize>20MB</maxFileSize>    
 					<maxHistory>30</maxHistory>
+					<totalSizeCap>2GB</totalSizeCap>
 				</rollingPolicy>
 				<encoder>
 					<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] - %msg %n</pattern>

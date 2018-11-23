@@ -12,7 +12,7 @@ plugins {
 	id "io.spring.dependency-management" version "0.6.0.RELEASE"
 }
 /* Above plugin is used to override default version in spring boot */
-ext['hibernate.version'] = '4.3.11.Final'
+ext['hibernate.version'] = '4.3.10.Final'
 
 group = 'org.reaction.engine'
 

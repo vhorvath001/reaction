@@ -8,12 +8,14 @@
 
 
     <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>c:\work\reaction\src\reaction\reaction-engine\etc\logs\reaction-engine.log</file>
-        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+        <file>reaction-engine.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
             <!-- daily rollover -->
-            <fileNamePattern>reaction-engine.%d{yyyy-MM-dd}.log</fileNamePattern>
-            <!-- keep 30 days' worth of history -->
-            <maxHistory>30</maxHistory>
+            <fileNamePattern>reaction-engine.%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+			<!-- each file should be at most 20MB, keep 30 days worth of history, but at most 20GB -->
+			<maxFileSize>20MB</maxFileSize>    
+			<maxHistory>30</maxHistory>
+			<totalSizeCap>5GB</totalSizeCap>
         </rollingPolicy>
         <encoder>
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{85}:%line] %mdc{uuid} - %msg %n</pattern>
@@ -22,6 +24,10 @@
 
 
 	<logger name="org.reaction" level="INFO"/>
+<!-- for logging the SQL commands; you might want to set the show_sql to true in reaction-engine-application.yml too -->
+<!-- <logger name="org.hibernate" level="DEBUG"/> -->
+<!-- <logger name="org.hibernate.SQL" level="DEBUG"/> -->
+<!-- <logger name="org.hibernate.type" level="TRACE"/> -->
 	
 	<logger name="org.reaction.engine.controller.WorkerController" level="INFO"/>
 	
