@@ -1,4 +1,4 @@
-FROM docker.io/ubuntu:latest
+FROM docker.io/ubuntu:16.04
 MAINTAINER Viktor Horvath <reaction.engine.sup@gmail.com>
 
 # create folder for the reaction components
