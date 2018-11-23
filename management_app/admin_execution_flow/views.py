@@ -41,11 +41,13 @@ class ExecutionFlowList(LoginRequiredMixin, PermissionRequiredMixin, FilteredLis
         filter = self.build_filter()
         #     remove the hosts & access groups related filter and build it correctly later
         filter.pop('access_groups__contains', None)
+        # build the access_groups filter
+        access_groups_conditions = build_filter_access_groups(self.request.user.profile.access_groups, False, '')
         # building the order
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
-        logger.info('get_queryset - {}, filter :{}, order: {}'.format(__name__, filter, order))
+        logger.info('get_queryset - {}, access groups conditions: {}, filter: {}, order: {}'.format(__name__, access_groups_conditions, filter, order))
         # execute the query result and add it to kwargs for the build_host
-        execution_flows = ExecutionFlow.objects.filter(**filter).order_by(*order)
+        execution_flows = ExecutionFlow.objects.filter(access_groups_conditions, **filter).order_by(*order)
         return execution_flows
 
     # the user can filter by access_group -> loop through the execution flows, check if it has a task with the specific access_group and if it doesn't have then remove it

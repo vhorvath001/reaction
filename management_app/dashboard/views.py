@@ -21,7 +21,7 @@ logger = logging.getLogger('root')
 @login_required
 @permission_required('auth.can_use_worker_status')
 def index(request):
-    logger.info('Getting the status of the workers. {}'.format(request))
+    logger.info('Displaying the dashboard. {}'.format(request))
     context = {}
     return render(request, 'dashboard/index.html', context)
 
@@ -316,7 +316,12 @@ def process_date_period(dateperiod_text):
     date_filter = {}
     now = datetime.now()
     end_date = now
-    if dateperiod_text == 'STARTED_LAST_10MINS':
+    if not dateperiod_text or dateperiod_text == 'STARTED_LAST_1HOUR':
+        start_date = now - timedelta(hours=1)
+        detail = 'minute'
+        date_array = [now.replace(second=0, microsecond=0) - timedelta(minutes=1 * x) for x in list(range(0, 60))]
+        date_format = 'hh:mm'
+    elif dateperiod_text == 'STARTED_LAST_10MINS':
         start_date = now - timedelta(minutes=10)
         detail = 'minute'
         date_array = [now.replace(second=0, microsecond=0) - timedelta(minutes=1 * x) for x in list(range(0, 10))]
@@ -325,11 +330,6 @@ def process_date_period(dateperiod_text):
         start_date = now - timedelta(minutes=30)
         detail = 'minute'
         date_array = [now.replace(second=0, microsecond=0) - timedelta(minutes=1 * x) for x in list(range(0, 30))]
-        date_format = 'hh:mm'
-    elif dateperiod_text == 'STARTED_LAST_1HOUR' or dateperiod_text == '':
-        start_date = now - timedelta(hours=1)
-        detail = 'minute'
-        date_array = [now.replace(second=0, microsecond=0) - timedelta(minutes=1 * x) for x in list(range(0, 60))]
         date_format = 'hh:mm'
     elif dateperiod_text == 'STARTED_LAST_4HOURS':
         start_date = now - timedelta(hours=4)

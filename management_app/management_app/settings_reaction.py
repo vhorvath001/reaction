@@ -19,15 +19,27 @@ INTERNAL_IPS='127.0.0.1'
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
 DATABASES = {
     'default': {
-        'NAME': 'reaction',
-        'ENGINE': 'django.db.backends.oracle',
+        'NAME': 'reactionstore2',
+        'ENGINE': 'django.db.backends.mysql',
         'USER': 'reaction',
         'PASSWORD': 'reaction',
         'HOST': 'localhost',
-        'PORT': '1521',
+        'PORT': '3306',
+        'OPTIONS': {
+            'autocommit': False,
+        },
     }
 }
-
+# DATABASES = {
+#     'default': {
+#         'NAME': 'reaction',
+#         'ENGINE': 'django.db.backends.oracle',
+#         'USER': 'reaction',
+#         'PASSWORD': 'reaction',
+#         'HOST': 'localhost',
+#         'PORT': '1521',
+#      }
+# }
 
 # configuring logging
 LOGGING = {

@@ -11,6 +11,7 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from admin_system.views import *
+from common.utils import *
 
 
 # Create your views here.
@@ -44,7 +45,8 @@ class ErrorDetectorUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin)
         context = super(ErrorDetectorUpdateCreateView, self).get_context_data(**kwargs)
         # setting the execution flow id and name to the dropdown
         choices = []
-        for ef in ExecutionFlow.objects.filter(~Q(status='INVALID')).order_by('name'):
+        conditions_access_groups = build_filter_access_groups(self.request.user.profile.access_groups, True, '')
+        for ef in ExecutionFlow.objects.filter(conditions_access_groups, ~Q(status='INVALID')).order_by('name'):
             choices.append((ef.id, ef.name))
             context['form'].fields['execution_flow'].choices = choices
         # setting the system id and name to the dropdown
