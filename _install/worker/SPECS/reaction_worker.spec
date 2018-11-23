@@ -44,10 +44,12 @@ rm -rf $RPM_BUILD_ROOT
 
 %post
 chmod a+x $RPM_INSTALL_PREFIX/reaction_*.sh
-echo In order to make the Reaction Worker work, please alter the following settings in the configuration file '$RPM_INSTALL_PREFIX/conf/worker.yml':
-echo - host_name
-echo - rest_call.engine_endpoint
-echo Also please change the password in '$RPM_INSTALL_PREFIX/security/credential' file for the REST authentication (don't forget to do the same in the config file of Reaction Engine).
+echo ""
+echo "******************** Reaction Worker - post installation advices ********************"
+echo "In order to make the Reaction Worker work at least the following settings in the configuration file conf/worker.yml have to be altered:"
+echo " - host_name"
+echo " - rest_call.engine_endpoint"
+echo "Also please change the password in security/credential file for the REST authentication (do not forget to do the same in the config file of Reaction Engine)."
 
 
 %files
