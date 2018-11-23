@@ -280,8 +280,11 @@ the executor have the same options so only describe the reader worker.</p>
 <p>In Linux RPM is provided: <strong>reaction-worker-1.1-1.el7.noarch.rpm</strong><br>
 The RPM can be installed as follows:
 <pre><code>sudo rpm -i reaction-worker-1.1-1.el7.noarch.rpm</code></pre>
-The default installation directory is <em>worker-1.1</em>. It can be changed during installation with the following command:
+The default installation directory is <em>/local/reaction/worker-1.1</em>. It can be changed during installation with the following command:
 <pre><code>sudo rpm -i --prefix=/tmp/reaction/worker reaction-worker-1.1-1.el7.noarch.rpm</code></pre>
+<p>On Ubuntu the RPM can be installed with alien:
+<pre><code>sudo alien -i reaction-worker-1.1-1.el7.noarch.rpm --scripts</code></pre>
+</p>
 <p>The worker has to run as root. Please don't forget to change the owner of the worker directory and the files in it to root! For example:
 <pre><code>chown -R root worker-1.1</code></pre>
 If the worker is executed another user than root then this user has to be in the sudoer list.
@@ -1099,15 +1102,52 @@ sample value: <em>-Dspring.config.location=/local/reaction/reaction-engine/react
 file. The logging can be changed runtime by altering this file. <br>
 sample value: <em>-Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml </em></li>
 </ul>
-<p>In Weblogic these system properties have to be added to the managed 
-server where the engine has been deployed to ([managed server] -&gt; 
-Configuration -&gt; Server Start -&gt; Arguments).<br>
+<h5>Weblogic</h5>
+<p>The system properties have to be added to the managed server where the engine has been deployed to.<br>
+- if using nodemanager: on the Admin Console ad them to [managed server] -&gt; Configuration -&gt; Server Start -&gt; Arguments<br>
+- if not using nodemanager: add them to JAVA_OPTIONS variables in the startManagedWebLogic.sh / startManagedWebLogic.cmd file<br>
 sample values: <em>-Dspring.profiles.active=commonjWorkmanager 
 -Dspring.config.location=/local/reaction/reaction-engine/reaction-engine-application.yml
  
 -Dreaction.logback.config=/local/reaction/reaction-engine/logback-include.xml</em></p>
-<p>For Wildfly please see <a href="https://docs.jboss.org/author/display/WFLY10/Command+line+parameters">here</a></p>
-<p>For Tomcat add them to <em>setenv.sh</em> / <em>setenv.bat</em>.<br>
+
+<h5>Wildfly</h5>
+<p>In Wildfly two things have to be configured:
+<ul>
+<li>adding the system properties<br>
+please see <a href="https://docs.jboss.org/author/display/WFLY10/Command+line+parameters">here</a><br>
+The simplest solution is to set them when executing <i>standalone.sh</i>:
+<pre><code>bin\standalone.bat -Dspring.profiles.active=wildfly -Dspring.config.location=/local/reaction/management_app/reaction-engine-application.yml -Dreaction.logback.config=/local/reaction/management_app/logback-include.xml</code></pre>
+</li>
+<li>configuring a scheduled executor service<br>
+In order to use scheduling in Reaction Engine a scheduled executor service has to be defined in Wildfly server.<br>
+For example: the fellowing managed-scheduled-executor-service definition has to be added to <i>standalone.xml</i> file:
+<pre><code>&lt;server xmlns="urn:jboss:domain:4.2"&gt;
+    ...
+    &lt;profile&gt;
+        ...
+        &lt;subsystem xmlns="urn:jboss:domain:ee:4.0"&gt;
+            ...
+            &lt;concurrent&gt;
+                ...
+                &lt;managed-scheduled-executor-services&gt;
+                    ...
+                    <b>&lt;managed-scheduled-executor-service name="reaction-scheduled-executor-service" jndi-name="java:jboss/ee/concurrency/scheduler/reaction/scheduled-executor-service" context-service="default" thread-factory="default" hung-task-threshold="60000" long-running-tasks="false" core-threads="5" keepalive-time="5000" reject-policy="ABORT"/&gt;</b>
+                &lt;/managed-scheduled-executor-services&gt;
+            &lt;/concurrent&gt;
+            ...
+        &lt;/subsystem&gt;
+        ...
+    &lt;/profile&gt;
+    ...
+&lt;/server&gt;</code></pre>
+</li>
+
+</ul>
+</p>
+
+<h5>Tomcat</h5>
+<p>Add the system properties to <em>setenv.sh</em> / <em>setenv.bat</em>.<br>
 For example: <em>CATALINA_OPTS="-Dspring.profiles.active=threadPool 
 -Dspring.config.location=/local/reaction/reaction-engine/conf/reaction-engine-application.yml
  
@@ -1147,7 +1187,7 @@ I enlist only those properties that should be changed. The description of the pr
 </tr>
 <tr>
 <td>spring.jpa.database-platform</td>
-<td>the database platform that is currently used<br>the options are enlisted in <a href="https://docs.jboss.org/hibernate/orm/5.2/javadocs/org/hibernate/dialect/package-summary.html">https://docs.jboss.org/hibernate/orm/5.2/javadocs/org/hibernate/dialect/package-summary.html</a><br>
+<td>the database platform that is currently used<br>the options are enlisted in <a href="https://docs.jboss.org/hibernate/orm/4.3/javadocs/org/hibernate/dialect/package-summary.html">https://docs.jboss.org/hibernate/orm/4.3/javadocs/org/hibernate/dialect/package-summary.html</a><br>
 sample value: <em>org.hibernate.dialect.Oracle10gDialect</em></td>
 </tr>
 <tr>
