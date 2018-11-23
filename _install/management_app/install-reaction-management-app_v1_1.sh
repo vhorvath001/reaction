@@ -49,7 +49,7 @@ function execute {
 # final message
 function final_message {
     question_header
-    echo "The installation finished, congratulation!"
+    echo "The installation is finished, congratulation!"
     echo ""
     echo "-------------------------------------------------------------------------------------------------------------------------------------"
     echo "The URL of the Reaction management application:          http://"$(hostname -i)"/$reaction_subdomain"
@@ -58,11 +58,11 @@ function final_message {
     echo "   superuser and create the users):                      http://"$(hostname -i)"/$reaction_subdomain/admin"
     echo "The configuration file of the Reaction management app:   $management_app_location/management_app/settings_reaction.py"
     if [ $os_type == "c" ]; then
-        echo "The configuration file of the web server:            /etc/httpd/conf.d/reaction.conf"
-        echo "The log file of the web server:                      /var/log/httpd"
+        echo "The configuration file of the web server:                /etc/httpd/conf.d/reaction.conf"
+        echo "The log file of the web server:                          /var/log/httpd"
     else
-        echo "The configuration file of the web server:            /etc/apache2/sites-available/000-default.conf"
-        echo "The log file of the web server:                      /var/log/apache2"
+        echo "The configuration file of the web server:                /etc/apache2/sites-available/000-default.conf"
+        echo "The log file of the web server:                          /var/log/apache2"
     fi
     echo "The source files of the management app:                  $management_app_location"
     echo "The python virtual environment:                          $virtualenv_path"
@@ -191,9 +191,13 @@ EOF'
             echo "The execution of the command wasn't succesful! Exiting..."
             exit 1
         fi
+        echo ""
+        echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
         echo "!!!!!!!!!!!!!!!!!!!!!! Warning !!!!!!!!!!!!!!!!!!!!!!"
+        echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
         echo "The following path was used to set the path to mod_wsgi: $virtualenv_path/lib/python3.6/site-packages/mod_wsgi/server/mod_wsgi-py36.cpython-36m-x86_64-linux-gnu.so"
         echo "Please check if it really exists and if it doesn't then please change the 'LoadModule' setting of the file '/etc/httpd/conf.d/reaction.conf'!"
+        echo ""
         unset R_SUBDOMAIN
         unset R_M_APP_LOCATION
         unset R_VIRT_ENV_DIR
@@ -469,7 +473,6 @@ function install_django_and_the_dependencies_of_reaction_into_the_virtual_enviro
         local command="sudo apt-get install -y libssl-dev libffi-dev && sudo apt-get install -y language-pack-en && source $virtualenv_activation && export LC_ALL=en_US.UTF-8 && export LC_CTYPE=en_US.UTF-8 && pip install wheel && pip install -r $install_dir/requirements.txt"
     else
         local command="source $virtualenv_activation && export LC_ALL=en_US.UTF-8 && export LC_CTYPE=en_US.UTF-8 && pip install -r $install_dir/requirements.txt"
-
     fi
     echo "  ** The following commands will be executed: $command"
     read -p "> Press enter to continue!"
@@ -498,8 +501,7 @@ function specify_where_the_virtual_environment_should_reside {
 
 function may_i_create_a_virtual_environment {
     question_header
-    echo "May I create a virtual environment? [Y/n]"
-    local res=$(read_input_yn "  ** The following command will be executed: $python_path -m venv reaction-venv")
+    local res=$(read_input_yn "May I create a virtual environment? [Y/n]")
     case $res in
         Y ) specify_where_the_virtual_environment_should_reside;;
         n ) virtualenv_activation=$(read_input_any_not_empty "Please specify the command to activate the already existing virtual environment (e.g. /local/reaction/reaction-venv/bin/activate):"); virtualenv_path=$(read_input_any_not_empty "Please specify where the virtual environment resides (e.g. /local/reaction/reaction-venv):"); may_i_install_django_and_the_dependencies_of_reaction_into_the_virtual_environment ;;
@@ -510,7 +512,7 @@ function install_python_with_development_package_and_pip {
     echo ""
     echo "I am going to install python 3.6 with development package and pip."
     if [ $os_type == "u" ]; then
-        local command="sudo apt-get install -y software-properties-common python-software-properties && sudo add-apt-repository ppa:jonathonf/python-3.6 && sudo apt-get update -y && sudo apt-get install -y python3.6 python3.6-venv python3.6-dev"
+        local command="sudo apt-get install -y software-properties-common && sudo add-apt-repository ppa:jonathonf/python-3.6 && sudo apt-get update -y && sudo apt-get install -y python3.6 python3.6-venv python3.6-dev"
         echo "  ** The following commands will be executed: $command"
         read -p "> Press enter to continue!"
         execute $command
@@ -557,6 +559,9 @@ echo "--------------------------------------------------------------------------
 echo ""
 
 os_type=$(read_input "Do you use CentOS (Red Hat Linux) or Ubuntu? [c/u]" "cu")
+if [ $os_type == "u" ]; then
+    ubuntu_version=$(read_input "Which Ubuntu version do you use (16.04 or 18.10)? [6/8]" "68")
+fi
 
 echo ""
 echo ""
@@ -568,12 +573,21 @@ else
     execute "sudo yum -y install unzip"
 fi
 if [[ -z ${REACTION_MANAGEMENT_APP_INSTALL_DIR} ]]; then
+    echo ""
     install_dir=$(read_input_any_not_empty "Please specify the location where the installation files are:")
 else
     install_dir=${REACTION_MANAGEMENT_APP_INSTALL_DIR}
 fi
-is_python_already_installed
 
+if [[ $os_type == "u" && $ubuntu_version == "8" ]]; then
+    python_path="python3"
+    echo "  ** The following commands will be executed: sudo apt-get install -y python3-venv python3-dev python3-pip"
+    read -p "> Press enter to continue!"
+    execute "sudo apt-get install -y python3-venv python3-dev python3-pip"
+    may_i_create_a_virtual_environment
+else
+    is_python_already_installed
+fi
 
 
 
