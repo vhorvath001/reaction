@@ -2,7 +2,7 @@ FROM docker.io/ubuntu:18.10
 MAINTAINER Viktor Horvath <reaction.engine.sup@gmail.com>
 
 # create folder for the reaction components
-RUN mkdir /local && mkdir /local/reaction && mkdir /local/reaction/install && /local/reaction/install/management_app
+RUN mkdir /local && mkdir /local/reaction && mkdir /local/reaction/install && mkdir /local/reaction/install/management_app && mkdir /local/reaction/management_app_log
 
 # create the 'reaction' Linux user
 RUN useradd -m -p $1$oqsJdAwa$m4W9ArsVZnXIXlru90y/e. reaction && echo reaction:reaction | chpasswd && gpasswd -a reaction sudo
@@ -17,10 +17,8 @@ RUN apt-get install -y sudo && echo root:root | chpasswd
 #                   1. install management app GUI
 #############################################################################
 
-# install python3
-RUN apt-get install -y software-properties-common python-software-properties && add-apt-repository ppa:jonathonf/python-3.6 && apt-get update -y && apt-get install -y python3.6 python3.6-venv python3.6-dev
-RUN update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.5 1 && update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.6 2 && echo "0" | update-alternatives --config python3
-RUN apt-get install -y python3-pip
+# install tools for python3
+RUN apt-get install -y python3-venv python3-dev python3-pip
 
 # create virtual environment
 RUN /usr/bin/python3.6 -m venv /local/reaction/venv
@@ -29,21 +27,26 @@ RUN /usr/bin/python3.6 -m venv /local/reaction/venv
 RUN apt-get install -y apache2 apache2-dev
 RUN apt-get install build-essential && /bin/bash -c "source /local/reaction/venv/bin/activate && pip install -I mod_wsgi==4.6.4"
 
-# ????????????????????????????????????????????????????????????????????????????????????????? Oracle client
-#RUN apt-get -y install libaio1
-#COPY oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm /local/reaction/oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm
-#RUN apt-get install alien && alien -i /local/reaction/oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm
+# install Oracle client
+RUN apt-get -y install libaio1
+RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm -P /local/reaction/install/management_app
+RUN apt-get -y install alien && alien -i /local/reaction/install/management_app/oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm
 
 # download & unzip the management app install ZIP
-RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-1_1/downloads/management_app_install-1.1.zip -P /local/reaction/install/management_app
-RUN unzip /local/reaction/install/management_app/management_app_install-1.1.zip -d /local/reaction/install/management_app && rm -f /local/reaction/install/management_app_install-1.1.zip
+RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/reaction_management_app_v1_1.zip -P /local/reaction/install/management_app
+RUN unzip /local/reaction/install/management_app/reaction_management_app_v1_1.zip -d /local/reaction/install/management_app && rm -f /local/reaction/install/management_app/reaction_management_app_v1_1.zip
 
 # install python's dependencies
 RUN apt-get install -y libssl-dev libffi-dev && apt-get install -y language-pack-en
 RUN /bin/bash -c "source /local/reaction/venv/bin/activate && export LC_ALL=en_US.UTF-8 && export LC_CTYPE=en_US.UTF-8 && pip install wheel && pip install -r /local/reaction/install/management_app/requirements.txt"
 
 # unzip the management app source ZIP
-RUN unzip /local/reaction/install/management_app/management_app_src-1.1.zip -d /local/reaction/management_app
+RUN unzip /local/reaction/install/management_app/management_app-1.1.zip -d /local/reaction/management_app
+
+# setting the log location of management app
+RUN sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/local/reaction/management_app_log/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_reaction.py
+# initializing the mysql database driver
+RUN sed -i '1s/^/import pymysql\npymysql.install_as_MySQLdb()\n/' /local/reaction/management_app/management_app/settings_reaction.py
 
 # configure Apache2 
 RUN echo '<VirtualHost *:80>\n\
@@ -65,6 +68,10 @@ RUN echo '<VirtualHost *:80>\n\
   PassEnv REACTION_SUBDOMAIN\n\
 </VirtualHost>' > /etc/apache2/sites-available/000-default.conf
 RUN echo "export REACTION_SUBDOMAIN=reaction-management" >> /etc/apache2/envvars
+RUN echo "export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib" >> /etc/apache2/envvars
+# adding permission to the user who runs apache2 to write to /local/reaction/management_app_log
+RUN chown -R www-data:www-data /local/reaction/management_app_log
+
 
 
 EXPOSE 80
