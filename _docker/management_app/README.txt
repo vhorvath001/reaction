@@ -1,7 +1,7 @@
 Building
-    docker build --build-arg http_proxy=http://proxy.adnovum.hu:3128 --build-arg  https_proxy=http://proxy.adnovum.hu:3128 -t reaction/management_app:1.1 -t reaction/management_app:latest .
+    docker build --build-arg http_proxy=http://proxy.adnovum.hu:3128 --build-arg  https_proxy=http://proxy.adnovum.hu:3128 -t reactionengine/management_app:1.1 -t reactionengine/management_app:latest .
 Running
-    docker run -u reaction -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reaction/management_app:1.1 /bin/bash
+    docker run -u reaction -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reactionengine/management_app:1.1 /bin/bash
     
 the Docker image
 --------------------

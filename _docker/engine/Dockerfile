@@ -28,6 +28,62 @@ RUN cd /opt/tomcat && chgrp -R tomcat /opt/tomcat && chmod -R g+r conf && chmod 
 # setting write permission to /local/reaction/engine/log for tomcat user and root group
 RUN chown -R tomcat /local/reaction/engine/log && chmod g+w /local/reaction/engine/log
 
+# run Tomcat as service
+RUN echo '#!/bin/sh\n\
+#\n\
+# /etc/init.d/tomcat\n\
+#\n\
+# This is the init script for starting up the Jakarta Tomcat server\n\
+# description: Starts and stops the Tomcat daemon.\n\
+#\n\
+tomcat=/opt/tomcat\n\
+startup=$tomcat/bin/startup.sh\n\
+shutdown=$tomcat/bin/shutdown.sh\n\
+start() {\n\
+  echo -n $"Starting Tomcat service: "\n\
+  sh $startup\n\
+  echo $?\n\
+}\n\
+stop() {\n\
+  echo -n $"Stopping Tomcat service: "\n\
+  sh $shutdown\n\
+  echo $?\n\
+}\n\
+restart() {\n\
+  stop\n\
+  start\n\
+}\n\
+status() {\n\
+  pid=$(ps -fe | grep /opt/tomcat | grep -v grep | tr -s " "|cut -d" " -f2)\n\
+  if [ -n "$pid" ]\n\
+    then echo "\e[00;32mTomcat is running with pid: $pid\e[00m"\n\
+  else\n\
+    echo "\e[00;31mTomcat is not running\e[00m"\n\
+    return 3\n\
+  fi\n\
+}\n\
+# Handle the different input options\n\
+case "$1" in\n\
+start)\n\
+  start\n\
+  ;;\n\
+stop)\n\
+  stop\n\
+  ;;\n\
+status)\n\
+  status\n\
+  ;;\n\
+restart)\n\
+  restart\n\
+  ;;\n\
+*)\n\
+  echo $"Usage: $0 {start|stop|restart|status}"\n\
+  exit 1\n\
+esac\n\
+exit 0' > /etc/init.d/tomcat
+RUN chmod a+xr /etc/init.d/tomcat
+RUN update-rc.d tomcat defaults
+
 # downloading the WAR, config file, log config file
 RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/reaction-engine-tomcat-1.1.war -P /local/reaction/install/engine
 RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/reaction-engine-config-1.1.zip -P /local/reaction/install/engine
