@@ -7,8 +7,10 @@ import java.util.Map;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.Systm;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.log.LogAnalyzer;
+import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.slf4j.Logger;
@@ -26,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value = "/utils", produces = MediaType.APPLICATION_JSON_VALUE)
-public class EverythingElseController {
+public class EverythingElseController extends ParentController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EverythingElseController.class);
 	
@@ -36,6 +38,9 @@ public class EverythingElseController {
 	private SystmService systmService; 
 	@Autowired
 	private ExecutionFlowService executionFlowService; 
+	@Autowired
+	private ExpressionInterpreter expressionInterpreter;
+	
 	
 	// I have to send the cron in the request body as I cannot encode the / character (getting back 400 Bad Request) -> http://stackoverflow.com/questions/4069002/receive-an-http-400-error-if-2f-is-part-of-the-get-url-in-jboss
 	@RequestMapping(value = "/cron/nextrun", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -103,5 +108,15 @@ public class EverythingElseController {
 		String next = Constants.getDateFormat().format(system.getMaintenanceWindow().nextInMaintenanceWindow(executionFlow.getExecutionTime()).getTime());
 		LOGGER.debug("The result is {}", next);
 		return next;
+	}
+
+
+	@RequestMapping(value = "/expression/check", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public boolean checkExpression(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
+		LOGGER.info("A request arrived to check the expression in IF-ELSE condition. request={}", request);
+		String expression = get("expression", request, String.class);
+		String commandOutput = request.get("commandOutput");
+		
+		return expressionInterpreter.evaluate(commandOutput, expression);
 	}
 }

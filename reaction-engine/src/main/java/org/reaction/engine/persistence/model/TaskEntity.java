@@ -13,7 +13,6 @@ import javax.persistence.ManyToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
-import org.reaction.common.contants.OperationEnum;
 import org.reaction.common.contants.TaskEnum;
 
 import lombok.AllArgsConstructor;
@@ -54,15 +53,8 @@ public class TaskEntity {
 	@Enumerated(EnumType.STRING)
 	private TaskEnum internalTask;
 	
-	@Column(name = "IF_OPERATION")
-	@Enumerated(EnumType.STRING)
-	private OperationEnum ifOperation;
-
-	@Column(name = "IF_VALUE")
-	private String ifValue;
-
-	@Column(name = "IF_VALUE_NUMBER")
-	private Boolean ifValueNumber;
+	@Column(name = "IF_EXPRESSION")
+	private String ifExpression;
 
 	@Column(name = "OUTPUT_PATTERN")
 	private String outputPattern;

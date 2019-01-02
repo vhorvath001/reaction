@@ -41,6 +41,7 @@
     <script>
         var task;
         var tasks;
+        var expression;
         var isHoverActive = true;
 
         // ---------------------- mermaid initialization ----------------------
@@ -79,10 +80,10 @@
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
-                height: 700,
+                height: 650,
                 width: 1020,
                 modal: true,
-                position: { my: 'top', at: 'top+70' },
+                position: { my: 'top', at: 'top+50' },
                 buttons: {
                     "Save": saveTask,
                     Cancel: function() {
@@ -107,6 +108,34 @@
                     }
                 }
             });
+
+            // ---------------------- jQuery for specifying the value of $COMMAND_OUTPUT dialog ----------------------
+            $("#spec_command_output_dialog").dialog({
+                autoOpen: false,
+                height: 180,
+                width: 700,
+                modal: true,
+                position: { my: 'top', at: 'top+100' },
+                buttons: {
+                    "Check": function() { callCheckExpressionService(expression, $("#i_command_output").val()); },
+                    Cancel: function() {
+                        $("#spec_command_output_dialog").dialog("close");
+                    }
+                }
+            });
+            $("#check_expression_result_dialog").dialog({
+                autoOpen: false,
+                height: 300,
+                width: 700,
+                modal: true,
+                position: { my: 'top', at: 'top+100' },
+                buttons: {
+                    "Close": function() {
+                        $("#check_expression_result_dialog").dialog("close");
+                    }
+                }
+            });
+
 
             // ---------------------- handling the click events on the execution_flow nodes ----------------------
             // change the mouse to pointer when moving to the label
@@ -251,9 +280,7 @@
                     $("#hr_copy_task").toggle(task.internal_task != "IF_ELSE");
                     // setting the textfields
                     if (task.internal_task == "IF_ELSE") {
-                        $("#s_if_operation").val(task.if_operation);
-                        $("#i_if_value").val(task.if_value);
-                        $("#i_if_value_number").prop('checked', task.if_value_number);
+                        $("#i_if_expression").val(task.if_expression);
                     } else if (task.internal_task == "EXTERNAL") {
                         $("#i_command").val(task.command);
                         $("#i_os_user").val(task.os_user);
@@ -332,9 +359,7 @@
             // building the task to be saved
             task['name'] = $("#i_name").val();
             if (task.internal_task == "IF_ELSE") {
-                task['if_operation'] = $("#s_if_operation").val();
-                task['if_value'] = $("#i_if_value").val();
-                task['if_value_number'] = $('#i_if_value_number').is(":checked");
+                task['if_expression'] = $("#i_if_expression").val();
             } else if (task.internal_task == "EXTERNAL") {
                 task['host'] = $("#i_host").val();
                 task['command'] = $("#i_command").val();
@@ -355,9 +380,7 @@
                 newTask : {
                     name : $("#i_new_name").val(),
                     internal_task : taskType,
-                    if_operation : taskType == "IF_ELSE" ? $("#s_new_if_operation").val() : null,
-                    if_value : taskType == "IF_ELSE" ? $("#i_new_if_value").val() : null,
-                    if_value_number : taskType == "IF_ELSE" ? $('#i_new_if_value_number').is(":checked") : null,
+                    if_expression : taskType == "IF_ELSE" ? $("#i_new_if_expression").val() : null,
                     host : taskType == "EXTERNAL" ? $("#i_new_host").val() : null,
                     command : taskType == "EXTERNAL" ? $("#i_new_command").val() : null,
                     os_user : taskType == "EXTERNAL" ? $("#i_new_os_user").val() : null,
@@ -436,7 +459,7 @@
             $("#i_new_os_user").val("");
             $("#i_new_host").val("");
             $("#i_new_output_pattern").val("");
-            $("#i_new_if_value").val("");
+            $("#i_new_if_expression").val("");
             $("#i_new_mail_recipients").val("");
             $("#i_new_mail_subject").val("");
             $("#i_new_mail_content").val("");
@@ -483,6 +506,72 @@
         function insertExtractionExpr(elid) {
             var el = $(elid);
             var extr = "(?<VALUETOBEEXTRACTED>[0-9a-zA-Z]*)";
+            var cursor = el.getCursorPosition();
+            var pattern = el.val();
+            if (pattern) {
+                el.val(pattern.substr(0,cursor) + extr + pattern.substr(cursor));
+            } else {
+                el.val(extr);
+            }
+        }
+
+
+        function checkExpression(elExpressionId) {
+            expression = $("#"+elExpressionId).val();
+            if (expression.includes("$COMMAND_OUTPUT")) {
+                $( "#spec_command_output_dialog" ).dialog( "open" );
+                $( "#spec_command_output_dialog" ).removeClass("hide");
+            } else {
+                callCheckExpressionService(expression);
+            }
+        }
+
+
+        function callCheckExpressionService(expression, commandOutput) {
+            // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+            var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                        xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                    }
+                }
+            });
+
+            $.ajax({
+                type: 'POST',
+                url: '{% url "admin_execution_flow_check_expr" %}',
+                data: {'expression':expression, 'commandOutput':commandOutput},
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (response) {
+                    $("#spec_command_output_dialog").dialog("close");
+                    $( "#check_expression_result_dialog" ).dialog( "open" );
+                    $( "#check_expression_result_dialog" ).removeClass("hide");
+                    $( "#d_check_expr_valid" ).show();
+                    $( "#d_check_expr_invalid" ).hide();
+                    $( "#l_check_expr_valid" ).text(response);
+                },
+                error: function (response, status, error) {
+                    if (response.status == 500) {
+                        $("#spec_command_output_dialog").dialog("close");
+                        $( "#check_expression_result_dialog" ).dialog( "open" );
+                        $( "#check_expression_result_dialog" ).removeClass("hide");
+                        $( "#d_check_expr_valid" ).hide();
+                        $( "#d_check_expr_invalid" ).show();
+                        $( "#l_check_expr_invalid" ).text(JSON.parse(response.responseText));
+                    } else {
+                        handleError(response, status, error);
+                    }
+                }
+            });
+        }
+
+        function insertOutputVariable(elid) {
+            var el = $(elid);
+            var extr = "$COMMAND_OUTPUT";
             var cursor = el.getCursorPosition();
             var pattern = el.val();
             if (pattern) {
@@ -570,7 +659,7 @@
 
             <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
+            <a href="{% url 'admin_system_list' %}" class="btn btn-primary">Cancel</a>
             {% if object.status == 'FROZEN' %}
                 <a href="#" class="btn btn-danger pull-right" onclick="unfreezeHistory()" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow).&#10;If the history is big (i.e. lots of events are created) then the operation can last long (it might be worth to remove the records in database shell).">Unfreeze it by deleting its history</a>
             {% endif %}
@@ -667,18 +756,17 @@
                 </div>
             </div>
             <div class="form-group" id="tr_if">
-                <label class="control-label col-md-2">IF condition: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <label class="control-label col-md-2">
+                    Condition: <span class="glyphicon glyphicon-asterisk"/>
+                    <a href="{% url 'helpp'%}#2_2_3_3_1_condition_of_if_else" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+                        <span class="glyphicon glyphicon-question-sign" style="display:inline;"></span>
+                    </a>
+                </label>
                 <div class="col-md-10">
-                    <select id="s_if_operation" class="form-control-static" style="width: 45px;">
-                        <option value="GREATER_THAN">&gt;</option>
-                        <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
-                        <option value="EQUAL_TO">=</option>
-                        <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
-                        <option value="LESS_THAN">&lt;</option>
-                    </select>
-                    <input type="text" id="i_if_value" class="form-control" style="width: 70%; display:inline;">
-                    Number? : <input type="checkbox" id="i_if_value_number" style="display:inline;">
-                    <span class="glyphicon glyphicon-question-sign" title="Please specify if the value must be a number!&#10;Please use '.' in the text box if floating number has to be specified! For example: 456.82" style="display:inline;"></span>
+                    <input type="text" id="i_if_expression" class="form-control" required="true" style="width: 100%;"></input>
+                    <input type="button" value="Check the expression" onclick="checkExpression('i_if_expression');" class="btn btn-primary btn-xs pull-right" style="margin-top: 10px;"/>
+                    <input type="button" value="Insert the output variable" onclick="insertOutputVariable('#i_if_expression');" class="btn btn-info btn-xs pull-right" style="margin-top: 10px; margin-right: 10px;"
+                           title="Inserting the '$COMMAND_OUTPUT' variable into the condition expression"/>
                 </div>
             </div>
             <div class="form-group" id="tr_mail_recipients">
@@ -806,21 +894,20 @@
                 <div class="col-md-2">
                     <input type="button" value="Insert extraction expr" title="Insert the extraction regular expression -> (?<VALUETOBEEXTRACTED>[0-9a-zA-Z]*)" onclick="insertExtractionExpr('#i_new_output_pattern');" class="btn btn-primary pull-right" />
                 </div>
-
             </div>
             <div class="form-group" id="tr_new_if">
-                <label class="control-label col-md-3">IF condition: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <label class="control-label col-md-3">
+                    Condition: <span class="glyphicon glyphicon-asterisk"/>
+                    <a href="{% url 'helpp'%}#2_2_3_3_1_condition_of_if_else" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+                        <span class="glyphicon glyphicon-question-sign" style="display:inline;"></span>
+                    </a>
+                </label>
                 <div class="col-md-9">
-                    <select id="s_new_if_operation" class="form-control-static" style="width: 45px;">
-                        <option value="GREATER_THAN">&gt;</option>
-                        <option value="GREATER_THAN_OR_EQUAL_TO">&gt;=</option>
-                        <option value="EQUAL_TO">=</option>
-                        <option value="LESS_THAN_OR_EQUAL_TO">&lt;=</option>
-                        <option value="LESS_THAN">&lt;</option>
-                    </select>
-                    <input type="text" id="i_new_if_value" class="form-control" style="width: 70%; display:inline;">
-                    Number? : <input type="checkbox" id="i_new_if_value_number" style="display:inline;">
-                    <span class="glyphicon glyphicon-question-sign" title="Please specify if the value must be a number!&#10;Please use '.' in the text box if floating number has to be specified! For example: 456.82" style="display:inline;"></span>
+                    <input type="text" id="i_new_if_expression" class="form-control" required="true" style="width: 100%;"></input>
+                    <input type="button" value="Check the expression" onclick="checkExpression('i_new_if_expression');" class="btn btn-primary btn-xs pull-right" style="margin-top: 10px;"/>
+                    <input type="button" value="Insert the output variable" onclick="insertOutputVariable('#i_new_if_expression');" class="btn btn-info btn-xs pull-right" style="margin-top: 10px; margin-right: 10px;"
+                           title="Inserting the '$COMMAND_OUTPUT' variable into the condition expression"/>
+
                 </div>
             </div>
             <div class="form-group" id="tr_new_mail_recipients">
@@ -840,6 +927,27 @@
                 <div class="col-md-9">
                     <textarea type="text" id="i_new_mail_content" class="form-control"></textarea>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- the div element for displaying a dialog to specify the value of $COMMAND_OUTPUT to check the expression -->
+    <div id="spec_command_output_dialog" title="Specify the value of $COMMAND_OUTPUT!" class="hide">
+        <div class="form-group" class="hide">
+            <label>Please specify the value of $COMMAND_OUTPUT to check the expression!</label>
+            <input type="text" id="i_command_output" class="form-control" style="width: 100%">
+        </div>
+    </div>
+
+    <div id="check_expression_result_dialog" title="The result of checking the expression" class="hide">
+        <div class="form-group">
+            <div id="d_check_expr_valid" style="color:green">
+                The expression is VALID!<br>
+                The result of the evaluation is <strong><label id="l_check_expr_valid"/></strong>.
+            </div>
+            <div id="d_check_expr_invalid" style="color:red">
+                Warning, the expression is INVALID!<br>
+                <label id="l_check_expr_invalid"/>
             </div>
         </div>
     </div>

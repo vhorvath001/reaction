@@ -147,9 +147,8 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
                     task_os_user = '' if event_life.task is None else event_life.task.os_user
                     task_command = '' if event_life.task is None else event_life.task.command
                     task_output_pattern = '' if event_life.task is None else event_life.task.output_pattern
-                    task_if_operation = '' if event_life.task is None else event_life.task.if_operation
-                    task_if_value = '' if event_life.task is None else event_life.task.if_value
-                    event_life_row = [event_life.event_date, task_name, task_internal_task, event_life.status, task_host, task_os_user, task_command, task_output_pattern, task_if_operation, task_if_value, event_life.extracted_value, event_life.ext_command_successful]
+                    task_if_expression = '' if event_life.task is None else event_life.task.if_expression
+                    event_life_row = [event_life.event_date, task_name, task_internal_task, event_life.status, task_host, task_os_user, task_command, task_output_pattern, task_if_expression, event_life.extracted_value, event_life.ext_command_successful]
                     writer.writerow(event_row + event_life_row)
             else:
                 writer.writerow(event_row)

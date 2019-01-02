@@ -1,6 +1,5 @@
 package org.reaction.common.domain.task;
 
-import org.reaction.common.contants.OperationEnum;
 import org.reaction.common.domain.SuperCommand;
 
 import lombok.AllArgsConstructor;
@@ -16,9 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class InternalIfElseTask extends SuperTask {
 
-	private OperationEnum ifOperation;
-	private String ifValue;
-	private Boolean ifValueNumber;
+	private String ifExpression;
 	private SuperCommand firstCommandInIf;
 	private SuperCommand firstCommandInElse;
 

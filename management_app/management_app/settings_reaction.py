@@ -6,8 +6,8 @@ globals().update(vars(sys.modules[modname]))
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 # enable requests debugging; turn it off in production
-import http.client as http_client
-http_client.HTTPConnection.debuglevel = 1
+#import http.client as http_client
+#http_client.HTTPConnection.debuglevel = 1
 
 
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
@@ -17,9 +17,27 @@ INTERNAL_IPS='127.0.0.1'
 
 # Database
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# when releasing it the commented out DATABASES definition has to be used !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# DATABASES = {
+#     'default': {
+#         'NAME': 'reactionstore',
+#         'ENGINE': 'django.db.backends.mysql',
+#         'USER': 'reaction',
+#         'PASSWORD': 'reaction',
+#         'HOST': 'localhost',
+#         'PORT': '3306',
+#         'OPTIONS': {
+#             'autocommit': False,
+#         },
+#     }
+# }
+
 DATABASES = {
     'default': {
-        'NAME': 'reactionstore2',
+        'NAME': 'reactionstore',
         'ENGINE': 'django.db.backends.mysql',
         'USER': 'reaction',
         'PASSWORD': 'reaction',
@@ -30,16 +48,6 @@ DATABASES = {
         },
     }
 }
-# DATABASES = {
-#     'default': {
-#         'NAME': 'reaction',
-#         'ENGINE': 'django.db.backends.oracle',
-#         'USER': 'reaction',
-#         'PASSWORD': 'reaction',
-#         'HOST': 'localhost',
-#         'PORT': '1521',
-#      }
-# }
 
 # configuring logging
 LOGGING = {
@@ -52,7 +60,7 @@ LOGGING = {
     },
     'handlers' : {
         'file' : {
-            'level' : 'DEBUG',
+            'level' : 'INFO',
             'class' : 'logging.handlers.RotatingFileHandler',
             'filename' : 'reaction_debug.log',
             'maxBytes': 1024*1024*10, # 10 MB
@@ -60,7 +68,7 @@ LOGGING = {
             'formatter': 'standard'
         },
         'console' : {
-            'level' : 'DEBUG',
+            'level' : 'INFO',
             'class' : 'logging.StreamHandler',
             'formatter': 'standard'
         }
@@ -68,7 +76,7 @@ LOGGING = {
     'loggers' : {
         'root' : {
             'handlers' : ['file', 'console'],
-            'level' : 'DEBUG',
+            'level' : 'INFO',
             'propagate' : True
         }
     }

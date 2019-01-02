@@ -26,7 +26,7 @@ from rest_framework.exceptions import NotAcceptable
 import copy
 from common.rest_utils import login_required_for_rest
 from common.utils import *
-
+from admin_execution_flow.service_clients import *
 
 logger = logging.getLogger('root')
 
@@ -270,6 +270,18 @@ def get_flows(request):
     serializer = ExecutionFlowSerializer(flow_entites, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
+
+# check the expression
+@api_view(['POST'])
+@login_required_for_rest
+@permission_required('auth.can_use_monitoring')
+def check_expression(request):
+    logger.info('check_expression / POST is called - request={}'.format(request))
+    # calling the REST service
+    rest_response = call_check_expression(request.data.get('expression'), request.data.get('commandOutput'))
+    # checking if it was successful
+    return Response(status=rest_response.error_code, data=rest_response.message)
+
 # -------------------------------------------------- utility functions --------------------------------------------------
 
 def insert_or_move_task(request, pk):
@@ -285,9 +297,7 @@ def insert_or_move_task(request, pk):
             return Response(status=status.HTTP_400_BAD_REQUEST, data=errors), None
         task_source = Task(name = request.data.get('newTask').get('name'),
                            internal_task = request.data.get('newTask').get('internal_task'),
-                           if_operation=request.data.get('newTask').get('if_operation'),
-                           if_value=request.data.get('newTask').get('if_value'),
-                           if_value_number=request.data.get('newTask').get('if_value_number'),
+                           if_expression=request.data.get('newTask').get('if_expression'),
                            host=request.data.get('newTask').get('host'),
                            command=request.data.get('newTask').get('command'),
                            os_user=request.data.get('newTask').get('os_user'),
@@ -416,16 +426,16 @@ def check_incoming_data(new_task):
             ok = False
             errors['host'] = 'This field may not be blank.'
     elif new_task.get('internal_task') == 'IF_ELSE':
-        if not new_task.get('if_value'):
+        if not new_task.get('if_expression'):
             ok = False
-            errors['if_value'] = 'This field may not be blank.'
+            errors['if_expression'] = 'This field may not be blank.'
     return ok, errors
 
 
 def validate_execution_flow(request, pk):
     logger.debug('validate_execution_flow is called - pk={}'.format(pk))
     # the rules of validation
-    #    1. in front of every IF-ELSE an EXTERNAL command must exist
+    #    1. in front of every IF-ELSE an EXTERNAL command must exist if the $COMMAND_OUTPUT exists in the condition
     error = validate_one_floor(pk, ParentType.execution_flow)
     # alter the valid field of the execution flow
     obj = ExecutionFlow.objects.get(pk=pk)
@@ -450,9 +460,9 @@ def validate_one_floor(parent_id, parent_type):
             ifelse_list.append(task_for_one_floor.id)
             # minus 1 is needed as the ordr starts from 1 but the index from 0
             ordr = task_for_one_floor.ordr-1
-            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an EXTERNAL one then ERROR!
-            if (ordr == 0) or tasks_for_one_floor[ordr-1].internal_task != 'EXTERNAL':
-                return 'The task ({}) is an IF-ELSE but it is not preceded by an EXTERNAL command!'.format(task_for_one_floor.name)
+            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an EXTERNAL one and $COMMAND_OUTPUT is in the condition then ERROR!
+            if '$COMMAND_OUTPUT' in task_for_one_floor.if_expression and ((ordr == 0) or tasks_for_one_floor[ordr-1].internal_task != 'EXTERNAL'):
+                return 'The task ({}) is an IF-ELSE (and its condition contains $COMMAND_OUTPUT) but it is not preceded by an EXTERNAL command!'.format(task_for_one_floor.name)
     # if the specific task is an IF-ELSE then put it in a list and jump into them here, at the end -> to make it recursive
     for id in ifelse_list:
         error = validate_one_floor(id, ParentType.primary_task)

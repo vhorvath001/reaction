@@ -1,13 +1,39 @@
-<html><head>
-<meta http-equiv="content-type" content="text/html; charset=windows-1252"><style>
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=windows-1252">
+<style>
+@import url('https://fonts.googleapis.com/css?family=Work+Sans');
+body {
+    font-family: Work Sans;
+}
+h1 {
+    padding-top: 52px;
+}
+h2 {
+    padding-top: 42px;
+}
+h3 {
+    padding-top: 35px;
+}
+h4 {
+    padding-top: 23px;
+}
+
 #toc_container {
     background: #f9f9f9 none repeat scroll 0 0;
     border: 1px solid #aaa;
     display: table;
     font-size: 95%;
-    margin-bottom: 1em;
-    padding: 20px;
-    width: auto;
+    padding: 5px;
+    margin: auto;
+}
+
+#toc_container a, a:visited, a:hover, a:active {
+    text-decoration: none;
+    color: inherit;
+}
+#toc_container a:hover {
+    color: #5e5e5e;
 }
 
 .toc_title {
@@ -15,8 +41,63 @@
     text-align: center;
 }
 
+.toc_list li {
+    padding-top: 3px;
+    font-size: 14px;
+}
+
+.toc_list > li > a {
+    font-size: 17px;
+    font-weight: 900;
+}
+.toc_list > li {
+    padding-top: 9px;
+}
+
+.toc_list > li > ul > li > a, .toc_list > li > ul > li > button > a {
+    font-size: 15px;
+    font-weight: 700;
+}
+.toc_list > li > ul > li {
+    padding-top: 6px;
+}
+
+.collapsible {
+    background-color: #cecece;
+    cursor: pointer;
+    width: 100%;
+    border: none;
+    text-align: left;
+    outline: none;
+}
+.collapsible_active, .collapsible:hover {
+    background-color: #bababa;
+    color: inherit;
+}
+.collapsible:after {
+  content: '\002B';
+  color: white;
+  font-weight: bold;
+  float: right;
+  margin-left: 5px;
+}
+.collapsible_active:after {
+  content: "\2212";
+}
+
+.collapsible_content {
+  padding: 0 18px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.2s ease-out;
+  background-color: #f1f1f1;
+}
+
+
+
 #toc_container li, #toc_container ul, #toc_container ul li{
     list-style: outside none none !important;
+    padding-inline-start: 8px;
 }
 
 .t_config_file {
@@ -33,6 +114,10 @@
 .t_config_file tr > td:first-child {
 	font-style: italic;
 }
+.t_config_file tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
 pre {
     background: #f4f4f4;
     border: 1px solid #ddd;
@@ -48,141 +133,231 @@ pre {
     display: block;
     word-wrap: break-word;
 }
+#left {
+    float: left;
+    width: 350px;
+    height: 100%;
+    overflow: auto;
+}
+#right {
+    height: 100%;
+    margin-left: 350px;
+    overflow: auto;
+}
+
+.prezi_button {
+    display: inline-block;
+    border-radius: 4px;
+    background-color: #7f9ac6;
+    border: none;
+    color: #FFFFFF;
+    text-align: center;
+    padding: 10px;
+    width: 350px;
+    transition: all 0.5s;
+    cursor: pointer;
+    margin: 5px;
+}
+.prezi_button span {
+    cursor: pointer;
+    display: inline-block;
+    position: relative;
+    transition: 0.5s;
+}
+.prezi_button span:after {
+    content: '\00bb';
+    position: absolute;
+    opacity: 0;
+    top: 0;
+    right: -20px;
+    transition: 0.5s;
+}
+.prezi_button:hover span {
+      padding-right: 25px;
+}
+.prezi_button:hover span:after {
+    opacity: 1;
+    right: 0;
+}
+
+.striped-table {
+    border-collapse: collapse;
+}
+.striped-table th, td {
+    text-align: left;
+    padding: 4px;
+    border-bottom: 1px solid #ddd;
+}
+.striped-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
 </style>
-</head><body><div id="toc_container">
-<p class="toc_title"><br>Contents</p>
-<ul class="toc_list">
-<li><a href="#1_Introduction">1. Introduction</a>
-<ul>
-<li><a href="#1_1_what_is_reaction">1.1. What is Reaction for?</a></li>
-<li><a href="#1_2_how_work">1.2. How does it work?</a></li>
-<li><a href="#1_3_licensing">1.3. Licensing</a></li>
-</ul>
-</li>
-<li><a href="#2_Components">2. Components</a>
-<ul>
-<li><a href="#2_1_Worker">2.1. Worker</a>
-<ul>
-<li><a href="#2_1_1_Quic_introduction">2.1.1. Quick introduction</a></li>
-<li><a href="#2_1_2_How_to_install">2.1.2. How to install</a>
-<ul>
-<li><a href="#2_1_2_1_on_Linux">2.1.2.1. on Linux</a></li>
-<li><a href="#2_1_2_1_on_Windows">2.1.2.2. on Windows</a></li>
-</ul>
-</li>
-<li><a href="#2_1_3_Communication"> 2.1.3. Communication</a>
-<ul>
-<li><a href="#2_1_3_1_Retry">2.1.3.1. Retry</a></li>
-<li><a href="#2_1_3_2_Security">2.1.3.2. Security</a></li>
-</ul>
-</li>
-<li><a href="#2_1_4_Reader_worker">2.1.4. Reader worker</a></li>
-<li><a href="#2_1_5_Executor_worker">2.1.5. Executor worker</a></li>
-<li><a href="#2_1_6_Configuration_file">2.1.6. Configuration file</a></li>
-<li><a href="#2_1_7_Folder">2.1.7. Folder</a></li>
-</ul>
-</li>
-<li><a href="#2_2_Reaction Engine">2.2. Reaction Engine</a></li>
-<ul>
-<li><a href="#2_2_1_What_does">2.2.1. What does it do?</a></li>
-<li><a href="#2_2_2_State_machine">2.2.2. State transition</a></li>
-<li><a href="#2_2_3_Reference_data">2.2.3. Reference data</a>
-<ul>
-<li><a href="#2_2_3_1_System">2.2.3.1 System</a></li>
-<li><a href="#2_2_3_2_Execution_flow">2.2.3.2. Execution flow</a></li>
-<li><a href="#2_2_3_3_Execution_flow_task">2.2.3.3. Execution flow task</a></li>
-<li><a href="#2_2_3_4_Error_detector">2.2.3.4. Error detector</a></li>
-</ul>
-</li>
-<li><a href="#2_2_4_Architecture">2.2.4. Architecture</a></li>
-<li><a href="#2_2_5_How_to_install">2.2.5. How to install</a></li>
-<li><a href="#2_2_6_Database">2.2.6. Database</a></li>
-<li><a href="#2_2_7_Configuration">2.2.7. Configuration</a></li>
-<li><a href="#2_2_8_Status">2.2.8. Status</a></li>
-</ul>
-<li><a href="#2_3_Web_GUI">2.3. Management web GUI</a></li>
-<ul>
-<li><a href="#2_3_1_What_does">2.3.1. What does it do?</a></li>
-<li><a href="#2_3_2_How_to_install">2.3.2. How to install</a></li>
-<li><a href="#2_3_3_Database">2.3.3. Database</a></li>
-<li><a href="#2_3_4_Modules">2.3.4. Modules</a>
-<ul>
-<li><a href="#2_3_4_1_Login">2.3.4.1. Log in</a></li>
-<li><a href="#2_3_4_2_Dashboard">2.3.4.2. Dashboard</a></li>
-<li><a href="#2_3_4_3_Monitoring">2.3.4.3. Monitoring</a></li>
-<li><a href="#2_3_4_4_Administration_system">2.3.4.4. Administration - system</a></li>
-<li><a href="#2_3_4_5_Administration_executionflow">2.3.4.5. Administration - execution flow</a></li>
-<li><a href="#2_3_4_6_Administration_errordetector">2.3.4.6. Administration - error detector</a></li>
-<li><a href="#2_3_4_7_Scheduler">2.3.4.7. Scheduler</a></li>
-<li><a href="#2_3_4_8_Executor">2.3.4.8. Executor</a></li>
-<li><a href="#2_3_4_9_Approval">2.3.4.9. Approval</a></li>
-<li><a href="#2_3_4_10_Statistics">2.3.4.10. Statistics</a></li>
-<li><a href="#2_3_4_11_Worker_status">2.3.4.11. Worker status</a></li>
-<li><a href="#2_3_4_12_User_management">2.3.4.12. User management</a></li>
-</ul>
-</li>
-<li><a href="#2_3_5_Config file">2.3.5. Config file</a></li>
-</ul>
-</ul>
-</li>
-<li><a href="#appendix">APPENDIX</a>
-<ul>
-<li><a href="#A_1">1. Creating certificates</a></li>
-<li><a href="#A_2">2. Mysql database client for management web GUI</a></li>
-<li><a href="#A_3">3. Docker image</a></li>
-</ul>
-</li>
-</ul>
+</head>
+<body>
+
+
+<div id="left">
+   <div id="toc_container">
+      <p class="toc_title"><br>Contents</p>
+      <ul class="toc_list">
+         <li>
+            <a href="#1_Introduction">1. Introduction</a>
+            <ul>
+               <li><a href="#1_1_what_is_reaction">1.1. What is Reaction for?</a></li>
+               <li><a href="#1_2_how_work">1.2. How does it work?</a></li>
+               <li><a href="#1_3_licensing">1.3. Licensing</a></li>
+            </ul>
+         </li>
+         <li>
+            <a href="#2_Components">2. Components</a>
+            <ul>
+               <li>
+                  <button class="collapsible"><a href="#2_1_Worker">2.1. Worker</a></button>
+                  <div class="collapsible_content">
+                     <ul>
+                        <li><a href="#2_1_1_Quic_introduction">2.1.1. Quick introduction</a></li>
+                        <li>
+                           <a href="#2_1_2_How_to_install">2.1.2. How to install</a>
+                           <ul>
+                              <li><a href="#2_1_2_1_on_Linux">2.1.2.1. on Linux</a></li>
+                              <li><a href="#2_1_2_1_on_Windows">2.1.2.2. on Windows</a></li>
+                           </ul>
+                        </li>
+                        <li>
+                           <a href="#2_1_3_Communication"> 2.1.3. Communication</a>
+                           <ul>
+                              <li><a href="#2_1_3_1_Retry">2.1.3.1. Retry</a></li>
+                              <li><a href="#2_1_3_2_Security">2.1.3.2. Security</a></li>
+                           </ul>
+                        </li>
+                        <li><a href="#2_1_4_Reader_worker">2.1.4. Reader worker</a></li>
+                        <li><a href="#2_1_5_Executor_worker">2.1.5. Executor worker</a></li>
+                        <li><a href="#2_1_6_Configuration_file">2.1.6. Configuration file</a></li>
+                        <li><a href="#2_1_7_Folder">2.1.7. Folder</a></li>
+                     </ul>
+                  </div>
+               </li>
+               <li>
+               <button class="collapsible"><a href="#2_2_Reaction Engine">2.2. Reaction Engine</a></button>
+               <div class="collapsible_content">
+               <ul>
+                  <li><a href="#2_2_1_What_does">2.2.1. What does it do?</a></li>
+                  <li><a href="#2_2_2_State_machine">2.2.2. State transition</a></li>
+                  <li>
+                     <a href="#2_2_3_Reference_data">2.2.3. Reference data</a>
+                     <ul>
+                        <li><a href="#2_2_3_1_System">2.2.3.1 System</a></li>
+                        <li><a href="#2_2_3_2_Execution_flow">2.2.3.2. Execution flow</a></li>
+                        <li><a href="#2_2_3_3_Execution_flow_task">2.2.3.3. Execution flow task</a></li>
+                        <li><a href="#2_2_3_4_Error_detector">2.2.3.4. Error detector</a></li>
+                     </ul>
+                  </li>
+                  <li><a href="#2_2_4_Architecture">2.2.4. Architecture</a></li>
+                  <li><a href="#2_2_5_How_to_install">2.2.5. How to install</a></li>
+                  <li><a href="#2_2_6_Database">2.2.6. Database</a></li>
+                  <li><a href="#2_2_7_Configuration">2.2.7. Configuration</a></li>
+                  <li><a href="#2_2_8_Status">2.2.8. Status</a></li>
+               </ul>
+               </div>
+               </li>
+               <li>
+               <button class="collapsible"><a href="#2_3_Web_GUI">2.3. Management web GUI</a></button>
+               <div class="collapsible_content">
+               <ul>
+                  <li><a href="#2_3_1_What_does">2.3.1. What does it do?</a></li>
+                  <li><a href="#2_3_2_How_to_install">2.3.2. How to install</a></li>
+                  <li><a href="#2_3_3_Database">2.3.3. Database</a></li>
+                  <li>
+                     <a href="#2_3_4_Modules">2.3.4. Modules</a>
+                     <ul>
+                        <li><a href="#2_3_4_1_Login">2.3.4.1. Log in</a></li>
+                        <li><a href="#2_3_4_2_Dashboard">2.3.4.2. Dashboard</a></li>
+                        <li><a href="#2_3_4_3_Monitoring">2.3.4.3. Monitoring</a></li>
+                        <li><a href="#2_3_4_4_Administration_system">2.3.4.4. Administration - system</a></li>
+                        <li><a href="#2_3_4_5_Administration_executionflow">2.3.4.5. Administration - execution flow</a></li>
+                        <li><a href="#2_3_4_6_Administration_errordetector">2.3.4.6. Administration - error detector</a></li>
+                        <li><a href="#2_3_4_7_Scheduler">2.3.4.7. Scheduler</a></li>
+                        <li><a href="#2_3_4_8_Executor">2.3.4.8. Executor</a></li>
+                        <li><a href="#2_3_4_9_Approval">2.3.4.9. Approval</a></li>
+                        <li><a href="#2_3_4_10_Statistics">2.3.4.10. Statistics</a></li>
+                        <li><a href="#2_3_4_11_Worker_status">2.3.4.11. Worker status</a></li>
+                        <li><a href="#2_3_4_12_User_management">2.3.4.12. User management</a></li>
+                     </ul>
+                  </li>
+                  <li><a href="#2_3_5_Config file">2.3.5. Config file</a></li>
+               </ul>
+               </div>
+               </li>
+            </ul>
+         </li>
+         <li>
+            <a href="#appendix">APPENDIX</a>
+            <ul>
+               <li><a href="#A_1">1. Creating certificates</a></li>
+               <li><a href="#A_2">2. Database access configuration of management web GUI</a></li>
+               <li>
+                  <a href="#A_3">3. Docker image</a>
+                     <ul>
+                        <li><a href="#A_3_1">For engine</a></li>
+                        <li><a href="#A_3_2">For management app</a></li>
+                        <li><a href="#A_3_3">For demo</a></li>
+                     </ul>
+               </li>
+            </ul>
+         </li>
+      </ul>
+   </div>
 </div>
 
+<div style="padding-left:20px;"/>
+
+<div id="right">
 <h1 id="1_Introduction">1. Introduction</h1>
 <p>We love software. They really make our life easier ... if they work.</p>
-<p>If the worst happens (i.e. the application doesn't work) then we have
- to call / send a mail to the administrators and ... wait. For the firm 
-it is definitely not a good news as the people cannot work so it costs 
-money for the company.</p>
-<p>It was the side of the user (who wants to use the application). The 
-other side is the maintenance that will get the call / mail eventually 
-and has to resolve the problem. Usually there are well-known processes 
-how to solve the issue (e.g. in case of OutOfMemoryError the application
- has to be restarted or if "ImportDataException: Not enough space on 
-drive" occurs then first delete the old import files and restart the 
-import, etc.). <br>So what the database / middleware / Unix / ... 
+<p>If the worst happens (i.e. the our beloved application doesn't work) then the user has
+ to call / send a mail to the administrators and ... wait. </p>
+<p>It was the side of the user (who wants to use the application). The other side is the maintenance that will get the call / mail eventually 
+and has to resolve the problem.<br>
+Usually there are well-known processes how to solve the issue (e.g.<i>ImportDataException: Not enough space on drive</i> occurs then 
+first delete the old import files and restart the import, etc.). <br>
+So what the database / middleware / Unix / ... 
 administrator has to do is to find the right process that will remedy 
 the problem and execute it step by step. I am not saying that's all what
- the ladies/gentlemen mentioned in the previous sentence only do but 
-sometimes they have to do these boring, not very interesting tasks.</p>
-<p>It is interesting to examine what the applications do with the errors
- / exceptions : basically nothing. They write errors in their log files 
-and that is all. There are 3rd party tools that can monitor the log 
-files and send a mail / text message but nothing more.</p>
-<p>So there are tasks here that can be done automatically:</p>
+ they only do but sometimes these boring, not very interesting tasks have to be done.</p>
+<div style="padding-left: 75px;">
+   <a class="prezi_button" href="https://prezi.com/view/IqU5X51BxpTMng4czHth/" target="_blank" rel="noopener noreferrer"><span>Presentation about Reaction</span></a>
+</div>
+<p>It is interesting to examine what the business applications do with the errors / exceptions : basically <b>nothing</b>. They write errors in their log files 
+and that is all. There are 3rd party tools that can monitor the log files and send a mail / text message but nothing more.</p>
+<p>There are some tasks here that can be done automatically:</p>
 <ul>
 <li>monitor the application log files (managed centrally)</li>
 <li>if an incident occurs then select a process (a flow of commands) to be executed</li>
 <li>execute series of commands on one / more hosts</li>
 </ul>
+<p>So what is Reaction about in short?<br>
+<span style="display: inline-block;text-align:center; padding-top:10px;"><img src="images/reaction_about_short.png" style="width: 70%;"></span>
+</p>
 <p>What needs to be done is to define what log files (host, log file 
 location) have to be monitored, specify the flow of commands (operating 
 system commands that are executed on the same or separate hosts) like an
  activity diagram and bind these together i.e. define the execution flow
- that has to be run if an error (e.g. OutOfMemoryError) is detected in 
+ that has to be run if an error (e.g. ImportDataException) is detected in 
 an application log file.</p>
-<p>The good news is that it is exactly what Reaction was born for!</p>
+<p>The good news is <b>that it is exactly what Reaction was born for!</b></p>
+
 <h2 id="1_1_what_is_reaction">1.1. What is Reaction for?</h2>
 <p>Shortly the Reaction system can perceive incidents by monitoring the 
-application log files; if a known regular expression pattern (e.g. 
-.*java\.lang\.OutOfMemoryError.*) is detected there then select the 
-execution flow (which is basically series of operating system commands) 
+application log files; if a known regular expression pattern (e.g. <i>
+.*java\.lang\.OutOfMemoryError.*</i>) is detected then select the 
+execution flow (which is basically a series of operating system commands) 
 that can fix the problem and execute its tasks one by one on one/more 
 hosts.</p>
 
-<p><strong>How can it do all of these? </strong></p><p>First of all the 
-log files have to be selected (i.e. define where they are: host, log 
-file location) that needs to be monitored. Here you can create hierarchy
- like: we have the 'Hermes' CRM clustered system that works on 4 server 
-machines with different files per hosts -&gt; creating a top level 
-record and 4 children.</p>
+<p><strong>How can it do all of these? </strong></p>
+<p>First of all the log files have to be specified (i.e. define where they are: host, log file location) that need to be monitored.<br>
+Here you can create hierarchy like: we have the <i>Hermes</i> CRM clustered system that works on 4 server 
+machines with different files per hosts: creating a top level record (Hermes CRM) and 4 children (Hermes server0, ...).</p>
 <p>Then the execution flow has to be created which can contain</p>
 <ul>
 <li>operating system (Unix or Windows) commands</li>
@@ -192,8 +367,8 @@ record and 4 children.</p>
 <p>Finally these two (the execution flow and the systems which are 
 basically the log file location) have to be glued together by creating a
  so-called error detector where you can set the pattern (that will be 
-examined in the log files), select the system (log file) and the flow. <br>If
- these data is set then all you have to do is to start the worker (which
+examined in the log files), select the system (log file) and the flow. </p>
+<p>If this data is set then all you have to do is to start the worker (which
  is a Java application runs in the background) on the machines where the
  log files are or where the OS commands have to be executed.</p>
 <p><strong>Main components</strong></p><p>Reaction has 3 components:</p>
@@ -991,20 +1166,15 @@ Regular expression can be used but the following named capturing group has to be
 </table>
 <p><strong>if-else condition </strong></p>
 <p>Evaluating an if-else condition. <br>
-The value that is used by the if-else is provided by a preceding 
-external command so in front of every if-else an external command with 
-output pattern must be.</p>
+An external command has to precede the if-else operation if the condition contains the <b>$COMMAND_OUTPUT</b> text.<br>
+For example: <b>Integer.parseInt($COMMAND_OUTPUT)==4</b>
 <table class="t_config_file">
 <tbody>
 <tr>
-<td>Condition</td>
-<td>it can be one of the followings: =, !=, &lt;, &lt;=, &gt;, &gt;= <br>MANDATORY</td>
-</tr>
-<tr>
-<td>Value</td>
-<td>the value that the extracted output value of the external command will be compared against<br>
-It can be indicated if it is number. <br>
-MANDATORY</td>
+<td>Expression</td>
+<td>the condition of the if-else operation that can contain <a href="https://janino-compiler.github.io/janino/">janino</a> expression<br>
+Please see more about the expressions <a href="#2_2_3_3_1_condition_of_if_else">HERE</a>.
+<br>MANDATORY</td>
 </tr>
 </tbody>
 </table>
@@ -1026,8 +1196,68 @@ MANDATORY</td>
 </tr>
 </tbody>
 </table>
-<p><span style="text-decoration: underline;">4. failure task </span></p>
+<p><strong>failure task</strong></p>
 <p>The flow will be interrupted and marked it as FAILED.</p>
+
+
+
+
+<h5 id="2_2_3_3_1_condition_of_if_else">2.2.3.3.1. Condition of IF-ELSE</h5>
+The condition can be specified in Java programming language that is compiled and evaluated by <a href="https://janino-compiler.github.io/janino/">Janino</a>. Only expressions can be written so methods, etc. cannot be specified.
+The output of the previously executed external command can be used by adding the <b>$COMMAND_OUTPUT</b> text in the expression like
+<pre><code>$COMMAND_OUTPUT.equals("b")</code></pre>
+It is very important that the result of the expression has to be a boolean value (true / false). i.e. the following expression is incorrect
+<pre><code>Integer.parseInt($COMMAND_OUTPUT)</code></pre>
+<p><b>Logical operators</b></p>
+Logical operators can be also used as follows:
+<ul>
+  <li>AND: using the <b>&&</b> operator
+  <pre><code>Integer.parseInt($COMMAND_OUTPUT) > 4 && Integer.parseInt($COMMAND_OUTPUT) < 10</code></pre>
+  </li>
+  <li>OR: using the <b>||</b> operator
+  <pre><code>$COMMAND_OUTPUT.equals("a") || $COMMAND_OUTPUT.equals("b")</code></pre>
+  </li>
+  <li>NOT: using the <b>!</b> operator
+  <pre><code>!$COMMAND_OUTPUT.equals("a")</code></pre>
+  </li>
+  <li>mixed: please be aware that the AND operator has priority over OR!
+  <pre><code>Integer.parseInt($COMMAND_OUTPUT) != 6 && (Integer.parseInt($COMMAND_OUTPUT) > 4 && Integer.parseInt($COMMAND_OUTPUT) < 10)</code></pre>
+  </li>
+</ul>
+<p><b>Text operations</b></p>
+When comparing 2 strings to each other then the operator <b>==</b> mustn't be used but use the <b>equals(...)</b> method instead (see example above)!<br>
+Sample: checking if the output contains a text after it was converted to upper case:
+<pre><code>$COMMAND_OUTPUT.toUpperCase().contains("FAIL")</code></pre>
+
+Many different string methods can be used, please find the list <a href="https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#method.summary">HERE</a>.
+<p><b>Date operations</b></p>
+If the output of the previously executed external command is a date (or datetime) then first the date text has to be converted to date and then comapring it to another date.<br>
+For example: converting the text to datetime using the pattern <b>dd/MM/yyyy HH:mm:ss</b> (e.g. 13/12/2018 15:34:00) and checking if it after the current date (more information about the datetime pattern can be found on <a href="https://docs.oracle.com/javase/8/docs/api/index.html?java/time/format/DateTimeFormatter.html">https://docs.oracle.com/javase/8/docs/api/index.html?java/time/format/DateTimeFormatter.html</a>
+<pre><code>java.time.LocalDateTime.parse( $COMMAND_OUTPUT, java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss") ).isAfter( java.time.LocalDateTime.now() )</code></pre>
+<p><b>Number operations</b></p>
+The output of the external command can be converted to number too. The following number types are worth to be used:
+<table class="striped-table">
+<tr>
+  <th>Data type</th> <th>Description</th> <th>Range</th> <th>Conversion</th>
+</tr>
+<tr>
+  <td>Integer</td> <td>32-bit signed integer</td> <td>-2,147,483,648 - 2,147,483,647</td> <td>Integer.parseInt($COMMAND_OUTPUT)</td>
+</tr>
+<tr>
+  <td>Long</td> <td>64-bit signed integer</td> <td>-9,223,372,036,854,775,808 - 9,223,372,036,854,775,807</td> <td>Long.parseLong($COMMAND_OUTPUT)</td>
+</tr>
+<tr>
+  <td>Float</td> <td>single-precision 32-bit IEEE 754 floating point</td> <td>1.4e-45f - 3.4028235e+38f</td> <td>Float.parseFloat($COMMAND_OUTPUT)</td>
+</tr>
+<tr>
+  <td>Double</td> <td>double-precision 64-bit IEEE 754 floating point</td> <td>4.9e-324 - 1.7976931348623157e+308</td> <td>Double.parseDouble($COMMAND_OUTPUT)</td>
+</tr>
+
+</table>
+
+
+
+
 <h4 id="2_2_3_4_Error_detector">2.2.3.4. Error detector</h4>
 <p>In the error detector you can define where you want to search 
 (system, i.e. log file location) for what (the message pattern which is a
@@ -1078,6 +1308,7 @@ In case of heavy load the engine can be clustered or just use more
 instances with a load balancer the logic is prepared to handle more 
 instances.</p>
 <h3 id="2_2_5_How_to_install">2.2.5. How to install</h3>
+<p>Docker image is provided that contains the Reaction Engine deployed on Tomcat 9. More information in <a href="#A_3">APPENDIX / Docker image</a></p>
 <p>As I mentioned above the engine is tested on Tomcat 8, Wildfly 10 and
  Weblogic 12. Separate WAR files are provided to be deployed
  for these application servers:</p>
@@ -1501,6 +1732,7 @@ to a CSV file. It can be set if the CSV file contains the event life
 (which are basically the statuses of the tasks of the execution flow) 
 records.</p>
 <p>At the end of every line there is a <em>Details </em>link which navigates the user to the Details page.</p>
+<p>The scheduled events (starting in the future) are displayed on the top of the list with bold and italic letters.</p>
 <p><strong>Details</strong></p>
 <span style="display: inline-block;text-align:center;"><img src="images/screen_monitoring_details.png" style="width: 100%;"></span>
 <p>On top the details of the event can be found.</p>
@@ -1543,8 +1775,10 @@ one of its parents:</p>
 <li>log header pattern<br>If the log header pattern is disabled then the
  log header pattern doesn't have to and cannot be specified. In this 
 case the log level of the system doesn't have to be specified either as 
-it won't be used.<br>If the log header pattern is enabled then the log header pattern <br>&nbsp;&nbsp; - either has to be filled if it is not set on any of the parents of this system<br>&nbsp;&nbsp;
- - or doesn't have to be set (just leave the log header pattern enabled 
+it won't be used.<br>
+If the log header pattern is enabled then the log header pattern <br>
+&nbsp;&nbsp; - either has to be filled if it is not set on any of the parents of this system<br>
+&nbsp;&nbsp; - or doesn't have to be set (just leave the log header pattern enabled 
 checkbox on) if it is already specified on any of the parents of this 
 system (however it can still be specified which will overwrite the value
  of the parent). In this case the log level of the system must present 
@@ -1598,10 +1832,8 @@ the history couldn't be reviewed correctly in the monitoring page - i.e.
  if a task is deleted then the new flow will contain less tasks). In 
 this case the execution flow is in read-only mode (FROZEN status).<br>However a new version of this can be made by clicking on the <em>Copy</em> button in the List view. If this history is not needed and the current flow has to be modified then by clicking on the <em>Unfreeze it by deleting its history</em> -&gt; the full history of this flow will be deleted and the flow can be edited again (please be careful with this operation). If lots of events belong to the execution flow then it would be better to clean-up the history with SQL commands.</p>
 <p>There is one rule that will apply for the flow: before every if-else 
-condition an external task command has to be executed (to get the value 
-to be evaluated by the if-else). If this rule breaks then the flow becomes 
-invalid (INVALID status) and it cannot be copied and it cannot be used 
-in an error detector.</p>
+condition an external task command has to be executed if the condition of the if-else contains the <b>$COMMAND_OUTPUT</b> variable which represents the output of the previously executed external command (to get the value 
+to be evaluated by the if-else). If this rule breaks then the flow becomes invalid (INVALID status) and it cannot be copied and it cannot be used in an error detector.</p>
 <p>When creating a new flow only the <em>Start</em> task can be seen. It is just the beginning point of the flow it doesn't do anything. When clicking on the <em>Start</em>
  button then a window will appear when the data of a new external task 
 can be added and it will be inserted after the Start (i.e. it will be 
@@ -1660,7 +1892,7 @@ again.</p>
 <p>The crontab expression has a text description after being saved and 
 the next possible run is displayed too. The next run date is calculated 
 in the Reaction Engine (i.e. it is a REST call to it) so if the Engine 
-doesn't run then an error message can be seen here (like <em>The server cannot be called! 500(Internal Server Error)...</em>)</p>
+doesn't run then an error message can be seen here (like <em>Warning! The server cannot be called! 503(Service Unavailable) "The server on localhost:8080 is down!"</em>)</p>
 <h4 id="2_3_4_8_Executor">2.3.4.8. Executor</h4>
 <p>An execution flow can be started immediately (select the <em>Now</em> option) or at a specific time in the future (select the <em>on the following date</em> option and choose a datetime).<br>A reason can be added (not mandatory) to explain why it was needed.</p>
 <span style="display: inline-block;text-align:center;"><img src="images/screen_executor.png" style="width: 80%;"></span>
@@ -2035,8 +2267,9 @@ Certificate was added to keystore</code></pre>
 <li>servertruststore.jck</li>
 </ul>
 
-<h2 id="A_2">2. Mysql database client for management web GUI</h2>
-<span>set up the settings-reaction.py config file</span>
+<h2 id="A_2">2. Database access configuration of management web GUI</h2>
+<h4>Mysql / Mariadb</h4>
+<span>Setting up database details in the <b>settings-reaction.py</b> config file</span>
 <pre><code>DATABASES = {
     'default': {
         'NAME': 'reactionstore',
@@ -2050,10 +2283,92 @@ Certificate was added to keystore</code></pre>
         },
     }
 }</code></pre>
+<span>Initializing the mysql database driver<br>
+Please add the following lines to the beginning of the <b>settings_reaction.py</b> file
+</span>
+<pre><code>import pymysql
+pymysql.install_as_MySQLdb()
+</code></pre>
+<h4>Oracle</h4>
+<span>Setting up database details in the <b>settings-reaction.py</b> config file</span>
+<pre><code>DATABASES = {
+    'default': {
+        'NAME': 'reactionstore',
+        'ENGINE': 'django.db.backends.oracle',
+        'USER': 'reaction',
+        'PASSWORD': 'reaction',
+        'HOST': 'localhost',
+        'PORT': '1521',
+     }
+}</code></pre>
+<span>Please be aware that Oracle Client has to be installed first!<br>
+The client can be download from: <a href="http://www.oracle.com/technetwork/database/features/instant-client/index.html">http://www.oracle.com/technetwork/database/features/instant-client/index.html</a><br>
+The Basic Light package is enough if only English language is needed.<br>
+Installation instructions: <a href="https://oracle.github.io/odpi/doc/installation.html#linux">http://www.oracle.com/technetwork/database/features/instant-client/index.html</a><br>
+Please be aware, if the local python installation is 32 bit then during the installation of the python Oracle package will install a 32bit cx_oracle so the Oracle Client has to be 32bit too! (Even if the machine/windows is 64 bit.)<br>
+To find out if the python is 32 or 64 bit is please execute the following commands in the python shell (make sure the virtual env is activated and just type python in Linux command shell):
+<pre><code>import struct
+print(struct.calcsize("P") * 8)</code></pre>
+</span>
 
 <h2 id="A_3">3. Docker image</h2>
-<p>In order to demonstrate the capabilities of Reaction Engine a Docker image is provided. The image can be pulled with the following commands (please be aware that the docker client has to be installed alread):</p>
-<pre><code>docker pull ?????????????????????????????????</code></pre>
+
+<h3 id="A_3_1">For engine</h2>
+<p>The Docker image of the engine can be pulled with the following command:</p>
+<pre><code>docker pull reactionengine/engine:1.1</code></pre>
+<p>The engine is deployed Tomcat 9.0.8. The tomcat can be started with</p>
+<pre><code>sudo service tomcat start</code></pre>
+<p>It has the following commands:</p>
+<pre><code>reaction@7e354d16864a:/$ sudo service tomcat       
+$Usage: /etc/init.d/tomcat {start|stop|restart|status}</code></pre>
+<p>Other important important information about the image:</p>
+<table>
+<tr>
+<td>Linux users and their passwords:</td>
+<td><b>root/root, reaction/reaction</b></td>
+</tr>
+<tr>
+<td>The engine's log file location:</td>
+<td><b>/local/reaction/engine/log/reaction-engine.log</b></td>
+</tr>
+<tr>
+<td>The engine's config files location:</td>
+<td><b>/local/reaction/engine</b></td>
+</tr>
+<tr>
+<td>Tomcat log file location:</td>
+<td><b>/opt/tomcat/logs/catalina.out</b></td>
+</tr>
+</table>
+
+<h3 id="A_3_2">For management app</h2>
+<p>The Docker image of the management application can be pulled with the following command:</p>
+<pre><code>docker pull reactionengine/management_app:1.1</code></pre>
+<p>Python3 and apache2 are installed. The apached2 can be started with</p>
+<pre><code>sudo service tomcat start</code></pre>
+<p>Other important important information about the image:</p>
+<table>
+<tr>
+<td>Linux users and their passwords:</td>
+<td><b>root/root, reaction/reaction</b></td>
+</tr>
+<tr>
+<td>Management app config file:</td>
+<td><b>/local/reaction/management_app/management_app/settings_reaction.py</b></td>
+</tr>
+<tr>
+<td>Apache2 log file location:</td>
+<td><b>/var/log/apache2</b></td>
+</tr>
+<tr>
+<td>Management app config file location:</td>
+<td><b>/local/reaction/management_app_log/</b></td>
+</tr>
+</table>
+
+<h3 id="A_3_3">For demo</h2>
+<p>In order to demonstrate the capabilities of Reaction Engine a Docker image is provided. The image can be pulled with the following commands:</p>
+<pre><code>docker pull reactionengine/demo:1.1</code></pre>
 <p>The image can be started with the following command:</p>
 <pre><code>docker run -u reaction -p 80:80 -p 8081:8080 -p 3307:3306 -it reaction/demo:v1.1 /bin/bash</code></pre>
 If the 80, 3307 or 8081 ports are taken in your machine then please change them accordingly.
@@ -2103,6 +2418,24 @@ First the flow has to be approved (please set the  <a href="#2_2_7_Configuration
 approval the flow might be scheduled (if not selecting the 'approve and 
 force to start' button) if it is outside the maintenance window (check 
 the details of the <em>local Reaction Management App log</em> system entry).</p>
+</div>
+<div style="clear: both;"></div>
 
+<script>
+var coll = document.getElementsByClassName("collapsible");
+var i;
+
+for (i = 0; i < coll.length; i++) {
+  coll[i].addEventListener("click", function() {
+    this.classList.toggle("collapsible_active");
+    var content = this.nextElementSibling;
+    if (content.style.maxHeight){
+      content.style.maxHeight = null;
+    } else {
+      content.style.maxHeight = content.scrollHeight + "px";
+    } 
+  });
+}
+</script>
 
 </body></html>

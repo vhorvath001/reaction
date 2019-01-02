@@ -17,7 +17,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.reaction.common.contants.EventStatusEnum;
-import org.reaction.common.contants.OperationEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.ExternalTask;
@@ -25,6 +24,7 @@ import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.auth.AuthQuery;
+import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
@@ -81,9 +81,7 @@ public class IfElseTaskCommandTest {
 		ExternalTask firstCommand = ExternalTask.builder().build();
 		firstCommand.setId(1123l);
 		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfOperation(OperationEnum.GREATER_THAN);
-		instance.getInternalIfElseTask().setIfValue("100");
-		instance.getInternalIfElseTask().setIfValueNumber(Boolean.TRUE);
+		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 100");
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
 		instance.setEventLife(eventLife);
@@ -91,7 +89,8 @@ public class IfElseTaskCommandTest {
 		// creating the expectations in mocks
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
-                                                     .extractedValue("123").build();
+                                                     .extractedValue("123")
+                                                     .task(new ExternalTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		EventLife savedEventLife = EventLife.builder().build();
 		//       updating the current eventLife
@@ -153,9 +152,7 @@ public class IfElseTaskCommandTest {
 		ExternalTask firstCommand = ExternalTask.builder().build();
 		firstCommand.setId(1123l);
 		ExternalTaskCommand firstCommandInElse = new ExternalTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfOperation(OperationEnum.GREATER_THAN);
-		instance.getInternalIfElseTask().setIfValue("99.654");
-		instance.getInternalIfElseTask().setIfValueNumber(Boolean.TRUE);
+		instance.getInternalIfElseTask().setIfExpression("Float.parseFloat("+ExpressionInterpreter.VARIABLE+") > 99.654");
 		instance.getInternalIfElseTask().setFirstCommandInIf(null);
 		instance.getInternalIfElseTask().setFirstCommandInElse(firstCommandInElse);
 		instance.setEventLife(eventLife);
@@ -163,7 +160,8 @@ public class IfElseTaskCommandTest {
 		// creating the expectations in mocks
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
-		                                			 .extractedValue("23.3").build();
+		                                			 .extractedValue("23.3")
+		                                			 .task(new ExternalTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		EventLife savedEventLife = EventLife.builder().build();
 		//       updating the current eventLife
@@ -225,9 +223,7 @@ public class IfElseTaskCommandTest {
 		ExternalTask firstCommand = ExternalTask.builder().build();
 		firstCommand.setId(1123l);
 		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfOperation(OperationEnum.EQUAL_TO);
-		instance.getInternalIfElseTask().setIfValue("RicFlair");
-		instance.getInternalIfElseTask().setIfValueNumber(Boolean.FALSE);
+		instance.getInternalIfElseTask().setIfExpression(ExpressionInterpreter.VARIABLE+" == \"kanya2\" || "+ExpressionInterpreter.VARIABLE+" == \"RicFlair\"");
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
 		instance.setEventLife(eventLife);
@@ -235,7 +231,8 @@ public class IfElseTaskCommandTest {
 		// creating the expectations in mocks
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
-		                                			 .extractedValue("RicFlair").build();
+		                                			 .extractedValue("RicFlair")
+		                                			 .task(new ExternalTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		EventLife savedEventLife = EventLife.builder().build();
 		//       updating the current eventLife
@@ -295,10 +292,7 @@ public class IfElseTaskCommandTest {
 		ExternalTask firstCommand = ExternalTask.builder().build();
 		firstCommand.setId(1123l);
 		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfOperation(OperationEnum.GREATER_THAN);
-		String ifValue = "RicFlair";
-		instance.getInternalIfElseTask().setIfValue(ifValue);
-		instance.getInternalIfElseTask().setIfValueNumber(Boolean.TRUE);
+		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 99.654");
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
 		instance.setEventLife(eventLife);
@@ -306,15 +300,52 @@ public class IfElseTaskCommandTest {
 		// creating the expectations in mocks
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
-                                                     .extractedValue("123").build();
+                                                     .extractedValue("RicFlair")
+                                                     .task(new ExternalTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		
 		// call the method to be tested
 		try {
 			instance._execute(eventLife);
 			fail("A ReactionRuntimeException should have been thrown!");
-		} catch(ReactionRuntimeException e) {
-			assertEquals("The value '" + ifValue + "' has to be a number but it is not!", e.getMessage());
+		} catch(ReactionExecutionFlowException e) {
+			assertEquals("Error occured during the evaluation of the IF-ELSE expression! >> NumberFormatException: For input string: \"RicFlair\"", e.getMessage());
+		}
+		
+		// check & verify
+		verify(mockedEventLifeService, times(1)).getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
+		verifyNoMoreInteractions(mockedCommandsToBeExecutedService, mockedEventLifeService, mockedTaskService, mockedEventService);
+	}
+
+	
+	// unsuccessful test
+	//   - the condition contains the $COMMAND_OUTPUT but no previous external command exists
+	@Test
+	public void test_execute_unsuccessful_noPrevExtCommand() throws ReactionExecutionFlowException {
+		Event event = Event.builder().build();
+		EventLife eventLife = EventLife.builder().order(2)
+				                                 .event(event)
+				                                 .eventDate(Calendar.getInstance())
+				                                 .eventStatus(EventStatusEnum.STARTED)
+				                                 .id(0l).build();
+		ExternalTask firstCommand = ExternalTask.builder().build();
+		firstCommand.setId(1123l);
+		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
+		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 99.654");
+		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
+		instance.getInternalIfElseTask().setFirstCommandInElse(null);
+		instance.setEventLife(eventLife);
+		
+		// creating the expectations in mocks
+		//    for mockedEventLifeService
+		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(null);
+		
+		// call the method to be tested
+		try {
+			instance._execute(eventLife);
+			fail("A ReactionExecutionFlowException should have been thrown!");
+		} catch(ReactionExecutionFlowException e) {
+			assertEquals("The eventLife ("+eventLife.getId()+") contains an if-else task but an external command doesn't precede it!", e.getMessage());
 		}
 		
 		// check & verify
@@ -329,6 +360,10 @@ public class IfElseTaskCommandTest {
     	@Bean
     	public InternalIfElseTask internalIfElseTask() {
     		return new InternalIfElseTask();
+    	}
+    	@Bean
+    	public ExpressionInterpreter expressionInterpreter() {
+    		return new ExpressionInterpreter();
     	}
     }
 
