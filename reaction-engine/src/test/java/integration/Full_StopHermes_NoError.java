@@ -151,7 +151,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
     	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
-    	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/nevisidm && adnant container-stop")))
+    	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/acme && ant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("     [echo] Status     : (?<VALUETOBEEXTRACTED>[A-Z]+)")));
     	// ---------------------------------------------------------------------------
@@ -186,7 +186,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
     	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
-    	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/nevisidm && adnant container-stop")))
+    	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/acme && ant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("")));
     	// ---------------------------------------------------------------------------
@@ -223,15 +223,15 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
 		// sending mail at the beginning of the flow 
 		assertEquals("Hermes PROD will be stopped", captorMimeMessages.getAllValues().get(1).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(1).getFrom()[0]).toString());
-		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(1).getRecipients(Message.RecipientType.TO)[0].toString());
+		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(1).getRecipients(Message.RecipientType.TO)[0].toString());
 		// send a mail to administrators that execution flow is started
 		assertEquals("Reaction Engine - The execution flow 'stop Hermes DB and app servers' has just started!", captorMimeMessages.getAllValues().get(2).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(2).getFrom()[0]).toString());
-		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
+		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
     	// sending mail at the end of the flow 
 		assertEquals("Maintenance can be started, Hermes is DOWN", captorMimeMessages.getAllValues().get(3).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(3).getFrom()[0]).toString());
-		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(3).getRecipients(Message.RecipientType.TO)[0].toString());
+		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(3).getRecipients(Message.RecipientType.TO)[0].toString());
     	
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	

@@ -647,7 +647,7 @@ sample value: <em>RSA/ECB/PKCS1Padding</em></td>
 <td>the location of the keystore where the private key of the Reaction Worker resides to decrypt the message<br>
 only required if <em>CREDENTIAL-BASED</em> encryption is used<br>
 <em>file:</em> or <em>classpath:</em> prefixes can be used<br>
-sample value: <em>file:/local/reaction/worker/ADNLT653/security/clientkeystore.jck</em></td>
+sample value: <em>file:/local/reaction/worker/ACME00/security/clientkeystore.jck</em></td>
 </tr>
 <tr>
 <td>rest_call.encryption.keystore.password</td>
@@ -672,7 +672,7 @@ sample value: <em>client</em></td>
 <td>the location of the truststore where the public key of the Reaction Engine is to encrypt the message<br>
 only required if <em>CREDENTIAL-BASED</em> encryption is used<br>
 <em>file:</em> or <em>classpath:</em> prefixes can be used<br>
-sample value: <em>file:/local/reaction/worker/ADNLT653/security/clienttruststore.jck</em></td>
+sample value: <em>file:/local/reaction/worker/ACME00/security/clienttruststore.jck</em></td>
 </tr>
 <tr>
 <td>rest_call.encryption.truststore.password</td>
@@ -2197,16 +2197,16 @@ What is the two-letter country code for this unit?
 Is CN=Reaction Engine, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK correct?
   [no]:  yes</code></pre>
 
-<h3>creating the ADNLT653 worker's (client) public / private key to client_ADNLT653_keystore.jck</h3>
+<h3>creating the ACME00 worker's (client) public / private key to client_ACME00_keystore.jck</h3>
 <p>Separate certificates have to be created for every worker. It is 
-important the the alias name ('ADNLT653' in this sample) has to be the 
+important the the alias name ('ACME00' in this sample) has to be the 
 same as the host name (it is not necessarily the real host name of the 
 machine) of the worker defined in the worker.yml configuration file!</p>
 <p>Execute the following command:
-<pre><code>keytool -genkeypair -alias ADNLT653 -keyalg RSA -keysize 1024 -storetype jceks -validity 730 -keypass password -keystore client_ADNLT653_keystore.jck -storepass password</code></pre>
+<pre><code>keytool -genkeypair -alias ACME00 -keyalg RSA -keysize 1024 -storetype jceks -validity 730 -keypass password -keystore client_ACME00_keystore.jck -storepass password</code></pre>
 <p>The output is:</p>
 <pre><code>What is your first and last name?
-  [Unknown]:  Reaction Worker ADNLT653
+  [Unknown]:  Reaction Worker ACME00
 What is the name of your organizational unit?
   [Unknown]:
 What is the name of your organization?
@@ -2217,15 +2217,15 @@ What is the name of your State or Province?
   [Unknown]:
 What is the two-letter country code for this unit?
   [Unknown]:  UK
-Is CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK correct?
+Is CN=Reaction Worker ACME00, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK correct?
   [no]:  yes</code></pre>
 
-<h3>Exporting the public key of ADNLT653 worker (client) from client_ADNLT653_keystore.jck to .crt file</h3>
+<h3>Exporting the public key of ACME00 worker (client) from client_ACME00_keystore.jck to .crt file</h3>
 <p>All the workers' public keys have to be exported.</p>
 <p>Execute the following command:
-<pre><code>keytool -export -alias ADNLT653 -storetype jceks -keystore client_ADNLT653_keystore.jck -storepass password -file client_ADNLT653.crt</code></pre>
+<pre><code>keytool -export -alias ACME00 -storetype jceks -keystore client_ACME00_keystore.jck -storepass password -file client_ACME00.crt</code></pre>
 <p>The output is:</p>
-<pre><code>Certificate stored in file client_ADNLT653.crt</code></pre>
+<pre><code>Certificate stored in file client_ACME00.crt</code></pre>
 
 <h3>Exporting the public key of server from serverkeystore.jck to .crt file</h3>
 <p>Execute the following command:</p>
@@ -2233,9 +2233,9 @@ Is CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknow
 <p>The output is:</p>
 <pre><code>Certificate stored in file server.crt</code></pre>
 
-<h3>Importing the server's public key to the client's (ADNLT653 worker) truststore</h3>
+<h3>Importing the server's public key to the client's (ACME00 worker) truststore</h3>
 <p>Execute the following command:</p>
-<pre><code>keytool -importcert -alias server -file server.crt -keystore client_ADNLT653_truststore.jck -keypass password -storepass password</code></pre>
+<pre><code>keytool -importcert -alias server -file server.crt -keystore client_ACME00_truststore.jck -keypass password -storepass password</code></pre>
 <p>The output is:</p>
 <pre><code>Owner: CN=Reaction Engine, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK
 Issuer: CN=Reaction Engine, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK
@@ -2262,13 +2262,13 @@ KeyIdentifier [
 Trust this certificate? [no]:  yes
 Certificate was added to keystore</code></pre>
 
-<h3>Importing the client's (ADNLT653 worker) public key to the server's truststore</h3>
+<h3>Importing the client's (ACME00 worker) public key to the server's truststore</h3>
 <p>The server's truststore must contain all the public keys of those workers where certificate based encryption should be used.</p>
 <p>Execute the following command:</p>
-<pre><code>keytool -importcert -alias ADNLT653 -file client_ADNLT653.crt -keystore servertruststore.jck -keypass password -storepass password</code></pre>
+<pre><code>keytool -importcert -alias ACME00 -file client_ACME00.crt -keystore servertruststore.jck -keypass password -storepass password</code></pre>
 <p>The output is:</p>
-<pre><code>Owner: CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK
-Issuer: CN=Reaction Worker ADNLT653, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK
+<pre><code>Owner: CN=Reaction Worker ACME00, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK
+Issuer: CN=Reaction Worker ACME00, OU=Unknown, O=Reaction, L=Bournemouth, ST=Unknown, C=UK
 Serial number: 12f6894
 Valid from: Wed Dec 06 21:04:05 CET 2017 until: Fri Dec 06 21:04:05 CET 2019
 Certificate fingerprints:
@@ -2295,9 +2295,9 @@ Certificate was added to keystore</code></pre>
 <h3>final result</h3>
 <p>After these commands the following files should exist in the folder:</p><p>
 </p><ul>
-<li>client_ADNLT653.crt</li>
-<li>client_ADNLT653_keystore.jck</li>
-<li>client_ADNLT653_truststore.jck</li>
+<li>client_ACME00.crt</li>
+<li>client_ACME00_keystore.jck</li>
+<li>client_ACME00_truststore.jck</li>
 <li>server.crt</li>
 <li>serverkeystore.jck</li>
 <li>servertruststore.jck</li>

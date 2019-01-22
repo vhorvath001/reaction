@@ -31,37 +31,37 @@ rest_call:
         # only required if 'CERTIFICATE_BASED' encryption is used
         key_size: 128
         # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
-        # only required if 'CERTIFICATE_BASED' encryption is used
+        # required if encryption is used
         # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
         transformation: RSA/ECB/PKCS1Padding
         keystore:
             # the location of the keystore where the private key of the Reaction Worker is to decrypt the message
             # only required if 'CERTIFICATE_BASED' encryption is used
             # 'file:' or 'classpath:' prefixes can be used
-            location: file:/location/reaction/worker-1.1/security/client_ADNLT653_keystore.jck
+            location: 
             # the password of the keystore
             # only required if 'CERTIFICATE_BASED' encryption is used
-            password: password
+            password: 
             # the type of the keystore, e.g. JCEKS
             # only required if 'CERTIFICATE_BASED' encryption is used
-            type: JCEKS
+            type: 
             # the alias in the keystore that points to the certificate
             # only required if 'CERTIFICATE_BASED' encryption is used
-            key_alias: ADNLT653
+            key_alias: 
         truststore:
             # the location of the truststore where the public key of the Reaction Engine is to encrypt the message
             # only required if 'CERTIFICATE_BASED' encryption is used
             # 'file:' or 'classpath:' prefixes can be used
-            location: file:/location/reaction/worker-1.1/security/client_ADNLT653_truststore.jck
+            location:
             # the password of the truststore
             # only required if 'CERTIFICATE_BASED' encryption is used
-            password: password
+            password: 
             # the type of the truststore, e.g. JCEKS
             # only required if 'CERTIFICATE_BASED' encryption is used
-            type: JCEKS
+            type: 
             # the alias in the truststore that points to the certificate
             # only required if 'CERTIFICATE_BASED' encryption is used
-            key_alias: server
+            key_alias: 
 application:
     reader:
         # the reader waits for the specified number of seconds until it tries to get the system list again
