@@ -17,7 +17,8 @@ spring:
         # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        # use the following url when releasing!!!!!!!! -> url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
+        # !!!!!!! use the following url when releasing!!!!!!!! -> url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
+        # !!!!!!! remove the adnovum-related stuff !!!!!!!
         url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
         #url: jdbc:oracle:thin:@localhost:1521:reaction
         # the database user that contains the tables of the reaction application
@@ -37,7 +38,7 @@ spring:
                 # the SQL command can be logged to the log file by setting the following to true
                 show_sql: false
                 format_sql: true
-        # the database dialect for Java; the dialects are enlisted in https://docs.jboss.org/hibernate/orm/3.5/api/org/hibernate/dialect/package-summary.html; e.g. org.hibernate.dialect.MySQL5Dialect
+        # the database dialect for Java; the dialects are enlisted in https://docs.jboss.org/hibernate/orm/4.3/javadocs/org/hibernate/dialect/package-summary.html; e.g. org.hibernate.dialect.MySQL5Dialect
         #database-platform: org.hibernate.dialect.Oracle10gDialect
         database-platform: org.hibernate.dialect.MySQL5Dialect
 # ==============================================================================        

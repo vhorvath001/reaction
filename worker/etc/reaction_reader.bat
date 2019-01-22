@@ -63,7 +63,7 @@ IF "%1" == "install" (
 	ECHO Stopping the %DESC% ...
 	%EXEC% stop %NAME%
 ) ELSE (
-	ECHO Usage: manage_reader.bat {install^|deinstall^|start^|stop}
+	ECHO Usage: reaction_reader.bat {install^|deinstall^|start^|stop}
 )
 GOTO :EOF
 

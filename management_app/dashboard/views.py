@@ -373,7 +373,7 @@ def process_date_period(dateperiod_text):
         start_date = last_month.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         end_date = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         detail = 'day'
-        month_length = calendar.monthrange(now.year, now.month-1)[1]
+        month_length = calendar.monthrange(start_date.year, start_date.month)[1]
         previous_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
         date_array = [previous_month.replace(day=month_length, hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1 * x) for x in list(range(0, month_length))]
         date_format = 'YYYY.MM.D'
