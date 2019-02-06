@@ -8,7 +8,7 @@ Summary:             Reaction Worker
 
 Group:               Applications/System
 License:             Restricted
-URL:                 https://reaction-engine.bitbucket.io/
+URL:                 http://www.reaction-engine.org
 
 Packager:            Viktor Horvath
 
@@ -35,7 +35,6 @@ pwd
 rm -rf $RPM_BUILD_ROOT
 mkdir -p $RPM_BUILD_ROOT/local/reaction/worker-%{version}
 unzip %{_sourcedir}/worker-%{version}.zip -d $RPM_BUILD_ROOT/local/reaction/worker-%{version}
-dos2unix $RPM_BUILD_ROOT/local/reaction/worker-%{version}/reaction_*.sh
 
 
 %clean
@@ -43,7 +42,6 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %post
-chmod a+x $RPM_INSTALL_PREFIX/reaction_*.sh
 echo ""
 echo "******************** Reaction Worker - post installation advices ********************"
 echo "In order to make the Reaction Worker work at least the following settings in the configuration file conf/worker.yml have to be altered:"

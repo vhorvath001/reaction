@@ -141,7 +141,6 @@ task createStandalone(dependsOn: classes) {
 		// rename the build/dist/temp/etc/reaction-engine-XXX.war to reaction-engine-standalone-XXX.war
 		logger.info("$buildDir/dist/tmp/etc/reaction-engine-" + version + ".war")
 		File war = new File("$buildDir/dist/tmp/etc/reaction-engine-" + version + ".war")
-		logger.info(war.toString())
 		war.renameTo "$buildDir/dist/tmp/etc/reaction-engine-standalone-" + version + ".war"
 	}
 }
@@ -154,4 +153,26 @@ task zipStandalone(type: Zip, dependsOn: createStandalone) {
 	destinationDir(file('build/dist'))
 }
 
+task warningFilePermissionOnWindows {
+	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
+	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
+	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
+	println 'If the build runs on Windows then the file permission of the file'
+	println 'reaction-engine-standalone-' + version + '.zip is NOT set!'
+	println 'Do not use this file on production / for release or build it in Linux!'
+}
+
+task changeFilePermissions(type: Exec) {
+	commandLine 'chmod', '700', '<file_path>'
+				//on .sh
+				//on logs folder
+}
+
 assemble.dependsOn createTomcatWar, createWildflyWar, createWeblogicWar, createStandalone, zipStandalone
+
+// after the copyReleaseResources the changeFilePermissions and warningFilePermissionOnWindows tasks have to be executed
+createStandalone.finalizedBy changeFilePermissions, warningFilePermissionOnWindows
+// if we are on Window execute the warningFilePermissionOnWindows otherwise execute changeFilePermissions
+import org.apache.tools.ant.taskdefs.condition.Os
+warningFilePermissionOnWindows.onlyIf {Os.isFamily(Os.FAMILY_WINDOWS)}
+changeFilePermissions.onlyIf {!Os.isFamily(Os.FAMILY_WINDOWS)}
