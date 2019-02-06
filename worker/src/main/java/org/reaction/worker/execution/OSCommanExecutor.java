@@ -20,9 +20,9 @@ public class OSCommanExecutor {
 	private static final Logger LOGGER = LoggerFactory.getLogger(OSCommanExecutor.class);
 	
 	private Boolean successful = null;
-	private StringBuffer output = new StringBuffer();
+	private StringBuilder output = new StringBuilder();
 	private String extractedOutput = null;
-	private StringBuffer error = new StringBuffer();
+	private StringBuilder error = new StringBuilder();
 	
 	private Runtime runtime;
 	

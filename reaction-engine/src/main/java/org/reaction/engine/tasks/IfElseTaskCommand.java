@@ -54,7 +54,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 			throw new ReactionExecutionFlowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an external command doesn't precede it!");
 		}
 		String value = prevEventLife.getExtractedValue();
-		// comparing the value in EventLife and the ifValue in TaskEntity
+		// evaluating the IF-ELSE condition expression
 		boolean inIf = expressionInterpreter.evaluate(value, internalIfElseTask.getIfExpression());
 		// updating the EventLife with FINISHED
 		eventLife.setEventDate(Calendar.getInstance());

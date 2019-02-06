@@ -113,7 +113,7 @@ public class ExecutionFlowManagerController extends ParentController {
 			LOGGER.debug("The following Event is saved: \n{}", savedEvent);
 			EventLife eventLife = EventLife.builder()
                                            .eventDate(Calendar.getInstance())
-                                           .event(event)
+                                           .event(savedEvent)
                                            .eventStatus(EventStatusEnum.SCHEDULED)
                                            .order(-2).build();
 			eventLife.addToHistory();
@@ -163,7 +163,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		LOGGER.debug("The following Event is saved: \n{}", savedEvent);
 		EventLife eventLife = EventLife.builder()
 				                       .eventDate(Calendar.getInstance())
-				                       .event(event)
+				                       .event(savedEvent)
 				                       .eventStatus(EventStatusEnum.SCHEDULED)
 				                       .order(-2).build();
 		eventLife.addToHistory();

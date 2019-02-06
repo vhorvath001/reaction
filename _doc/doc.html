@@ -1199,33 +1199,34 @@ Please see more about the expressions <a href="#2_2_3_3_1_condition_of_if_else">
 <p><strong>failure task</strong></p>
 <p>The flow will be interrupted and marked it as FAILED.</p>
 
-
-
-
 <h5 id="2_2_3_3_1_condition_of_if_else">2.2.3.3.1. Condition of IF-ELSE</h5>
-The condition can be specified in Java programming language that is compiled and evaluated by <a href="https://janino-compiler.github.io/janino/">Janino</a>. Only expressions can be written so methods, etc. cannot be specified.
+The condition can be specified in Java programming language that is compiled and evaluated by <a href="https://janino-compiler.github.io/janino/">Janino</a>. Only expressions can be written so Java methods, classes, etc. cannot be specified.
 The output of the previously executed external command can be used by adding the <b>$COMMAND_OUTPUT</b> text in the expression like
-<pre><code>$COMMAND_OUTPUT.equals("b")</code></pre>
-It is very important that the result of the expression has to be a boolean value (true / false). i.e. the following expression is incorrect
+<pre><code>$COMMAND_OUTPUT.equals("RUNNING")</code></pre>
+It is very important that the result of the expression has to be a boolean value (true / false). i.e. the following expression is incorrect (as its output is an integer (converting the <b>$COMMAND_OUTPUT</b> text to number))
 <pre><code>Integer.parseInt($COMMAND_OUTPUT)</code></pre>
 <p><b>Logical operators</b></p>
 Logical operators can be also used as follows:
 <ul>
-  <li>AND: using the <b>&&</b> operator
+  <li>AND: using the <b>&&</b> operator <br>
+  (the <b>$COMMAND_OUTPUT</b> text converted to number must be between 5 and 9)
   <pre><code>Integer.parseInt($COMMAND_OUTPUT) > 4 && Integer.parseInt($COMMAND_OUTPUT) < 10</code></pre>
   </li>
-  <li>OR: using the <b>||</b> operator
+  <li>OR: using the <b>||</b> operator<br>
+  (the <b>$COMMAND_OUTPUT</b> text must be equal to 'a' or 'b')
   <pre><code>$COMMAND_OUTPUT.equals("a") || $COMMAND_OUTPUT.equals("b")</code></pre>
   </li>
   <li>NOT: using the <b>!</b> operator
   <pre><code>!$COMMAND_OUTPUT.equals("a")</code></pre>
   </li>
-  <li>mixed: please be aware that the AND operator has priority over OR!
+  <li>mixed: please be aware that the AND operator has priority over OR!<br>
+  (the <b>$COMMAND_OUTPUT</b> text converted to number must be equal to 5, 7,8 or 9)
   <pre><code>Integer.parseInt($COMMAND_OUTPUT) != 6 && (Integer.parseInt($COMMAND_OUTPUT) > 4 && Integer.parseInt($COMMAND_OUTPUT) < 10)</code></pre>
   </li>
 </ul>
 <p><b>Text operations</b></p>
-When comparing 2 strings to each other then the operator <b>==</b> mustn't be used but use the <b>equals(...)</b> method instead (see example above)!<br>
+<b>IMPORTANT!</b> When comparing 2 strings to each other then the operator <b>==</b> mustn't be used but use the <b>equals(...)</b> method instead!
+<pre><code>$COMMAND_OUTPUT.equals("RUNNING")</code></pre>
 Sample: checking if the output contains a text after it was converted to upper case:
 <pre><code>$COMMAND_OUTPUT.toUpperCase().contains("FAIL")</code></pre>
 
