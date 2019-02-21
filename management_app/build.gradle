@@ -1,0 +1,129 @@
+group = 'org.reaction.management_app'
+
+
+ext.collectStatic = { dummy -> 
+    def cmd = [ 'bash', '-c', 'cd ' + projectDir + '/.. && pwd && source venv/bin/activate && cd management_app && python manage.py collectstatic' ]
+	def proc = cmd.execute();
+    proc.waitForProcessOutput(System.out, System.err);
+    if (proc.exitValue()) {
+        throw new GradleException("Collecting the static files failed")
+    }
+}
+
+ext.generate_self_contained_executable = { dummy ->
+    String path = '' + projectDir + '/../_install/management_app/generate_self_contained_executable'
+    def cmd = [ 'bash', '-c', 'cd ' + path + ' && ' + path + '/build.sh' ]
+    def proc = cmd.execute();
+    proc.waitForProcessOutput(System.out, System.err);
+    if (proc.exitValue()) {
+        throw new GradleException("The self contained executable package cannot be created")
+    }
+}
+
+File path = project.file(".." + File.separator + "venv")
+
+
+task prepareManagementAppSource {
+    doLast {
+        delete "_build"
+		delete "static"
+		collectStatic "a"
+        copy {
+            from "."
+            into "_build/src"
+            include "*/**"
+            exclude ".gradle/**"
+            exclude ".idea/**"
+            exclude "**/__pycache__"
+            exclude "migrations"
+            exclude "db.sqlite3"
+            exclude "reaction_debug.log"
+			exclude "build.gradle"
+			exclude "requirements.txt"
+			exclude "_release/"
+			exclude "*/static/"
+			exclude "build/"
+        }
+    }
+}
+
+
+task zipManagementAppSource(type: Zip) {
+    if (path.exists()) {
+	    dependsOn prepareManagementAppSource
+    }
+    from '_build/src/'
+    include '*'
+    include '*/**' 
+    archiveName 'management_app-' + version + '.zip'
+    destinationDir(file('_build'))
+}
+
+
+task zipManagementApp(type: Zip) {
+    if (path.exists()) {
+        dependsOn zipManagementAppSource
+    }
+    from('_build/') {
+        include 'management_app-' + version + '.zip'
+        into('/')
+    }
+	from('.') {
+		include 'requirements.txt'
+		into('/')
+	}
+	from("_release/") {
+		include 'reaction_mysql.sql'
+		include 'reaction_oracle.sql'
+		into('/')
+	}
+    archiveName 'reaction_management_app_v' + version.replace(".","_") + '.zip'
+    destinationDir(file('_build'))
+}
+
+
+task warningVenvNotExist {
+    doLast {
+		delete "_build"
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('The python virtual environment (management_app/venv) cannot be found!')
+        project.logger.lifecycle('The static files cannot be collected so the distribution of the')
+        project.logger.lifecycle('management app will not be built.')
+    }
+}
+
+
+task createTarForSelfExecutable(type: Tar) {
+	dependsOn zipManagementApp
+    from('_build/') {
+        include 'management_app-' + version + '.zip'
+        into('/')
+    }
+    from('.') {
+        include 'requirements.txt'
+        into('/')
+    }
+    from("_release/") {
+        include 'reaction_mysql.sql'
+        include 'reaction_oracle.sql'
+        into('/')
+    }
+    from('../_install/management_app/') {
+        include 'install-reaction-management-app_v1_1.sh'
+        into('/')
+    }
+    archiveName 'files.tar'
+    destinationDir(file('../_install/management_app/generate_self_contained_executable/payload'))
+	doLast {
+		generate_self_contained_executable "dummy"
+	}
+}
+
+
+assemble.dependsOn zipManagementApp, warningVenvNotExist, createTarForSelfExecutable
+
+warningVenvNotExist.onlyIf { !path.exists() }
+zipManagementApp.onlyIf { path.exists() }
+createTarForSelfExecutable.onlyIf { path.exists() }

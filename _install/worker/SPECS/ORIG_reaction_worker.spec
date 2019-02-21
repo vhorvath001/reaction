@@ -1,5 +1,5 @@
 %define release      1
-%define version      1.1
+%define version      coming_from_build_gradle_underscrore
 
 Name:                reaction-worker
 Version:             %{version}
@@ -34,7 +34,7 @@ pwd
 %install
 rm -rf $RPM_BUILD_ROOT
 mkdir -p $RPM_BUILD_ROOT/local/reaction/worker-%{version}
-unzip %{_sourcedir}/worker-%{version}.zip -d $RPM_BUILD_ROOT/local/reaction/worker-%{version}
+unzip %{_sourcedir}/reaction-worker-%{version}.zip -d $RPM_BUILD_ROOT/local/reaction/worker-%{version}
 
 
 %clean
@@ -68,12 +68,11 @@ echo "Also please change the password in security/credential file for the REST a
 /local/reaction/worker-%{version}/lib/jackson-annotations-2.6.0.jar
 /local/reaction/worker-%{version}/lib/jackson-core-2.6.5.jar
 /local/reaction/worker-%{version}/lib/jackson-databind-2.6.5.jar
-/local/reaction/worker-%{version}/lib/junit-4.12.jar
 /local/reaction/worker-%{version}/lib/logback-classic-1.1.7.jar
 /local/reaction/worker-%{version}/lib/logback-core-1.1.7.jar
 /local/reaction/worker-%{version}/lib/lombok-1.16.6.jar
-/local/reaction/worker-%{version}/lib/reaction-common-1.1.jar
-/local/reaction/worker-%{version}/lib/reaction-worker-1.1.jar
+/local/reaction/worker-%{version}/lib/reaction-common-coming_from_build_gradle.jar
+/local/reaction/worker-%{version}/lib/reaction-worker-coming_from_build_gradle.jar
 /local/reaction/worker-%{version}/lib/slf4j-api-1.7.21.jar
 /local/reaction/worker-%{version}/lib/snakeyaml-1.8.jar
 /local/reaction/worker-%{version}/lib/spring-aop-4.2.4.RELEASE.jar

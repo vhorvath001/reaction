@@ -13,9 +13,31 @@ subprojects {
 	targetCompatibility = 1.8
 }
 
+
 allprojects {
    version = '1.1-SNAPSHOT'
 }
-    
+
+
+ext.filePermission = { permission, filePath ->
+	def cmd = ['chmod', "${permission}", "${filePath}" ]
+	def proc = cmd.execute();
+	proc.waitForProcessOutput(System.out, System.err);
+	if (proc.exitValue()) {
+		throw new GradleException("Changing the file permission '${permission}' on ${filePath} failed")
+	}
+}
+
+
+ext.dos2unix = { filePath ->
+    def cmd = ['dos2unix', "${filePath}" ]
+    def proc = cmd.execute();
+    proc.waitForProcessOutput(System.out, System.err);
+    if (proc.exitValue()) {
+        throw new GradleException("Executing the dos2unix on ${filePath} failed")
+    }
+}
+
+
 assert JavaVersion.current().java8Compatible:
         'At least Java $javaVersion is required, current JVM is ${JavaVersion.current()}'

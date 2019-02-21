@@ -79,6 +79,8 @@ dependencies {
 }
 
 
+import org.apache.tools.ant.taskdefs.condition.Os
+
 task createTomcatWar(type: War, dependsOn: classes) {
 	baseName = 'reaction-engine-tomcat'
 	destinationDir = file("$buildDir/dist")
@@ -144,35 +146,57 @@ task createStandalone(dependsOn: classes) {
 		war.renameTo "$buildDir/dist/tmp/etc/reaction-engine-standalone-" + version + ".war"
 	}
 }
+
+task warningFilePermissionOnWindows(dependsOn: createStandalone) {
+    doLast {
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('If the build runs on Windows then the file permission of the file')
+        project.logger.lifecycle('reaction-engine-standalone-' + version + '.zip is NOT set!')
+        project.logger.lifecycle('Do not use this file on production / for release or build it in Linux!')
+    }
+}
+
+task changeFilePermissions(dependsOn: createStandalone) {
+    doLast {
+		dos2unix "$buildDir/dist/tmp/etc/reaction_engine.sh"
+		dos2unix "$buildDir/dist/tmp/etc/conf/logback-include.xml"
+		dos2unix "$buildDir/dist/tmp/etc/conf/reaction-engine-application.yml"
+		dos2unix "$buildDir/dist/tmp/etc/security/credentials"
+		filePermission "a-rwx,u+wrx,g+r", "$buildDir/dist/tmp/etc/reaction_engine.sh"
+		filePermission "a-rwx,u+r", "$buildDir/dist/tmp/etc/reaction_engine.bat"
+		filePermission "a-rwx,ug+r", "$buildDir/dist/tmp/etc/reaction-engine-standalone-" + version + ".war"
+		filePermission "a-rwx,u+rwx,g+r", "$buildDir/dist/tmp/etc/conf"
+		filePermission "a-rwx,u+rw,g+r", "$buildDir/dist/tmp/etc/conf/logback-include.xml"
+		filePermission "a-rwx,u+rw,g+r", "$buildDir/dist/tmp/etc/conf/reaction-engine-application.yml"
+		filePermission "a-rwx,u+rwx,g+r", "$buildDir/dist/tmp/etc/logs"
+		filePermission "a-rwx,u+rwx", "$buildDir/dist/tmp/etc/security"
+		filePermission "a-rwx,u+rw", "$buildDir/dist/tmp/etc/security/credentials"
+	}
+}
+
 // zip the build/dist/tmp/etc and name it reaction-engine-standalone-XXX.zip
-task zipStandalone(type: Zip, dependsOn: createStandalone) {
-	from 'build/dist/tmp/etc/'
-	include '*'
-	include '*/*' //to include contents of a folder present inside Reports directory
-	archiveName 'reaction-engine-standalone-' + version + '.zip'
-	destinationDir(file('build/dist'))
+task zipStandalone(type: Zip) {
+    dependsOn changeFilePermissions, warningFilePermissionOnWindows
+    from 'build/dist/tmp/etc/'
+    include '*'
+    include '*/*' //to include contents of a folder present inside Reports directory
+    archiveName 'reaction-engine-standalone-' + version + '.zip'
+    destinationDir(file('build/dist'))
 }
 
-task warningFilePermissionOnWindows {
-	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
-	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
-	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
-	println 'If the build runs on Windows then the file permission of the file'
-	println 'reaction-engine-standalone-' + version + '.zip is NOT set!'
-	println 'Do not use this file on production / for release or build it in Linux!'
+task zipConfig(type: Zip) {
+    from 'etc/conf'
+    include 'logback-include.xml'
+    include 'reaction-engine-application.yml'
+    archiveName 'reaction-engine-config-' + version + '.zip'
+    destinationDir(file('build/dist'))
 }
 
-task changeFilePermissions(type: Exec) {
-	commandLine 'chmod', '700', '<file_path>'
-				//on .sh
-				//on logs folder
-}
+assemble.dependsOn createTomcatWar, createWildflyWar, createWeblogicWar, createStandalone, zipStandalone, zipConfig
 
-assemble.dependsOn createTomcatWar, createWildflyWar, createWeblogicWar, createStandalone, zipStandalone
-
-// after the copyReleaseResources the changeFilePermissions and warningFilePermissionOnWindows tasks have to be executed
-createStandalone.finalizedBy changeFilePermissions, warningFilePermissionOnWindows
 // if we are on Window execute the warningFilePermissionOnWindows otherwise execute changeFilePermissions
-import org.apache.tools.ant.taskdefs.condition.Os
-warningFilePermissionOnWindows.onlyIf {Os.isFamily(Os.FAMILY_WINDOWS)}
-changeFilePermissions.onlyIf {!Os.isFamily(Os.FAMILY_WINDOWS)}
+warningFilePermissionOnWindows.onlyIf { Os.isFamily(Os.FAMILY_WINDOWS) }
+changeFilePermissions.onlyIf { Os.isFamily(Os.FAMILY_UNIX) }
+

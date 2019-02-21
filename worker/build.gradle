@@ -30,11 +30,27 @@ jar {
     baseName 'reaction-worker'
 }
 
-// the task copies all the dependencieas (spring JARs, etc.) to build/dependencies
-//task copyRuntimeLibs(type: Copy) {
-//	into "build/dependencies"
-//	from configurations.runtime - configurations.testCompile
-//}
+
+ext.createRPM = { dummy ->
+    String path = '' + projectDir + '/../_install/worker'
+    def cmd = [ 'bash', '-c', 'cd ' + path + ' && rpmbuild --define "_topdir ' + path + '" -ba ' + path + '/SPECS/reaction_worker.spec' ]
+    def proc = cmd.execute();
+    proc.waitForProcessOutput(System.out, System.err);
+    if (proc.exitValue()) {
+        throw new GradleException("Building the RPM is failed")
+    }
+}
+
+
+ext.isRpmbuildExisting = { dummy ->
+    def cmd = [ 'bash', '-c', 'rpmbuild' ]
+    def proc = cmd.execute();
+	proc.waitForProcessOutput()
+    return !proc.exitValue()
+}
+
+
+import org.apache.tools.ant.taskdefs.condition.Os
 
 // creating the release ZIP
 task copyReleaseResources(dependsOn: classes) {
@@ -57,22 +73,41 @@ task copyReleaseResources(dependsOn: classes) {
 	}
 }
 
-task warningFilePermissionOnWindows {
-	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
-	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
-	println '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
-	println 'If the build runs on Windows then the file permission of the file'
-	println 'reaction-worker-' + version + '.zip is NOT set!'
-	println 'Do not use this file on production / for release or build it in Linux!'
+task warningFilePermissionOnWindows(dependsOn: copyReleaseResources) {
+	doLast {
+		project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+		project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+		project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+		project.logger.lifecycle('If the build runs on Windows then the file permission of the file')
+		project.logger.lifecycle('reaction-worker-' + version + '.zip is NOT set!')
+		project.logger.lifecycle('Do not use this file on production / for release or build it in Linux!')
+	}
 }
 
-task changeFilePermissions(type: Exec) {
-	commandLine 'chmod', 'a+x', '$buildDir/dist/tmp/etc/reaction_*.sh'
-				//on .sh
-				//on logs folder
+task changeFilePermissions(dependsOn: copyReleaseResources) {	
+	doLast {
+		dos2unix "$buildDir/dist/tmp/etc/reaction_reader.sh"
+		dos2unix "$buildDir/dist/tmp/etc/reaction_executor.sh"
+		dos2unix "$buildDir/dist/tmp/etc/conf/logback.xml"
+		dos2unix "$buildDir/dist/tmp/etc/conf/worker.yml"
+		dos2unix "$buildDir/dist/tmp/etc/security/credential"
+		filePermission "a-rwx,u+wrx,g+r", "$buildDir/dist/tmp/etc/reaction_reader.sh"
+		filePermission "a-rwx,u+wrx,g+r", "$buildDir/dist/tmp/etc/reaction_executor.sh"
+		filePermission "a-rwx,u+r", "$buildDir/dist/tmp/etc/reaction_reader.bat"
+		filePermission "a-rwx,u+r", "$buildDir/dist/tmp/etc/reaction_executor.bat"
+		filePermission "a-rwx,u+rw,g+r", "$buildDir/dist/tmp/etc/conf/logback.xml"
+		filePermission "a-rwx,u+rw,g+r", "$buildDir/dist/tmp/etc/conf/worker.yml"
+		filePermission "a-rwx,u+rwx", "$buildDir/dist/tmp/etc/security"
+		filePermission "a-rwx,u+rw", "$buildDir/dist/tmp/etc/security/credential"
+		filePermission "a-rwx,u+rwx,g+r", "$buildDir/dist/tmp/etc/conf"
+		filePermission "a-rwx,u+rwx,g+r", "$buildDir/dist/tmp/etc/lib"
+		filePermission "a-rwx,u+rwx,g+r", "$buildDir/dist/tmp/etc/logs"
+	}
 }
 
-task createReleaseZIP(type: Zip, dependsOn: copyReleaseResources) {
+
+task createReleaseZIP(type: Zip) {
+	dependsOn changeFilePermissions, warningFilePermissionOnWindows
 	from "$buildDir/dist/tmp/etc/"
 	include '*'
 	include '*/*' //to include contents of a folder present inside Reports directory
@@ -80,12 +115,37 @@ task createReleaseZIP(type: Zip, dependsOn: copyReleaseResources) {
 	destinationDir(file("$buildDir/dist"))
 }
 
-// after the assemble the createReleaseZIP task has to be executed
-assemble.finalizedBy createReleaseZIP
 
-// after the copyReleaseResources the changeFilePermissions and warningFilePermissionOnWindows tasks have to be executed
-copyReleaseResources.finalizedBy changeFilePermissions, warningFilePermissionOnWindows
+task createWorkerRPM {
+    dependsOn createReleaseZIP
+    doLast {
+        delete fileTree('' + projectDir + '/../_install/worker/RPMS')
+		delete fileTree('' + projectDir + '/../_install/worker/SOURCES')
+		delete '' + projectDir + '/../_install/worker/SPECS/reaction_worker.spec'
+        copy {
+            from "$buildDir/dist"
+            into '' + projectDir + '/../_install/worker/SOURCES'
+			rename ('reaction-worker-' + version + '.zip', 'reaction-worker-' + version.replace("-","_") + '.zip')
+            include 'reaction-worker-' + version + '.zip'
+        }
+        copy {
+            from '' + projectDir + '/../_install/worker/SPECS'
+            into '' + projectDir + '/../_install/worker/SPECS'
+			rename ('ORIG_reaction_worker.spec', 'reaction_worker.spec')
+            include 'ORIG_reaction_worker.spec'
+            filter { line -> line.replaceAll('coming_from_build_gradle_underscrore', version.replace("-","_")) }
+			filter { line -> line.replaceAll('coming_from_build_gradle', version) }
+       }
+       createRPM "dummy"
+	   //delete '' + projectDir + '/../_install/worker/SPECS/reaction_worker.spec'
+	}
+}
+
+
+// after the assemble the createReleaseZIP task has to be executed
+assemble.finalizedBy createReleaseZIP, createWorkerRPM
+
 // if we are on Window execute the warningFilePermissionOnWindows otherwise execute changeFilePermissions
-import org.apache.tools.ant.taskdefs.condition.Os
-warningFilePermissionOnWindows.onlyIf {Os.isFamily(Os.FAMILY_WINDOWS)}
-changeFilePermissions.onlyIf {!Os.isFamily(Os.FAMILY_WINDOWS)}
+warningFilePermissionOnWindows.onlyIf { Os.isFamily(Os.FAMILY_WINDOWS) }
+changeFilePermissions.onlyIf { Os.isFamily(Os.FAMILY_UNIX) }
+createWorkerRPM.onlyIf { isRpmbuildExisting "dummy" }

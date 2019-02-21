@@ -1,10 +1,15 @@
+# use the following 2 lines only for MySQL / MariaDB
+import pymysql
+pymysql.install_as_MySQLdb()
+
+
 import sys
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 # enable requests debugging; turn it off in production
 #import http.client as http_client
 #http_client.HTTPConnection.debuglevel = 1
@@ -17,24 +22,6 @@ INTERNAL_IPS='127.0.0.1'
 
 # Database
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
-# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# when releasing it the commented out DATABASES definition has to be used !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# DATABASES = {
-#     'default': {
-#         'NAME': 'reactionstore',
-#         'ENGINE': 'django.db.backends.mysql',
-#         'USER': 'reaction',
-#         'PASSWORD': 'reaction',
-#         'HOST': 'localhost',
-#         'PORT': '3306',
-#         'OPTIONS': {
-#             'autocommit': False,
-#         },
-#     }
-# }
-
 DATABASES = {
     'default': {
         'NAME': 'reactionstore',
