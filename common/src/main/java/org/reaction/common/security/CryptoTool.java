@@ -28,6 +28,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EncryptionTypeEnum;
+import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.exception.ReactionRuntimeSecurityException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,7 +51,7 @@ public class CryptoTool {
 	}
 
 	
-	public Map<String, byte[]> encrypt(byte[] raw, EncryptionTypeEnum type, char[] password, Integer keySize, String trustStoreAlias) throws IllegalBlockSizeException, BadPaddingException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidKeySpecException, InvalidParameterSpecException {
+	public Map<String, byte[]> encrypt(byte[] raw, EncryptionTypeEnum type, char[] password, Integer keySize, String trustStoreAlias) throws IllegalBlockSizeException, BadPaddingException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidParameterSpecException {
 		Map<String, byte[]> result = new HashMap<>();
 		Cipher cipher;
 		if (raw.length == 0) {
@@ -65,11 +66,11 @@ public class CryptoTool {
 				if (keySize == null) {
 					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_KEY_SIZE + " cannot be found in the request!");
 				}
-				if (encryptionEnvironmentLoader.getTruststore() == null || encryptionEnvironmentLoader.getKeystore() == null) {
-					throw new ReactionRuntimeSecurityException("The keystore / truststore configuration is not defined in the config file!");
-				}
 				if (trustStoreAlias == null || trustStoreAlias.isEmpty()) {
 					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_HOST + " cannot be found in the request!");
+				}
+				if (encryptionEnvironmentLoader.getTruststore() == null || encryptionEnvironmentLoader.getKeystore() == null) {
+					throw new ReactionRuntimeException("The keystore / truststore configuration is not defined in the config file!");
 				}
 				
 				// with clientTrustStore and "server" alias
@@ -144,7 +145,7 @@ public class CryptoTool {
 	}
 
 	
-	public <T> T decrypt(String encrypted, TypeReference<T> responseType, byte[] secretKeyBytes, byte[] parameterIV, char[] password) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, JsonParseException, JsonMappingException, IOException, InvalidAlgorithmParameterException, InvalidKeySpecException {
+	public <T> T decrypt(String encrypted, TypeReference<T> responseType, byte[] secretKeyBytes, byte[] parameterIV, char[] password) throws UnrecoverableKeyException, InvalidKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, IOException, InvalidAlgorithmParameterException, InvalidKeySpecException {
 		// getting the byte array and convert them to String
 		byte[] decryptedAsBytes = decrypt(encrypted, 
 				                          encryptionEnvironmentLoader.getEncryptionType(), 
@@ -157,7 +158,7 @@ public class CryptoTool {
 	}
 	
 	
-	public byte[] decrypt(String encrypted, EncryptionTypeEnum encryptionType, byte[] secretKeyBytes, byte[] parameterIV, char[] password) throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException, JsonParseException, JsonMappingException, IOException, InvalidAlgorithmParameterException, InvalidKeySpecException {
+	public byte[] decrypt(String encrypted, EncryptionTypeEnum encryptionType, byte[] secretKeyBytes, byte[] parameterIV, char[] password) throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException, InvalidAlgorithmParameterException {
 		if (encrypted == null || encrypted.isEmpty()) {
 			return new byte[0];
 		}
@@ -174,7 +175,7 @@ public class CryptoTool {
 					throw new ReactionRuntimeSecurityException("The HTTP header " + Constants.HTTP_HEADER_SECURITY_IV + " cannot be found in the request!");
 				}
 				if (encryptionEnvironmentLoader.getTruststore() == null || encryptionEnvironmentLoader.getKeystore() == null) {
-					throw new ReactionRuntimeSecurityException("The keystore / truststore configuration is not defined in the config file!");
+					throw new ReactionRuntimeException("The keystore / truststore configuration is not defined in the config file!");
 				}
 
 				cipher = Cipher.getInstance(encryptionEnvironmentLoader.getTransformation());

@@ -2,6 +2,7 @@ package org.reaction.engine.security;
 
 import java.util.ArrayList;
 
+import org.reaction.engine.errors.UnauthorizedException;
 import org.springframework.beans.factory.annotation.Required;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,12 +16,13 @@ public class FileBasedUserDetailsService implements UserDetailsService {
 
     
 	@Override
-	public UserDetails loadUserByUsername(String publicKey) throws UsernameNotFoundException {
-		String privateKey = credentialLoader.getPrivateKey(publicKey);
-		if (privateKey == null) {
-			throw new UsernameNotFoundException("The user '" + publicKey + "' is invalid!");
+	public UserDetails loadUserByUsername(String publicKey) {
+		try {
+			String privateKey = credentialLoader.getPrivateKey(publicKey);
+			return new User(publicKey, privateKey, new ArrayList<>());
+		} catch(UnauthorizedException e) {
+			throw new UsernameNotFoundException(e.getMessage());
 		}
-		return new User(publicKey, privateKey, new ArrayList<>());
 	}
 
 

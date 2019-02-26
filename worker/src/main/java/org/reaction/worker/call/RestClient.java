@@ -202,7 +202,7 @@ public class RestClient {
 	}
 
 	
-	private HttpEntity<?> buildRequestEntity(Map<String, Object> objectToBeSent, HttpMethod httpMethod, String url) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, UnsupportedEncodingException, InvalidKeySpecException, InvalidParameterSpecException {
+	private HttpEntity<?> buildRequestEntity(Map<String, Object> objectToBeSent, HttpMethod httpMethod, String url) throws UnrecoverableKeyException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, KeyStoreException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException, InvalidParameterSpecException {
 		// setting the accepted HTTP type
 		HttpHeaders httpHeaders = new HttpHeaders();
 		httpHeaders.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));

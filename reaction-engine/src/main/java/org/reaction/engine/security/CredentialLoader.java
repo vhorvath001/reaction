@@ -8,7 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.PostConstruct;
 
-import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.common.exception.ReactionRuntimeSecurityException;
+import org.reaction.engine.errors.UnauthorizedException;
 import org.reaction.engine.scheduling.Scheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,24 +52,24 @@ public class CredentialLoader {
 				while ((line = reader.readLine()) != null) {
 					String[] credentials = line.split("=",2);
 					if (credentials.length != 2 || credentials[0].length() == 0 || credentials[1].length() == 0) {
-						throw new ReactionRuntimeException("The credential file doesn't contain credentials in the expected format!");
+						throw new ReactionRuntimeSecurityException("The credential file doesn't contain credentials in the expected format!");
 					}
 					credentails.put(credentials[0].trim(), credentials[1].trim());
 				}
 	        } catch (IOException e) {
-	        	throw new ReactionRuntimeException("Exception occured when trying to load the credential file!", e);
+	        	throw new ReactionRuntimeSecurityException("Exception occured when trying to load the credential file!", e);
 	        }
 		}
 	}
 
 
 	public String getPrivateKey(String publicKey) {
-		String privateKey;
+		String privateKey = null;
 		synchronized(credentails) {
 			privateKey = credentails.get(publicKey);
 		}
 		if (privateKey == null) {
-			throw new ReactionRuntimeException("No private key exists for the public key '" + publicKey + "'!");
+			throw new UnauthorizedException("No private key exists for the public key '" + publicKey + "'!");
 		}
 		return privateKey;
 	}
