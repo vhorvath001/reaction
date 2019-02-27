@@ -2,7 +2,7 @@ package org.reaction.engine.security;
 
 import java.util.ArrayList;
 
-import org.reaction.engine.errors.UnauthorizedException;
+import org.reaction.common.exception.ReactionRuntimeSecurityException;
 import org.springframework.beans.factory.annotation.Required;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,7 +20,7 @@ public class FileBasedUserDetailsService implements UserDetailsService {
 		try {
 			String privateKey = credentialLoader.getPrivateKey(publicKey);
 			return new User(publicKey, privateKey, new ArrayList<>());
-		} catch(UnauthorizedException e) {
+		} catch(ReactionRuntimeSecurityException e) {
 			throw new UsernameNotFoundException(e.getMessage());
 		}
 	}

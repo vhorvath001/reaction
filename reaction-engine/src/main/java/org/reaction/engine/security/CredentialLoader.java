@@ -9,7 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.PostConstruct;
 
 import org.reaction.common.exception.ReactionRuntimeSecurityException;
-import org.reaction.engine.errors.UnauthorizedException;
 import org.reaction.engine.scheduling.Scheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,7 +68,7 @@ public class CredentialLoader {
 			privateKey = credentails.get(publicKey);
 		}
 		if (privateKey == null) {
-			throw new UnauthorizedException("No private key exists for the public key '" + publicKey + "'!");
+			throw new ReactionRuntimeSecurityException("No private key exists for the public key '" + publicKey + "'!");
 		}
 		return privateKey;
 	}
