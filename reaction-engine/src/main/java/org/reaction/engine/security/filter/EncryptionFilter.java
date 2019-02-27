@@ -10,7 +10,6 @@ import java.security.InvalidKeyException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
-import java.security.spec.InvalidKeySpecException;
 import java.security.spec.InvalidParameterSpecException;
 import java.util.Arrays;
 import java.util.List;
@@ -33,9 +32,6 @@ import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EncryptionTypeEnum;
 import org.reaction.common.exception.ReactionRuntimeSecurityException;
 import org.reaction.common.security.CryptoTool;
-import org.reaction.engine.errors.BadRequestException;
-import org.reaction.engine.errors.SecurityRuntimeException;
-import org.reaction.engine.errors.UnauthorizedException;
 import org.reaction.engine.security.AuthHeader;
 import org.reaction.engine.security.CredentialLoader;
 import org.reaction.engine.security.HmacUtil;
@@ -78,7 +74,8 @@ public class EncryptionFilter extends OncePerRequestFilter {
 
 	    	final AuthHeader authHeader = HmacUtil.getAuthHeader(request);
 	    	if (authHeader == null) {
-	    		throw new BadRequestException("The AuthHeader is missing, the decryption cannot be performed!");
+	        	handleError(response, HttpServletResponse.SC_BAD_REQUEST, "The AuthHeader is missing, the decryption cannot be performed!");
+	            return;
 	    	}
 	    	
 	    	// ***************************** decrypting *****************************
@@ -104,9 +101,11 @@ public class EncryptionFilter extends OncePerRequestFilter {
 				LOGGER.trace("decryptedContentAsBytesAsString: {}, its size is {}", decryptedContentAsBytesAsString, decryptedContentAsBytesAsString != null ? -1 : decryptedContentAsBytesAsString.length());
 				LOGGER.trace("decryptedContentAsBytes: {}", Arrays.toString(decryptedContentAsBytes));
 			} catch (UnrecoverableKeyException | InvalidKeyException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | IllegalBlockSizeException | BadPaddingException | InvalidAlgorithmParameterException e) {
-				throw new SecurityRuntimeException("Error occurred while decrypting! Please check if the certificates or the passwords are correct.", e);
+	        	handleError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error occurred while decrypting! Please check if the certificates or the passwords are correct.", e);
+	            return;
 			} catch(ReactionRuntimeSecurityException e) {
-				throw new UnauthorizedException(e.getMessage());
+	        	handleError(response, HttpServletResponse.SC_UNAUTHORIZED, e.getMessage());
+	            return;
 			}
 	        // it has to be reset as the position of the ByteArrayInputStream is at the end -> the reset will get to the beginning so the subsequent filters / service can read the content
 	        requestWrapper.resetInputStream(decryptedContentAsBytes);	
@@ -138,12 +137,26 @@ public class EncryptionFilter extends OncePerRequestFilter {
 				// and send it
 				response.getOutputStream().write(encryptedDataResponse);
 			} catch (UnrecoverableKeyException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException | KeyStoreException | NoSuchAlgorithmException | NoSuchPaddingException | InvalidParameterSpecException e) {
-				throw new SecurityRuntimeException("Error occurred while encrypting!", e);
+	        	handleError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error occurred while encrypting!", e);
+	            return;
 			} catch(ReactionRuntimeSecurityException e) {
-				throw new UnauthorizedException(e.getMessage());
+	        	handleError(response, HttpServletResponse.SC_UNAUTHORIZED, e.getMessage());
+	            return;
 			}
         }
     }
+
+
+	private void handleError(HttpServletResponse response, int errorCode, String message, Exception... e) throws IOException {
+		if (e.length == 1) {
+			logger.error(message, e[0]);
+			response.sendError(errorCode, message + " " + e[0].getMessage());
+		} else {
+			logger.error(message);
+			response.sendError(errorCode, message);
+		}
+		
+	}
 
     
     private boolean isEncryptionNeeded(String servletPath) {
