@@ -38,7 +38,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -98,7 +100,7 @@ public class RestClient {
 			}
 			return commands;
 		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-			LOGGER.error("Warning! The server cannot be called!", e);
+			handleRestException(e);
 			return new ArrayList<>();
 		} catch(Exception e) {
 			LOGGER.error("Unknown error!", e);
@@ -137,7 +139,7 @@ public class RestClient {
 			}
 			return systms;
 		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {
-			LOGGER.error("Warning! The server cannot be called!", e);
+			handleRestException(e);
 			return null;
 		} catch(Exception e) {
 			LOGGER.error("Unknown error!", e);
@@ -283,6 +285,17 @@ public class RestClient {
 		}	
 	}
 
+
+	private void handleRestException(RestClientException e) {
+		if (e instanceof HttpStatusCodeException) {
+			HttpStatusCodeException httpStatusCodeException = (HttpStatusCodeException)e;
+			LOGGER.error("Warning! The server cannot be called!\nError code: {}\nError message: {}", httpStatusCodeException.getStatusCode(), httpStatusCodeException.getStatusText());
+			LOGGER.debug("\nResponse body: {}\nHTTP header: {}", httpStatusCodeException.getResponseBodyAsString(), httpStatusCodeException.getResponseHeaders().toString());
+		} else {
+			LOGGER.error("Warning! The server cannot be called!", e);
+		}
+	}
+	
 
 	public void setRestTemplate(RestTemplate restTemplate) {
 		this.restTemplate = restTemplate;
