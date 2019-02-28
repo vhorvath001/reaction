@@ -15,18 +15,15 @@ public class CredentialLoader {
 	
 	@Value("${rest_call.credential.file}")
 	private String filePath;
+	@Value("${host_name}")
+	private String host;
 
-	private String publicKey;
 	private String privateKey;
 	
 	
 	@PostConstruct
 	public void loadCredentail() {
 		try(BufferedReader reader = new BufferedReader(new FileReader( ResourceUtils.getFile(filePath) ))) {
-			publicKey = reader.readLine();
-			if (publicKey == null || publicKey.isEmpty()) {
-				throw new ReactionRuntimeException("The public key cannot be found in '"+filePath+"', it has to be in the 1st line!");
-			}
 			privateKey = reader.readLine();
 			if (privateKey == null || privateKey.isEmpty()) {
 				throw new ReactionRuntimeException("The private key cannot be found in '"+filePath+"', it has to be in the 2nd line!");
@@ -38,7 +35,7 @@ public class CredentialLoader {
 
 
 	public String getPublicKey() {
-		return publicKey;
+		return host;
 	}
 
 	public String getPrivateKey() {
