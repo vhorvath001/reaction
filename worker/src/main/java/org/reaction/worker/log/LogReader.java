@@ -73,17 +73,15 @@ public class LogReader implements Runnable, FileAlterationListener {
 			
 			// checking if the file is changed
 			startMonitoring(systm.getLogPath());
-		} catch (Throwable t) {
-			LOGGER.error("Error while running the LogReader! \n{}\n{}", systm, t);
+		} catch (Exception e) {
+			LOGGER.error("Error while running the LogReader! \n{}\n{}", systm, e);
 		}
 	}
 
 	
 	private void checkReadable(File logFile) {
-		try {
-			FileReader fileReader = new FileReader(logFile.getAbsolutePath());
-	        fileReader.read();
-	        fileReader.close();
+		try (FileReader fileReader = new FileReader(logFile.getAbsolutePath())) {
+			fileReader.read();
 		} catch(Exception e) {
 			throw new ReactionRuntimeException("The file '" + systm.getLogPath() + "' cannot be read (it doesn't exist or permission missing)!", e);
 		}

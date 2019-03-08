@@ -80,7 +80,8 @@ task warningFilePermissionOnWindows(dependsOn: copyReleaseResources) {
 		project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
 		project.logger.lifecycle('If the build runs on Windows then the file permission of the file')
 		project.logger.lifecycle('reaction-worker-' + version + '.zip is NOT set!')
-		project.logger.lifecycle('Do not use this file on production / for release or build it in Linux!')
+		project.logger.lifecycle('Also some artefacts WILL NOT be generated!')
+		project.logger.lifecycle('Build it in Linux!')
 	}
 }
 
@@ -148,4 +149,5 @@ assemble.finalizedBy createReleaseZIP, createWorkerRPM
 // if we are on Window execute the warningFilePermissionOnWindows otherwise execute changeFilePermissions
 warningFilePermissionOnWindows.onlyIf { Os.isFamily(Os.FAMILY_WINDOWS) }
 changeFilePermissions.onlyIf { Os.isFamily(Os.FAMILY_UNIX) }
+createWorkerRPM.onlyIf { Os.isFamily(Os.FAMILY_UNIX) }
 createWorkerRPM.onlyIf { isRpmbuildExisting "dummy" }

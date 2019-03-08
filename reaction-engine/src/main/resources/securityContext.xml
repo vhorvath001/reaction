@@ -22,6 +22,7 @@
         <security:intercept-url pattern="/executionflow/approve" access="authenticated" />
         <security:intercept-url pattern="/executionflow/approve_and_forced_start" access="authenticated" />
         <security:intercept-url pattern="/utils/maintenancewindow/next/**" access="authenticated" />
+        <security:intercept-url pattern="/utils/maintenancewindow/isin/**" access="authenticated" />
         <security:intercept-url pattern="/executionflow/start/manual" access="authenticated" />
         <security:intercept-url pattern="/executionflow/start/eventlife" access="authenticated" />
         <security:intercept-url pattern="/executionflow/skip/eventlife" access="authenticated" />

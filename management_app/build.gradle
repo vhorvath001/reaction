@@ -23,6 +23,8 @@ ext.generate_self_contained_executable = { dummy ->
 File path = project.file(".." + File.separator + "venv")
 
 
+import org.apache.tools.ant.taskdefs.condition.Os
+
 task prepareManagementAppSource {
     doLast {
         delete "_build"
@@ -95,6 +97,18 @@ task warningVenvNotExist {
 }
 
 
+task warningOnWindows {
+    doLast {
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('If the build runs on Windows then the artefacts of the management app ')
+        project.logger.lifecycle('WILL NOT created!')
+        project.logger.lifecycle('Build it in Linux!')
+    }
+}
+
+
 task createTarForSelfExecutable(type: Tar) {
 	dependsOn zipManagementApp
     from('_build/') {
@@ -122,8 +136,11 @@ task createTarForSelfExecutable(type: Tar) {
 }
 
 
-assemble.dependsOn zipManagementApp, warningVenvNotExist, createTarForSelfExecutable
+assemble.dependsOn zipManagementApp, warningVenvNotExist, createTarForSelfExecutable, warningOnWindows
 
-warningVenvNotExist.onlyIf { !path.exists() }
-zipManagementApp.onlyIf { path.exists() }
-createTarForSelfExecutable.onlyIf { path.exists() }
+warningVenvNotExist.onlyIf { !path.exists() && Os.isFamily(Os.FAMILY_UNIX) }
+zipManagementApp.onlyIf { path.exists() && Os.isFamily(Os.FAMILY_UNIX) }
+createTarForSelfExecutable.onlyIf { path.exists() && Os.isFamily(Os.FAMILY_UNIX) }
+warningOnWindows.onlyIf { Os.isFamily(Os.FAMILY_WINDOWS) }
+zipManagementAppSource.onlyIf { Os.isFamily(Os.FAMILY_UNIX) }
+prepareManagementAppSource.onlyIf { Os.isFamily(Os.FAMILY_UNIX) }

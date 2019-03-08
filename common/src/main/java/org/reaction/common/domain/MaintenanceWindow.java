@@ -6,6 +6,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -127,28 +128,37 @@ public class MaintenanceWindow {
 		}
 		int executionTime = _executionTime == null ? 0 : _executionTime;
 		LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), clock.getZone());
+		LOGGER.trace("now: {}, clock.instant(): {}, clock.getZone(): {}", now, clock.instant(), clock.getZone());
 		DayOfWeek dayOfWeek = now.getDayOfWeek();
+		LOGGER.trace("dayOfWeek: {}", dayOfWeek);
 		List<String> periods = null;
 		boolean found = false;
 		int plusDay = 0;
 		do {
 			periods = maintenanceWindow.get(dayOfWeek.plus(plusDay).getDisplayName(TextStyle.SHORT, Locale.US));
+			LOGGER.trace("periods: {}", periods);
 			
 			if (periods != null) {
 				// find the date in the 'periods' that is older than the current date
 				for(String period : periods.stream().sorted( (s1,s2) -> toInt(s1).compareTo(toInt(s2))).collect(Collectors.toList())) {
 					String[] twoPeriods = period.split("-");
 					String[] hourMinStart = twoPeriods[0].split(":");
+					LOGGER.trace("hourMinStart: {}", Arrays.toString(hourMinStart));
 					LocalDateTime maintWindowStart = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMinStart[0]), Integer.parseInt(hourMinStart[1]), 0, 0)).plusDays(plusDay);
+					LOGGER.trace("maintWindowStart: {}", maintWindowStart);
 					// if the current maintenance window period is after the current time (maint.window: 01:00-03:00 and now is 00:45)
 					if (maintWindowStart.isAfter(now)) {
+						LOGGER.trace("maintWindowStart.isAfter(now)   - {}", new GregorianCalendar(maintWindowStart.getYear(), maintWindowStart.getMonthValue()-1, maintWindowStart.getDayOfMonth(), maintWindowStart.getHour(), maintWindowStart.getMinute(), 0));
 						return new GregorianCalendar(maintWindowStart.getYear(), maintWindowStart.getMonthValue()-1, maintWindowStart.getDayOfMonth(), maintWindowStart.getHour(), maintWindowStart.getMinute(), 0);
 					}
 					// if the current date is in the maintenance window (and event fits if execution time is specified): maint.window: 01:00-03:00 and now is 01:45 and the exectuion time is 30 min
 					else {
 						String[] hourMinEnd = twoPeriods[1].split(":");
+						LOGGER.trace("else  -  hourMinEnd: {}", Arrays.toString(hourMinEnd));
 						LocalDateTime maintWindowEnd = LocalDateTime.of(now.toLocalDate(), LocalTime.of(Integer.parseInt(hourMinEnd[0]), Integer.parseInt(hourMinEnd[1]), 0, 0)).plusDays(plusDay);
+						LOGGER.trace("maintWindowEnd: {}", maintWindowEnd);
 						if (maintWindowStart.isBefore(now) && maintWindowEnd.isAfter(now.plusMinutes(executionTime))) {
+							LOGGER.trace("maintWindowStart.isBefore(now) && maintWindowEnd.isAfter(now.plusMinutes(executionTime))   - {}", new GregorianCalendar(now.getYear(), now.getMonthValue()-1, now.getDayOfMonth(), now.getHour(), now.getMinute(), 0));
 							return new GregorianCalendar(now.getYear(), now.getMonthValue()-1, now.getDayOfMonth(), now.getHour(), now.getMinute(), 0);
 						}
 					}
@@ -161,6 +171,7 @@ public class MaintenanceWindow {
 			}
 		} while(!found);
 		
+		LOGGER.trace("return null");
 		return null;
 	}
 
@@ -248,4 +259,5 @@ public class MaintenanceWindow {
 		return maintenanceWindowText;
 	}
 
+	
 }

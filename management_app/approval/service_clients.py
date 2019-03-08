@@ -16,6 +16,8 @@ def call_approve_and_forced_start(pk, username):
 def call_get_next_in_maintenance_window(system, execution_flow_id):
     return call(None, '/utils/maintenancewindow/next/' + str(system.id) + '/' + str(execution_flow_id), 'GET')
 
+def call_is_in_maintenance_window(system, execution_flow_id):
+    return call(None, '/utils/maintenancewindow/isin/' + str(system.id) + '/' + str(execution_flow_id), 'GET')
 
 def call(payload, url, verb):
     return call_rest(payload, url, verb)

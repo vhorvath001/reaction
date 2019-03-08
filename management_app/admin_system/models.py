@@ -82,17 +82,7 @@ class Systm(ParentModel):
 	class Meta:
 		db_table = 'SYSTM'
 		default_permissions = ()
-	
-	@property
-	def is_maintenance_window_empty(self):
-		# ok it is working but it is not loaded the parent's maintenance window...
-		# should I do the recursice loading for the __str__ too ...? in this case I should load the other properties in a recursive way too...
-		# return True if not self.maintenance_window else not json.loads(self.maintenance_window)
-		return self.is_maintenance_window_empty_recursive(self)
-	
-	def is_maintenance_window_empty_recursive(self, s):
-		return True if not s else False if json.loads(s.maintenance_window) else self.is_maintenance_window_empty_recursive(s.parent)
-	
+
 	def __str__(self):
 		return "Name: {}\nDescription: {}\nHost: {}\nLog path: {}\nLog header pattern: {}\nType: {}\nLog level: {}\nMaintenance window: {}\nWARNING! Displaying the values of the specific system only (i.e. not loading them from the parents)!" \
 				.format(self.name,
