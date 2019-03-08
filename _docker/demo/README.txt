@@ -4,16 +4,18 @@ It is a Docker image (based on Ubunti) that contains all the component of Reacti
   - engine: Tomcat 8, openjdk 8
   - worker
   
-Starting all the services after the docker container started: /local/reaction/start_reaction_services.sh
+Starting all the services after the docker container started: 
+/local/reaction/start_reaction_services.sh
+
+Building
+    docker build --build-arg http_proxy=http://proxy.adnovum.hu:3128 --build-arg  https_proxy=http://proxy.adnovum.hu:3128 -t reactionengine/demo:1.1 -t reactionengine/demo:latest .
+Running
+    docker run -u reaction -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reactionengine/demo:1.1 /bin/bash
+    
+the Docker image
+--------------------
   
 
-
-docker build --build-arg  http_proxy=http://proxy.adnovum.hu:3128 --build-arg  https_proxy=http://proxy.adnovum.hu:3128 -t reaction/ubuntu:v1 .
-
-docker run -u reaction -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reaction/ubuntu:v1 /bin/bash
-
-start the services in the docker image with the following command:
-/local/reaction/start_reaction_services.sh
 
 
 ######################## install Weblogic to reaction/ubunt image ############################
