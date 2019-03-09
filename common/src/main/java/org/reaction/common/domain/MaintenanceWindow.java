@@ -3,8 +3,10 @@ package org.reaction.common.domain;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -127,8 +129,10 @@ public class MaintenanceWindow {
 			return null;
 		}
 		int executionTime = _executionTime == null ? 0 : _executionTime;
-		LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), clock.getZone());
-		LOGGER.trace("now: {}, clock.instant(): {}, clock.getZone(): {}", now, clock.instant(), clock.getZone());
+		Instant instant = clock.instant();
+		ZoneId zone = clock.getZone();
+		LocalDateTime now = LocalDateTime.ofInstant(instant, zone);
+		LOGGER.trace("now: {}, clock.instant(): {}, clock.getZone(): {}", now, instant, zone);
 		DayOfWeek dayOfWeek = now.getDayOfWeek();
 		LOGGER.trace("dayOfWeek: {}", dayOfWeek);
 		List<String> periods = null;
