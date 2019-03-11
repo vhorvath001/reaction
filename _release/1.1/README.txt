@@ -9,18 +9,18 @@ Engine
 
 
 Managmenet App
- - reaction_management_app_installation_v1_1.bsx   ->  ???
- - reaction_management_app_v1_1.zip   ->  ???
+ - reaction_management_app_installation_v1_1.bsx   ->  _install/management_app/generate_self_contained_executable/build/reaction_management_app_installation_v1_1.bsx
+ - reaction_management_app_v1_1.zip   ->  management_app/_build/reaction_management_app_v1_1.zip
 
 
 Worker
  - reaction-worker-1.1.zip  ->  worker/build/dist/reaction-worker-1.1.zip
- - reaction-worker-1.1-1.el7.noarch.rpm   ->  ???
+ - reaction-worker-1.1-1.el7.noarch.rpm   ->  _install/worker/RPMS/noarch/reaction-worker-1.1-1.el7.noarch.rpm
 
 
 Docker images
- - oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm
- - docker_demo_init_tables.sql
+ - oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm   ->   it is already in https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/
+ - docker_demo_init_tables.sql   ->   it is already in https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/
 
 
 
