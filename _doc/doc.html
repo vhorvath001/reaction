@@ -445,7 +445,7 @@ the admin web application.</p>
 <li><a href="#2_1_6_Configuration_file">host_name</a></li>
 <li><a href="#2_1_6_Configuration_file">rest_call.engine_endpoint</a></li>
 </ul>
-<p>Please add the credentials (<em>security/credential</em>) for the REST authentication (first line: user name, second name: password).</p>
+<p>Please add the credential (<em>security/credential</em>) for the REST authentication (it contains only the password, the name of the worker from the  <em>conf/worker.yml</em> file will be used as user name).</p>
 <p>Also please set the .sh / .bat files correctly. The values that have to be altered are at the beginning of the file (in the VALUES TO BE CHANGED section).</p>
 <p>The worker needs at least Java 8 to run.</p>
 <p>The worker can be used in Linux and in Windows. Both the reader and 
@@ -519,10 +519,7 @@ won't interfere with the main processing.</p>
 <p>If the worker calls the engine then first it has to authenticate 
 itself. <a href="https://en.wikipedia.org/wiki/Hash-based_message_authentication_code">HMAC authentication </a> 
 is used i.e. the clean-text password is not sent (HTTPS is not needed) and it cannot be decrypted as it is not a static hash. Also it is protected from replay attack by checking timestamp of the HTTP request (not to be too old, <a href="#2_1_6_Configuration_file">reaction.security.nonce.delay</a>) and by storing the unique nonce value which is sent in every HTTP request and checking if the current nonce value is already sent previously (the size of this nonce list can be controlled by <a href="#2_1_6_Configuration_file">reaction.security.nonce.limit</a>).</p>
-<p>The user + 
-password can be specified in <em>security/credential</em> file where the first 
-line will contain the user name and the second is the password. The same
- credential has to be stored in the engine too (see later).</p>
+<p>The password can be specified in <em>security/credential</em> file (the name of the worker from the <em>conf/worker.yml</em> file will be used as user name). The same credential has to be stored in the engine too (in the <em>credentials</em> file, see later).</p>
 <p><strong>Message encryption </strong></p>
 <p>Message-level encryption can be utilised which has the advantage over
  HTTPS that it can go through any firewall / router without remaking the
@@ -557,6 +554,8 @@ log file location is modified in the management web app) then the
 current thread that monitors the log file has to be stopped and a new 
 one has to be started with the new location. No new line in the log file 
 will be missed while stopping the old thread and starting a new one.</p>
+<p>It is important to note that the OS (e.g. UNIX) user that runs the reader worker (usually it is the 'root' user) 
+must be able to read the file and the parent folders of the file must have read+execute permission!</p>
 
 <h3 id="2_1_5_Executor_worker">2.1.5. Executor worker</h3>
 <p>The executor executes the OS command (that is defined in the 
@@ -607,8 +606,7 @@ sample value: <em>1000</em></td>
 </tr>
 <tr>
 <td>rest_call.credential.file</td>
-<td>the location of the credential file that contains the username / 
-password for authenticating against the REST service of the Reaction Engine<br>
+<td>the location of the credential file that contains the password for authenticating against the REST service of the Reaction Engine<br>
 - file can be used from classpath: classpath:credential<br>
 - file with absolute path can be used: file:/local/reaction/worker/security/credential<br>
 sample value: <em>classpath:credential</em></td>
@@ -810,10 +808,8 @@ stopped.</p>
 <p><strong>Security </strong></p>
 <p>The following 3 files might be found in the folder:</p>
 <ul>
-<li><em>credential</em>: The file contains credentials for REST authentication. 
-In the first line the user name can be found, the second line contains 
-the password.The username + password must be found in the credential 
-file of the Reaction Engine too.</li>
+<li><em>credential</em>: The file contains the credential (password) for REST authentication. 
+The username + password must be found in the credential file of the Reaction Engine too.</li>
 <li><em>clientkeystore.jck</em>: If CERTIFICATE_BASED encryption is chosen then this keystore contains the
  client (the worker) certificate (private key).</li>
 <li><em>clienttruststore.jck</em>: If CERTIFICATE_BASED encryption is selected then this truststore contains 
@@ -1157,10 +1153,10 @@ Usually every command has an output, like <br>
 <em>&nbsp;&nbsp;&nbsp; [sql] 257 of 257 SQL statements executed successfully</em><br>
 If we want a logic like <em>if the SQL command execution was successful then execute another command otherwise send a mail to a user</em> then<br>
 <ol>
-<li>define an output pattern like <span style="text-decoration: underline;"><em>\[sql\] 257 of 257 SQL statements executed (?&lt;VALUETOBEEXTRACTED&gt;[a-z]*)</em></span></li>
+<li>define an output pattern like <span style="text-decoration: underline;"><em>\[sql\] 257 of 257 SQL statements executed (?&lt;VALUETOBEEXTRACTED&gt;[a-z]+)</em></span></li>
 <li>add an if-else condition right after this external command and set the condition to <em>equal to <span style="text-decoration: underline;">successfully</span></em> and add the next external command to the TRUE branch, and the mail sending to the FALSE branch</li>
 </ol>
-Regular expression can be used but the following named capturing group has to be specified: <span style="text-decoration: underline;"><em>(?&lt;VALUETOBEEXTRACTED&gt;[a-zA-Z ]*)</em></span> -&gt; the desired pattern has to be set between [].</td>
+Regular expression can be used but the following named capturing group has to be specified: <span style="text-decoration: underline;"><em>(?&lt;VALUETOBEEXTRACTED&gt;[a-zA-Z ]+)</em></span> -&gt; the desired pattern has to be set between [].</td>
 </tr>
 </tbody>
 </table>
@@ -1679,13 +1675,20 @@ Building dependency tree
 </ol>
 
 <h3 id="2_3_3_Database">2.3.3. Database</h3>
-<p><br>Python-Django commands can be used to create / alter the database
+<p>There are 2 ways of creating the database:</p>
+<ul>
+<li>executing SQL file</li>
+<li>using Django's migration commands</li>
+</ul>
+<h4>2.3.3.1. Executing the SQL file</h4>
+<p>Separate SQL files are provided to create the tables for Oracle and mariaDB. The script creates only the table structure and insert the vital data so it won't create database/schema, database users, etc.<br>
+If other database has to be supported, please open an issue on <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong>. Please be aware that the Django migration supports many different database types!</p>
+<h4>2.3.3.2. Using Django's migration commands</h4>
+<p>The Python-Django mighration commands can be used to create / alter the database
  schema. The reason of that is that Django can handle many different 
 database types so it is not needed to provide different SQL scripts per 
 database type. Also Django can handle any change in the database schema 
-without needing to recreate the whole database<br>
-However if needed I am more than happy to provide an SQL script that can
- build the schema and load the initial data, please open an issue in <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
+without needing to recreate the whole database</p>
 <p>The installation package helps to create the database schema too.</p>
 <p>In the following I provide steps how to create the database tables.<br>
 For mysql please create the database with <em>latin1</em> character set. If you need other character set than latin1 (e.g. <em>utf8mb4</em>) then the length of the <em>CharField</em> fields in the <em>management_app/.../models.py</em> files mustn't be higher then 191 (otherwise getting the <em>Specified key was too long; max key length is 767 bytes</em> error.)! Another workaround (aside from decreasing the length of Charfield fields) is to set the <em>innodb_large_prefix</em> to true. And the 3rd workaround is to raise a ticket on <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong></p>
@@ -1772,9 +1775,9 @@ records.</p>
 <p>The scheduled events (starting in the future) are displayed on the top of the list with bold and italic letters.</p>
 <p><strong>Details</strong></p>
 <span style="display: inline-block;text-align:center;"><img src="images/screen_monitoring_details.png" style="width: 100%;"></span>
-<p>On top the details of the event can be found.</p>
+<p>On top the header information of the event can be found. The panel can be collapsed by clicking on the plus and it is stored on client side if it is collapsed or not.</p>
 <p>Auto refresh can be turned on, the page will be refreshed in every 6 seconds so the progress of the flow can be followed.</p>
-<p>In the middle the event life records are. Here the ouput of of the external command can be displayed (by clicking on the <em>Show the full output</em> button) or the extracted value (by clicking on the <em>Show the full extracted value</em>) which might be used in the next if-else condition.</p>
+<p>In the middle the event life records are (also the panel can be collapsed and it is stored if it is collapsed or not.). Here the ouput of of the external command can be displayed (by clicking on the <em>Show the full output</em> button) or the extracted value (by clicking on the <em>Show the full extracted value</em>) which might be used in the next if-else condition.</p>
 <p>At the end of the line of the event life records the following icons might be seen:</p>
 <ul>
 <li><em>Restart the failed task</em>: it is displayed for a failed task 
@@ -2351,7 +2354,7 @@ print(struct.calcsize("P") * 8)</code></pre>
 <h2 id="A_3">3. Docker image</h2>
 
 <h3 id="A_3_1">For engine</h2>
-<p>The Docker image of the engine can be pulled with the following command:</p>
+<p>The Docker image of the engine (based on Ubuntu 18.10) can be pulled with the following command:</p>
 <pre><code>docker pull reactionengine/engine:1.1</code></pre>
 <p>The engine is deployed Tomcat 9.0.8. The tomcat can be started with</p>
 <pre><code>sudo service tomcat start</code></pre>
@@ -2379,7 +2382,7 @@ $Usage: /etc/init.d/tomcat {start|stop|restart|status}</code></pre>
 </table>
 
 <h3 id="A_3_2">For management app</h2>
-<p>The Docker image of the management application can be pulled with the following command:</p>
+<p>The Docker image of the management application (based on Ubuntu 18.10) can be pulled with the following command:</p>
 <pre><code>docker pull reactionengine/management_app:1.1</code></pre>
 <p>Python3 and apache2 are installed. The apached2 can be started with</p>
 <pre><code>sudo service apache2 start</code></pre>
@@ -2405,7 +2408,7 @@ $Usage: /etc/init.d/tomcat {start|stop|restart|status}</code></pre>
 </table>
 
 <h3 id="A_3_3">For demo</h2>
-<p>In order to demonstrate the capabilities of Reaction Engine a Docker image is provided. The image can be pulled with the following commands:</p>
+<p>In order to demonstrate the capabilities of Reaction Engine a Docker image (based on Ubuntu 18.10) is provided. The image can be pulled with the following commands:</p>
 <pre><code>docker pull reactionengine/demo:1.1</code></pre>
 <p>The image can be started with the following command:</p>
 <pre><code>docker run -u reaction -p 80:80 -p 8081:8080 -p 3307:3306 -it reaction/demo:v1.1 /bin/bash</code></pre>
