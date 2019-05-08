@@ -1,5 +1,5 @@
 FROM docker.io/ubuntu:18.10
-MAINTAINER Viktor Horvath <reaction.engine.sup@gmail.com>
+MAINTAINER Viktor Horvath <support@reaction-engine.org>
 
 # create folder for the reaction components
 RUN mkdir /local && mkdir /local/reaction && mkdir /local/reaction/install && mkdir /local/reaction/install/management_app && mkdir /local/reaction/management_app_log
