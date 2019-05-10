@@ -77,6 +77,7 @@ case "$1" in
                 echo "The $DESC has started."
             else
                 echo "The $DESC has NOT started successfully!"
+                exit 1
             fi
         fi
     ;;
@@ -89,10 +90,10 @@ case "$1" in
                 echo "The $DESC has stopped."
             else
                 echo "The $DESC has NOT stopped successfully!"
+            	exit 1
             fi
         else
             echo "The $DESC is not running, no action taken."
-            exit 1
         fi
     ;;
     restart)
@@ -107,13 +108,14 @@ case "$1" in
                     echo "The $DESC has restarted."
                 else
                     echo "The $DESC has NOT restarted successfully!"
+                    exit 1
                 fi
             else
                 echo "The $DESC has NOT stopped successfully!"
+                exit 1
             fi
         else
             echo "The $DESC is not running, no action taken."
-            exit 1
         fi
     ;;
     status)

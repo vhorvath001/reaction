@@ -43,11 +43,25 @@ rm -rf $RPM_BUILD_ROOT
 
 %post
 echo ""
-echo "******************** Reaction Worker - post installation advices ********************"
-echo "In order to make the Reaction Worker work at least the following settings in the configuration file conf/worker.yml have to be altered:"
+echo "Congratulation! The installation of the Reaction Worker was successful!"
+echo ""
+echo "The default install dir: /local/reaction/worker-%{version}"
+echo ""
+echo "******************** Reaction Worker - post installation advice ********************"
+echo "In order to make the Reaction Worker work at least the following settings in the configuration file (conf/worker.yml) have to be altered:"
 echo " - host_name"
 echo " - rest_call.engine_endpoint"
-echo "Also please change the password in security/credential file for the REST authentication (do not forget to do the same in the config file of Reaction Engine)."
+echo "Also please change the password in credential (security/credential) file for the REST authentication (do not forget to do the same in the config file of Reaction Engine)."
+
+
+%preun
+$RPM_BUILD_ROOT/local/reaction/worker-%{version}/reaction_executor.sh stop
+$RPM_BUILD_ROOT/local/reaction/worker-%{version}/reaction_reader.sh stop
+
+
+%postun
+echo ""
+echo "The Reaction Worker is uninstalled successfully."
 
 
 %files
