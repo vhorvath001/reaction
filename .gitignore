@@ -21,3 +21,6 @@ reaction_debug.log
 management_app/static/
 worker/etc/logs/
 worker/etc/security/
+_install/worker/SPECS/reaction_worker.spec
+*.rpm
+management_app/_build/
