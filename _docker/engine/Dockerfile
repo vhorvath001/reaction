@@ -4,11 +4,8 @@ MAINTAINER Viktor Horvath <support@reaction-engine.org>
 # create folders for the reaction components
 RUN mkdir /local && mkdir /local/reaction && mkdir /local/reaction/install && mkdir /local/reaction/install/engine && mkdir /local/reaction/engine && mkdir /local/reaction/engine/log
 
-# create the 'reaction' Linux user
-RUN useradd -m -p $1$oqsJdAwa$m4W9ArsVZnXIXlru90y/e. reaction && echo reaction:reaction | chpasswd && gpasswd -a reaction sudo
-
-# update the repositories and install vim, wget and unzip
-RUN apt-get update -y && apt-get install -y vim wget unzip
+# update the repositories and install vim, wget, unzip amd curl
+RUN apt-get update -y && apt-get install -y vim wget unzip curl
 
 # install sudo && change the pwd of root
 RUN apt-get install -y sudo && echo root:root | chpasswd
@@ -18,7 +15,7 @@ RUN apt-get install -y sudo && echo root:root | chpasswd
 #############################################################################
 
 # installing jdk
-RUN apt-get -y install openjdk-8-jdk && echo "export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64" >> /home/reaction/.bashrc
+RUN apt-get -y install openjdk-11-jdk
 # creating Linux user for Tomcat
 RUN groupadd tomcat && useradd -s /bin/false -g tomcat -d /opt/tomcat tomcat
 # getting the ZIP and unzip it
@@ -28,61 +25,10 @@ RUN cd /opt/tomcat && chgrp -R tomcat /opt/tomcat && chmod -R g+r conf && chmod 
 # setting write permission to /local/reaction/engine/log for tomcat user and root group
 RUN chown -R tomcat /local/reaction/engine/log && chmod g+w /local/reaction/engine/log
 
-# run Tomcat as service
-RUN echo '#!/bin/sh\n\
-#\n\
-# /etc/init.d/tomcat\n\
-#\n\
-# This is the init script for starting up the Jakarta Tomcat server\n\
-# description: Starts and stops the Tomcat daemon.\n\
-#\n\
-tomcat=/opt/tomcat\n\
-startup=$tomcat/bin/startup.sh\n\
-shutdown=$tomcat/bin/shutdown.sh\n\
-start() {\n\
-  echo -n $"Starting Tomcat service: "\n\
-  sh $startup\n\
-  echo $?\n\
-}\n\
-stop() {\n\
-  echo -n $"Stopping Tomcat service: "\n\
-  sh $shutdown\n\
-  echo $?\n\
-}\n\
-restart() {\n\
-  stop\n\
-  start\n\
-}\n\
-status() {\n\
-  pid=$(ps -fe | grep /opt/tomcat | grep -v grep | tr -s " "|cut -d" " -f2)\n\
-  if [ -n "$pid" ]\n\
-    then echo "\e[00;32mTomcat is running with pid: $pid\e[00m"\n\
-  else\n\
-    echo "\e[00;31mTomcat is not running\e[00m"\n\
-    return 3\n\
-  fi\n\
-}\n\
-# Handle the different input options\n\
-case "$1" in\n\
-start)\n\
-  start\n\
-  ;;\n\
-stop)\n\
-  stop\n\
-  ;;\n\
-status)\n\
-  status\n\
-  ;;\n\
-restart)\n\
-  restart\n\
-  ;;\n\
-*)\n\
-  echo $"Usage: $0 {start|stop|restart|status}"\n\
-  exit 1\n\
-esac\n\
-exit 0' > /etc/init.d/tomcat
-RUN chmod a+xr /etc/init.d/tomcat
-RUN update-rc.d tomcat defaults
+# install Oracle client
+RUN apt-get -y install libaio1
+RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm -P /local/reaction/install/management_app
+RUN apt-get -y install alien && alien -i /local/reaction/install/management_app/oracle-instantclient12.2-basic-12.2.0.1.0-1.x86_64.rpm
 
 # downloading the WAR, config file, log config file
 RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/reaction-engine-tomcat-1.1.war -P /local/reaction/install/engine
@@ -99,5 +45,9 @@ RUN sed -i "s|credentials_file: file:/local/reaction/engine/security/credentials
 RUN sed -i "s|<file>reaction-engine.log</file>|<file>/local/reaction/engine/log/reaction-engine.log</file>|g" /local/reaction/engine/logback-include.xml
 # setting the credentials of worker and management app web for authentication
 RUN touch /local/reaction/engine/credentials && echo "localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c" >> /local/reaction/engine/credentials && echo "reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d" >> /local/reaction/engine/credentials
+
+HEALTHCHECK --interval=10s --retries=10 CMD curl --fail curl --fail http://localhost:8080/reaction-engine/status
+
+CMD ["/opt/tomcat/bin/catalina.sh", "run"]
 
 EXPOSE 8080

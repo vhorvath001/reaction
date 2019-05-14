@@ -4,11 +4,8 @@ MAINTAINER Viktor Horvath <support@reaction-engine.org>
 # create folder for the reaction components
 RUN mkdir /local && mkdir /local/reaction && mkdir /local/reaction/install && mkdir /local/reaction/install/management_app && mkdir /local/reaction/management_app_log
 
-# create the 'reaction' Linux user
-RUN useradd -m -p $1$oqsJdAwa$m4W9ArsVZnXIXlru90y/e. reaction && echo reaction:reaction | chpasswd && gpasswd -a reaction sudo
-
-# update the repositories and install vim, wget and unzip
-RUN apt-get update -y && apt-get install -y vim wget unzip
+# update the repositories and install vim, wget, unzip and curl
+RUN apt-get update -y && apt-get install -y vim wget unzip curl
 
 # install sudo && change the pwd of root
 RUN apt-get install -y sudo && echo root:root | chpasswd
@@ -26,6 +23,14 @@ RUN /usr/bin/python3.6 -m venv /local/reaction/venv
 # install Apache2 with mod_wsgi
 RUN apt-get install -y apache2 apache2-dev
 RUN apt-get install build-essential && /bin/bash -c "source /local/reaction/venv/bin/activate && pip install -I mod_wsgi==4.6.4"
+# Apache ENVs
+ENV APACHE_RUN_USER www-data
+ENV APACHE_RUN_GROUP www-data
+ENV APACHE_LOCK_DIR /var/lock/apache2
+ENV APACHE_LOG_DIR /var/log/apache2
+ENV APACHE_PID_FILE /var/run/apache2/apache2.pid
+ENV APACHE_SERVER_NAME localhost
+ENV APACHE_RUN_DIR /var/run/apache2
 
 # install Oracle client
 RUN apt-get -y install libaio1
@@ -72,7 +77,9 @@ RUN echo "export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib" >> /etc/apac
 # adding permission to the user who runs apache2 to write to /local/reaction/management_app_log
 RUN chown -R www-data:www-data /local/reaction/management_app_log
 
+HEALTHCHECK --interval=10s --retries=10 CMD curl --fail http://localhost/reaction-management/accounts/login/
 
+CMD ["/usr/sbin/apache2ctl", "-DFOREGROUND"]
 
 EXPOSE 80
 
