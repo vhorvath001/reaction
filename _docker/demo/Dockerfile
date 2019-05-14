@@ -144,7 +144,6 @@ RUN chmod a+x /local/reaction/worker-1.1/reaction_*.sh
 # configuring the worker: setting the JAVA_HOME in manager_*.sh
 RUN sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /local/reaction/worker-1.1/reaction_reader.sh && sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /local/reaction/worker-1.1/reaction_executor.sh
 
-
 ################### OTHERS #####################
 # creating script to start the reaction services
 ################################################
