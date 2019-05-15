@@ -14,13 +14,7 @@ spring:
 # ==============================================================================
     datasource:
         # the JDBC URL of the reaction database; e.g. jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
-        # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        # !!!!!!! use the following url when releasing!!!!!!!! -> url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
-        # !!!!!!! remove the adnovum-related stuff !!!!!!!
         url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
-        #url: jdbc:oracle:thin:@localhost:1521:reaction
         # the database user that contains the tables of the reaction application
         username: reaction
         # the password of the database user
@@ -39,24 +33,19 @@ spring:
                 show_sql: false
                 format_sql: true
         # the database dialect for Java; the dialects are enlisted in https://docs.jboss.org/hibernate/orm/4.3/javadocs/org/hibernate/dialect/package-summary.html; e.g. org.hibernate.dialect.MySQL5Dialect
-        #database-platform: org.hibernate.dialect.Oracle10gDialect
         database-platform: org.hibernate.dialect.MySQL5Dialect
 # ==============================================================================        
 # =================================== MAIL  ====================================
 # ==============================================================================
     mail:
         # the host name of the mail server; e.g. smtp.gmail.com
-        #host: smtp-dev.adnovum.ch
         host: smtp.gmail.com
         # the port number of the mail server
-        #port: 25
         port: 587
         # the username to connect to the mail server in order to send mail
-        #username:
-        username: reactiontesst
+        username: 
         # the password of the user to connect to the mail server in order to send mail
-        #password:
-        password: Marcius29
+        password: 
         properties:
             mail.smtp.connectiontimeout: 8000
             mail.smtp.timeout: 5000
@@ -94,7 +83,7 @@ reaction:
         # the location of the credentials file that contains the usernames / passwords of all the workers that want to call the engine
         #   - file can be used from classpath -> classpath:security/credentials
         #   - file with absolute path can be used -> file:/local/reaction/engine/security/credentials
-        credentials_file: file:c:\work\reaction\src\reaction\reaction-engine\etc\security\credentials
+        credentials_file: file:/local/reaction/engine/security/credentials
         # the credential file will be reloaded in every X sec specified here
         credentials_file_reload_period: 20
         nonce:
