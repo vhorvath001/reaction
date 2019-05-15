@@ -1,0 +1,32 @@
+
+1. Hermes -> create out of memory
+    show weblogic log
+2. show email about conf
+3. dashboard + monitoring 
+4. approval  (schedule date) -> approve and force
+5. show email about start
+6. monitoring details + auto refresh
+     - show history of event life
+     - show ext command output
+     - fault command's hostory
+7. show email about failure
+8. monitoring details
+    - skip it
+    - when at waiting for 1 min
+9. Hermes -> create out of memory
+10. monitoring -> event ignored
+11. back to details
+    - wait till finish
+    
+    
+
+sudo sudo
+su oracle
+/u01/app/oracle/Oracle/Middleware/Oracle_Home/user_projects/domains/base_domain/bin/startNodeManager.sh
+
+. /u01/app/oracle/Oracle/Middleware/Oracle_Home/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "nmConnect('weblogic','weblogic1','localhost','5556','base_domain')"; echo "nmKill('managed')"; echo "nmServerStatus('managed')";) | java weblogic.WLST
+. /u01/app/oracle/Oracle/Middleware/Oracle_Home/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "nmConnect('weblogic','weblogic1','localhost','5556','base_domain')"; echo "nmStart('managed')"; echo "nmServerStatus('managed')";) | java weblogic.WLST
+
+
+otp nyugdij okiratszam: 00232336716
+

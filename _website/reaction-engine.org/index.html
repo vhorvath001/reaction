@@ -32,8 +32,11 @@
             <div class="container text-center">
                 <label>Remedy your IT incidents automatically</label>
             </div>
-            <div class="container text-center">
+            <!--div class="container text-center">
                 <a href="getting-started.html" class="btn btn-secondary btn-lg align-middle">Get started with Reaction</a>
+            </div-->
+            <div class="container text-center">
+                    <a class="getting-started-button" href="getting-started.html"><span>Get started with Reaction</span></a>
             </div>
         </section>
 
@@ -42,34 +45,41 @@
                 <!-- --------------------------- BODY left --------------------------- -->
                 <div class="col-md-8 body-left">
                     <div>
-                        <h3>Visit Reaction</h3>
-                        <label>When an IT incident occurs usually we notice it from log file of business application (or worse from business users as they got angry as their business application is down and they cannot use it) and to remedy the problem operating system commands are executed.</label>
-                        <label>With Reaction the log file of the business application can be monitored and if a known pattern (i.e. out of memory error) is found there then series of predefined OS commands are going to be executed on one or more hosts.</label>
+                        <h3>More about Reaction</h3>
+                        <label>When an IT incident occurs in a business application the primary warning place about the problem is the log file (or in worse case the business users as they got angry as their business application is down and they cannot use it) and to remedy the problem operating system commands are executed.</label>
+                        <label>With Reaction the whole process can be made automatic, the log file of the business application can be monitored and if a known pattern of an error (i.e. out of memory error) is found there then series of predefined OS commands are going to be executed on one or more hosts.</label>
                     </div>
                     <div>
                         <div class="media">
                             <i class="fas fa-save body-left-icon"></i>
                             <div class="media-body">
-                                <h5 class="mt-0">Easy installation</h5>
-                                ... Easy installation ...
+                                <h5 class="mt-0">Pattern-based log monitoring</h5>
+                                <label>The Reaction worker monitor the log file(s) of the business application(s). If a pre-defined pattern (which is basically a regular expression) is found then the worker will send a notification to the Reaction Engine which will start an <a href="documentation.html#2_2_3_2_Execution_flow">execution flow</a> to remedy the incident.</label>
                             </div>
-                        </div>                    
+                        </div>
+                        <div class="media">
+                            <i class="fas fa-save body-left-icon"></i>
+                            <div class="media-body">
+                                <h5 class="mt-0">Incident resolving by executing OS commands</h5>
+                                <label>Remedy processes can be crafted for different problems that are going to be executed when the incident occurs (i.e. when the worker sends a notification about a pattern found in the log file). These processes are called execution flows and they can contain operating system commands, if-else and email sending operations.</label>
+                            </div>
+                        </div>
+                        <div class="media">
+                            <i class="fas fa-save body-left-icon"></i>
+                            <div class="media-body">
+                                <h5 class="mt-0">Easy installation</h5>
+                                <label><a href="installation.html">Docker images</a> are provided to start using Reaction as fast as possible. Manual installation is also possible, the Reaction Worker can be installed from <a href="installation.html#worker">RPM</a>, an <a href="installation.html#management_web_app">installation package</a> can be used to set up and deploy the management web application and a <a href="installation.html#engine">standalone mode</a> is provided for the engine.</label>
+                            </div>
+                        </div>
                         <div class="media">
                             <i class="fas fa-user-cog body-left-icon"></i>
                             <div class="media-body">
                                 <h5 class="mt-0">Central administration</h5>
-                                ... Central administration (configuration, admin management web app) ...
+                                <label>After the Reaction components are installed and set up only the management web application is needed to control the remedy processes. New flows can be created, the running flows can be monitored and managed, etc.</label>
                             </div>
                         </div>
-                        <div class="media">
-                            <i class="fas fa-shield-alt body-left-icon"></i>
-                            <div class="media-body">
-                                <h5 class="mt-0">Secure communication</h5>
-                                ... Secure communication ...
-                            </div>
-                        </div>                    
                     </div>
-                    <div class="container text-center">
+                    <div class="text-center">
                         <iframe src="https://preziiiiiiiiii.com/p/w0o4ngnq5qdt/embed" webkitallowfullscreen="1" mozallowfullscreen="1" allowfullscreen="1"></iframe> 
                     </div>
                 </div>

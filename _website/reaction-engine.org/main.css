@@ -1,4 +1,6 @@
 @import url(http://fonts.googleapis.com/css?family=PT+Sans);
+@import url(http://fonts.googleapis.com/css?family=Anton);
+
 
 body {
     font-family: 'PT Sans', sans-serif;
@@ -18,15 +20,15 @@ body {
     font-size: calc(10px + 3vh);
     letter-spacing: 15px;
     color: black;
-    padding-top: 30vh;
+    padding-top: 35vh;
 }
 
 .parallax label {
     margin: 0;
     font-size: calc(8px + 1vh);
-    letter-spacing: 5px;
+    letter-spacing: 3px;
     color: black;
-    padding-top: 20px;
+    padding-top: 15px;
 }
 
 .parallax a {
@@ -34,15 +36,50 @@ body {
     font-size: calc(8px + 1vh);
     letter-spacing: 2px;
     color: black;
-    margin-top: 20px;
+    margin-top: 15px;
+}
+
+.getting-started-button {
+    display: inline-block;
+    border-radius: 4px;
+    background-color: #7f9ac6;
+    border: none;
+    color: #FFFFFF;
+    text-align: center;
+    padding: 10px;
+    width: 50vh;
+    transition: all 0.5s;
+    cursor: pointer;
+    margin: 5px;
+}
+.getting-started-button span {
+    cursor: pointer;
+    display: inline-block;
+    position: relative;
+    transition: 0.5s;
+}
+.getting-started-button span:after {
+    content: '\00bb';
+    position: absolute;
+    opacity: 0;
+    top: 0;
+    right: -20px;
+    transition: 0.5s;
+}
+.getting-started-button:hover span {
+      padding-right: 25px;
+}
+.getting-started-button:hover span:after {
+    opacity: 1;
+    right: 0;
 }
 
 /* ------------------------------------ body-left ------------------------------------ */
 .body-left {
-    padding-top: 6vh;
-    padding-left: 10vw;
-    padding-right: 4vw;
-    padding-bottom: 10vh;
+    padding-top: calc(20px + 4vh);
+    padding-left: 15vw;
+    padding-right: 6vw;
+    padding-bottom: calc(20px + 4vh);
 }
 
 .body-left h3 {
@@ -54,7 +91,15 @@ body {
 }
 
 .body-left div {
-    padding-bottom: 20px;
+    padding-bottom: calc(10px + 1vh);
+}
+
+.body-left div div div label {
+    font-size: 90%;
+}
+
+.body-left div div {
+    padding-bottom: calc(10px + 1vh);
 }
 
 .body-left-icon {
@@ -66,26 +111,29 @@ body {
 
 .body-left iframe {
     float:middle; 
-    width: 50vw; 
+    width: 45vw; 
     height: 60vh; 
-    margin-top: 50px;
-    margin-bottom: 50px;
+    margin-top: calc(10px + 2vh);
+    /*margin-bottom: 50px;*/
 }
 
 /* ------------------------------------ body-right ------------------------------------ */
 .body-right {
-    padding-top: 6vh;
+    padding-top: 10vh;
     padding-bottom: 10vh;    
 }
 
 .body-right-section {
+    padding-top: calc(25px + 1vh);
+    padding-bottom: calc(25px + 1vh);
     padding-left: 2vw;
-    padding-right: 5vw;
+    padding-right: 10vw;
 }
 
 .body-right-section-no-button{
     padding-left: 2vw;
-    padding-right: 5vw;
+    padding-right: 10vw;
+    padding-bottom: calc(25px + 1vh);
 }
 
 .body-right-section a {
@@ -104,12 +152,12 @@ body {
 
 /* ------------------------------------ getting-started ------------------------------------ */
 .getting-started-div div {
-    padding-top: 3vh;
-    padding-bottom: 3vh;
+    padding-top: calc(10px + 2vh);
+    padding-bottom: calc(10px + 2vh);
 }
 
 .getting-started-div h3 {
-    padding-bottom: 4vh;
+    padding-bottom: calc(20px + 2vh);
 }
 
 .getting-started-div label {
@@ -118,22 +166,30 @@ body {
 
 /* ------------------------------------ use-case ------------------------------------ */
 .use-case-div div {
-    padding-top: 5vh;
+    padding-top: calc(10px + 2vh);
+}
+
+.use-case-div h3 {
+    padding-bottom: calc(20px + 2vh);
 }
 
 /* ------------------------------------ try-out ------------------------------------ */
 .try-out-div div {
-    padding-top: 5vh;
+    padding-top: calc(10px + 2vh);
+}
+
+.try-out-div h3 {
+    padding-bottom: calc(20px + 2vh);
 }
 
 /* ------------------------------------ contact ------------------------------------ */
 .contact-div div {
-    padding-top: 3vh;
-    padding-bottom: 3vh;
+    padding-top: calc(10px + 2vh);
+    padding-bottom: calc(10px + 2vh);
 }
 
 .contact-div h3 {
-    padding-bottom: 4vh;
+    padding-bottom: calc(20px + 2vh);
 }
 
 .contact-div label {
@@ -142,12 +198,12 @@ body {
 
 /* ------------------------------------ release-notes ------------------------------------ */
 .release-notes-div div {
-    padding-top: 3vh;
-    padding-bottom: 3vh;
+    padding-top: calc(10px + 2vh);
+    padding-bottom: calc(10px + 2vh);
 }
 
 .release-notes-div h3 {
-    padding-bottom: 4vh;
+    padding-bottom: calc(20px + 2vh);
 }
 
 .release-notes-div label {
@@ -188,12 +244,17 @@ body {
     display: block;
 }
 
-/* ------------------------------------ others ------------------------------------ */
-.site-background-color {
-    background-image: linear-gradient(to right,#c6ecd6 0,#9fdfbc 100%);
-    background-color: #9fdfbc;
+/* ------------------------------------ header ------------------------------------ */
+.header-background-color {
+    background-image: linear-gradient(to right,#40bf75 0,#2d8652 100%);
+    background-color: #2d8652;
 }
 
+.header-brand {
+    font-family: 'Anton', sans-serif;
+}
+
+/* ------------------------------------ others ------------------------------------ */
 .footer {
     background-color: #2d8652;
     /*position: absolute;
@@ -208,8 +269,8 @@ body {
 }
 
 .site-div {
-    padding-top: calc(15vh + 60px);
-    padding-bottom: 15vh;
+    padding-top: calc(10vh + 40px);
+    padding-bottom: 10vh;
     padding-left: 20vw;
     padding-right: 20vw;
 }
