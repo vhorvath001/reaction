@@ -1,7 +1,3 @@
-# use the following 2 lines only for MySQL / MariaDB
-import pymysql
-pymysql.install_as_MySQLdb()
-
 
 import sys
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
@@ -35,6 +31,7 @@ DATABASES = {
         },
     }
 }
+
 
 # configuring logging
 LOGGING = {

@@ -1,6 +1,6 @@
 # the name of the machine; it is important that it has to match with the name of the system specified in the admin GUI (system -> host)
 # ie. it can be anything but highly recommended to use the real name of the host
-host_name: ADNLT653
+host_name: ACME01
 rest_call:
     # the endpoint of the engine that is used by the REST client
     engine_endpoint: http://localhost:8080/reaction-engine
