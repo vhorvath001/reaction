@@ -129,6 +129,7 @@ case "$1" in
         echo "Location of log files     : $BASE_FOLDER/logs"
         echo "Application config file   : $BASE_FOLDER/conf/worker.yml"
         echo "Logging config file       : $BASE_FOLDER/conf/logback.xml"
+        echo "PIF file                  : $PID_FILE"
     ;;
     *)
     echo "Usage: /etc/init.d/$NAME {start|stop|restart|status}" >&2

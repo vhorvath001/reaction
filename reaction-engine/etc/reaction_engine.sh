@@ -87,12 +87,11 @@ case "$1" in
             STATUS=stopped
         fi
         echo "Status                    : $STATUS"
-        echo "Parent PID                : $PARENTPID"
 		echo "PID                       : $PID"
 		echo "PID file                  : $PID_FILE"
         echo "Location of log files     : $BASE_FOLDER/logs"
         echo "Application config file   : $BASE_FOLDER/conf/reaction-engine-application.yml"
-        echo "Logging config file       : $BASE_FOLDER/conf/logback-include.xml"       
+        echo "Logging config file       : $BASE_FOLDER/conf/logback-include.xml"
     ;;
     *)
     echo "Usage: /etc/init.d/$NAME {start|stop|status}" >&2
