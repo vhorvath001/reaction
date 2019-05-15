@@ -266,7 +266,7 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
     def get_queryset(self):
         event_id = self.kwargs.get('pk')
         logger.info('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
-        return EventLife.objects.filter(event__id=event_id).order_by('event_date', 'ordr')
+        return EventLife.objects.filter(event__id=event_id).order_by('-event_date', '-ordr')
 
     def get_context_data(self, **kwargs):
         context = super(MonitoringDetailsView, self).get_context_data(**kwargs)
