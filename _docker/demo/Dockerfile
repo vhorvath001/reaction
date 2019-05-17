@@ -66,7 +66,7 @@ RUN /bin/bash -c "source /local/reaction/environments/reaction-venv/bin/activate
  cd /local/reaction/management_app &&\
  python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status &&\
  python manage.py migrate"
-RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/docker_demo_init_tables.sql  -P /local/reaction/install/management_app
+COPY docker_demo_init_tables.sql /local/reaction/install/management_app
 RUN service mysql start &&\
  mysql -h "localhost" -u "reaction" "-preaction" "reactionstore" < "/local/reaction/install/management_app/reaction_mysql.sql" &&\
  mysql -h "localhost" -u "reaction" "-preaction" "reactionstore" < "/local/reaction/install/management_app/docker_demo_init_tables.sql"
