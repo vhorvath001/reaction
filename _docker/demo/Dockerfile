@@ -124,6 +124,7 @@ RUN touch /opt/tomcat/bin/setenv.sh &&\
 # setting the log file location
 RUN sed -i "s|<file>reaction-engine.log</file>|<file>/tmp/reaction-engine.log</file>|g" /local/reaction/reaction-engine/logback-include.xml &&\
   sed -i "s|credentials_file: file:/local/reaction/engine/security/credentials|credentials_file: file:/local/reaction/reaction-engine/credentials|g" /local/reaction/reaction-engine/reaction-engine-application.yml
+RUN sed -i "s|localhost=|ACME01=|g" /local/reaction/reaction-engine/credentials
 # setting the credentials of worker and management app web for authentication
 RUN touch /local/reaction/reaction-engine/credentials &&\
  echo "localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c" >> /local/reaction/reaction-engine/credentials &&\

@@ -34,55 +34,55 @@ Insert into auth_user_user_permissions (ID,USER_ID,PERMISSION_ID)
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) 
 	values (27,'Hermes CRM',null,'/home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/servers/managed/logs/managed.out',null,0,'APPLICATION',null,'{"Mon": ["19:45-05:00"], "Tue": ["19:00-05:00"], "Wed": ["14:00-05:00"], "Thu": ["19:00-05:00"], "Fri": ["19:00-05:00"], "Sat": ["19:00-05:00"], "Sun": ["19:00-05:00"]}',null);
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) 
-	values (29,'Hermes - ADNLT654','ADNLT654',null,null,0,'LOG_FILE',null,'{}',27);
+	values (29,'Hermes - ACME654','ACME654',null,null,0,'LOG_FILE',null,'{}',27);
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) 
-	values (28,'Hermes - ADNLT653','ADNLT653',null,null,0,'LOG_FILE',null,'{}',27);
+	values (28,'Hermes - ACME653','ACME653',null,null,0,'LOG_FILE',null,'{}',27);
 
 
 Insert into EXECUTION_FLOW (ID,NAME,TIME_BETWEEN_EXEC,EXECUTION_TIME,STATUS,ACCESS_GROUP,HOSTS) 
-	values (43,'Hermes restart if out of memory error occurs',1200,60,'FROZEN','Middleware','ADNLT653,ADNLT654');
+	values (43,'Hermes restart if out of memory error occurs',1200,60,'FROZEN','Middleware','ACME653,ACME654');
 
 
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) values 
-    (93,'Stop managed server on ADNLT653',1,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "shutdown(''managed'',''Server'',''true'',1000,force=''true'', block=''true'')") | java weblogic.WLST','vikhor','ADNLT653','EXTERNAL',null,null,null,43,null,null);
+    (93,'Stop managed server on ACME653',1,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "shutdown(''managed'',''Server'',''true'',1000,force=''true'', block=''true'')") | java weblogic.WLST','vikhor','ACME653','EXTERNAL',null,null,null,43,null,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (94,'check if managed server stopped correctly on ADNLT653',2,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "nmConnect(''weblogic'',''Marcius29'',''localhost'',''5556'',''base_domain'',''/home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain'',''plain'')"; echo "nmServerStatus(''managed'')") | java weblogic.WLST','vikhor','ADNLT653','EXTERNAL',null,'SHUT(?<VALUETOBEEXTRACTED>[A-Z]+)',null,43,null,null);
+	values (94,'check if managed server stopped correctly on ACME653',2,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "nmConnect(''weblogic'',''Marcius29'',''localhost'',''5556'',''base_domain'',''/home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain'',''plain'')"; echo "nmServerStatus(''managed'')") | java weblogic.WLST','vikhor','ACME653','EXTERNAL',null,'SHUT(?<VALUETOBEEXTRACTED>[A-Z]+)',null,43,null,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (95,'If managed server stopped correctly on ADNLT653',3,null,null,null,'IF_ELSE','$COMMAND_OUTPUT.equals("DOWN")',null,null,43,null,null);
+	values (95,'If managed server stopped correctly on ACME653',3,null,null,null,'IF_ELSE','$COMMAND_OUTPUT.equals("DOWN")',null,null,43,null,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (98,'Send mail that managed server did not stop on ADNLT653',1,null,null,null,'EMAIL_SENDING',null,null,'WARNING! managed server did not stop on ADNLT653',null,null,95);
+	values (98,'Send mail that managed server did not stop on ACME653',1,null,null,null,'EMAIL_SENDING',null,null,'WARNING! managed server did not stop on ACME653',null,null,95);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (99,'Fail the flow as managed server did not stop on ADNLT653',2,null,null,null,'FAILURE',null,null,null,null,null,95);
+	values (99,'Fail the flow as managed server did not stop on ACME653',2,null,null,null,'FAILURE',null,null,null,null,null,95);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (121,'__FAULTY_COMMAND__',1,'slepptt 3',null,'ADNLT653','EXTERNAL',null,null,null,null,95,null);
+	values (121,'__FAULTY_COMMAND__',1,'slepptt 3',null,'ACME653','EXTERNAL',null,null,null,null,95,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (96,'Start managed server on ADNLT653',2,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "start(''managed'',''Server'')") | java weblogic.WLST','vikhor','ADNLT653','EXTERNAL',null,'Server with name managed started (?<VALUETOBEEXTRACTED>[a-z]+)fully',null,null,95,null);
+	values (96,'Start managed server on ACME653',2,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "start(''managed'',''Server'')") | java weblogic.WLST','vikhor','ACME653','EXTERNAL',null,'Server with name managed started (?<VALUETOBEEXTRACTED>[a-z]+)fully',null,null,95,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (100,'If managed server started correctly on ADNLT653',3,null,null,null,'IF_ELSE','$COMMAND_OUTPUT.equals("success")',null,null,null,95,null);
+	values (100,'If managed server started correctly on ACME653',3,null,null,null,'IF_ELSE','$COMMAND_OUTPUT.equals("success")',null,null,null,95,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (119,'wait for 1 min',1,'sleep 60','vikhor','ADNLT653','EXTERNAL',null,null,null,null,100,null);
+	values (119,'wait for 1 min',1,'sleep 60','vikhor','ACME653','EXTERNAL',null,null,null,null,100,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (105,'Stop managed server on ADNLT654',2,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "shutdown(''managed'',''Server'',''true'',1000,force=''true'', block=''true'')") | java weblogic.WLST','vikhor','ADNLT654','EXTERNAL',null,null,null,null,100,null);
+	values (105,'Stop managed server on ACME654',2,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "shutdown(''managed'',''Server'',''true'',1000,force=''true'', block=''true'')") | java weblogic.WLST','vikhor','ACME654','EXTERNAL',null,null,null,null,100,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (106,'Check if managed server stopped correctly on ADNLT654',3,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "nmConnect(''weblogic'',''Marcius29'',''localhost'',''5556'',''base_domain'',''/home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain'',''plain'')"; echo "nmServerStatus(''managed'')") | java weblogic.WLST','vikhor','ADNLT654','EXTERNAL',null,'SHUT(?<VALUETOBEEXTRACTED>[A-Z]+)',null,null,100,null);
+	values (106,'Check if managed server stopped correctly on ACME654',3,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "nmConnect(''weblogic'',''Marcius29'',''localhost'',''5556'',''base_domain'',''/home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain'',''plain'')"; echo "nmServerStatus(''managed'')") | java weblogic.WLST','vikhor','ACME654','EXTERNAL',null,'SHUT(?<VALUETOBEEXTRACTED>[A-Z]+)',null,null,100,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (107,'If managed server stopped correctly on ADNLT654',4,null,null,null,'IF_ELSE','$COMMAND_OUTPUT.equals("DOWN")',null,null,null,100,null);
+	values (107,'If managed server stopped correctly on ACME654',4,null,null,null,'IF_ELSE','$COMMAND_OUTPUT.equals("DOWN")',null,null,null,100,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (103,'Send mail that managed server did not start on ADNLT653',1,null,null,null,'EMAIL_SENDING',null,null,'WARNING! managed server did not start on ADNLT653',null,null,100);
+	values (103,'Send mail that managed server did not start on ACME653',1,null,null,null,'EMAIL_SENDING',null,null,'WARNING! managed server did not start on ACME653',null,null,100);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (104,'Fail the flow as managed server did not start on ADNLT653',2,null,null,null,'FAILURE',null,null,null,null,null,100);
+	values (104,'Fail the flow as managed server did not start on ACME653',2,null,null,null,'FAILURE',null,null,null,null,null,100);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (113,'If managed server started correctly on ADNLT654',2,null,null,null,'IF_ELSE','$COMMAND_OUTPUT.equals("success")',null,null,null,107,null);
+	values (113,'If managed server started correctly on ACME654',2,null,null,null,'IF_ELSE','$COMMAND_OUTPUT.equals("success")',null,null,null,107,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (112,'Start managed server on ADNLT654',1,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "start(''managed'',''Server'')") | java weblogic.WLST','vikhor','ADNLT654','EXTERNAL',null,'Server with name managed started (?<VALUETOBEEXTRACTED>[a-z]+)fully',null,null,107,null);
+	values (112,'Start managed server on ACME654',1,'. /home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/bin/setDomainEnv.sh && (echo "connect(''weblogic'',''Marcius29'',''t3://localhost:7001'')"; echo "start(''managed'',''Server'')") | java weblogic.WLST','vikhor','ACME654','EXTERNAL',null,'Server with name managed started (?<VALUETOBEEXTRACTED>[a-z]+)fully',null,null,107,null);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (110,'Send mail that managed server did not stop on ADNLT654',1,null,null,null,'EMAIL_SENDING',null,null,'WARNING! managed server did not stop on ADNLT654',null,null,107);
+	values (110,'Send mail that managed server did not stop on ACME654',1,null,null,null,'EMAIL_SENDING',null,null,'WARNING! managed server did not stop on ACME654',null,null,107);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (111,'Fail the flow as managed server did not stop on ADNLT654',2,null,null,null,'FAILURE',null,null,null,null,null,107);
+	values (111,'Fail the flow as managed server did not stop on ACME654',2,null,null,null,'FAILURE',null,null,null,null,null,107);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (118,'Fail the flow as managed server did not start on ADNLT654',2,null,null,null,'FAILURE',null,null,null,null,null,113);
+	values (118,'Fail the flow as managed server did not start on ACME654',2,null,null,null,'FAILURE',null,null,null,null,null,113);
 Insert into TASK (ID,NAME,ORDR,COMMAND,OS_USER,HOST,INTERNAL_TASK,IF_EXPRESSION,OUTPUT_PATTERN,MAIL_SUBJECT,EXECUTION_FLOW_ID,PRIMARY_TASK_ID,SECONDARY_TASK_ID) 
-	values (116,'Send mail that managed server did not start on ADNLT654',1,null,null,null,'EMAIL_SENDING',null,null,'WARNING! managed server did not start on ADNLT654',null,null,113);
+	values (116,'Send mail that managed server did not start on ACME654',1,null,null,null,'EMAIL_SENDING',null,null,'WARNING! managed server did not start on ACME654',null,null,113);
 
 
 Insert into ERROR_DETECTOR (ID,NAME,MESSAGE_PATTERN,ACTIVATED,CONFIRMATION_NEEDED,MULTIPLE_EVENTS_CNT,MULTIPLE_EVENTS_TIMEFR,EXECUTION_FLOW_ID,SYSTM_ID) 
@@ -144,9 +144,9 @@ Insert into COMMANDS_TO_BE_EXECUTED (ID,IS_EXECUTED,EVENT_LIFE_ID)
 
 
 Insert into WORKER_STATUS (ID,HOST,REFRESH_SYSTEMS,REPORT_EVENT,CHECK_COMMANDS,SEND_COMMAND_RESULT) 
-	values (1,'ADNLT653','2018-01-10 08:24:06.103000000','2018-01-10 08:32:24.264000000','2018-01-10 08:42:14.837000000','2018-01-10 08:32:51.115000000');
+	values (1,'ACME653','2018-01-10 08:24:06.103000000','2018-01-10 08:32:24.264000000','2018-01-10 08:42:14.837000000','2018-01-10 08:32:51.115000000');
 Insert into WORKER_STATUS (ID,HOST,REFRESH_SYSTEMS,REPORT_EVENT,CHECK_COMMANDS,SEND_COMMAND_RESULT) 
-	values (92,'ADNLT654',null,null,'2018-01-10 08:42:16.438000000','2018-01-10 08:35:58.103000000');
+	values (92,'ACME654',null,null,'2018-01-10 08:42:16.438000000','2018-01-10 08:35:58.103000000');
 
 
 UPDATE `EVENT` SET `message`='java.lang.OutOfMemoryError: Java heap space' WHERE `id`='479';
@@ -169,23 +169,23 @@ UPDATE `EVENT_LIFE` SET `output`='Welcome to WebLogic Server Administration Scri
 UPDATE `EVENT_LIFE` SET `history`='[ {\n  \"date\" : \"2018-01-10T08:35:58.199+0100\",\n  \"eventStatus\" : \"STARTED\"\n}, {\n  \"date\" : \"2018-01-10T08:35:58.282+0100\",\n  \"eventStatus\" : \"FINISHED\"\n} ]' WHERE `id`='502';
 
 
-UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t stop on ADNLT653\nPlease check the server' WHERE `id`='98';
-UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t start on ADNLT653\nPlease check the server' WHERE `id`='103';
-UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t stop on ADNLT654\nPlease check the server' WHERE `id`='110';
-UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t start on ADNLT654\nPlease check the server' WHERE `id`='116';
+UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t stop on ACME653\nPlease check the server' WHERE `id`='98';
+UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t start on ACME653\nPlease check the server' WHERE `id`='103';
+UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t stop on ACME654\nPlease check the server' WHERE `id`='110';
+UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_content`='managed server didn\'t start on ACME654\nPlease check the server' WHERE `id`='116';
 
 
 ----------------------------- adding the 'when record worker status is used' flow ----------------------------------
-INSERT INTO `systm` VALUES (30,'local Reaction Management App log','ADNLT653','/tmp/reaction_debug.log','',0,'','LOG_FILE',NULL,'{\"Mon\": [\"22:00-05:00\"], \"Tue\": [\"22:00-05:00\"], \"Wed\": [\"22:00-05:00\"], \"Thu\": [\"22:00-05:00\"], \"Fri\": [\"22:00-05:00\"], \"Sat\": [\"22:00-05:00\"], \"Sun\": [\"22:00-05:00\"]}',NULL);
+INSERT INTO `systm` VALUES (30,'local Reaction Management App log','ACME01','/tmp/reaction_debug.log','',0,'','LOG_FILE',NULL,'{\"Mon\": [\"22:00-05:00\"], \"Tue\": [\"22:00-05:00\"], \"Wed\": [\"22:00-05:00\"], \"Thu\": [\"22:00-05:00\"], \"Fri\": [\"22:00-05:00\"], \"Sat\": [\"22:00-05:00\"], \"Sun\": [\"22:00-05:00\"]}',NULL);
 
-INSERT INTO `execution_flow` VALUES (44,'Record current time',600,NULL,'VALID',NULL,'','','ADNLT653');
+INSERT INTO `execution_flow` VALUES (44,'Record current time',600,NULL,'VALID',NULL,'','','ACME01');
 
-INSERT INTO `task` VALUES (124,'check if /tmp/reactionflow exists',1,'[ -d /tmp/reactionflow ] && echo The directory exists. || echo The directory DOES NOT exist.','root','ADNLT653','EXTERNAL',NULL,'The directory (?<VALUETOBEEXTRACTED>[ A-Z]*) exist.',NULL,NULL,NULL,44,NULL,NULL);
+INSERT INTO `task` VALUES (124,'check if /tmp/reactionflow exists',1,'[ -d /tmp/reactionflow ] && echo The directory exists. || echo The directory DOES NOT exist.','root','ACME01','EXTERNAL',NULL,'The directory (?<VALUETOBEEXTRACTED>[ A-Z]*) exist.',NULL,NULL,NULL,44,NULL,NULL);
 INSERT INTO `task` VALUES (126,'if /tmp/reactionflow does NOT exist?',2,NULL,NULL,NULL,'IF_ELSE','$COMMAND_OUTPUT.equals("DOES NOT")',NULL,NULL,NULL,NULL,44,NULL,NULL);
-INSERT INTO `task` VALUES (127,'create the /tmp/reactionflow folder',1,'mkdir /tmp/reactionflow','','ADNLT653','EXTERNAL',NULL,'',NULL,NULL,NULL,NULL,126,NULL);
-INSERT INTO `task` VALUES (122,'get hour of current time',3,'date +%H','','ADNLT653','EXTERNAL',NULL,'',NULL,NULL,NULL,44,NULL,NULL);
+INSERT INTO `task` VALUES (127,'create the /tmp/reactionflow folder',1,'mkdir /tmp/reactionflow','','ACME01','EXTERNAL',NULL,'',NULL,NULL,NULL,NULL,126,NULL);
+INSERT INTO `task` VALUES (122,'get hour of current time',3,'date +%H','','ACME01','EXTERNAL',NULL,'',NULL,NULL,NULL,44,NULL,NULL);
 INSERT INTO `task` VALUES (123,'if it is in the afternoon?',4,NULL,NULL,NULL,'IF_ELSE','Integer.parseInt($COMMAND_OUTPUT) > 12',NULL,NULL,NULL,NULL,44,NULL,NULL);
-INSERT INTO `task` VALUES (129,'add the current time to /tmp/reactionflow/afternoon.txt',1,'echo The worker status was called on `date +%Y%m%d%H%M%S` >> /tmp/reactionflow/afternoon.txt','','ADNLT653','EXTERNAL',NULL,'',NULL,NULL,NULL,NULL,123,NULL);
-INSERT INTO `task` VALUES (131,'add the current time to /tmp/reactionflow/morning.txt',1,'echo The worker status was called on `date +%Y%m%d%H%M%S` >> /tmp/reactionflow/morning.txt','','ADNLT653','EXTERNAL',NULL,'',NULL,NULL,NULL,NULL,NULL,123);
+INSERT INTO `task` VALUES (129,'add the current time to /tmp/reactionflow/afternoon.txt',1,'echo The worker status was called on `date +%Y%m%d%H%M%S` >> /tmp/reactionflow/afternoon.txt','','ACME01','EXTERNAL',NULL,'',NULL,NULL,NULL,NULL,123,NULL);
+INSERT INTO `task` VALUES (131,'add the current time to /tmp/reactionflow/morning.txt',1,'echo The worker status was called on `date +%Y%m%d%H%M%S` >> /tmp/reactionflow/morning.txt','','ACME01','EXTERNAL',NULL,'',NULL,NULL,NULL,NULL,NULL,123);
 
 INSERT INTO `error_detector` VALUES (22,'Recording when the user clicked on the worker status in management app','.+Getting the status of the workers.+GET.+',0,1,NULL,NULL,44,30);
