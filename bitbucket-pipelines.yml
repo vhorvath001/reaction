@@ -11,4 +11,4 @@ pipelines:
         caches:
           - gradle
         script: 
-    - bash ./gradlew clean build -Dos.name=windows
+          - bash ./gradlew clean classes check
