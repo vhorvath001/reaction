@@ -93,8 +93,6 @@ h4 {
   background-color: #f1f1f1;
 }
 
-
-
 #toc_container li, #toc_container ul, #toc_container ul li{
     list-style: outside none none !important;
     padding-inline-start: 8px;
@@ -136,7 +134,7 @@ pre {
 #left {
     float: left;
     width: 350px;
-    height: 100%;
+    height: 100vh;
     overflow: auto;
 }
 #right {
@@ -430,7 +428,7 @@ monitored or involved in the execution flow then the worker RPM has to
 be installed, configured it via the config file and specify the data in 
 the admin web application.</p>
 <h2 id="1_3_licensing">1.3. Licensing</h2>
-<p>All the Reaction components are under MIT License.</p>
+<p>All the Reaction components are under <a href="https://opensource.org/licenses/AGPL-3.0">AGPL-3.0</a> license.</p>
 
 <h1 id="2_Components">2. Components</h1>
 
@@ -2421,10 +2419,10 @@ print(struct.calcsize("P") * 8)</code></pre>
 <p>In order to demonstrate the capabilities of Reaction Engine a Docker image (based on Ubuntu 18.10) is provided. The image can be pulled with the following commands:</p>
 <pre><code>docker pull reactionengine/demo:1.1</code></pre>
 <p>The image can be started with the following command:</p>
-<pre><code>docker run -u reaction -p 80:80 -p 8081:8080 -p 3307:3306 -it reactionengine/demo:v1.1 /bin/bash</code></pre>
+<pre><code>docker run -u reaction -it reactionengine/demo:1.1 /bin/bash</code></pre>
 If the 80, 3307 or 8081 ports are taken in your machine then please change them accordingly.
 <p>Similarly if proxy has to be set then use the following:</p>
-<pre><code>docker run -u reaction -p 80:80 -p 8081:8080 -p 3307:3306 -e http_proxy=http://proxy.acme:3128 -e https_proxy=http://proxy.acme:3128 -it reactionengine/demo:v1.1 /bin/bash</code></pre>
+<pre><code>docker run -u reaction -e http_proxy=http://proxy.acme:3128 -e https_proxy=http://proxy.acme:3128 -it reactionengine/demo:1.1 /bin/bash</code></pre>
 <p>After starting the image with the command above the Linux user <em>reaction</em> will be logged in. A script is created to start all the Reaction services, just execute it when logged in with user <em>reaction</em>:<br>
 <pre><code>/local/reaction/start_reaction_services.sh</code></pre>
 It will start mariaDB, apache2, Tomcat8, Reaction Reader worker and Reaction executor worker.</p>
@@ -2433,11 +2431,11 @@ It will start mariaDB, apache2, Tomcat8, Reaction Reader worker and Reaction exe
 reaction / reaction</em></p>
 
 <h4>Use Reaction in Docker image</h4>
-The endpoint URLs to be used are as follows (the port comes from the forwarded port number that was set with <em>-p</em> when running the docker image):
+The endpoint URLs to be used are as follows:
 <ul>
-<li>management app web GUI: <em>http://localhost:&lt;forwarded port of 80&gt;/reaction-management</em></li>
-<li>user management of the management app web GUI: <em>http://localhost:&lt;forwarded port of 80&gt;/reaction-management/admin</em></li>
-<li>status page of Reaction Engine: <em>http://localhost:&lt;forwarded port of 8080&gt;/reaction-engine/status</em></li>
+<li>management app web GUI: <em>http://&lt;container IP&gt;/reaction-management</em></li>
+<li>user management of the management app web GUI: <em>http://&lt;container IP&gt;/reaction-management/admin</em></li>
+<li>status page of Reaction Engine: <em>http://&lt;container IP&gt;:8080/reaction-engine/status</em></li>
 </ul>
 <p>User to log in to the management app web GUI: <em>vikhor / reactionengine</em><br>
 User to log in to the user management of the management app web GUI: <em>admin / reactionengine</em></p>
@@ -2476,6 +2474,7 @@ the details of the <em>local Reaction Management App log</em> system entry).</p>
 <p>The image can be started with the following command:</p>
 <pre><code>docker run -d reactionengine/mariadb:1.1</code></pre></p>
 <p>A database user exists to be used to connect to the database from the engine or from the management app: <i>reaction / reactionengine</i></p>
+<p>The superuser of the Reaction management app that can be only used to create users is: <i>admin / reactionengine</i>. It can be logged in on <i>http://&lt;container IP&gt;/reaction-management/admin</i>.</p>
 
 </div>
 
