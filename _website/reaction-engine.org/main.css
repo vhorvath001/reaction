@@ -9,10 +9,10 @@ body {
 /* ------------------------------------ parallax ------------------------------------ */
 .parallax {
     background-repeat: no-repeat;
-    background-size: cover;
     height: 100vh;
-    background: url(http://webmadewell.com/wp-content/uploads/2018/01/img-bg-sample-parallax-header.jpg);
-    background-size: cover;
+    /*background: url(http://webmadewell.com/wp-content/uploads/2018/01/img-bg-sample-parallax-header.jpg);*/
+    background: url(images/Winter_sunrise_in_the_mountains.jpg);
+  background-size: cover;
 }
 
 .parallax h1 {
@@ -21,6 +21,8 @@ body {
     letter-spacing: 15px;
     color: black;
     padding-top: 35vh;
+    padding-bottom: 5vh;
+    font-family: 'Anton', sans-serif;
 }
 
 .parallax label {
@@ -160,6 +162,10 @@ body {
     padding-bottom: calc(20px + 2vh);
 }
 
+.getting-started-div h5 {
+    padding-bottom: calc(7px + 1vh);
+}
+
 .getting-started-div label {
     display: block;
 }
@@ -246,17 +252,30 @@ body {
 
 /* ------------------------------------ header ------------------------------------ */
 .header-background-color {
-    background-image: linear-gradient(to right,#40bf75 0,#2d8652 100%);
-    background-color: #2d8652;
+    /*background-image: linear-gradient(to right,#73BC97 0,#4B8166 100%);
+    background-color: #4B8166;*/
+    /*background-image: linear-gradient(to right,#6B9DB4 0,#508097 100%);*/
+    background-image: linear-gradient(to right,#A9D0DF 0,#508097 100%);
+    background-color: #508097;
+    
 }
 
 .header-brand {
     font-family: 'Anton', sans-serif;
+    color: black;
 }
 
-/* ------------------------------------ others ------------------------------------ */
+.header label {
+    color: white;
+}
+
+.header a {
+    color: white !important;
+}
+
+/* ------------------------------------ footer ------------------------------------ */
 .footer {
-    background-color: #2d8652;
+    background-color: #508097;
     /*position: absolute;
     bottom: 0;
     left: 0;*/
@@ -268,6 +287,94 @@ body {
     color: white;
 }
 
+.footer a {
+    color: white;
+}
+
+
+/* ------------------------------------ quick setup ------------------------------------ */
+.quicksetup-div div {
+    padding-top: calc(10px + 2vh);
+    padding-bottom: calc(10px + 2vh);
+}
+
+.quicksetup-div h3 {
+    padding-bottom: calc(20px + 2vh);
+}
+
+.quicksetup-div h4 {
+    padding-bottom: calc(10px + 1vh);
+}
+
+.quicksetup-div h5 {
+    padding-top: calc(10px + 1vh);
+}
+
+.quicksetup-divlabel {
+    display: block;
+}
+
+/* ------------------------------------ scroll down ------------------------------------ */
+.scroll-down {
+    opacity: 1;
+    -webkit-transition: all .5s ease-in 3s;
+    transition: all .5s ease-in 3s;
+}
+
+.scroll-down {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    margin-left: -16px;
+    display: block;
+    width: calc(20px + 1vw);
+    height: calc(20px + 1vw);
+    border: 3px solid #FFF;
+    background-size: 14px auto;
+    border-radius: 50%;
+    z-index: 2;
+    -webkit-animation: bounce 2s infinite 2s;
+    animation: bounce 2s infinite 2s;
+    -webkit-transition: all .2s ease-in;
+    transition: all .2s ease-in;
+}
+
+.scroll-down:before {
+    position: absolute;
+    top: calc(50% - 8px);
+    left: calc(50% - 6px);
+    transform: rotate(-45deg);
+    display: block;
+    width: 12px;
+    height: 12px;
+    content: "";
+    border: 2px solid white;
+    border-width: 0px 0 2px 2px;
+}
+
+@keyframes bounce {
+  0%,
+  100%,
+  20%,
+  50%,
+  80% {
+    -webkit-transform: translateY(0);
+    -ms-transform: translateY(0);
+    transform: translateY(0);
+  }
+  40% {
+    -webkit-transform: translateY(-10px);
+    -ms-transform: translateY(-10px);
+    transform: translateY(-10px);
+  }
+  60% {
+    -webkit-transform: translateY(-5px);
+    -ms-transform: translateY(-5px);
+    transform: translateY(-5px);
+  }
+}
+
+/* ------------------------------------ others ------------------------------------ */
 .site-div {
     padding-top: calc(10vh + 40px);
     padding-bottom: 10vh;

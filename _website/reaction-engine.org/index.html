@@ -9,13 +9,20 @@
 
         <script src="jquery-3.1.0.min.js"></script>
         <script src="main.js"></script>
-        <script defer src="https://use.fontawesome.com/releases/v5.8.1/js/all.js" integrity="sha384-g5uSoOSBd7KkhAMlnQILrecXvzst9TdC09/VM+pjDTCM+1il8RHz5fKANTFFb+gQ" crossorigin="anonymous"></script>
+        <script src="fontawesome-free-5.8.2-web/js/all.js"></script>
       
         <script> 
             $(function() {
                 $("#site-header").load("header.html");
                 $("#site-footer").load("footer.html");
             });
+            
+            $(function() {
+                $('.scroll-down').click (function() {
+                    $('html, body').animate({scrollTop: $('#main_content').offset().top }, 'slow');
+                    return false;
+                });
+            });            
         </script>
     </head>
    
@@ -38,9 +45,12 @@
             <div class="container text-center">
                     <a class="getting-started-button" href="getting-started.html"><span>Get started with Reaction</span></a>
             </div>
+            <div class="container text-center">
+                <a href="#" class="scroll-down" address="true"></a>
+            </div>
         </section>
 
-        <div class="container-fluid">
+        <div class="container-fluid" id="main_content">
             <div class="row">
                 <!-- --------------------------- BODY left --------------------------- -->
                 <div class="col-md-8 body-left">
@@ -51,14 +61,14 @@
                     </div>
                     <div>
                         <div class="media">
-                            <i class="fas fa-save body-left-icon"></i>
+                            <i class="fas fa-search body-left-icon"></i>
                             <div class="media-body">
                                 <h5 class="mt-0">Pattern-based log monitoring</h5>
-                                <label>The Reaction worker monitor the log file(s) of the business application(s). If a pre-defined pattern (which is basically a regular expression) is found then the worker will send a notification to the Reaction Engine which will start an <a href="documentation.html#2_2_3_2_Execution_flow">execution flow</a> to remedy the incident.</label>
+                                <label>The Reaction worker monitor the log file(s) of the business application(s). If a pre-defined pattern (which is basically a regular expression) is found then the worker will send a notification to the Reaction Engine which will start an <a href="documentation.html#2_2_3_3_Execution_flow_task">execution flow</a> to remedy the incident.</label>
                             </div>
                         </div>
                         <div class="media">
-                            <i class="fas fa-save body-left-icon"></i>
+                            <i class="fas fa-terminal body-left-icon"></i>
                             <div class="media-body">
                                 <h5 class="mt-0">Incident resolving by executing OS commands</h5>
                                 <label>Remedy processes can be crafted for different problems that are going to be executed when the incident occurs (i.e. when the worker sends a notification about a pattern found in the log file). These processes are called execution flows and they can contain operating system commands, if-else and email sending operations.</label>
@@ -80,14 +90,14 @@
                         </div>
                     </div>
                     <div class="text-center">
-                        <iframe src="https://preziiiiiiiiii.com/p/w0o4ngnq5qdt/embed" webkitallowfullscreen="1" mozallowfullscreen="1" allowfullscreen="1"></iframe> 
+                        <iframe src="https://prezi.com/view/IqU5X51BxpTMng4czHth/embed" webkitallowfullscreen="1" mozallowfullscreen="1" allowfullscreen="1"></iframe> 
                     </div>
                 </div>
                 
                 <!-- --------------------------- BODY right --------------------------- -->
                 <div class="col-md-4 body-right bg-light">
                     <div class="text-center body-right-section-no-button">
-                        <a href="#" class="btn btn-primary">Download latest v1.1 release</a>
+                        <a href="download.html" class="btn btn-primary">Download latest v1.1 release</a>
                         <a href="documentation.html">Reaction documentation</a>
                     </div>
                     <hr/>
@@ -117,33 +127,5 @@
         <!-- --------------------------- FOOTER --------------------------- -->
         <div id="site-footer"></div>
         
-<!--section>
-          <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium
-      quis, sem. Nulla consequat massa quis enim. </p>
-
-    <p>Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi. Aenean
-      vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet. Etiam
-      ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. </p>
-
-    <p>Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut
-      libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. </p>
-
-    <p>Duis leo. Sed fringilla mauris sit amet nibh. Donec sodales sagittis magna. Sed consequat, leo eget bibendum sodales, augue velit cursus nunc, quis gravida magna mi a libero. Fusce vulputate eleifend sapien. Vestibulum purus quam, scelerisque ut,
-      mollis sed, nonummy id, metus. Nullam accumsan lorem in dui. </p>
-
-    <p>Cras ultricies mi eu turpis hendrerit fringilla. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; In ac dui quis mi consectetuer lacinia. Nam pretium turpis et arcu. Duis arcu tortor, suscipit eget, imperdiet
-      nec, imperdiet iaculis, ipsum. </p>
-
-    <p>Sed aliquam ultrices mauris. Integer ante arcu, accumsan a, consectetuer eget, posuere ut, mauris. Praesent adipiscing. Phasellus ullamcorper ipsum rutrum nunc. Nunc nonummy metus. Vestibulum volutpat pretium libero. Cras id dui. Aenean ut.</p>
-
-    <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium
-      quis, sem. Nulla consequat massa quis enim. </p>
-
-    <p>Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi. Aenean
-      vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet. Etiam
-      ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. </p>
-</section-->   
-	  
-
       </body>
 </html>
