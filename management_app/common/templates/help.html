@@ -2443,6 +2443,8 @@ The endpoint URLs to be used are as follows:
 <li>user management of the management app web GUI: <em>http://&lt;container IP&gt;/reaction-management/admin</em></li>
 <li>status page of Reaction Engine: <em>http://&lt;container IP&gt;:8080/reaction-engine/status</em></li>
 </ul>
+<p>To find out the IP address of the container please execute:</p>
+<pre><code>docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' &lt;container ID or name&gt;</code></pre>
 <p>User to log in to the management app web GUI: <em>vikhor / reactionengine</em><br>
 User to log in to the user management of the management app web GUI: <em>admin / reactionengine</em></p>
 <p>The worker resides in <em>/local/reaction/worker</em>, the management app can be found in <em>/local/reaction/management_app</em> and the configuration files of the Reaction Engine are in <em>/local/reaction/reaction-engine</em>.<br>
@@ -2460,14 +2462,11 @@ flow is not started if an existing one is already running.</p>
 <p>The other one (<em>Record current time</em>) is a sample flow that creates a folder if it doesn't exist yet and record the current time to <em>afternoon.txt</em> file if it's in the afternoon and to the <em>morning.txt</em> file otherwise.<br>
 The flow can be executed by the Executor or by the Scheduler.</p>
 <p>The automatic incident resolving can be tried out too: in order to do that a
- log file entry is already created as a system (please see in Administration / System / <em>local Reaction Management App log</em>) and an error detector is bound the execution flow with the system (<em>Recording when the user clicked on the worker status in management app</em>).<br>The
- log file points to the log file of the management app GUI itself. The 
+ log file entry is already created as a system (please see in Administration / System / <em>local Reaction Management App log</em>) and an error detector is bound the execution flow with the system (<em>Recording when the user clicked on the worker status in management app</em>).<br>The log file points to the log file of the Reaction management web app itself. The 
 error detector checks if the following pattern occurs in the log file: <em>.+Getting the status of the workers.+GET.+</em>.
  You'll get similar texts in the log file if you click on the Worker 
 status menu in the management app GUI i.e. any time when you open the 
 Worker Status page then the flow will be started.<br>
-The error detector is not activated by default so the flow will be 
-started automatically only if the error detector will be set to active. 
 First the flow has to be approved (please set the  <a href="#2_2_7_Configuration">mail settings of the Engine</a>
  if mail has to be sent) as it is set in the error detector. After the 
 approval the flow might be scheduled (if not selecting the 'approve and 
