@@ -149,7 +149,7 @@ RUN sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /loc
 ################### OTHERS #####################
 # creating script to start the reaction services
 ################################################
-RUN echo "echo reaction | sudo --stdin service mysql start && sudo service apache2 start && sudo /opt/tomcat/bin/startup.sh && echo Sleeping for 20 sec in order to give time Reaction Engine to start && sleep 20 && sudo /local/reaction/worker-1.1/reaction_reader.sh start && sudo /local/reaction/worker-1.1/reaction_executor.sh start" >> /local/reaction/start_reaction_services.sh && chmod a+rx /local/reaction/start_reaction_services.sh
+RUN echo "echo reaction | sudo --stdin service mysql start && sudo service apache2 start && sudo /opt/tomcat/bin/startup.sh && echo Sleeping for 45 sec in order to give time Reaction Engine to start && sleep 45 && sudo /local/reaction/worker-1.1/reaction_reader.sh start && sudo /local/reaction/worker-1.1/reaction_executor.sh start" >> /local/reaction/start_reaction_services.sh && chmod a+rx /local/reaction/start_reaction_services.sh
 
 RUN mv /usr/lib/python3.6/statistics.py /usr/lib/python3.6/_statistics.py_
 
