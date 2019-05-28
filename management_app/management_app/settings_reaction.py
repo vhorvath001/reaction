@@ -21,17 +21,13 @@ INTERNAL_IPS='127.0.0.1'
 DATABASES = {
     'default': {
         'NAME': 'reactionstore',
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'django.db.backends.oracle',
         'USER': 'reaction',
         'PASSWORD': 'reaction',
         'HOST': 'localhost',
-        'PORT': '3306',
-        'OPTIONS': {
-            'autocommit': False,
-        },
+        'PORT': '1521'
     }
 }
-
 
 # configuring logging
 LOGGING = {

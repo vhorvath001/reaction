@@ -50,8 +50,6 @@ RUN unzip /local/reaction/install/management_app/management_app-1.1.zip -d /loca
 
 # setting the log location of management app
 RUN sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/local/reaction/management_app_log/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_reaction.py
-# initializing the mysql database driver
-RUN sed -i '1s/^/import pymysql\npymysql.install_as_MySQLdb()\n/' /local/reaction/management_app/management_app/settings_reaction.py
 
 # configure Apache2 
 RUN echo '<VirtualHost *:80>\n\

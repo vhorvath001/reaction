@@ -56,8 +56,10 @@ RUN /bin/bash -c "source /local/reaction/environments/reaction-venv/bin/activate
 # unzip the management app source ZIP
 RUN unzip /local/reaction/install/management_app/management_app-1.1.zip -d /local/reaction/management_app
 
-# configure settings_reaction.py: altering the name of the database, the database type from Oracle to mysql, the port number and the path of the log file
+# configure settings_reaction.py: altering the database type from Oracle to mysql, the port number and the path of the log file
 RUN sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/tmp/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_reaction.py
+RUN sed -i "s|'ENGINE': 'django.db.backends.oracle'|'ENGINE': 'django.db.backends.mysql'|g" /local/reaction/management_app/management_app/settings_reaction.py
+RUN sed -i "s|'PORT': '1521'|'PORT': '3306', 'OPTIONS': { 'autocommit': False, }|g" /local/reaction/management_app/management_app/settings_reaction.py
 
 # initializing database schema of reaction by executing the 'makemigration' and 'migrate' Django command and execute the downloaded reaction_mysql.sql and the init_tables.sql (it contains sample data)
 RUN sed -i '1s/^/import pymysql\npymysql.install_as_MySQLdb()\n/' /local/reaction/management_app/management_app/settings_reaction.py
