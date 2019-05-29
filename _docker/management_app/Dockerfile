@@ -49,7 +49,7 @@ RUN /bin/bash -c "source /local/reaction/venv/bin/activate && export LC_ALL=en_U
 RUN unzip /local/reaction/install/management_app/management_app-1.1.zip -d /local/reaction/management_app
 
 # setting the log location of management app
-RUN sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/local/reaction/management_app_log/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_reaction.py
+RUN sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/local/reaction/management_app_log/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_reaction.py 
 
 # configure Apache2 
 RUN echo '<VirtualHost *:80>\n\
