@@ -105,8 +105,8 @@ public class HmacAuthenticationFilter extends AbstractCanIgnoreUrlFilter {
 		        }
     		} catch(Exception e) {
     			String message = "Unknown error occured!";
-    			logger.error(message);
-    			response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, message);
+    			logger.error(message, e);
+    			response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, message + " " + e.getMessage());
     			return;
     		}
     	}
