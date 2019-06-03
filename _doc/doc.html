@@ -2413,6 +2413,14 @@ print(struct.calcsize("P") * 8)</code></pre>
 <td>Management app log file location:</td>
 <td><b>/local/reaction/management_app_log/</b></td>
 </tr>
+<tr>
+<td>The administrator user's name and password:</td>
+<td><b>admin</b> / <b>reactionengine</b></td>
+</tr>
+<tr>
+<td>The admin URL where new users can be created:</td>
+<td><b>http://&lt;container IP&gt;/reaction-management/admin</b></td>
+</tr>
 </table>
 
 <h3 id="A_3_3">For demo</h3>
@@ -2472,6 +2480,7 @@ the details of the <em>local Reaction Management App log</em> system entry).</p>
 <pre><code>docker pull reactionengine/mariadb:1.1</code></pre>
 <p>The image can be started with the following command:</p>
 <pre><code>docker run -d reactionengine/mariadb:1.1</code></pre></p>
+<p>The database name is <i>reactionstore</i>. The password of the mariaDB root user is <i>root</i>.</p>
 <p>A database user exists to be used to connect to the database from the engine or from the management app: <i>reaction / reactionengine</i></p>
 <p>The superuser of the Reaction management app that can be only used to create users is: <i>admin / reactionengine</i>. It can be logged in on <i>http://&lt;container IP&gt;/reaction-management/admin</i>.</p>
 
