@@ -1,4 +1,4 @@
-FROM mariadb:10.4.4-bionic  
+FROM mariadb:10.4.4-bionic
 MAINTAINER Viktor Horvath <support@reaction-engine.org>
 
 ENV MYSQL_ROOT_PASSWORD=root \
