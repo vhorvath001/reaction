@@ -13,6 +13,7 @@ If you want to know more how Reaction can help to remedy an IT incident please o
 
 Please open the [Installation](http://reaction-engine.org/installation.html) page to get more information how the Reaction components have to be installed.
 The following components have to be deployed to make the system work:
+
 * [worker](http://reaction-engine.org/documentation.html#2_1_2_1_on_Linux)    
 * [engine](http://reaction-engine.org/documentation.html#2_2_5_How_to_install)    
 * [management web application](http://reaction-engine.org/documentation.html#2_3_2_How_to_install)    
