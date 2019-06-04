@@ -11,7 +11,7 @@ REM ############################################################################
 REM ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 REM ########################################################################################################
 
-SET VERSION=1.1-SNAPSHOT
+SET VERSION=1.1
 SET NAME=reaction-engine-daemon
 SET DESC=Reaction Engine Daemon service v%VERSION%
 

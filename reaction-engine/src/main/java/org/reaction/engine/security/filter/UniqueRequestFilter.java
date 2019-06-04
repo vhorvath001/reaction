@@ -29,55 +29,62 @@ public class UniqueRequestFilter extends AbstractCanIgnoreUrlFilter {
 	
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-		if (!isEndpointNeededToBeIgnored(request.getServletPath())) {
-			LOGGER.debug("UniqueRequestFilter is in action.");
-			
-	        final AuthHeader authHeader = HmacUtil.getAuthHeader(request);
-	    	
-	        if (authHeader == null) {
-	            // invalid authorization token
-	        	String message = "Authorization header is missing!";
-	            logger.error(message);
-	            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, message);
-	            return;
-	        }
-	
-	        String nonce = authHeader.getNonce();
-	        if (StringUtils.isEmpty(nonce)) {
-	            // Nonce value is missing
-	        	String message = "Nonce value in authorization header is missing!";
-	            logger.error(message);
-	            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, message);
-	            return;
-	        }
-	        
-	        // checking the HTTP request is not too old
-	        Long dateNumber = request.getDateHeader(HttpHeaders.DATE);
-	        if (dateNumber == -1) {
-	        	String message = "Date cannot be found in the HTTP request header!";
-	            logger.warn(message);
-	            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, message);
-	            return;
-	        }
-	        if (System.currentTimeMillis() - dateNumber > requestDelay*1000) {
-	        	String message = "The HTTP request is too old, it is rejected!";
-	            logger.warn(message);
-	            response.sendError(HttpServletResponse.SC_FORBIDDEN, message);
-	            return;        	
-	        }
-	        
-	        // checking if the nonce is already used (replay attack ?)
-	        if (nonceStorage.contains(nonce)) {
-	            // the current nonce value is already used
-	        	String message = "The current nonce value is already used! Replay attack might be in progress...";
-	            logger.error(message);
-	            response.sendError(HttpServletResponse.SC_FORBIDDEN, message);
-	            return;
-	        }
-	        
-	        nonceStorage.add(nonce);
+		try {
+			if (!isEndpointNeededToBeIgnored(request.getServletPath())) {
+				LOGGER.debug("UniqueRequestFilter is in action.");
+				
+		        final AuthHeader authHeader = HmacUtil.getAuthHeader(request);
+		    	
+		        if (authHeader == null) {
+		            // invalid authorization token
+		        	String message = "Authorization header is missing!";
+		            logger.error(message);
+		            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, message);
+		            return;
+		        }
+		
+		        String nonce = authHeader.getNonce();
+		        if (StringUtils.isEmpty(nonce)) {
+		            // Nonce value is missing
+		        	String message = "Nonce value in authorization header is missing!";
+		            logger.error(message);
+		            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, message);
+		            return;
+		        }
+		        
+		        // checking the HTTP request is not too old
+		        Long dateNumber = request.getDateHeader(HttpHeaders.DATE);
+		        if (dateNumber == -1) {
+		        	String message = "Date cannot be found in the HTTP request header!";
+		            logger.warn(message);
+		            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, message);
+		            return;
+		        }
+		        if (System.currentTimeMillis() - dateNumber > requestDelay*1000) {
+		        	String message = "The HTTP request is too old, it is rejected!";
+		            logger.warn(message);
+		            response.sendError(HttpServletResponse.SC_FORBIDDEN, message);
+		            return;        	
+		        }
+		        
+		        // checking if the nonce is already used (replay attack ?)
+		        if (nonceStorage.contains(nonce)) {
+		            // the current nonce value is already used
+		        	String message = "The current nonce value is already used! Replay attack might be in progress...";
+		            logger.error(message);
+		            response.sendError(HttpServletResponse.SC_FORBIDDEN, message);
+		            return;
+		        }
+		        
+		        nonceStorage.add(nonce);
+			}
+		    filterChain.doFilter(request, response);
+		} catch(Exception e) {
+			String message = "Unknown error occured!";
+			logger.error(message, e);
+			response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, message + " " + e.getMessage());
+			return;
 		}
-	    filterChain.doFilter(request, response);
 	}
 
 	

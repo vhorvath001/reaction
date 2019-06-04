@@ -18,7 +18,7 @@ JAVA_OPTS="-Xms128m -Xmx512m"
 # ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 # ########################################################################################################
 
-VERSION=1.1-SNAPSHOT
+VERSION=1.1
 NAME=reaction-engine-daemon
 DESC="Reaction Engine Daemon service v$VERSION"
 

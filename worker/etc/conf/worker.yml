@@ -65,7 +65,7 @@ rest_call:
 application:
     reader:
         # the reader waits for the specified number of seconds until it tries to get the system list again
-        sleeping: 100
+        sleeping: 120
         # it is possible that the header doesn't exist at the beginning of each lines, eg.
         #          2017-02-14 16:34:00,203 default task-2  org.acme.CustomWrapper   ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessable on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH
         #              java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path
