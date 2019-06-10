@@ -59,6 +59,11 @@ dependencies {
     
     compile 'org.codehaus.janino:janino:3.0.11'
 
+	// JAXB is not in JDK11
+	compile 'javax.xml.bind:jaxb-api:2.3.0'
+	compile 'com.sun.xml.bind:jaxb-core:2.3.0'
+	compile 'com.sun.xml.bind:jaxb-impl:2.3.0'
+
     providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
 
     providedCompile 'javax.enterprise.concurrent:javax.enterprise.concurrent-api:1.0'

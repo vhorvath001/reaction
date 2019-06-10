@@ -56,8 +56,10 @@ RUN /bin/bash -c "source /local/reaction/environments/reaction-venv/bin/activate
 # unzip the management app source ZIP
 RUN unzip /local/reaction/install/management_app/management_app-1.1.zip -d /local/reaction/management_app
 
-# configure settings_reaction.py: altering the name of the database, the database type from Oracle to mysql, the port number and the path of the log file
+# configure settings_reaction.py: altering the database type from Oracle to mysql, the port number and the path of the log file
 RUN sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/tmp/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_reaction.py
+RUN sed -i "s|'ENGINE': 'django.db.backends.oracle'|'ENGINE': 'django.db.backends.mysql'|g" /local/reaction/management_app/management_app/settings_reaction.py
+RUN sed -i "s|'PORT': '1521'|'PORT': '3306', 'OPTIONS': { 'autocommit': False, }|g" /local/reaction/management_app/management_app/settings_reaction.py
 
 # initializing database schema of reaction by executing the 'makemigration' and 'migrate' Django command and execute the downloaded reaction_mysql.sql and the init_tables.sql (it contains sample data)
 RUN sed -i '1s/^/import pymysql\npymysql.install_as_MySQLdb()\n/' /local/reaction/management_app/management_app/settings_reaction.py
@@ -147,7 +149,7 @@ RUN sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /loc
 ################### OTHERS #####################
 # creating script to start the reaction services
 ################################################
-RUN echo "echo reaction | sudo --stdin service mysql start && sudo service apache2 start && sudo /opt/tomcat/bin/startup.sh && echo Sleeping for 20 sec in order to give time Reaction Engine to start && sleep 20 && sudo /local/reaction/worker-1.1/reaction_reader.sh start && sudo /local/reaction/worker-1.1/reaction_executor.sh start" >> /local/reaction/start_reaction_services.sh && chmod a+rx /local/reaction/start_reaction_services.sh
+RUN echo "echo reaction | sudo --stdin service mysql start && sudo service apache2 start && sudo /opt/tomcat/bin/startup.sh && echo Sleeping for 45 sec in order to give time Reaction Engine to start && sleep 45 && sudo /local/reaction/worker-1.1/reaction_reader.sh start && sudo /local/reaction/worker-1.1/reaction_executor.sh start" >> /local/reaction/start_reaction_services.sh && chmod a+rx /local/reaction/start_reaction_services.sh
 
 RUN mv /usr/lib/python3.6/statistics.py /usr/lib/python3.6/_statistics.py_
 

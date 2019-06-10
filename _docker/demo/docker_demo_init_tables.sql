@@ -188,4 +188,4 @@ INSERT INTO `task` VALUES (123,'if it is in the afternoon?',4,NULL,NULL,NULL,'IF
 INSERT INTO `task` VALUES (129,'add the current time to /tmp/reactionflow/afternoon.txt',1,'echo The worker status was called on `date +%Y%m%d%H%M%S` >> /tmp/reactionflow/afternoon.txt','','ACME01','EXTERNAL',NULL,'',NULL,NULL,NULL,NULL,123,NULL);
 INSERT INTO `task` VALUES (131,'add the current time to /tmp/reactionflow/morning.txt',1,'echo The worker status was called on `date +%Y%m%d%H%M%S` >> /tmp/reactionflow/morning.txt','','ACME01','EXTERNAL',NULL,'',NULL,NULL,NULL,NULL,NULL,123);
 
-INSERT INTO `error_detector` VALUES (22,'Recording when the user clicked on the worker status in management app','.+Getting the status of the workers.+GET.+',0,1,NULL,NULL,44,30);
+INSERT INTO `error_detector` VALUES (22,'Recording when the user clicked on the worker status in management app','.+Getting the status of the workers.+GET.+',1,1,NULL,NULL,44,30);

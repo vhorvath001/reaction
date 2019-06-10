@@ -24,6 +24,7 @@ symbolic-links = 0\n\
 autocommit = 0\n\
 lower_case_table_names = 1\n\
 transaction-isolation = READ-COMMITTED\n\
+bind-address=0.0.0.0\n\
 # include all files from the config directory\n\
 !includedir /etc/mysql/conf.d/' > /etc/my.cnf
 

@@ -290,6 +290,9 @@ EOF'
         local command="sed -i \"s/'ENGINE': 'django.db.backends.oracle'/'ENGINE': 'django.db.backends.mysql'/g\" $management_app_location/management_app/settings_reaction.py"
         echo "  ** The following command will be executed: $command"
         execute $command
+        local command="sed -i \"s/'PORT': '1521'/'PORT': '3306', 'OPTIONS': { 'autocommit': False, }/g\" $management_app_location/management_app/settings_reaction.py"
+        echo "  ** The following command will be executed: $command"
+        execute $command
         echo "Altering $management_app_location/management_app/settings_reaction.py file to initialize the mysql database driver"
         execute "sed -i '1s/^/import pymysql\npymysql.install_as_MySQLdb()\n/' $management_app_location/management_app/settings_reaction.py"
     fi
@@ -433,7 +436,7 @@ function install_mod_wsgi {
 
 function is_mod_wsgi_installed_on_existing_apache {
     question_header
-    local res=$(read_input_yn "Is mod_wsgi installed on the existing Apache? [Y/n]")
+    local res=$(read_input_yn "Is mod_wsgi installed in the virtual environment? [Y/n]")
     case $res in
         Y ) do_you_use_oracle_or_mysql ;;
         n ) install_mod_wsgi ;;

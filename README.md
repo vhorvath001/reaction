@@ -1,27 +1,33 @@
-# Reaction - automatic incident detector and resolver
+# Reaction
+## automatic incident detector and resolver
 
-Detecting incidents (e.g. app crasging due to memroy leak) in business applications and resolving it automatically by predefined execution flow (chain of OS commands).    
-Please visit: https://reaction-engine.bitbucket.io    
+Detecting incidents (e.g. app crashing due to memory leak) in business applications and resolving it automatically by predefined execution flow (chain of OS commands).    
+Please visit the [Reaction website](http://reaction-engine.org).    
 
-## Getting Started
+### Getting Started
 
-The best starting point is to make Reaction docker container and try the system out.    
-- download Dockerfile: https://reaction-engine.bitbucket.io/download.html    
-- documentation: https://reaction-engine.bitbucket.io/doc.html    
+The [Getting Started](http://reaction-engine.org/getting-started.html) page gives some insight how to start using the Reaction components.    
+If you want to know more how Reaction can help to remedy an IT incident please open the [Use Case](http://reaction-engine.org/use-case.html) page.
 
-## Installing
+### Installing
 
-The following components have to be deployed to make the syste work:    
-- worker - https://reaction-engine.bitbucket.io/doc.html#2_1_2_How_to_install    
-- Reaction Engine - https://reaction-engine.bitbucket.io/doc.html#2_2_5_How_to_install    
-- Management web application - https://reaction-engine.bitbucket.io/doc.html#2_3_2_How_to_install    
-Demonstration video can be found here how to install the components: https://reaction-engine.bitbucket.io/doc.html#A_4    
+Please open the [Installation](http://reaction-engine.org/installation.html) page to get more information how the Reaction components have to be installed.
+The following components have to be deployed to make the system work:
 
-## Documentation
+* [worker](http://reaction-engine.org/documentation.html#2_1_2_1_on_Linux)    
+* [engine](http://reaction-engine.org/documentation.html#2_2_5_How_to_install)    
+* [management web application](http://reaction-engine.org/documentation.html#2_3_2_How_to_install)    
 
-Documentation can be viewed at https://reaction-engine.bitbucket.io/doc.html    
-Useful information / tricks can be found on https://reactionisourfriend.blogspot.hu/ .    
+### Quick set up
 
-## License
+On the [Quick set-up](http://reaction-engine.org/quick-setup.html) page instructions can be found how to set up the Reaction components to fix an incident.
 
-This project is licensed under the MIT License.
+
+### Documentation
+
+Please visit the [Documentation](http://reaction-engine.org/documentation.html) page.    
+Useful information / tricks can be found on the [Reaction blog](https://reactionisourfriend.blogspot.hu/).    
+
+### License
+
+This project is licensed under the [AGPL-3.0](https://opensource.org/licenses/AGPL-3.0) license.
