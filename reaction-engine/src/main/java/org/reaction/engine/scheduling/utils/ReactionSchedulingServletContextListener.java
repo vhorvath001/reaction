@@ -26,6 +26,7 @@ public class ReactionSchedulingServletContextListener implements ServletContextL
 		if (scheduler != null) {
 			LOGGER.info("I am trying to shutdown the ThreadPoolTaskScheduler. If it takes too much time then you might consider to kill the application / application server process.");
 			scheduler.setWaitForTasksToCompleteOnShutdown(true);
+			scheduler.getScheduledExecutor().shutdownNow();
 			scheduler.shutdown();
 			//scheduler.setAwaitTerminationSeconds(awaitTerminationSeconds);
 		}

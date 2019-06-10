@@ -19,6 +19,7 @@ from common.utils import *
 from django.db import transaction
 from common.rest_utils import login_required_for_rest
 import copy
+import itertools
 
 
 logger = logging.getLogger('root')
@@ -52,10 +53,11 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         self.build_multichoice_filter('status', filter)
         self.build_multichoice_filter('initiated_by', filter)
         #      build the date filters
-        self.build_filter_date(filter, self.request.GET.get('by_date'), self.request.GET.get('start_date'), self.request.GET.get('end_date'))
+        start_date_filter = self.build_start_date_filter(self.request.GET.get('by_date'),
+                                                         self.request.GET.get('start_date'),
+                                                         self.request.GET.get('end_date'))
         # build the order
         order = ['-start_date' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
-        logger.info('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
         # build the access_groups filter
         conditions = build_filter_access_groups(self.request.user.profile.access_groups, True, 'execution_flow__')
         #      remove the hosts related filter and build it correctly later
@@ -65,16 +67,26 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             conditions.add(Q(**{'execution_flow__hosts__contains': filter_hosts}), Q.AND)
         # execute the query result (to make the query fast I prefetch the models(systm, ...) ie. there won't be SELECTs like SELECT * FROM system WHERE id=... )
         # only querying the past events (all the events where the start_date < current date)
-        events = self.execute_event_query(conditions, filter, order, {'start_date__lt': datetime.datetime.now()}, 'past events')
+        start_date_filter['start_date__lt'] = datetime.datetime.now()
+        logger.info('get_queryset - {}   |   filter :{}   |   conditions: {}   |   start_date_filter:{}   |   order: {}'.format(__name__, filter, conditions, start_date_filter, order))
+        events = self.execute_event_query(conditions,
+                                          filter,
+                                          order,
+                                          start_date_filter,
+                                          'past events')
         # add the future (scheduled) events
-        self.kwargs['events'] = self.add_closest_future_events(events, self.request.GET.get('nr_future_events'), conditions, order, filter)
+        self.kwargs['events'] = self.add_closest_future_events(events,
+                                                               self.request.GET.get('nr_future_events'),
+                                                               conditions,
+                                                               order,
+                                                               filter)
         logger.debug('return the event list')
         return self.kwargs['events']
 
-    def execute_event_query(self, conditions, filter, order, c, logger_text):
+    def execute_event_query(self, conditions, filter, order, start_date_filter, logger_text):
         logger.debug('start ' + logger_text + ' SELECT')
         past_events_conditions = copy.deepcopy(conditions)
-        past_events_conditions.add(Q(**c), Q.AND)
+        past_events_conditions.add(Q(**start_date_filter), Q.AND)
         events = Event.objects.select_related('execution_flow')\
                               .select_related('systm') \
                               .filter(past_events_conditions, **filter) \
@@ -135,40 +147,60 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
                     task_os_user = '' if event_life.task is None else event_life.task.os_user
                     task_command = '' if event_life.task is None else event_life.task.command
                     task_output_pattern = '' if event_life.task is None else event_life.task.output_pattern
-                    task_if_operation = '' if event_life.task is None else event_life.task.if_operation
-                    task_if_value = '' if event_life.task is None else event_life.task.if_value
-                    event_life_row = [event_life.event_date, task_name, task_internal_task, event_life.status, task_host, task_os_user, task_command, task_output_pattern, task_if_operation, task_if_value, event_life.extracted_value, event_life.ext_command_successful]
+                    task_if_expression = '' if event_life.task is None else event_life.task.if_expression
+                    event_life_row = [event_life.event_date, task_name, task_internal_task, event_life.status, task_host, task_os_user, task_command, task_output_pattern, task_if_expression, event_life.extracted_value, event_life.ext_command_successful]
                     writer.writerow(event_row + event_life_row)
             else:
                 writer.writerow(event_row)
         
-    def build_filter_date(self, filter,by_date, start_date_text, end_date_text):
+    def build_start_date_filter(self, by_date, start_date_text, end_date_text):
+        filter = {}
         # set the start date
         if by_date is None:
-            return
+            return filter
         elif by_date.startswith('STARTED_'):
             if by_date == 'STARTED_BETWEEN':
                 start_date = self.check_date(start_date_text)
                 end_date = self.check_date(end_date_text)
                 filter['start_date__range'] = (start_date, end_date)
             else:
-                if by_date == 'STARTED_LAST_5MINS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(minutes=5)
+                if by_date == 'STARTED_LAST_10MINS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(minutes=10)
                 elif by_date == 'STARTED_LAST_30MINS':
                     start_date = datetime.datetime.now() - datetime.timedelta(minutes=30)
                 elif by_date == 'STARTED_LAST_1HOUR':
                     start_date = datetime.datetime.now() - datetime.timedelta(hours=1)
-                elif by_date == 'STARTED_LAST_3HOURS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(hours=3)
-                elif by_date == 'STARTED_LAST_24HOURS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(days=1)
-                elif by_date == 'STARTED_LAST_3DAYS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(days=3)
-                elif by_date == 'STARTED_LAST_7DAYS':
-                    start_date = datetime.datetime.now() - datetime.timedelta(days=7)
+                elif by_date == 'STARTED_LAST_4HOURS':
+                    start_date = datetime.datetime.now() - datetime.timedelta(hours=4)
+                elif by_date == 'STARTED_TODAY':
+                    start_date = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                    filter['start_date__lt'] = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) + datetime.timedelta(days=1)
+                elif by_date == 'STARTED_YESTERDAY':
+                    start_date = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - datetime.timedelta(days=1)
+                    filter['start_date__lt'] = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                elif by_date == 'STARTED_THIS_WEEK':
+                    today_midnight = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                    start_date = today_midnight - datetime.timedelta(days=today_midnight.weekday())
+                    filter['start_date__lt'] = datetime.datetime.now()
+                elif by_date == 'STARTED_LAST_WEEK':
+                    today_midnight = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                    # the Monday last week
+                    start_date = today_midnight - datetime.timedelta(days=today_midnight.weekday(), weeks=1)
+                    # the Sunday last week
+                    filter['start_date__lt'] = today_midnight - (datetime.timedelta(days=today_midnight.weekday() + 1))
+                elif by_date == 'STARTED_THIS_MONTH':
+                    start_date = datetime.datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                    filter['start_date__lt'] = datetime.datetime.now()
+                elif by_date == 'STARTED_LAST_MONTH':
+                    last_month = datetime.datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0) - datetime.timedelta(days=1)
+                    start_date = last_month.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                    filter['start_date__lt'] = datetime.datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                elif by_date == 'STARTED_THIS_YEAR':
+                    start_date = datetime.datetime.now().replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+                    filter['start_date__lt'] = datetime.datetime.now()
                 filter['start_date__gt'] = start_date
         elif by_date == 'NULL':
-            return
+            return filter
         elif by_date.startswith('IN_STARTED_MORE'):
             if by_date == 'IN_STARTED_MORE_THAN_2HOURS':
                 start_date = datetime.datetime.now() - datetime.timedelta(hours=2)
@@ -184,6 +216,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
                 start_date = datetime.datetime.now() - datetime.timedelta(days=10)
             filter['start_date__lt'] = start_date
             filter['status'] = 'STARTED'
+        return filter
 
     def add_closest_future_events(self, events, nr_future_events, conditions, order, filter):
         if nr_future_events and nr_future_events == '0':
@@ -194,14 +227,21 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             if not nr_future_events or not nr_future_events == 'NULL':
                 order.insert(0, '-start_date')
             # the future events
-            future_events = self.execute_event_query(conditions, filter, order, {'start_date__gte': datetime.datetime.now()}, 'past events')
+            future_events = self.execute_event_query(conditions,
+                                                     filter,
+                                                     order,
+                                                     {'start_date__gte': datetime.datetime.now()},
+                                                     'future events')
             # calculate how many have to be included
             if not nr_future_events or nr_future_events == 'NULL':
                 # include all the future events
                 return future_events | events
             else:
                 # include specific number of future events
-                return list(future_events)[-int(nr_future_events):] + list(events)
+                future_events_len = len(future_events)
+                start_index = 0 if future_events_len - int(nr_future_events) <= 0 else future_events_len - int(nr_future_events)
+                return (future_events | events)[start_index:]
+
 
     def check_date(self, datetime_text):
         # sample: 2017.03.16 14:59:01
@@ -226,7 +266,7 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
     def get_queryset(self):
         event_id = self.kwargs.get('pk')
         logger.info('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
-        return EventLife.objects.filter(event__id=event_id).order_by('event_date', 'ordr')
+        return EventLife.objects.filter(event__id=event_id).order_by('-event_date', '-ordr')
 
     def get_context_data(self, **kwargs):
         context = super(MonitoringDetailsView, self).get_context_data(**kwargs)

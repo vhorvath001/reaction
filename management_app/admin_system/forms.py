@@ -10,7 +10,7 @@ class SystemForm(forms.ModelForm):
     error_css_class = 'model_form_error'
     maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
     log_path = forms.CharField(widget=forms.TextInput, required=False)
-    log_header_pattern = forms.CharField(widget=forms.Textarea(attrs = {"rows": 3}))
+    log_header_pattern = forms.CharField(widget=forms.Textarea(attrs = {"rows": 3}), required=False)
     parent = forms.ModelChoiceField(queryset=Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'), required=False)
 
     class Meta:
@@ -27,7 +27,7 @@ class SystemForm(forms.ModelForm):
         self.fields['log_path'].widget.attrs['class'] = 'form-control'
         self.fields['log_header_pattern'].widget.attrs['class'] = 'form-control model_form_error'
         self.fields['description'].widget.attrs['class'] = 'form-control'
-        self.fields['description'].widget.attrs['style'] = 'height: 100px;'
+        self.fields['description'].widget.attrs['style'] = 'resize: vertical; height: 80px;'
         self.fields['type'].widget.attrs['class'] = 'form-control'
         self.fields['log_level'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['class'] = 'form-control'

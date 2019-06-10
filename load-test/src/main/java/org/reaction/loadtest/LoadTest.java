@@ -25,7 +25,7 @@ public class LoadTest {
 	
 	public static void main(String[] args) throws InterruptedException {
 		// the length of the load test (in sec)
-		int testLength = 60 * 60 * 2;
+		int testLength = 8 * 60;
 //		// the number of the flows that will be initiated (it doesn't mean that they will be started...)
 //		int startedAllFlows = 100;
 //		// the number of the flows that will be started
@@ -35,23 +35,23 @@ public class LoadTest {
 		//String logMessage = "WFLYSRV0027: Starting deployment of \"bea_wls_cluster_internal.war\"";
 		String logMessage = 
 				"Servlet.service() for servlet rest-jersey-servlet threw exception\r\n" + 
-				"ch.adnovum.nevisidm.service.util.NevisidmBusinessException: ch.nevis.idm.policy.PolicyViolation: Policy failed:\r\n" + 
-				"ch.nevis.idm.policy.element.PolicyElementViolation<element=ch.nevis.idm.policy.element.RegexpCheck@5a5b9c53<displayName=idNoSpecialChars, limitProperty=null, comparisonFactor=1, regexpString=[^-a-zA-Z0-9@./_:(){}\\[\\]=!~+]>, actualValue=1>\r\n" + 
-				"    at ch.adnovum.nevisidm.service.plainspring.UnitsServiceHelper.createUnit(UnitsServiceHelper.java:211)\r\n" + 
-				"    at ch.adnovum.nevisidm.service.plainspring.UnitsServiceHelper.createUnit(UnitsServiceHelper.java:98)\r\n" + 
-				"Caused by: ch.nevis.idm.policy.PolicyViolation: Policy failed:\r\n" + 
-				"ch.nevis.idm.policy.element.PolicyElementViolation<element=ch.nevis.idm.policy.element.RegexpCheck@5a5b9c53<displayName=idNoSpecialChars, limitProperty=null, comparisonFactor=1, regexpString=[^-a-zA-Z0-9@./_:(){}\\[\\]=!~+]>, actualValue=1>\r\n" + 
-				"    at ch.nevis.idm.policy.PolicyPluginImpl.checkPolicy(PolicyPluginImpl.java:41)\r\n" + 
-				"    at ch.nevis.idm.policy.PolicyModuleImpl.checkPolicy(PolicyModuleImpl.java:47)\r\n" + 
+				"com.acme.service.util.SAPBusinessException: com.acme.policy.PolicyViolation: Policy failed:\r\n" + 
+				"com.acme.policy.element.PolicyElementViolation<element=com.acme.policy.element.RegexpCheck@5a5b9c53<displayName=idNoSpecialChars, limitProperty=null, comparisonFactor=1, regexpString=[^-a-zA-Z0-9@./_:(){}\\[\\]=!~+]>, actualValue=1>\r\n" + 
+				"    at com.acme.service.plainspring.UnitsServiceHelper.createUnit(UnitsServiceHelper.java:211)\r\n" + 
+				"    at com.acme.service.plainspring.UnitsServiceHelper.createUnit(UnitsServiceHelper.java:98)\r\n" + 
+				"Caused by: com.acme.policy.PolicyViolation: Policy failed:\r\n" + 
+				"com.acme.policy.element.PolicyElementViolation<element=com.acme.policy.element.RegexpCheck@5a5b9c53<displayName=idNoSpecialChars, limitProperty=null, comparisonFactor=1, regexpString=[^-a-zA-Z0-9@./_:(){}\\[\\]=!~+]>, actualValue=1>\r\n" + 
+				"    at com.acme.policy.PolicyPluginImpl.checkPolicy(PolicyPluginImpl.java:41)\r\n" + 
+				"    at com.acme.policy.PolicyModuleImpl.checkPolicy(PolicyModuleImpl.java:47)\r\n" + 
 				"";
 		LOGGER.error(logMessage);
 		System.exit(-1);
-		int periodBetweenExecutions = 000;
+		int periodBetweenExecutions = 10;
 		
 		int nrOfStartedFlows = 1;
 		
 		long startingTime = Calendar.getInstance().getTimeInMillis();
-		System.out.println("START!   "+new Date(startingTime));
+		System.out.println("START!   for " + testLength + " sec   - current date:"+new Date(startingTime));
 		// the loop below will log the logmessage and "wait" (it means that it will write irrelevant log messages to the file) 
 		//    for a random number millisec
 		
@@ -60,7 +60,7 @@ public class LoadTest {
 		
 		while (Calendar.getInstance().getTimeInMillis() < startingTime + testLength*1000) {
 			LOGGER.error(logMessage);
-			long waitingPeriod = ThreadLocalRandom.current().nextLong(200+100*modifier, 800+200*modifier);
+			long waitingPeriod = ThreadLocalRandom.current().nextLong(100+20*modifier, 200+20*modifier);
 			//
 			long loopStartingTime = Calendar.getInstance().getTimeInMillis();
 			while(Calendar.getInstance().getTimeInMillis() < loopStartingTime + waitingPeriod) {
@@ -69,7 +69,7 @@ public class LoadTest {
 				} else {
 					LOGGER.info(getIrrelevantMessage());
 				}
-				Thread.sleep(ThreadLocalRandom.current().nextLong(60+30*modifier, 200+50*modifier));
+				Thread.sleep(ThreadLocalRandom.current().nextLong(60+30*modifier, 150+20*modifier));
 			}
 			// count how many flow will be started 
 			if (Calendar.getInstance().getTimeInMillis() - loopStartingTime > periodBetweenExecutions) {

@@ -15,8 +15,9 @@ Including another URLconf
 """
 from django.conf.urls import include, url
 from django.contrib import admin
-from worker_status import views
+import dashboard
 from django.views.generic import TemplateView
+from django.conf import settings
 
 
 # for custom error handling
@@ -30,9 +31,9 @@ urlpatterns = [
     url(r'^',      include('scheduler.urls')),
     url(r'^',      include('executor.urls')),
     url(r'^',      include('approval.urls')),
-    url(r'^',      include('stat_by_flow.urls')),
-    url(r'^',      include('stat_by_system.urls')),
+    url(r'^',      include('statistics.urls')),
     url(r'^',      include('worker_status.urls')),
+    url(r'^',      include('dashboard.urls')),
 
     url(r'^help$',  TemplateView.as_view(template_name='help.html'), name='helpp'),
 
@@ -42,13 +43,13 @@ urlpatterns = [
 
     url(r'^api-auth/',      include('rest_framework.urls', namespace='rest_framework')),
     
-    # it is for displaying the monitoring page as the home page
-    url(r'^$', views.index),
+    # it is for displaying the worker status page as the home page
+    url(r'^$', dashboard.views.index),
     
 ]
 
-# if settings.DEBUG:
-#     import debug_toolbar
-#     urlpatterns = [
-#         url(r'^__debug__/', include(debug_toolbar.urls)),
-#     ] + urlpatterns
+#if settings.DEBUG:
+#    import debug_toolbar
+#    urlpatterns = [
+#        url(r'^__debug__/', include(debug_toolbar.urls)),
+#    ] + urlpatterns

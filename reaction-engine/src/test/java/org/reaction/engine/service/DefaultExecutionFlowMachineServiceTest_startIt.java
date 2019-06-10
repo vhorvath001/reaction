@@ -11,12 +11,12 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalUnit;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
@@ -28,7 +28,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.ExecutionFlowStatusEnum;
@@ -146,11 +145,13 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED)
 				                                   .executionFlow(executionFlow).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);
 		//    for mockedErrorDetectorService
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
 		
 		// call the method to be tested
+		instance.sendMailWhenStartingFlow = true;
+		instance.sendMailWhenConfirmationIsNeeded = true;
 		instance.startIt(event);
 		
 		// check & verify
@@ -179,7 +180,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedCommand, times(1)).execute(captorEventLife.getValue());
 		
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 		
 		verify(mockedMailSender, times(1)).sendMailAboutStart(executionFlow, event);
 		
@@ -230,7 +231,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event savedEvent = Event.builder().build();
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(null);		
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(null);		
 		
 		// call the method to be tested
 		instance.startIt(event);
@@ -256,7 +257,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedTaskService, times(1)).getTopByExecutionFlowEntityOrderByOrderAsc(executionFlow);
 		
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);		
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);		
 
 		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
 	}
@@ -299,7 +300,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 				                     .build();
 		// creating the expectations in mocks
 		//    for mockedClock
-		when(mockedClock.instant()).thenReturn(buildCalendar("2017-01-27T09:15:30.000+0100").toInstant());
+		when(mockedClock.instant()).thenReturn(buildCalendar("2017-01-27T09:15:30.000").toInstant());
 		when(mockedClock.getZone()).thenReturn(ZoneId.systemDefault());
 		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
@@ -309,12 +310,12 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		//    for mockedEventService
 		when(mockedEventService.save(event)).thenReturn(event);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
-		Calendar endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000+0100").toInstant(), ZoneId.systemDefault()  )  );
+		Calendar endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000").toInstant(), ZoneId.systemDefault()  )  );
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED)
 				                                   .executionFlow(executionFlow).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);		
-		endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000+0100").toInstant().minus(25, ChronoUnit.HOURS), ZoneId.systemDefault()  )  );
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);		
+		endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000").toInstant().minus(25, ChronoUnit.HOURS), ZoneId.systemDefault()  )  );
 		Event latestScheduledEvent = Event.builder().startDate(endDate)
 				                                    .status(EventStatusEnum.SCHEDULED)
 				                                    .executionFlow(executionFlow).build();
@@ -329,11 +330,11 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
 		assertEquals(EventStatusEnum.SCHEDULED, captorEvent.getValue().getStatus());
-		assertEquals("2017-01-27T11:15:30.000+0100", org.reaction.common.contants.Constants.getDateFormat().format(captorEvent.getValue().getStartDate().getTime()) );
+		assertEquals("2017-01-27T11:15:30.000", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(captorEvent.getValue().getStartDate().getTime()) );
 		
 		verify(mockedEventService, times(1)).getClosestScheduledEventsByExecutionFlow(event.getExecutionFlow());
 		
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 		
 		ArgumentCaptor<EventLife> captorEventLife = ArgumentCaptor.forClass(EventLife.class);
 		verify(mockedEventLifeService, times(1)).save(captorEventLife.capture());
@@ -416,7 +417,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		verify(mockedAuthQuery, times(1)).getEmailsByPermissionsAndAccesGroups(permissions , accessGroups );
 		
 		verify(mockedMailSender, times(1)).sendMail(eq(Arrays.asList("a@b.c")), 
-				                                    eq("Confirmation needed for the flow '" + executionFlow.getName() + "'"), 
+				                                    eq("Reaction Engine - Confirmation needed for the flow '" + executionFlow.getName() + "'"), 
 				                                    any(Event.class), 
 				                                    any(), 
 				                                    eq("confirmationNeededMailTemplate"));
@@ -483,7 +484,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FINISHED)
 				                                   .executionFlow(executionFlow).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);
 		//    for mockedErrorDetectorService
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
 		//    for 
@@ -507,7 +508,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		assertEquals(EventStatusEnum.STARTED, captorEvent.getValue().getStatus());
 		assertNotNull(captorEvent.getValue().getStartDate());
 		
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 
 		verify(mockedTaskService, times(1)).getTopByExecutionFlowEntityOrderByOrderAsc(executionFlow);
 		
@@ -586,7 +587,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		Event latestFinishedEvent = Event.builder().endDate(endDate)
 				                                   .status(EventStatusEnum.FAILED)
 				                                   .executionFlow(executionFlow).build();
-		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses)).thenReturn(latestFinishedEvent);
+		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);
 		//    for mockedErrorDetectorService
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
 		
@@ -607,7 +608,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 		assertEquals(EventStatusEnum.STARTED, captorEvent.getValue().getStatus());
 		assertNotNull(captorEvent.getValue().getStartDate());
 
-		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 		
 		verify(mockedTaskService, times(1)).getTopByExecutionFlowEntityOrderByOrderAsc(executionFlow);
 		
@@ -628,7 +629,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 	
 	private Calendar buildCalendar(String dateText) throws ParseException {
 		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(Constants.getDateFormat().parse(dateText));
+		calendar.setTime(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").parse(dateText));
 		return calendar;
 	}
 	

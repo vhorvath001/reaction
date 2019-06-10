@@ -7,8 +7,10 @@ import java.util.Map;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.Systm;
+import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.log.LogAnalyzer;
+import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.slf4j.Logger;
@@ -26,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value = "/utils", produces = MediaType.APPLICATION_JSON_VALUE)
-public class EverythingElseController {
+public class EverythingElseController extends ParentController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EverythingElseController.class);
 	
@@ -36,12 +38,15 @@ public class EverythingElseController {
 	private SystmService systmService; 
 	@Autowired
 	private ExecutionFlowService executionFlowService; 
+	@Autowired
+	private ExpressionInterpreter expressionInterpreter;
+	
 	
 	// I have to send the cron in the request body as I cannot encode the / character (getting back 400 Bad Request) -> http://stackoverflow.com/questions/4069002/receive-an-http-400-error-if-2f-is-part-of-the-get-url-in-jboss
 	@RequestMapping(value = "/cron/nextrun", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody String getNextRun(@RequestBody Map<String,String> request) {
 		LOGGER.info("A request arrived to get the next run date of the following cron expression. request={}", request);
-		String cron = request.get("cron");
+		String cron = request.get("cron");	
 		CronSequenceGenerator cronSequenceGenerator = new CronSequenceGenerator(cron);
 		Calendar next = Calendar.getInstance();
 		next.setTime(cronSequenceGenerator.next(Calendar.getInstance().getTime()));
@@ -85,23 +90,39 @@ public class EverythingElseController {
 	public @ResponseBody String getNextInMaintenaceWindow(@PathVariable String _systemId, @PathVariable String _executionFlowId) {
 		LOGGER.info("A request arrived to get the next date in maintenance window. systemId={}, _executionFlowId={}", _systemId, _executionFlowId);
 		// getting the system and execution flow
-		Long systmId = null;
-		try {
-			systmId = Long.valueOf(_systemId);
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The 'systmId' is not a number!", e);
-		}
-		Long executionFlowId = null;
-		try {
-			executionFlowId = Long.valueOf(_executionFlowId);
-		} catch(Exception e) {
-			throw new ReactionRuntimeException("The 'executionFlowId' is not a number!", e);
-		}
+		Long systmId = convert("systmId", _systemId, Long.class);
+		Long executionFlowId = convert("executionFlowId", _executionFlowId, Long.class);
 		Systm system = systmService.getSystm(systmId);
 		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(executionFlowId);
 		// generating the next date in maintenance window
-		String next = Constants.getDateFormat().format(system.getMaintenanceWindow().nextInMaintenanceWindow(executionFlow.getExecutionTime()).getTime());
+		String next = system.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime()) ? "It is in the maintenance window, can be started immediately." :
+			                                                                                                  Constants.getDateFormat().format(system.getMaintenanceWindow().nextInMaintenanceWindow(executionFlow.getExecutionTime()).getTime());
 		LOGGER.debug("The result is {}", next);
 		return next;
+	}
+
+
+	@RequestMapping(value = "/maintenancewindow/isin/{_systemId}/{_executionFlowId}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody String isInMaintenaceWindow(@PathVariable String _systemId, @PathVariable String _executionFlowId) {
+		LOGGER.info("A request arrived to check if we are in in the maintenance window. systemId={}, _executionFlowId={}", _systemId, _executionFlowId);
+		// getting the system and execution flow
+		Long systmId = convert("systmId", _systemId, Long.class);
+		Long executionFlowId = convert("executionFlowId", _executionFlowId, Long.class);
+		Systm system = systmService.getSystm(systmId);
+		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(executionFlowId);
+		// generating the next date in maintenance window
+		boolean isIn = system.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime());
+		LOGGER.debug("The result is {}", isIn);
+		return Boolean.toString(isIn);
+	}
+
+	
+	@RequestMapping(value = "/expression/check", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public boolean checkExpression(@RequestBody Map<String,String> request) throws ReactionExecutionFlowException {
+		LOGGER.info("A request arrived to check the expression in IF-ELSE condition. request={}", request);
+		String expression = get("expression", request, String.class);
+		String commandOutput = request.get("commandOutput");
+		
+		return expressionInterpreter.evaluate(commandOutput, expression);
 	}
 }

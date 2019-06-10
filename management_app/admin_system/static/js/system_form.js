@@ -30,6 +30,15 @@ $( function() {
             disable_log_header_pattern($(this));
         });
 
+        // ---------------------- accordion for advanced settings ----------------------
+        $("#d_advanced_settings").accordion({
+            collapsible: true,
+            active: false
+        });
+        if (accordion_active) {
+            $( "#d_advanced_settings" ).accordion( "option", "active", 0);
+
+        }
     });
 
     // ---------------------- jQuery for configuring the dialog to build the log header pattern ----------------------

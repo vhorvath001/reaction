@@ -1,5 +1,7 @@
 package org.reaction.engine.scheduling.impl;
 
+import java.util.Date;
+
 import org.reaction.common.domain.Event;
 import org.reaction.engine.scheduling.ScheduledRunnable;
 import org.reaction.engine.scheduling.SuperScheduler;
@@ -15,6 +17,7 @@ public class ThreadPoolScheduler extends SuperScheduler {
 	@Autowired
     private ThreadPoolTaskScheduler threadPoolTaskScheduler;
 	
+	@Override
 	public void schedule(Event event) {
 		LOGGER.info("The following event will be scheduled: {}", event);
 		ScheduledRunnable scheduledRunnable = getTask();
@@ -22,4 +25,11 @@ public class ThreadPoolScheduler extends SuperScheduler {
 		scheduledRunnable.setDate(event.getStartDate().getTime());
 		threadPoolTaskScheduler.schedule(scheduledRunnable, event.getStartDate().getTime());
     }
+
+	@Override
+	public void schedule(Runnable task, long period) {
+		Date startTime = new Date(System.currentTimeMillis() + period);
+		threadPoolTaskScheduler.scheduleAtFixedRate(task, startTime, period);
+	}
+	
 }

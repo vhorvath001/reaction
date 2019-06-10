@@ -1,0 +1,9 @@
+This whole thing is explaned here:
+https://www.linuxjournal.com/node/1005818
+
+payload/files.tar
+    add the following files to the tar: install-reaction-management-app_v1_1.sh, management_app-1.1.zip, reaction_mysql.sql, reaction_oracle.sql, requirements.txt
+
+just run the build.sh, the created executable will be created in build/
+
+html.zip: it contains the HTML page where this whole thing is explained

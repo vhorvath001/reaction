@@ -14,12 +14,6 @@
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
 
-    <!-- only for hidden the div of the dialog -->
-    <style>
-        .hide {
-            display: none;
-        }
-    </style>
 
 	<script>
    		// ---------------------- mermaid initialization ----------------------
@@ -67,7 +61,6 @@
                         $("#skip_task_dialog").dialog("close");
                     }
                 }
-
             });
 
             // highlighting the tasks in the mermaid flow that were executed
@@ -84,6 +77,51 @@
                 $("#d_error").removeClass("hide");
                 $("#d_error").dialog( "open" )
             {% endif %}
+
+            // collapsing / expanding the event header based on localStorage
+            var monitoring_details_header_panel_collapsed = localStorage.monitoring_details_header_panel_collapsed === undefined ? "false" : localStorage.monitoring_details_header_panel_collapsed;
+            if (monitoring_details_header_panel_collapsed == "true") {
+                $("#event_header_collapse").removeClass('in');
+                $("#event_header_collapse").addClass('collapse');
+            } else {
+                $("#event_header_collapse").removeClass('collapse');
+                $("#event_header_collapse").addClass('in');
+            }
+            // storing if the event header is collapsed / expanded
+            $("#event_header_collapse").on('shown.bs.collapse', function () {
+                localStorage.monitoring_details_header_panel_collapsed="false";
+            });
+            $("#event_header_collapse").on('hidden.bs.collapse', function () {
+                localStorage.monitoring_details_header_panel_collapsed="true";
+            });
+
+            // event life table -> adding the event handler and storing if it is collapsed
+            var defaultHeight = "25vh";
+            var div = $("#div-event-life");
+            var divHeight = div[0].offsetHeight;
+            div.css({"max-height": defaultHeight, "overflow": "hidden"});
+            $("#plus-event-life").on("click", function(){
+                var newHeight = 0;
+                if (div.hasClass("active-event-life")) {
+                    newHeight = defaultHeight;
+                    div.removeClass("active-event-life");
+                    localStorage.monitoring_event_life_table_collapsed = "true";
+                } else {
+                    newHeight = divHeight;
+                    div.addClass("active-event-life");
+                    localStorage.monitoring_event_life_table_collapsed = "false";
+                }
+                div.animate({ "max-height": newHeight }, 500);
+            });
+            // expanding / partly collapsing the event life table
+            var monitoring_event_life_table_collapsed = localStorage.monitoring_event_life_table_collapsed === undefined ? "false" : localStorage.monitoring_event_life_table_collapsed;
+            if (monitoring_event_life_table_collapsed == "true") {
+                div.removeClass("active-event-life");
+                div.animate({ "max-height": defaultHeight }, 0);
+            } else {
+                div.addClass("active-event-life");
+                div.animate({ "max-height": divHeight }, 0);
+            }
 
         });
 
@@ -220,12 +258,6 @@
             });
         }
 
-        function csrfSafeMethod(method) {
-            // these HTTP methods do not require CSRF protection
-            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
-        }
-
-
         var reloading;
 
         function checkReloading() {
@@ -238,7 +270,7 @@
         function toggleAutoRefresh(cb) {
             if (cb.checked) {
                 window.location.replace("#autoreload");
-                reloading=setTimeout("window.location.reload();", 6000);
+                reloading=setTimeout("window.location.reload();", 8000);
             } else {
                 window.location.replace("#");
                 clearTimeout(reloading);
@@ -249,9 +281,10 @@
     </script>
 
     {% csrf_token %}
-    <div class="container-fluid">
-        <h2>Monitoring details</h2>
-        <p>Please see below the life and the details of the event</p>
+
+    <div class="heading1">Monitoring - details</div>
+
+    <div class="container-fluid" style="padding-top: 30px;">
         <span style="padding-bottom: 20px">Auto refresh
             <label class="switch" style="margin-left: 9px; margin-right: 9px; position: relative; top: 15px;">
                 <input type="checkbox" onclick="toggleAutoRefresh(this);" id="reloadCB">
@@ -267,6 +300,16 @@
         {% endif %}
 
 
+    <div class="panel-group" style="padding-top: 20px;">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h4 class="panel-title">
+            <label>Event header</label>
+            <a data-toggle="collapse" href="#event_header_collapse" class="pull-right"><b>+</b></a>
+          </h4>
+        </div>
+        <div id="event_header_collapse" class="panel-collapse collapse in">
+      <div class="panel-body">
         <table class="table table-condensed table-striped">
             <tr>
                 <td colspan="2">
@@ -339,9 +382,24 @@
                 </td>
             </tr>
         </table>
+     </div>
+      </div>
+     </div>
+    </div>
 
 
-        <table class="data_table">
+
+    <div class="panel-group" style="padding-top: 5px;">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h4 class="panel-title">
+            <label>Event life</label>
+            <a class="pull-right" id="plus-event-life"><b>+</b></a>
+          </h4>
+        </div>
+        <div class="panel-collapse">
+      <div class="panel-body" id="div-event-life" style="overflow: auto;">
+        <table class="data_table" style="margin-top:0px;">
             <tr>
                 <th class="data_table_header">Event life date</th>
                 <th class="data_table_header">Executed task name</th>
@@ -378,6 +436,7 @@
                     {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
                 <td>
+                    <div style="white-space: nowrap;">
                     {% if event_life.status == 'FAILED' and event_life.task.internal_task != 'IF_ELSE' %}
                         <a href="{% url 'monitoring_restart' pk=event_life.id %}#" style="display:inline;"> <span class="glyphicon glyphicon-repeat" title="Restart the failed task" onclick="return confirm('Are you sure to restart it?')"></span> </a>
                     {% endif %}
@@ -387,16 +446,32 @@
                     {% endif %}
                     {% endif %}
                     <a onclick="openHistoryDialog({{event_life.id}});return false;" href="#" style="display:inline;"> <span class="glyphicon glyphicon-search" title="View the history of event life"></span> </a>
+                    </div>
                 </td>
             </tr>
+            <label id="hidden-label"> </label>
             {% endfor %}
 
         </table>
+          </div>
+        </div>
+      </div>
 
-        <b>The tasks of the executed flow</b>
+    <div class="panel-group" style="padding-top: 20px;">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h4 class="panel-title">
+            <label>Execution flow</label>
+          </h4>
+        </div>
+        <div class="panel-collapse">
+      <div class="panel-body" id="div-exec-flow">
         <div class="mermaid mermaid-container" id="flowDiv">
             {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
         </div>
+          </div>
+        </div>
+      </div>
 
     </div>
 
@@ -420,12 +495,6 @@
             </thead>
 
             <tbody>
-            <!--{% for history in object_list %}-->
-            <!--<tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">-->
-                <!--<td>{{ history.date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>-->
-                <!--<td>{{ history.status }}</td>-->
-            <!--</tr>-->
-            <!--{% endfor %}-->
             </tbody>
 
         </table>

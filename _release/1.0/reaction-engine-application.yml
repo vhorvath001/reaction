@@ -1,0 +1,113 @@
+info:
+    app:
+        name: reaction-engine
+        description: Reaction Engine
+        verison: 1.0
+
+debug: false
+
+spring:
+    jmx:
+        enabled: false
+# ==============================================================================
+# ================================ DATASOURCE ==================================
+# ==============================================================================
+    datasource:
+        # the JDBC URL of the reaction database; e.g. jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
+        url: jdbc:oracle:thin:@localhost:1521:xe
+        # the database user that contains the tables of the reaction application
+        username: reaction
+        # the password of the database user
+        password: reaction
+# ==============================================================================
+# ================================ JPA / HIBERNATE =============================
+# ==============================================================================
+    jpa:
+        hibernate:
+            ddl-auto: none
+            naming:
+                strategy: org.hibernate.cfg.ImprovedNamingStrategy
+        properties:
+            hibernate:
+                # the SQL command can be logged to the log file by switching this on
+                show_sql: false
+                format_sql: true
+        # the database dialect for Java; the dialects are enlisted in https://docs.jboss.org/hibernate/orm/3.5/api/org/hibernate/dialect/package-summary.html; e.g. org.hibernate.dialect.MySQL5Dialect
+        database-platform: org.hibernate.dialect.Oracle10gDialect
+# ==============================================================================        
+# =================================== MAIL  ====================================
+# ==============================================================================
+    mail:
+        # the host name of the mail server; e.g. smtp.gmail.com
+        host: smtp.gmail.com
+        # the port number of the mail server
+        port: 587
+        # the username to connect to the mail server in order to send mail
+        username: 
+        # the password of the user to connect to the mail server in order to send mail
+        password:
+        properties:
+            mail.smtp.connectiontimeout: 8000
+            mail.smtp.timeout: 5000
+            mail.smtp.writetimeout: 7000
+            # set the following if authorization is needed to send a mail
+            mail.smtp.auth: true              # true for gmail
+            mail.smtp.starttls.enable: true   # only needed for gmail
+            mail.transport.protocol: smtp     # only needed for gmail
+# ==============================================================================
+# ================== THYMELEAF (ThymeleafAutoConfiguration)  ===================
+# ==============================================================================
+    thymeleaf:
+        check-template-location: true
+        prefix: classpath:/templates/
+        suffix: .html
+        mode: HTML5
+        encoding: UTF-8
+        content-type: text/html
+        cache: true        # set to false for hot refresh
+        enabled: false 
+# ==============================================================================
+# ========================== SPRING SECURITY ===================================
+# ==============================================================================
+security:
+    basic:
+        enabled: false
+# ==============================================================================
+# ================================= REACTION ===================================
+# ==============================================================================
+reaction:
+    management_web_app:
+        # the endpoint of the management web application (e.g. http://localhost/reaction-management)
+        endpoint: http://localhost/reaction-management
+    security:
+        # the location of the credentials file that contains the usernames / passwords of all the workers that want to call the engine
+        credentials_file: /local/reaction/reaction-engine/credentials
+        encryption:
+            # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
+            # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
+            # only required if 'CERTIFICATE_BASED' encryption is used
+            transformation: RSA/ECB/PKCS1Padding
+            keystore:
+                # the location of the keystore where the private key of the Reaction Engine is to decrypt the message
+                # only required if 'CERTIFICATE_BASED' encryption is used (please remove the parameter or leave it empty otherwise the file will be tried to load...)
+                location: /local/reaction/reaction-engine/serverkeystore.jck
+                # the password of the keystore
+                # only required if 'CERTIFICATE_BASED' encryption is used
+                password: password
+                # the type of the keystore, e.g. JCEKS
+                # only required if 'CERTIFICATE_BASED' encryption is used
+                type: JCEKS
+                # the alias in the keystore that points to the certificate
+                # only required if 'CERTIFICATE_BASED' encryption is used
+                key_alias: server
+            truststore:
+                # the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates
+                # i.e. it can happen that the trustore is not needed if all the workers use symmetric encryption
+                # only required if 'CERTIFICATE_BASED' encryption is used (please remove the parameter or leave it empty otherwise the file will be tried to load...)
+                location: /local/reaction/reaction-engine/servertruststore.jck
+                # the password of the truststore
+                # only required if 'CERTIFICATE_BASED' encryption is used
+                password: password
+                # the type of the truststore, e.g. JCEKS
+                # only required if 'CERTIFICATE_BASED' encryption is used
+                type: JCEKS

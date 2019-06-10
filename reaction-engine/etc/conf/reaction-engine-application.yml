@@ -2,7 +2,7 @@ info:
     app:
         name: reaction-engine
         description: Reaction Engine
-        verison: 1.0
+        verison: 1.1
 
 debug: false
 
@@ -14,8 +14,7 @@ spring:
 # ==============================================================================
     datasource:
         # the JDBC URL of the reaction database; e.g. jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
-        #url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
-        url: jdbc:oracle:thin:@localhost:1521:xe
+        url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true
         # the database user that contains the tables of the reaction application
         username: reaction
         # the password of the database user
@@ -30,35 +29,31 @@ spring:
                 strategy: org.hibernate.cfg.ImprovedNamingStrategy
         properties:
             hibernate:
-                # the SQL command can be logged to the log file by switching this on
+                # the SQL command can be logged to the log file by setting the following to true
                 show_sql: false
                 format_sql: true
-        # the database dialect for Java; the dialects are enlisted in https://docs.jboss.org/hibernate/orm/3.5/api/org/hibernate/dialect/package-summary.html; e.g. org.hibernate.dialect.MySQL5Dialect
-        database-platform: org.hibernate.dialect.Oracle10gDialect
+        # the database dialect for Java; the dialects are enlisted in https://docs.jboss.org/hibernate/orm/4.3/javadocs/org/hibernate/dialect/package-summary.html; e.g. org.hibernate.dialect.MySQL5Dialect
+        database-platform: org.hibernate.dialect.MySQL5Dialect
 # ==============================================================================        
 # =================================== MAIL  ====================================
 # ==============================================================================
     mail:
         # the host name of the mail server; e.g. smtp.gmail.com
-        host: smtp-dev.adnovum.ch
-        #host: smtp.gmail.com
+        host: smtp.gmail.com
         # the port number of the mail server
-        port: 25
-        #port: 587
+        port: 587
         # the username to connect to the mail server in order to send mail
-        username:
-        #username: reactiontesst
+        username: 
         # the password of the user to connect to the mail server in order to send mail
-        password:
-        #password: Marcius29
+        password: 
         properties:
             mail.smtp.connectiontimeout: 8000
             mail.smtp.timeout: 5000
             mail.smtp.writetimeout: 7000
-            # set the following if authorization is needed to send a mail
-            #mail.smtp.auth: true              # true for gmail, false for adnovum mail
-            #mail.smtp.starttls.enable: true   # only needed for gmail
-            #mail.transport.protocol: smtp     # only needed for gmail
+            # set the following if authorisation is needed to send a mail
+            mail.smtp.auth: true              # true for gmail, false for company mail
+            mail.smtp.starttls.enable: true   # only needed for gmail
+            mail.transport.protocol: smtp     # only needed for gmail
 # ==============================================================================
 # ================== THYMELEAF (ThymeleafAutoConfiguration)  ===================
 # ==============================================================================
@@ -82,11 +77,22 @@ security:
 # ==============================================================================
 reaction:
     management_web_app:
-        # the endpoint of the management web application (http://localhost/reaction-management)
+        # the endpoint of the management web application (for example: http://localhost/reaction-management)
         endpoint: http://localhost:7000
     security:
         # the location of the credentials file that contains the usernames / passwords of all the workers that want to call the engine
-        credentials_file: C:\work\reaction\src\reaction\reaction-engine\etc\security\credentials
+        #   - file can be used from classpath -> classpath:security/credentials
+        #   - file with absolute path can be used -> file:/local/reaction/engine/security/credentials
+        credentials_file: file:/local/reaction/engine/security/credentials
+        # the credential file will be reloaded in every X sec specified here
+        credentials_file_reload_period: 20
+        nonce:
+            # the period that controls how long a request can be valid (in sec)
+            delay: 900
+            # In order to prevent replay attacks a nonce value (UUID) is sent from the client (it is used to create the HMAC hash token and also in the HTTP header in clear-text format)
+            # on the server the last used nonce values are stored and checked if the nonce of the current HTTP request is already used
+            # the 'limit' can control how many nonce values will be kept
+            limit: 10000
         encryption:
             # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
             # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
@@ -95,7 +101,8 @@ reaction:
             keystore:
                 # the location of the keystore where the private key of the Reaction Engine is to decrypt the message
                 # only required if 'CERTIFICATE_BASED' encryption is used (please remove the parameter or leave it empty otherwise the file will be tried to load...)
-                location: c:/work/reaction/src/reaction/_security/serverkeystore.jck
+                # 'file:' or 'classpath:' prefixes can be used (e.g. file:/location/reaction/engine/security/serverkeystore.jck)
+                location: 
                 # the password of the keystore
                 # only required if 'CERTIFICATE_BASED' encryption is used
                 password: password
@@ -109,10 +116,26 @@ reaction:
                 # the location of the truststore where all the public keys of the workers are which want to encrypt the message with certificates
                 # i.e. it can happen that the trustore is not needed if all the workers use symmetric encryption
                 # only required if 'CERTIFICATE_BASED' encryption is used (please remove the parameter or leave it empty otherwise the file will be tried to load...)
-                location: c:/work/reaction/src/reaction/_security/servertruststore.jck
+                # 'file:' or 'classpath:' prefixes can be used (file:/location/reaction/engine/security/servertruststore.jck)
+                location: 
                 # the password of the truststore
                 # only required if 'CERTIFICATE_BASED' encryption is used
                 password: password
                 # the type of the truststore, e.g. JCEKS
                 # only required if 'CERTIFICATE_BASED' encryption is used
                 type: JCEKS
+    mail:
+        enabled:
+            # sending a mail about an error that occured when the executor worker executed an OS command on a host; WorkerController.setCommandResult(...) 
+            error_when_executing_task_on_host: true
+            # sending a mail when unkown error occurs; DefaultErrorHandler.handleError(...)
+            error_unknown: true
+            # sending a mail when a flow is started; DefaultExecutionFlowMachineService.startIt(...)
+            when_starting_a_flow: true
+            # sending a mail when starting a flow has to be confirmed by the user; DefaultExecutionFlowMachineService.sendMailAboutConfirmation(...)
+            when_confirmation_is_needed: true
+            # sending a mail about any error that occured while the execution flow was running (except the ones handled at 'error_when_executing_task_on_host'); SuperNextCommand.execute(...) 
+            error_while_running_the_flow: true
+        # External template folder which can contain the mail templates; if this is not empty then check when the app starts if the templates are in the specified folder; if it is empty then the internal mail templates will be used
+        # please don't forget the trailing per character at the end of the path!
+        template_folder: 

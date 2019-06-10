@@ -16,7 +16,6 @@ import org.reaction.engine.persistence.model.ExecutionFlowEntity;
 import org.reaction.engine.persistence.repository.EventEntityRepository;
 import org.reaction.engine.persistence.service.EventService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -44,9 +43,14 @@ public class RepositoryEventService implements EventService {
 
 	@Override
 	@Transactional
-	public Event getLatestEventsByExecutionFlow(ExecutionFlow executionFlow, List<EventStatusEnum> statuses) {
+	public Event getLatestEventsByExecutionFlow(ExecutionFlow executionFlow, List<EventStatusEnum> statuses, boolean withLock) {
 		ExecutionFlowEntity executionFlowEntity = executionFlowToEntityConverter.convert(executionFlow);
-		List<EventEntity> latestEventEntities = eventEntityRepository.findLatestEventEntitiesByExecutionFlow(executionFlowEntity, statuses);
+		List<EventEntity> latestEventEntities;
+		if (withLock) {
+			latestEventEntities = eventEntityRepository.findLatestEventEntitiesByExecutionFlowWithLock(executionFlowEntity, statuses);
+		} else {
+			latestEventEntities = eventEntityRepository.findLatestEventEntitiesByExecutionFlowWithoutLock(executionFlowEntity, statuses);
+		}
 		if (latestEventEntities.size() == 0) {
 			return null;
 		} else {

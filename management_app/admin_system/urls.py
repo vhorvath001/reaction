@@ -16,4 +16,7 @@ urlpatterns = [
     url(r'^administration/system/tree$',                                                      views.SystemTreeList.as_view(),        name = 'admin_system_tree'),
     
     url(r'^administration/system/log_header_pattern/(?P<pk>[0-9]+)/(?P<logentry>.*)$',        views.check_header_pattern,            name = 'admin_system_check_header_pattern'),
+
+    # for REST service
+    url(r'^administration/system/list$',                                                      views.get_systems,                     name = 'admin_system'),
 ]

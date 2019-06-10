@@ -1,7 +1,3 @@
-group = 'org.reaction.engine'
-
-apply plugin: 'org.springframework.boot'
-apply plugin: 'war'
 
 buildscript {
     repositories {
@@ -11,6 +7,23 @@ buildscript {
         classpath 'org.springframework.boot:spring-boot-gradle-plugin:1.5.8.RELEASE'
     }
 }
+
+plugins {
+	id "io.spring.dependency-management" version "0.6.0.RELEASE"
+}
+/* Above plugin is used to override default version in spring boot */
+ext['hibernate.version'] = '4.3.10.Final'
+
+group = 'org.reaction.engine'
+
+apply plugin: 'org.springframework.boot'
+apply plugin: 'war'
+
+
+test {
+    testLogging.showStandardStreams = true
+}
+
 
 dependencies {
     compile project(':common')
@@ -38,11 +51,18 @@ dependencies {
     // when I added the dependency below then a taskScheduler was created automatically and in the int test there were 2 candidates for ThreadPoolTaskScheduler
     //compile 'org.springframework.boot:spring-boot-starter-integration'
     // https://docs.spring.io/spring-boot/docs/current/reference/html/production-ready-endpoints.html
-    compile 'org.springframework.boot:spring-boot-starter-actuator'
+    //compile 'org.springframework.boot:spring-boot-starter-actuator'
     // https://spring.io/blog/2015/06/17/devtools-in-spring-boot-1-3
-    compile 'org.springframework.boot:spring-boot-devtools'
+    //compile 'org.springframework.boot:spring-boot-devtools'
     compile 'org.apache.httpcomponents:httpclient:4.5.2'
     compile 'commons-io:commons-io:2.5'
+    
+    compile 'org.codehaus.janino:janino:3.0.11'
+
+	// JAXB is not in JDK11
+	compile 'javax.xml.bind:jaxb-api:2.3.0'
+	compile 'com.sun.xml.bind:jaxb-core:2.3.0'
+	compile 'com.sun.xml.bind:jaxb-impl:2.3.0'
 
     providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
 
@@ -52,19 +72,19 @@ dependencies {
     // mysql driver
     runtime 'mysql:mysql-connector-java'
     // oracle driver
-    runtime files('c:/work/reaction/ojdbc8.jar')
+    runtime files('../_build/ojdbc8.jar')
 
 	// ---------------------- TESTING ----------------------
     testCompile 'com.jayway.restassured:rest-assured:2.9.0'
     testCompile 'org.springframework.boot:spring-boot-starter-test'
+    testCompile 'org.springframework.boot:spring-boot-starter-actuator'
 
     testCompile 'com.h2database:h2'
     testRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
 }
 
-war {
-    baseName = 'reaction-engine'
-}
+
+import org.apache.tools.ant.taskdefs.condition.Os
 
 task createTomcatWar(type: War, dependsOn: classes) {
 	baseName = 'reaction-engine-tomcat'
@@ -93,4 +113,95 @@ task createWeblogicWar(type: War, dependsOn: classes) {
     exclude('**/WEB-INF/jboss-web.xml')
 }
 
-task createDists(dependsOn: [createTomcatWar, createWildflyWar, createWeblogicWar])
+task createStandalone(dependsOn: classes) {
+	doLast {
+		logger.info('createStandaloneZip')
+		// copy the reaction-engine/etc to build/dist/temp
+		copy {
+			from "."
+			into "$buildDir/dist/tmp"
+	    	include "etc/**"
+	    	exclude "etc/win32/**"
+	    	exclude "etc/win64/**"
+	    	filter { line -> line.replaceAll('<file>reaction-engine.log</file>', '<file>logs/reaction-engine.log</file>') }
+	    	filter { line -> line.replaceAll('<fileNamePattern>reaction-engine', '<fileNamePattern>logs/reaction-engine') }
+	    	filter { line -> line.replaceAll('credentials_file: file:.*', 'credentials_file: file:security/credentials') }
+		}
+		copy {
+			from "."
+			into "$buildDir/dist/tmp"
+	    	include "etc/win32/**"
+	    	include "etc/win64/**"
+		}
+		delete "$buildDir/dist/tmp/etc/install"
+		// copy the reaction-engine\build\libs\reaction-engine-XXX.war to build/dist/temp
+		copy {
+			from fileTree(".").include("build/libs/reaction-engine-" + version + ".war").files
+			into "$buildDir/dist/tmp/etc"
+	 	}
+		// add the content of the $buildDir/dist/tmp/etc/conf/embedded-tomcat-conf.yml to the end of the content of build/dist/tmp/etc/conf/reaction-engine-application.yml
+		File tomcatConf = new File("$buildDir/dist/tmp/etc/conf/embedded-tomcat-conf.yml")
+		String tomcatConfContent = tomcatConf.getText("UTF-8")
+		File reactionConf = new File("$buildDir/dist/tmp/etc/conf/reaction-engine-application.yml")
+		reactionConf.append("\n" + tomcatConfContent)
+		tomcatConf.delete()
+		// rename the build/dist/temp/etc/reaction-engine-XXX.war to reaction-engine-standalone-XXX.war
+		logger.info("$buildDir/dist/tmp/etc/reaction-engine-" + version + ".war")
+		File war = new File("$buildDir/dist/tmp/etc/reaction-engine-" + version + ".war")
+		war.renameTo "$buildDir/dist/tmp/etc/reaction-engine-standalone-" + version + ".war"
+	}
+}
+
+task warningFilePermissionOnWindows(dependsOn: createStandalone) {
+    doLast {
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+        project.logger.lifecycle('If the build runs on Windows then the file permission of the file')
+        project.logger.lifecycle('reaction-engine-standalone-' + version + '.zip is NOT set!')
+        project.logger.lifecycle('Do not use this file on production / for release or build it in Linux!')
+    }
+}
+
+task changeFilePermissions(dependsOn: createStandalone) {
+    doLast {
+		dos2unix "$buildDir/dist/tmp/etc/reaction_engine.sh"
+		dos2unix "$buildDir/dist/tmp/etc/conf/logback-include.xml"
+		dos2unix "$buildDir/dist/tmp/etc/conf/reaction-engine-application.yml"
+		dos2unix "$buildDir/dist/tmp/etc/security/credentials"
+		filePermission "a-rwx,u+wrx,g+r", "$buildDir/dist/tmp/etc/reaction_engine.sh"
+		filePermission "a-rwx,u+r", "$buildDir/dist/tmp/etc/reaction_engine.bat"
+		filePermission "a-rwx,ug+r", "$buildDir/dist/tmp/etc/reaction-engine-standalone-" + version + ".war"
+		filePermission "a-rwx,u+rwx,g+r", "$buildDir/dist/tmp/etc/conf"
+		filePermission "a-rwx,u+rw,g+r", "$buildDir/dist/tmp/etc/conf/logback-include.xml"
+		filePermission "a-rwx,u+rw,g+r", "$buildDir/dist/tmp/etc/conf/reaction-engine-application.yml"
+		filePermission "a-rwx,u+rwx,g+r", "$buildDir/dist/tmp/etc/logs"
+		filePermission "a-rwx,u+rwx", "$buildDir/dist/tmp/etc/security"
+		filePermission "a-rwx,u+rw", "$buildDir/dist/tmp/etc/security/credentials"
+	}
+}
+
+// zip the build/dist/tmp/etc and name it reaction-engine-standalone-XXX.zip
+task zipStandalone(type: Zip) {
+    dependsOn changeFilePermissions, warningFilePermissionOnWindows
+    from 'build/dist/tmp/etc/'
+    include '*'
+    include '*/*' //to include contents of a folder present inside Reports directory
+    archiveName 'reaction-engine-standalone-' + version + '.zip'
+    destinationDir(file('build/dist'))
+}
+
+task zipConfig(type: Zip) {
+    from 'etc/conf'
+    include 'logback-include.xml'
+    include 'reaction-engine-application.yml'
+    archiveName 'reaction-engine-config-' + version + '.zip'
+    destinationDir(file('build/dist'))
+}
+
+assemble.dependsOn createTomcatWar, createWildflyWar, createWeblogicWar, createStandalone, zipStandalone, zipConfig
+
+// if we are on Window execute the warningFilePermissionOnWindows otherwise execute changeFilePermissions
+warningFilePermissionOnWindows.onlyIf { Os.isFamily(Os.FAMILY_WINDOWS) }
+changeFilePermissions.onlyIf { Os.isFamily(Os.FAMILY_UNIX) }
+

@@ -3,7 +3,6 @@ package integration;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -40,7 +39,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
@@ -68,7 +66,7 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 	
 	
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
-    //    - without maintenance window (I emptied it) => no scheduling
+    //    - without maintenance window (I emptied it, see from line 84) => no scheduling
     //    - no error
 	//    - no full test but only till the first command
 	//    ok, the issue is as follows: see in Scheduled_butForcedStarted
@@ -137,17 +135,17 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 		verify(mockedJavaMailSender, times(3)).send(captorMimeMessages.capture());
 		
     	// sending a mail to administrators that confirmation is needed
-		assertEquals("Confirmation needed for the flow 'stop Hermes DB and app servers'", captorMimeMessages.getAllValues().get(0).getSubject());
+		assertEquals("Reaction Engine - Confirmation needed for the flow 'stop Hermes DB and app servers'", captorMimeMessages.getAllValues().get(0).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(0).getFrom()[0]).toString());
 		assertEquals("ric.flair.wcw@gmail.com", captorMimeMessages.getAllValues().get(0).getRecipients(Message.RecipientType.TO)[0].toString());
 		// sending mail at the beginning of the flow 
 		assertEquals("Hermes PROD will be stopped", captorMimeMessages.getAllValues().get(1).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(1).getFrom()[0]).toString());
-		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(1).getRecipients(Message.RecipientType.TO)[0].toString());
+		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(1).getRecipients(Message.RecipientType.TO)[0].toString());
 		// send a mail to administrators that execution flow is started
-		assertEquals("The execution flow 'stop Hermes DB and app servers' has just started!", captorMimeMessages.getAllValues().get(2).getSubject());
+		assertEquals("Reaction Engine - The execution flow 'stop Hermes DB and app servers' has just started!", captorMimeMessages.getAllValues().get(2).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(2).getFrom()[0]).toString());
-		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
+		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
 		
 		verify(mockedThreadPoolTaskScheduler, times(1)).schedule(any(ScheduledRunnable.class), any(Date.class));
 		verify(mockedThreadPoolTaskScheduler, times(1)).setBeanName(any());

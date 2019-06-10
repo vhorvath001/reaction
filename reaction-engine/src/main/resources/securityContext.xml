@@ -6,7 +6,7 @@
                            http://www.springframework.org/schema/security   http://www.springframework.org/schema/security/spring-security-4.2.xsd">
 
     <security:http create-session="stateless" use-expressions="false" auto-config="true" pattern="/status/**">
-        <!-- permit the status page (see the hmacAuthenticationFilter bean definition too) -->
+        <!-- permit the status page (see the hmacAuthenticationFilter and uniqueRequestFilter bean definition too) -->
         <security:intercept-url pattern="/status" access="IS_AUTHENTICATED_ANONYMOUSLY" />
     </security:http>
     <security:http create-session="stateless" use-expressions="false" auto-config="true" pattern="/pages/**">
@@ -22,11 +22,13 @@
         <security:intercept-url pattern="/executionflow/approve" access="authenticated" />
         <security:intercept-url pattern="/executionflow/approve_and_forced_start" access="authenticated" />
         <security:intercept-url pattern="/utils/maintenancewindow/next/**" access="authenticated" />
+        <security:intercept-url pattern="/utils/maintenancewindow/isin/**" access="authenticated" />
         <security:intercept-url pattern="/executionflow/start/manual" access="authenticated" />
         <security:intercept-url pattern="/executionflow/start/eventlife" access="authenticated" />
         <security:intercept-url pattern="/executionflow/skip/eventlife" access="authenticated" />
         <security:intercept-url pattern="/executionflow/start/scheduled" access="authenticated" />
         <security:intercept-url pattern="/utils/cron/nextrun" access="authenticated" />
+        <security:intercept-url pattern="/utils/expression/check" access="authenticated" />
     	<!-- HMAC and encryption (set in encryptionFilter) -->
         <security:intercept-url pattern="/worker/command/**" access="authenticated" />
         <security:intercept-url pattern="/worker/event" access="authenticated" />
@@ -35,8 +37,10 @@
         <security:intercept-url pattern="/**" access="denyAll" />
         
         <security:csrf disabled="true" />
-        <security:custom-filter ref="encryptionFilter" before="FORM_LOGIN_FILTER"/>
-        <security:custom-filter ref="hmacAuthenticationFilter" after="FORM_LOGIN_FILTER"/>
+        
+        <security:custom-filter ref="uniqueRequestFilter" before="FORM_LOGIN_FILTER" />
+        <security:custom-filter ref="encryptionFilter" after="FORM_LOGIN_FILTER"/>
+        <security:custom-filter ref="hmacAuthenticationFilter" before="BASIC_AUTH_FILTER"/>
     </security:http>
     
     
@@ -69,6 +73,18 @@
     		</list>
     	</property>
     </bean>
+    
+    <bean id="uniqueRequestFilter" class="org.reaction.engine.security.filter.UniqueRequestFilter">
+    	<property name="nonceStorage" ref="nonceStorage"/>
+    	<property name="requestDelay" value="${reaction.security.nonce.delay}"/>
+    	<property name="endpointsToBeIgnored">
+    		<list>
+    			<value>^/status$</value>
+    			<value>^/pages/status.html$</value>
+    		</list>
+    	</property>
+    </bean>
+    
 
 	<!-- ******************** Defining the custom UserDetailsService ******************** -->
     <bean id="fileBasedUserDetailsService" class="org.reaction.engine.security.FileBasedUserDetailsService" scope="singleton">
@@ -78,6 +94,10 @@
 	<!-- ******************** Other beans ******************** -->
     <bean id="http403EntryPoint" class="org.springframework.security.web.authentication.Http403ForbiddenEntryPoint"/>
     
+   	<bean id="nonceStorage" class="org.reaction.engine.security.NonceStorage" scope="singleton">
+   		<constructor-arg name="limit" value="${reaction.security.nonce.limit}"/>
+   	</bean>
+   	
    	<bean id="credentialLoader" class="org.reaction.engine.security.CredentialLoader" scope="singleton"/>
     
 </beans>

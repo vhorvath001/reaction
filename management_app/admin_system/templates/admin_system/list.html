@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+    {% extends "base.html" %}
 
 {% block title %}System administration{% endblock %}
 
@@ -29,21 +29,10 @@
 
     <script>
         $( function() {
-            $( document ).tooltip({
-                tooltipClass: "system-tree-element-tooltip" ,
-                position: {
-                    my: "center bottom-20",
-                    at: "center top",
-                    using: function( position, feedback ) {
-                        $( this ).css( position );
-                        $( "<div>" ).appendTo( this );
-                    }
-                }
-            });
             // ---------------------- jQuery for configuring the system tree dialog ----------------------
             $("#tree_dialog").dialog({
                 autoOpen: false,
-                height: 650,
+                height: 600,
                 width: 1000,
                 modal: true,
                 position: { my: 'top', at: 'top+100' },
@@ -51,18 +40,6 @@
                     Cancel: function() {
                         $("#tree_dialog").dialog("close");
                     }
-                }
-            });
-
-            // ---------------------- jQuery for controlling the tooltips ----------------------
-            $( document ).tooltip({
-                // it is needed to make the table in tooltip work
-                content:function(){
-                    return this.getAttribute("title");
-                },
-                position: {
-                    my: "left bottom",
-                    at: "center"
                 }
             });
 
@@ -119,16 +96,14 @@
         }
 
         function getTooltip(system) {
-            tooltip = "<table>";
-            tooltip += system.name ? "<tr><td><b>Name:</b></td><td>" + escapeHtml(system.name) + "</td></tr>" : "";
-            tooltip += system.type ? "<tr><td><b>Type:</b></td><td>" + escapeHtml(system.type) + "</td></tr>" : "";
-            tooltip += system.host ? "<tr><td><b>Host:</b></td><td>" + escapeHtml(system.host) + "</td></tr>" : "";
-            tooltip += system.log_path ? "<tr><td><b>Log file path:</b></td><td>" + escapeHtml(system.log_path) + "</td></tr>" : "";
-            tooltip += system.log_header_pattern ? "<tr><td><b>Log header pattern:</b></td><td>" + escapeHtml(system.log_header_pattern) + "</td></tr>" : "";
-            tooltip += system.description ? "<tr><td><b>Description:</b></td><td>" + escapeHtml(system.description) + "</td></tr>" : "";
-            tooltip += system.log_level ? "<tr><td><b>Log level:</b></td><td>" + escapeHtml(system.log_level) + "</td></tr>" : "";
-            tooltip += system.maintenance_window && system.maintenance_window != '{}' ? "<tr><td><b>Maintenance window:</b></td><td>" + escapeHtml(system.maintenance_window) + "</td></tr>" : "";
-            tooltip += "</table>";
+            tooltip = system.name ? "Name:  " + escapeHtml(system.name) + "&#10;" : "";
+            tooltip += system.type ? "Type:  " + escapeHtml(system.type) + "&#10;" : "";
+            tooltip += system.host ? "Host:  " + escapeHtml(system.host) + "&#10;" : "";
+            tooltip += system.log_path ? "Log file path:  " + escapeHtml(system.log_path) + "&#10;" : "";
+            tooltip += system.log_header_pattern ? "Log header pattern:  " + escapeHtml(system.log_header_pattern) + "&#10;" : "";
+            tooltip += system.description ? "Description:  " + escapeHtml(system.description) + "&#10;" : "";
+            tooltip += system.log_level ? "Log level:  " + escapeHtml(system.log_level) + "&#10;" : "";
+            tooltip += system.maintenance_window && system.maintenance_window != '{}' ? "Maintenance window:  " + escapeHtml(system.maintenance_window) + "&#10;" : "";
             return tooltip;
         }
 
@@ -171,13 +146,11 @@
 
 
     <!-------------------------------------- MAIN CONTENT -------------------------------------------->
+    <div class="heading1">System administration</div>
 
-    <div class="container">
-        <h2>System administration</h2>
-        <p>The system level can be changed with the 'Path' below. Clicking on the 'Tree' button the whole system tree can be seen.</p>
-
+    <div class="container" style="padding-top: 30px;">
         <div class="path_at_system">
-            Path: <a href="{% url 'admin_system_list' %}"><span class="glyphicon glyphicon-home"></span></a> <b>/</b>
+            <strong>Path</strong>: <a href="{% url 'admin_system_list' %}"><span class="glyphicon glyphicon-home"></span></a> <b>/</b>
             {% for station in path %}
                 <a href="{% url 'admin_system_list' parent_id=station.id %}">{{ station.name }}</a>
                  <b>/</b>

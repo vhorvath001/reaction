@@ -37,6 +37,7 @@ import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.tasks.ExternalTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -84,9 +85,14 @@ public class WorkerController extends ParentController {
     
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
+	@Value("#{new Boolean('${reaction.mail.enabled.error_when_executing_task_on_host}'.trim())}")
+	private Boolean sendMail;
+	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
+		String uuid = get("uuid", eventMap, String.class);	
+		MDC.put("uuid", uuid);
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 		            "An event has just arrived: \n{}"+
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventMap);
@@ -94,7 +100,6 @@ public class WorkerController extends ParentController {
 		String message = get("message", eventMap, String.class);
 		Long systmId = get("systmId", eventMap, Long.class);
 		LogLevelEnum logLevel = eventMap.get("logLevel") == null ? null : LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
-		String uuid = get("uuid", eventMap, String.class);
 
 		// refreshing the status of the specific worker
 		workerStatusService.refreshReaderReportEvent(systmId);
@@ -170,12 +175,13 @@ public class WorkerController extends ParentController {
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", commandResult);
 		EventLife eventLife = null;
 		try {
-			// get the date from the req and retrieve the EventLife
+			// get the date from the request and retrieve the EventLife
 			Long eventLifeId = get("eventLifeId", commandResult, Long.class);
 			String output = get("output", commandResult, String.class);
 			String extractedValue = commandResult.get("extractedValue");
 			boolean successful = get("successful", commandResult, String.class).toUpperCase().equals("TRUE");
 			eventLife = eventLifeService.getEventLife(eventLifeId);
+			MDC.put("uuid", eventLife.getEvent().getIdentifier());
 			
 			workerStatusService.refreshExecutorSendCommandResult(eventLife);
 			
@@ -194,8 +200,8 @@ public class WorkerController extends ParentController {
 				eventLife.getTask().setEventLife(eventLife);
 				eventLife.getTask().next(null);
 			} else {
-				LOGGER.warn("The command WASN'T executed successfully so I terminated the executionFlow.");
-				// altering the event
+				LOGGER.warn("The command WASN'T executed successfully so the execution flow will be terminated!");
+				// check if the event is not cancelled already
 				Event event = eventService.getEvent(eventLife.getEvent().getId());
 				if (!event.getStatus().equals(EventStatusEnum.CANCELLED)) {
 					event.setStatus(EventStatusEnum.FAILED);
@@ -215,15 +221,17 @@ public class WorkerController extends ParentController {
 			        context.setVariable("event_id", eventLife.getEvent().getId());
 			        context.setVariable("web_gui_url", managementWebAppEndpoint);
 			        // sending the mail
-			        List<String> recipients = null;
-			        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
-			        	// if the error mail sending is checked in the get recipients from there
-			        	recipients = executionFlow.getErrorMailSendingRecipients();
-			        } else {
-			        	// otherwise the recipients are the members of the access groups assigned to the flow
-			        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
+			        if (sendMail) {
+				        List<String> recipients = null;
+				        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
+				        	// if the error mail sending is checked in the get recipients from there
+				        	recipients = executionFlow.getErrorMailSendingRecipients();
+				        } else {
+				        	// otherwise the recipients are the members of the access groups assigned to the flow
+				        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
+				        }
+						mailSender.sendMail(recipients, "Reaction Engine - Error occured when executing a task of the execution flow on a host!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 			        }
-					mailSender.sendMail(recipients, "Reaction Engine - Error occured when running an execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
 				} else {
 					LOGGER.info("The event was cancelled so no mail will be sent. event identifier = {}", event.getIdentifier());					
 				}

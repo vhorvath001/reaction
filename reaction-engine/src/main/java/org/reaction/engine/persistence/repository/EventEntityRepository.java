@@ -27,8 +27,22 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
                    "ee.status in (:statuses)) " +
                    "ORDER BY ee.id")
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	public List<EventEntity> findLatestEventEntitiesByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity, @Param("statuses")List<EventStatusEnum> statuses);
+//	@QueryHints({@QueryHint(name = "javax.persistence.lock.timeout", value ="10000")})
+	public List<EventEntity> findLatestEventEntitiesByExecutionFlowWithLock(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity, 
+			                                                                @Param("statuses")List<EventStatusEnum> statuses);
 	
+	@Query(value = "SELECT ee " +
+                   "FROM EventEntity ee " +
+		           "WHERE ee.status in (:statuses) AND " +
+                   "ee.startDate in " +
+		           "(SELECT MAX(ee.startDate) " +
+                   "FROM EventEntity ee " +
+     		       "WHERE ee.executionFlowEntity = :executionFlowEntity AND " +
+                   "ee.status in (:statuses)) " +
+                   "ORDER BY ee.id")
+	public List<EventEntity> findLatestEventEntitiesByExecutionFlowWithoutLock(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity, 
+		                                                                       @Param("statuses")List<EventStatusEnum> statuses);
+
 	
 	@Query(value = "SELECT ee " +
             	   "FROM EventEntity ee " +
@@ -40,6 +54,7 @@ public interface EventEntityRepository extends JpaRepository<EventEntity, Long> 
                    "ee.status in ('SCHEDULED')) " +
                    "ORDER BY ee.id")
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
+//	@QueryHints({@QueryHint(name = "javax.persistence.lock.timeout", value ="10000")})
 	public List<EventEntity> findClosestScheduledEventEntitiesByExecutionFlow(@Param("executionFlowEntity") ExecutionFlowEntity executionFlowEntity);
 
 	

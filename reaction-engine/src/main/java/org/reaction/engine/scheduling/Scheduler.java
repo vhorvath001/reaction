@@ -6,4 +6,6 @@ public interface Scheduler {
 
 	public void schedule(Event event);
 	
+	public void schedule(Runnable task, long period);
+	
 }

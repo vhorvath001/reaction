@@ -52,6 +52,7 @@
 	<bean id="defaultErrorHandler" class="org.reaction.engine.errors.DefaultErrorHandler" scope="singleton"/>
 	<bean id="scheduledRunnable" class="org.reaction.engine.scheduling.ScheduledRunnable" scope="prototype"/>
 	<bean id="logAnalyzer" class="org.reaction.common.log.LogAnalyzer" scope="prototype"/>
+	<bean id="expressionInterpreter" class="org.reaction.engine.expression.ExpressionInterpreter" scope="singleton"/>
 	<bean id="cryptoTool" class="org.reaction.common.security.CryptoTool" scope="singleton">
 		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
 	</bean>
@@ -87,6 +88,9 @@
 	        </property>
 	    </bean>
 	    <bean id="threadPoolScheduler" class="org.reaction.engine.scheduling.impl.ThreadPoolScheduler" scope="singleton" />
+	    <bean id="threadPoolHandler" class="org.reaction.engine.scheduling.impl.ThreadPoolHandler">
+	    	<property name="threadPoolTaskScheduler" ref="threadPoolTaskScheduler"/>
+	    </bean>
     </beans>
     <!-- scheduling for WildFly-->
     <beans profile="wildfly">

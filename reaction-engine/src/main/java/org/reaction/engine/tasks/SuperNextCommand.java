@@ -44,8 +44,11 @@ public abstract class SuperNextCommand extends SuperCommand {
 	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	@Autowired
 	private AuthQuery authQuery;
+	
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
+	@Value("#{new Boolean('${reaction.mail.enabled.error_while_running_the_flow}'.trim())}")
+	private Boolean sendMail;
 	
 	
 	// if the taskId is not null it means that the next is called from if-else task and the next task is determined there
@@ -109,20 +112,21 @@ public abstract class SuperNextCommand extends SuperCommand {
 		        context.setVariable("event_id", eventLife.getEvent().getId());
 		        context.setVariable("web_gui_url", managementWebAppEndpoint);		        
 		        // sending the mail
-		        try {
-			        // sending the mail
-			        List<String> recipients = null;
-			        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
-			        	// if the error mail sending is checked in the get recipients from there
-			        	recipients = executionFlow.getErrorMailSendingRecipients();
-			        } else {
-			        	// otherwise the recipients are the members of the access groups assigned to the flow
-			        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
-			        }
-        			reactionMailSender.sendMail(recipients, "Reaction Engine - Error occured when running an execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
-				} catch(Exception e2) {
-					LOGGER.error("The error mail cannot be sent out!", e2);
-				}
+		        if (sendMail) {
+			        try {
+				        List<String> recipients = null;
+				        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
+				        	// if the error mail sending is checked in the get recipients from there
+				        	recipients = executionFlow.getErrorMailSendingRecipients();
+				        } else {
+				        	// otherwise the recipients are the members of the access groups assigned to the flow
+				        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
+				        }
+	        			reactionMailSender.sendMail(recipients, "Reaction Engine - error occured when running an execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
+					} catch(Exception e2) {
+						LOGGER.error("The error mail cannot be sent out!", e2);
+					}
+		        }
 				// altering the event
 				Event event = eventLife.getEvent();
 				event.setStatus(EventStatusEnum.FAILED);

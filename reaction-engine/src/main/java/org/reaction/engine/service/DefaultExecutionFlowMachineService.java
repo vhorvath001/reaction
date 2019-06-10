@@ -69,6 +69,10 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
+	@Value("#{new Boolean('${reaction.mail.enabled.when_starting_a_flow}'.trim())}")
+	Boolean sendMailWhenStartingFlow;
+	@Value("#{new Boolean('${reaction.mail.enabled.when_confirmation_is_needed}'.trim())}")
+	Boolean sendMailWhenConfirmationIsNeeded;
 	
 	
 	@Override
@@ -87,7 +91,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
 			LOGGER.trace("system: {}", system);
 			// if status is CONFIRMED_AND_FORCED_START then start it
-			// if it is started manually or by the scheduler or maintenance window is set for the system and we are in this window then start it			
+			// if it is started manually or by the scheduler or no maintenance window is set or maintenance window is set for the system and we are in this window then start it			
 			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) ||
 					(system.getMaintenanceWindow() == null || system.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime())) ) {
 				// SCHEDULED -> IGNORED, CONFIRMED -> IGNORED, CONFIRMED_AND_FORCED_START -> IGNORED if there is already a flow having STARTED or FINSIHED(with timeBetweenExecutions specified) status
@@ -127,7 +131,9 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 						eventLife.setId(savedEventLife.getId());
 						command.execute( eventLife );
 						// send a mail about the start
-						reactionMailSender.sendMailAboutStart(executionFlow, savedEvent);
+						if (sendMailWhenStartingFlow) {
+							reactionMailSender.sendMailAboutStart(executionFlow, savedEvent);
+						}
 					} else {
 						// no task in the execution flow but it means that it was successful... (the start and end date will be the same)
 						savedEvent.setStatus(EventStatusEnum.FINISHED);
@@ -214,7 +220,9 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 			eventLife.addToHistory();
 			eventLifeService.save(eventLife);
 			// send mail to the users who can approve or reject
-			sendMailAboutConfirmation(executionFlow, eventLife);
+			if (sendMailWhenConfirmationIsNeeded) {
+				sendMailAboutConfirmation(executionFlow, eventLife);
+			}
 		}
 		return savedEvent;
 	}
@@ -302,7 +310,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 
 	private Event isSameFlowRunningOrFinished(Event event) {
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
-		Event latestStartedFinishedEvent = eventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses);
+		Event latestStartedFinishedEvent = eventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);
 		if (latestStartedFinishedEvent == null) {
 			return null;
 		} else if (EventStatusEnum.STARTED.equals(latestStartedFinishedEvent.getStatus())) {
@@ -366,7 +374,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	        // sending the mail
 	        if (emailAddresses != null && emailAddresses.size() > 0) {
 				reactionMailSender.sendMail(emailAddresses, 
-						                    "Confirmation needed for the flow '" + executionFlow.getName() + "'",
+						                    "Reaction Engine - Confirmation needed for the flow '" + executionFlow.getName() + "'",
 						                    eventLife.getEvent(),
 						                    context,
 						                    "confirmationNeededMailTemplate");

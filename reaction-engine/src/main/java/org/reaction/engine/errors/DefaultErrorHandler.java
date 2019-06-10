@@ -38,6 +38,9 @@ public class DefaultErrorHandler implements ErrorHandler {
 
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
+	@Value("#{new Boolean('${reaction.mail.enabled.error_unknown}'.trim())}")
+	Boolean sendMail;
+
 	
 	
 	@Override
@@ -51,15 +54,17 @@ public class DefaultErrorHandler implements ErrorHandler {
         context.setVariable("event_id", _event.getId());
         context.setVariable("web_gui_url", managementWebAppEndpoint);
         // sending the mail
-        List<String> recipients = null;
-        if (_event.getExecutionFlow().getErrorMailSendingRecipients() != null && _event.getExecutionFlow().getErrorMailSendingRecipients().size() > 0) {
-        	// if the error mail sending is checked in the get recipients from there
-        	recipients = _event.getExecutionFlow().getErrorMailSendingRecipients();
-        } else {
-        	// otherwise the recipients are the members of the access groups assigned to the flow
-        	recipients = authQuery.getEmailsByAccesGroups(_event.getExecutionFlow().getAccessGroups());
+        if (sendMail) {
+	        List<String> recipients = null;
+	        if (_event.getExecutionFlow().getErrorMailSendingRecipients() != null && _event.getExecutionFlow().getErrorMailSendingRecipients().size() > 0) {
+	        	// if the error mail sending is checked in the get recipients from there
+	        	recipients = _event.getExecutionFlow().getErrorMailSendingRecipients();
+	        } else {
+	        	// otherwise the recipients are the members of the access groups assigned to the flow
+	        	recipients = authQuery.getEmailsByAccesGroups(_event.getExecutionFlow().getAccessGroups());
+	        }
+			mailSender.sendMail(recipients, "Reaction Engine - Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");
         }
-		mailSender.sendMail(recipients, "Unknown error occured when running the execution flow!", _event, context, "unknownErrorMailTemplate");
 
 		// if the event hasn't been saved yet then save it
 		Event event = eventService.getEventByIdentifier(_event.getIdentifier());

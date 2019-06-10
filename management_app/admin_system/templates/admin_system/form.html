@@ -29,6 +29,7 @@
 
     <script>
         var systemId = {% if object.pk is None%}null{% else %}{{object.pk}}{% endif %};
+        var accordion_active = {% if form.errors.log_header_pattern or form.errors.log_level %}true{% else %}false{% endif %};
 
         function call_check_header_pattern(systemId, logEntry) {
             // displaying the loading DIV
@@ -59,13 +60,11 @@
                 }
 			});
         }
-
     </script>
 
+    <div class="heading1">System administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
-    <div class="container">
-        <h2>{% if form_operation == "update" %}Edit an existing system{% else %}Create a new system{% endif %}</h2>
-
+    <div class="container" style="padding-top: 30px;">
         <form method="post" id="f_system_update">
             {% csrf_token %}
             {{ form.non_field_errors }}
@@ -75,56 +74,6 @@
                 {{ form.name }}
                 {{ form.name.errors }}
             </div>
-            <div class="form-group">
-                <label for="{{ form.description.id_for_label }}">Description:</label>
-                {{ form.description }}
-                {{ form.description.errors }}
-            </div>
-                <div class="row">
-                    <div class="col-md-6">
-                    <div class="form-group">
-                        <label for="{{ form.host.id_for_label }}">Host:</label>
-                        {{ form.host }}
-                        {{ form.host.errors }}
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label for="{{ form.parent.id_for_label }}">Parent system:</label>
-                        {{ form.parent }}
-                        {{ form.parent.errors }}
-                    </div>
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="{{ form.log_path.id_for_label }}">Log file path: <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="The OS (e.g. UNIX) user that runs the reader worker (usually it is the 'root' user) must be able to read the file!"></span></label>
-                {{ form.log_path }}
-                {{ form.log_path.errors }}
-            </div>
-            <div class="form-group">
-                <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!&#10;If the length of a character (i.e. space) can vary then you can use the ~UNKNOWN there (e.g. [~UNKNOWN: ])."></span>
-                <div class="row">
-                    <div class="col-md-1">
-                        <div class="checkbox" style="position:relative; top:-10px; color:#555;">
-                            <!--<label for="{{ form.log_header_pattern_enabled.id_for_label }}">Enabled&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ form.log_header_pattern_enabled }}</label>-->
-                            <label class="pull-right">Enabled</label>
-                        </div>
-                    </div>
-                    <div class="col-md-1">
-                        {{ form.log_header_pattern_enabled }}
-                    </div>
-                    <div class="col-md-8">
-                        {{ form.log_header_pattern }}
-                        {{ form.log_header_pattern.errors }}
-                    </div>
-                    <div class="col-md-1">
-                        <button id="b_open_build_pattern" type="button" class="btn btn-info" style="width:100%">Build</button>
-                    </div>
-                    <div class="col-md-1">
-                        <button id="b_open_check_pattern" type="button" class="btn btn-info" style="width:100%">Check</button>
-                    </div>
-                </div>
-            </div>
             <div class="row">
                 <div class="col-md-3">
                     <div class="form-group">
@@ -133,13 +82,32 @@
                         {{ form.type.errors }}
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-9">
                     <div class="form-group">
-                        <label for="{{ form.log_level.id_for_label }}">Log level:</label>
-                        {{ form.log_level }}
-                        {{ form.log_level.errors }}
+                        <label for="{{ form.parent.id_for_label }}">Parent system:</label>
+                        {{ form.parent }}
+                        {{ form.parent.errors }}
                     </div>
                 </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.host.id_for_label }}">Host:</label>
+                        {{ form.host }}
+                        {{ form.host.errors }}
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.log_path.id_for_label }}">Log file path: <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="The OS (e.g. UNIX) user that runs the reader worker (usually it is the 'root' user) must be able to read the file and the parent folders of the file must have read+execute permission!"></span></label>
+                {{ form.log_path }}
+                {{ form.log_path.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Description:</label>
+                {{ form.description }}
+                {{ form.description.errors }}
             </div>
             <div class="form-group">
                 <label for="{{ form.maintenance_window.id_for_label }}">Maintenance window: <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day. The '19:00-23:59' means that the maintenance window is open between 7PM and the end of the day (i.e. it is open at 23:59:59,999 too).&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!&#10;If you define the following time ranges for Monday '23:00-02:00, 04:00-05:30' then it means that the maintenance window will be open on Monday morning between 04:00 and 05:30 and on Monday night between 23:00-24:00 and on Tuesday morning between 00:00-02:00!"></span></label>
@@ -193,6 +161,41 @@
                     <input id="i_maint_w_sunday" type="text" class="form-control" name="maint_w_sunday" value="{{maint_w_sunday|default_if_none:''}}"  placeholder="Please define the time range(s)!">
                 </div>
                 <label id="l_maint_w_sunday_error" style="color: red;"/>
+            </div>
+
+            <div id="d_advanced_settings" style="padding-bottom: 30px;">
+                <h3>Advanced settings</h3>
+                <div class="form-group">
+                    <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!&#10;If the length of a character (i.e. space) can vary then you can use the ~UNKNOWN there (e.g. [~UNKNOWN: ])."></span>
+                    <div class="row">
+                        <div class="col-md-1">
+                            <div class="checkbox" style="position:relative; top:-10px; color:#555;">
+                                <label class="pull-right">Enabled</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.log_header_pattern_enabled }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.log_header_pattern }}
+                            {{ form.log_header_pattern.errors }}
+                        </div>
+                        <div class="col-md-1">
+                            <button id="b_open_build_pattern" type="button" class="btn btn-info" style="width:100%">Build</button>
+                        </div>
+                        <div class="col-md-1">
+                            <button id="b_open_check_pattern" type="button" class="btn btn-info" style="width:100%">Check</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="{{ form.log_level.id_for_label }}">Log level:</label><span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="With the log header pattern (see above) the level (INFO,ERROR,etc.) of the log entry in the log file can be extracted. The minimum log level can be defined here that will be taken into account when the reader worker examines the log (i.e. if WARN is defined here then no TRACE, DEBUG, INFO will be examined even if the pattern in the error detector would match)."></span>
+                            {{ form.log_level }}
+                            {{ form.log_level.errors }}
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>

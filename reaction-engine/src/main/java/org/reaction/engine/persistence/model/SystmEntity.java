@@ -10,6 +10,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.reaction.common.contants.LogLevelEnum;
@@ -30,7 +31,8 @@ public class SystmEntity {
 
 	
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_SystmEntity")
+	@SequenceGenerator(name="id_generator_SystmEntity", sequenceName = "SYSTM_SQ")
 	private Long id;
 
 	@Column(name = "NAME")

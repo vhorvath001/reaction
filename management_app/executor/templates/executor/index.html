@@ -15,15 +15,21 @@
 	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
     <script src="{% static 'datetimepicker/jquery.datetimepicker.full.js' %}"></script>
 
+    <style>
+        .all_children > * {
+            margin: 7px;
+        }
+    </style>
+
+    <div class="heading1">Execute a flow</div>
 
     <div class="container">
-        <h2>Executing an execution flow</h2>
         <br><br>
 
         <form method="post" action="{% url 'executor' %}">
             {% csrf_token %}
-            <div class="row">
-                Start the execution flow
+            <div class="row all_children">
+                Start the flow
                 <select id="s_execution_flow" onchange="this.form.submit()" name="execution_flow_id" class="form-control" style="width: auto;display: inline;">
                     <option value="" {% if not selected_execution_flow_id %}selected="selected"{% endif %}>---------</option>
                     {% for execution_flow in execution_flows %}
@@ -35,7 +41,7 @@
                     <option value="LATER" {% if when == 'LATER' %}selected="selected"{% endif %}>on the following date</option>
                 </select>
                 <span id="sp_date" class="hide"><input id="dtp_date" name="date" value="{{date}}" type="text" class="form-control" style="width: auto;display: inline;"></span>
-                 <input id="b_do_it" type="submit" name="operation" value="Do it!" class="btn btn-info" onclick="return confirm('Are you sure to start/schedule the execution flow?')">
+                <input id="b_do_it" type="submit" name="operation" value="Do it!" class="btn btn-info" onclick="return confirm('Are you sure to start/schedule the execution flow?')" style="width: auto;display: inline;">
             </div>
             <div class="row">
                 <label>Reason:</label>
@@ -48,7 +54,6 @@
                     <label style="color:green">The execution flow was started successfully, the identifier of the started flow is <a href="{{url}}">{{rest_message}}</a> </label>
                     {% else %}
                     <h3 style="color:red">The execution flow DIDN'T start successfully! The error is </h3><br><label style="color:red">{{rest_error_code}} - {{rest_message}}</label>
-
                     {% endif %}
                 {% endif %}
             </div>

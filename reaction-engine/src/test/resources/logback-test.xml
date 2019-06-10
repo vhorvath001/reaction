@@ -6,7 +6,7 @@
 		</encoder>
 	</appender>
 
-	<logger name="org.reaction" level="INFO"/>
+	<logger name="org.reaction" level="TRACE"/>
 
 	<logger name="org.springframework" level="INFO"/>
 	

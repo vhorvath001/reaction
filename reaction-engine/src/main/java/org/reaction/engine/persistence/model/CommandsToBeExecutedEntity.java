@@ -8,6 +8,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import lombok.AllArgsConstructor;
@@ -25,7 +26,11 @@ public class CommandsToBeExecutedEntity {
 
 	
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_CommandsToBeExecutedEntity")
+//	@GenericGenerator(name = "id_generator_CommandsToBeExecutedEntity", strategy = "native", parameters = {
+//			@Parameter(name="sequence_name", value="COMMANDS_TO_BE_EXECUTED_SQ") 
+//	})
+	@SequenceGenerator(name="id_generator_CommandsToBeExecutedEntity", sequenceName = "COMMANDS_TO_BE_EXECUTED_SQ")
 	private Long id;
 
 	@Column(name = "IS_EXECUTED")

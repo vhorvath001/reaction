@@ -32,7 +32,7 @@ public class HmacSignatureBuilder {
     private String contentType;
 
     public String getAlgorithm() {
-        return HMAC_SHA_512;
+        return algorithm;
     }
 
     public HmacSignatureBuilder algorithm(String algorithm) {
@@ -130,8 +130,6 @@ public class HmacSignatureBuilder {
 
     public boolean isHashEquals(byte[] expectedSignature) {
         final byte[] signature = build();
-//        System.out.println(" ????? signature: "+Arrays.toString(signature));
-//        System.out.println(" ????? expectedSignature: "+Arrays.toString(expectedSignature));
         return MessageDigest.isEqual(signature, expectedSignature);
     }
 

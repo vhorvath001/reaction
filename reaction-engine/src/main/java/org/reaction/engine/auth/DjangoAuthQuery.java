@@ -6,13 +6,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 public class DjangoAuthQuery implements AuthQuery {
 
-	
+	private static final Logger LOGGER = LoggerFactory.getLogger(DjangoAuthQuery.class);
+			
 	@Autowired
 	private NamedParameterJdbcTemplate jdbcTemplate;
 	
@@ -60,6 +63,7 @@ public class DjangoAuthQuery implements AuthQuery {
                      "FROM auth_permission p, auth_user u LEFT OUTER JOIN profile pr ON pr.user_id = u.id, auth_user_user_permissions up " +
 				     "WHERE p.id = up.permission_id AND up.user_id = u.id AND u.email IS NOT NULL AND LENGTH(TRIM(u.email)) > 0 ";
 		List<Map<String,Object>> result = jdbcTemplate.queryForList(sql, new MapSqlParameterSource());
+		LOGGER.debug("Emails + access_groups: {}", result.stream().map(m -> m.toString()).collect(Collectors.joining(", ")));
 	
 		return result.stream()
 				     .filter(r -> {

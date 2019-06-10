@@ -1,0 +1,8 @@
+Put the worker ZIP file (e.g. reaction-worker-1.1.zip) to the SOURCES folder.
+
+The SPECS contains how the RPM is built. Please don't remove / alter the ORIG_reaction_worker.spec file! It is for the gradle build. If the RPM has to be built by hand then copy this file to the same folder with the name of 'reaction_worker.spec' and start the build.
+
+Starting the build:
+    rpmbuild -ba /home/vikhor/rpm/SPECS/reaction_worker.spec
+    
+The created RPM can be found in RPMS/noarch.

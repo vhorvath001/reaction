@@ -31,15 +31,15 @@ INSTALLED_APPS = [
     'monitoring',
     'executor',
     'approval',
-    'stat_by_flow',
-    'stat_by_system',
+    'statistics',
     'worker_status',
-    # 'debug_toolbar',
+    'dashboard',
+#    'debug_toolbar',
 ]
 
 MIDDLEWARE_CLASSES = [
     'django.middleware.security.SecurityMiddleware',
-    # 'debug_toolbar.middleware.DebugToolbarMiddleware',
+#    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -68,6 +68,10 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'management_app.wsgi.application'
+
+SECURE_BROWSER_XSS_FILTER = True
+
+X_FRAME_OPTIONS = 'DENY'
 
 # Password validation
 # https://docs.djangoproject.com/en/1.11/ref/settings/#auth-password-validators
@@ -102,7 +106,7 @@ REST_FRAMEWORK = {
 CSRF_USE_SESSIONS = True
 
 # Redirect to home URL after login (Default redirects to /accounts/profile/)
-LOGIN_REDIRECT_URL = 'worker_status'
+LOGIN_REDIRECT_URL = 'dashboard'
 
 # if using subdomain (e.g. http://localhost/reaction-management) then the default Django login mechanism would use the http://localhost/accounts/login URL which is non-existing
 # the http://localhost/reaction-management/accounts/login has to be used instead
@@ -119,21 +123,11 @@ else:
 # Whether to save the session data on every request
 SESSION_SAVE_EVERY_REQUEST = True
 
-# which means session cookies will be stored in users’ browsers for as long as SESSION_COOKIE_AGE. Use this if you don’t want people to have to log in every time they open a browser.
+# which means session cookies will be stored in users' browsers for as long as SESSION_COOKIE_AGE. Use this if you don't want people to have to log in every time they open a browser.
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 # mail sending configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 # Loading the environment specific variables
-django_environment = os.environ.get('REACTION_ENVIRONMENT','local')
-if django_environment == 'local':
-    from .settings_local import *
-elif django_environment == 'development':
-    from .settings_development import *
-elif django_environment == 'test':
-    from .settings_test import *
-elif django_environment == 'production':
-    from .settings_production import *
-else:
-    raise Exception('Unknown value of the REACTION_ENVIRONMENT system variable! Possible values: local, development, test, production')
+from .settings_reaction import *

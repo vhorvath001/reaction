@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 
 
-public class ReaderWorker {
+public abstract class ReaderWorker {
 
 	
 	@Autowired
@@ -38,25 +38,31 @@ public class ReaderWorker {
 	private volatile boolean shouldRun = true;
 	
 	
-	public void start() throws InterruptedException {
-		((ReaderWorker) applicationContext.getBean("reader")).loop();
+	public void start() {
+		loop();
 	}
 	
 	
-	void loop() throws InterruptedException {
+	void loop() {
 		LOGGER.info("The Reader worker has been started.");
+		storage.setWorkerType("reader");
 		LocalDateTime prevLoop = LocalDateTime.of(1984, 12, 16, 7, 45, 55);
-		while (shouldRun) {
-			if (prevLoop.until( LocalDateTime.now(), ChronoUnit.SECONDS) > sleeping) {
-				// refreshing the system cache
-				refresh();
-				// waiting for some sec, configured in the prop file
-				LOGGER.debug("I'll wait for " + sleeping + " sec...");
-				prevLoop = LocalDateTime.now();
+		try {
+			while (shouldRun) {
+				if (prevLoop.until( LocalDateTime.now(), ChronoUnit.SECONDS) > sleeping) {
+					// refreshing the system cache
+					refresh();
+					// waiting for some sec, configured in the prop file
+					LOGGER.debug("I'll wait for " + sleeping + " sec...");
+					prevLoop = LocalDateTime.now();
+				}
+				Thread.sleep(500);
 			}
-			Thread.sleep(500);
+		} catch(Exception e) {
+			LOGGER.error("Unexpected exception occured! The worker will be shut down.", e);
+		} finally {
+			stopStartedLogReaders();
 		}
-		stopStartedLogReaders();
 	}
 	
 	
@@ -69,11 +75,11 @@ public class ReaderWorker {
 			// 2. start the Log Reader thread(s) -> only if it is new log file
 			// 2.1. remove those systems that didn't change since the last refresh -> no need to stop their thread and start a new one
 			List<SystmWithErrorDetectorPattern> systmsToBeObserved = systms.stream().filter(s ->  storage.getObservedSystem(s) == null || 
-					                                                                              !storage.getObservedSystem(s).getLogPath().equals(s.getLogPath()) ||
-					                                                                              !storage.getObservedSystem(s).getHost().equals(s.getHost()) ||
-					                                                                              !storage.getObservedSystem(s).getLogHeaderPattern().equals(s.getLogHeaderPattern()) ||
-					                                                                              !storage.getObservedSystem(s).getLogHeaderPatternEnabled().equals(s.getLogHeaderPatternEnabled()) ||
-					                                                                              !storage.getObservedSystem(s).getLogLevel().equals(s.getLogLevel()))
+					                                                                              isNotEqual(storage.getObservedSystem(s).getLogPath(), s.getLogPath()) ||
+					                                                                              isNotEqual(storage.getObservedSystem(s).getHost(), s.getHost()) ||
+					                                                                              isNotEqual(storage.getObservedSystem(s).getLogHeaderPatternEnabled(), s.getLogHeaderPatternEnabled()) ||
+					                                                                              isNotEqual(storage.getObservedSystem(s).getLogHeaderPattern(), s.getLogHeaderPattern()) ||
+					                                                                              isNotEqual(storage.getObservedSystem(s).getLogLevel(), s.getLogLevel()))
 															                        .collect(Collectors.toList());
 			LOGGER.debug("I removed those systems from the list that didn't change since the last refresh ie. no need to stop their thread and start a new one. The remaining systems are (that has to be processed, eg. start/stop them, etc.)\n{}", 
 					systmsToBeObserved.stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));
@@ -81,11 +87,11 @@ public class ReaderWorker {
 			if (systmsToBeObserved.size() > 0) {
 				// 2.2. if the system id matches but the other properties don't then there is an existing thread running -> stop it (i.e. remove it from observedSystems; see in LogReader)
 				List<SystmWithErrorDetectorPattern> systmsToBeRemoved = systms.stream().filter(s -> storage.getObservedSystem(s) != null && 
-									                                                               (!storage.getObservedSystem(s).getLogPath().equals(s.getLogPath()) ||
-									                                                                !storage.getObservedSystem(s).getHost().equals(s.getHost()) ||
-									                                                                !storage.getObservedSystem(s).getLogHeaderPattern().equals(s.getLogHeaderPattern()) ||
-									                                                                !storage.getObservedSystem(s).getLogHeaderPatternEnabled().equals(s.getLogHeaderPatternEnabled()) ||
-									                                                                !storage.getObservedSystem(s).getLogLevel().equals(s.getLogLevel()) ) )
+									                                                               (isNotEqual(storage.getObservedSystem(s).getLogPath(), s.getLogPath()) ||
+									                                                            	isNotEqual(storage.getObservedSystem(s).getHost(), s.getHost()) ||
+									                                                            	isNotEqual(storage.getObservedSystem(s).getLogHeaderPatternEnabled(), s.getLogHeaderPatternEnabled()) ||
+									                                                            	isNotEqual(storage.getObservedSystem(s).getLogHeaderPattern(), s.getLogHeaderPattern()) ||
+									                                                                isNotEqual(storage.getObservedSystem(s).getLogLevel(), s.getLogLevel()) ) )
 						                                                               .collect(Collectors.toList());
 				systmsToBeRemoved.stream().forEach(s -> { storage.stopLogReader(s); 
 				                                          storage.removeFromObservedSystems(s); });
@@ -160,7 +166,9 @@ public class ReaderWorker {
 
 
 	private void stopStartedLogReaders() {
+		LOGGER.info("Stopping the started log readers...");
 		storage.getLogReaders().values().stream().forEach(lr -> lr.stop());
+		LOGGER.info("All the started log readers are stopped.");
 	}
 
 
@@ -169,7 +177,19 @@ public class ReaderWorker {
 	}
 
 	
+	private boolean isNotEqual(Object o1, Object o2) {
+		if (o1 == null && o2 == null) {
+			return false;
+		} else {
+			return o1 == null && o2 != null || 
+				   o1 != null && o2 == null ||
+				   !o1.equals(o2);
+		}
+	}
+	
+	
 	public void stop() {
+		LOGGER.trace("The shouldRun of ReaderWorker is set to false.");
 		this.shouldRun = false;
 	}
 	
@@ -190,4 +210,6 @@ public class ReaderWorker {
 		this.threadManager = threadManager;
 	}
 
+	protected abstract LogReader createLogReader();
+	
 }

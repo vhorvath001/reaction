@@ -32,11 +32,10 @@ class FlowNodes:
         return '  execution_flow_node_{0}>{1}]'.format(id, FlowNodes.wrap(name))
 
     @staticmethod
-    def clickandtooltip_if_else(id, operation, value, order):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Operation:</td><td>{}</td></tr> <tr><td>Value:</td><td>{}</td></tr> </table>"'\
+    def clickandtooltip_if_else(id, expression, order):
+        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Expression:</td><td>{}</td></tr> </table>"'\
             .format(id,
-                    operation,
-                    html.escape(html.escape(value)).replace('&#x27;','&apos;'))
+                    html.escape(html.escape(expression)).replace('&#x27;','&apos;'))
 
     @staticmethod
     def clickandtooltip_external(id, command, host, order, os_user, output_pattern):
@@ -106,7 +105,7 @@ class FlowBuilder:
                 click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_external(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
             elif task_for_one_floor.internal_task == 'IF_ELSE':
                 current_node = FlowNodes.node_if_else(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_operation, task_for_one_floor.if_value, task_for_one_floor.ordr)
+                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_expression, task_for_one_floor.ordr)
                 style_text += '\n' + FlowNodes.style_if_else(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'EMAIL_SENDING':
                 current_node = FlowNodes.node_sending_email(task_for_one_floor.id, task_for_one_floor.name)

@@ -1,13 +1,12 @@
 package org.reaction.engine.scheduling.impl;
 
-import java.util.Date;
+import java.time.Duration;
+import java.util.Calendar;
+import java.util.concurrent.TimeUnit;
 
 import javax.annotation.Resource;
-import javax.enterprise.concurrent.LastExecution;
 import javax.enterprise.concurrent.ManagedScheduledExecutorService;
-import javax.enterprise.concurrent.Trigger;
 
-import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.engine.scheduling.ScheduledRunnable;
 import org.reaction.engine.scheduling.SuperScheduler;
@@ -24,38 +23,22 @@ public class WildflyScheduler extends SuperScheduler {
     private ManagedScheduledExecutorService executorService;
  
 	
+	@Override
 	public void schedule(Event event) {
 		LOGGER.info("The following event will be scheduled: {}", event);
 		ScheduledRunnable scheduledRunnable = getTask();
 		scheduledRunnable.setEvent(event);
 		scheduledRunnable.setDate(event.getStartDate().getTime());
-        Trigger trigger = new SingleDateTrigger(event.getStartDate().getTime(), !event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER));
-		executorService.schedule(scheduledRunnable, trigger );
+		long delay = Duration.between(Calendar.getInstance().toInstant(), event.getStartDate().toInstant()).toMillis();
+		LOGGER.info("The delay in millisec is {}.", delay);
+		executorService.schedule(scheduledRunnable, delay, TimeUnit.MILLISECONDS);
 	}
 	
-/**
-  * A trigger that only returns a single date.
-  */
-class SingleDateTrigger implements Trigger {
 	
-	private Date fireTime;
-	private boolean onlyOnce;
-  
-	SingleDateTrigger(Date newDate, boolean onlyOnce) {
-		fireTime = newDate;
-		this.onlyOnce = onlyOnce;
+	@Override
+	public void schedule(Runnable task, long period) {
+		executorService.scheduleAtFixedRate(task, period, period, TimeUnit.MILLISECONDS);
 	}
 
-	public Date getNextRunTime(LastExecution lastExecutionInfo, Date taskScheduledTime) {
-		if (onlyOnce || lastExecutionInfo != null) {
-			return null;
-		}
-		return fireTime;
-	}
-
-	public boolean skipRun(LastExecution lastExecutionInfo, Date scheduledRunTime) {
-		return onlyOnce || lastExecutionInfo !=null;
-	}
-}
-
+	
 }

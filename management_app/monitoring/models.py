@@ -20,7 +20,7 @@ class Event(ParentModel):
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True, db_index=True)
 	error_detector = models.ForeignKey("admin_errordetector.ErrorDetector", on_delete=models.DO_NOTHING, blank=True, null=True, db_index=True)
 	systm = models.ForeignKey(Systm, on_delete=models.DO_NOTHING, blank = True, null = True, db_index=True)
-	scheduled_execution_flow = models.ForeignKey(ScheduledExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True)
+	scheduled_execution_flow = models.ForeignKey(ScheduledExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True, db_index=True)
 
 	class Meta:
 		db_table = 'EVENT'

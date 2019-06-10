@@ -1,6 +1,6 @@
 # the name of the machine; it is important that it has to match with the name of the system specified in the admin GUI (system -> host)
 # ie. it can be anything but highly recommended to use the real name of the host
-host_name: ADNLT653
+host_name: ACME01
 rest_call:
     # the endpoint of the engine that is used by the REST client
     engine_endpoint: http://localhost:8080/reaction-engine
@@ -12,7 +12,9 @@ rest_call:
     url_connection_timeout: 1000
     credential:
         # the location of the credential file that contains the username / password for authenticating against the REST service of the Reaction Engine
-        file: c:\work\reaction\src\reaction\worker\etc\security\credential
+        #   - file can be used from classpath -> classpath:credential
+        #   - file with absolute path can be used -> file:/local/reaction/worker/security/credential
+        file: classpath:credential
     encryption:
         # specifying if the encryption will be symmetric (credential-based) or asymmetric (certificate-based)
         # values: - CREDENTIAL_BASED  : symmetric encryption, only a string key will be the base of the encryption; the key will be taken from 
@@ -25,43 +27,45 @@ rest_call:
         #   - for CREDENTIAL_BASED the key for encryption will be generated from the credential (i.e. the key_size paramter is not used for CREDENTIAL_BASED )
         #   - for CERTIFICATE_BASED first a key is generated (its size can be specified here) to encrypt the content and the public key in trustore will be used to encrypt this key and send it to the other side
         # The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google)
-        # If AES 256 or AES 512 is used than the server mus be ready too! i.e. the JDK on the server has to be updated too
+        # If AES 256 or AES 512 is used than the server must be ready too! i.e. the JDK on the server has to be updated too
         # only required if 'CERTIFICATE_BASED' encryption is used
         key_size: 128
         # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
-        # only required if 'CERTIFICATE_BASED' encryption is used
+        # required if encryption is used
         # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
         transformation: RSA/ECB/PKCS1Padding
         keystore:
             # the location of the keystore where the private key of the Reaction Worker is to decrypt the message
             # only required if 'CERTIFICATE_BASED' encryption is used
-            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_keystore.jck
+            # 'file:' or 'classpath:' prefixes can be used
+            location: 
             # the password of the keystore
             # only required if 'CERTIFICATE_BASED' encryption is used
-            password: password
+            password: 
             # the type of the keystore, e.g. JCEKS
             # only required if 'CERTIFICATE_BASED' encryption is used
-            type: JCEKS
+            type: 
             # the alias in the keystore that points to the certificate
             # only required if 'CERTIFICATE_BASED' encryption is used
-            key_alias: ADNLT653
+            key_alias: 
         truststore:
             # the location of the truststore where the public key of the Reaction Engine is to encrypt the message
             # only required if 'CERTIFICATE_BASED' encryption is used
-            location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_truststore.jck
+            # 'file:' or 'classpath:' prefixes can be used
+            location:
             # the password of the truststore
             # only required if 'CERTIFICATE_BASED' encryption is used
-            password: password
+            password: 
             # the type of the truststore, e.g. JCEKS
             # only required if 'CERTIFICATE_BASED' encryption is used
-            type: JCEKS
+            type: 
             # the alias in the truststore that points to the certificate
             # only required if 'CERTIFICATE_BASED' encryption is used
-            key_alias: server
+            key_alias: 
 application:
     reader:
         # the reader waits for the specified number of seconds until it tries to get the system list again
-        sleeping: 100
+        sleeping: 120
         # it is possible that the header doesn't exist at the beginning of each lines, eg.
         #          2017-02-14 16:34:00,203 default task-2  org.acme.CustomWrapper   ERROR failed to load native library from classpath: 'aal2sdk' Hint: make sure the library is accessable on the java.library.path.(per default bin/native or set the path LD_LIBRARY_PATH
         #              java.lang.UnsatisfiedLinkError: no aal2sdk in java.library.path

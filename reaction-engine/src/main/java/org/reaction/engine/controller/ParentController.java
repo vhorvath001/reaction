@@ -13,7 +13,7 @@ public class ParentController {
 		try {
 			if (clazz.equals(Long.class)) {
 				try {
-					return clazz.cast( Long.valueOf(map.get(param).toString()) );
+					return clazz.cast( Long.valueOf(map.get(param)) );
 				} catch(NumberFormatException nfe) {
 					throw new ReactionRuntimeException("The '" + map.get(param) + "' is not a long number! ", nfe);
 				}
@@ -27,4 +27,17 @@ public class ParentController {
 		}		
 	}
 	
+
+	protected <T> T convert(String param, String value, Class<T> clazz) {
+		if (clazz.equals(Long.class)) {
+			try {
+				return clazz.cast( Long.valueOf(value) );
+			} catch(NumberFormatException nfe) {
+				throw new ReactionRuntimeException("The value of the parameter '" +param + "' is not a long number! ", nfe);
+			}
+		} else {
+			throw new ReactionRuntimeException("Unknown class! " + clazz);
+		}
+	}
+
 }

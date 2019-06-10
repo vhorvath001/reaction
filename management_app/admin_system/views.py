@@ -14,6 +14,7 @@ from rest_framework import status
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from common.rest_utils import login_required_for_rest
+from django.db import transaction
 
 # Create your views here.
 logger = logging.getLogger('root')
@@ -161,3 +162,54 @@ def check_header_pattern(request, pk, logentry):
         return Response(rest_response.message, status=status.HTTP_200_OK)
     else:
         return Response(rest_response.message, status=rest_response.error_code)
+
+
+# -------------------------------------------------- for REST --------------------------------------------------
+
+@login_required_for_rest
+@permission_required('auth.can_use_admin_execution_flow')
+@api_view(['GET'])
+@transaction.atomic
+def get_systems(request):
+    logger.info('Getting the system list. request={}'.format(request))
+
+    systm_list = build_complemented_system_names()
+
+    return Response(systm_list, status=status.HTTP_200_OK)
+
+
+
+
+# -------------------------------------------------- utility functions --------------------------------------------------
+
+def build_complemented_system_names():
+    systm_list = []
+    # querying the database only once and work with the system list
+    systm_entites = Systm.objects.order_by('-parent', 'id')
+    # looping through the system on the highest level (APPLICATION)
+    for systm_entity in systm_entites:
+        if systm_entity.parent is None:
+            systm_list.append({'name': systm_entity.name + ' [' + systm_entity.type + ']',
+                               'id': systm_entity.id})
+            complement_system(systm_list, systm_entites, systm_entity, systm_entity.name)
+    return systm_list
+
+
+# add the parents names to the current system recursively
+# like 'Melius / SOA servers / SOA1'
+#   already_found -> the systm_entity is ordered by parent so if the id is already found once but the loop stepped to a system whose parent is different then the loop can be terminated (more effective loop)
+# Parameters
+#       systm_list : the system list to be sent back
+#       systm_entites: the database entities list the contains all the systems
+#       current_systm_entity: basically the parent system entity which was added already
+#       complemented_system_name: the system name that contains the parents too
+def complement_system(systm_list, systm_entites, current_systm_entity, complemented_system_name):
+    already_found = False
+    for systm_entity in systm_entites:
+        if systm_entity.parent == current_systm_entity:
+            already_found = True
+            systm_list.append({'name': complemented_system_name + ' / ' + systm_entity.name + ' [' + systm_entity.type + ']',
+                               'id': systm_entity.id})
+            complement_system(systm_list, systm_entites, systm_entity, complemented_system_name + ' / ' + systm_entity.name)
+        elif already_found:
+            break

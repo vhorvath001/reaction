@@ -16,25 +16,29 @@
     <script src="{% static 'select2/select2.min.js' %}"></script>
 
 
+    <div class="heading1">Monitoring</div>
+
     <div class="container-fluid">
-        <h2>Monitoring</h2>
-        <p></p>
         <table class="data_table">
             <tr>
 
-            <form method="get" action="{% url 'monitoring_list' %}">
+            <form id="form_monitoring" method="get" action="{% url 'monitoring_list' %}">
             <tr style="background-color: #ddd">
                 <td colspan="7">
                     Events
                     <select id="s_filter_date" name="by_date" class="form-control-static">
                         <option value="NULL" {% if by_date == 'NULL' %}selected="true"{% endif %} ></option>
-                        <option value="STARTED_LAST_5MINS" {% if by_date == 'STARTED_LAST_5MINS' %}selected="true"{% endif %} >started in the last 5 mins</option>
+                        <option value="STARTED_LAST_10MINS" {% if by_date == 'STARTED_LAST_10MINS' %}selected="true"{% endif %} >started in the last 10 mins</option>
                         <option value="STARTED_LAST_30MINS" {% if by_date == 'STARTED_LAST_30MINS' %}selected="true"{% endif %} >started in the last 30 mins</option>
-                        <option value="STARTED_LAST_1HOUR" {% if by_date == 'STARTED_LAST_1HOUR' %}selected="true"{% endif %} >started in the last one hour</option>
-                        <option value="STARTED_LAST_3HOURS" {% if by_date == 'STARTED_LAST_3HOURS' %}selected="true"{% endif %} >started in the last 3 hours</option>
-                        <option value="STARTED_LAST_24HOURS" {% if by_date == 'STARTED_LAST_24HOURS' %}selected="true"{% endif %} >started in the last 24 hours</option>
-                        <option value="STARTED_LAST_3DAYS" {% if by_date == 'STARTED_LAST_3DAYS' %}selected="true"{% endif %} >started in the last 3 days</option>
-                        <option value="STARTED_LAST_7DAYS" {% if by_date == 'STARTED_LAST_7DAYS' %}selected="true"{% endif %} >started in the last 7 days</option>
+                        <option value="STARTED_LAST_1HOUR" {% if by_date == 'STARTED_LAST_1HOUR' %}selected="true"{% endif %} >started in the last 1 hour</option>
+                        <option value="STARTED_LAST_4HOURS" {% if by_date == 'STARTED_LAST_4HOURS' %}selected="true"{% endif %} >started in the last 4 hours</option>
+                        <option value="STARTED_TODAY" {% if by_date == 'STARTED_TODAY' %}selected="true"{% endif %} >started today</option>
+                        <option value="STARTED_YESTERDAY" {% if by_date == 'STARTED_YESTERDAY' %}selected="true"{% endif %} >started yesterday</option>
+                        <option value="STARTED_THIS_WEEK" {% if by_date == 'STARTED_THIS_WEEK' %}selected="true"{% endif %} >started this week</option>
+                        <option value="STARTED_LAST_WEEK" {% if by_date == 'STARTED_LAST_WEEK' %}selected="true"{% endif %} >started last week</option>
+                        <option value="STARTED_THIS_MONTH" {% if by_date == 'STARTED_THIS_MONTH' %}selected="true"{% endif %} >started this month</option>
+                        <option value="STARTED_LAST_MONTH" {% if by_date == 'STARTED_LAST_MONTH' %}selected="true"{% endif %} >started last month</option>
+                        <option value="STARTED_THIS_YEAR" {% if by_date == 'STARTED_THIS_YEAR' %}selected="true"{% endif %} >started this year</option>
                         <option value="STARTED_BETWEEN" {% if by_date == 'STARTED_BETWEEN' %}selected="true"{% endif %} >started between</option>
                         <option value="IN_STARTED_MORE_THAN_2HOURS" {% if by_date == 'IN_STARTED_MORE_THAN_2HOURS' %}selected="true"{% endif %} >in STARTED status but started more than 2 hours ago</option>
                         <option value="IN_STARTED_MORE_THAN_6HOURS" {% if by_date == 'IN_STARTED_MORE_THAN_6HOURS' %}selected="true"{% endif %} >in STARTED status but started more than 6 hours ago</option>
@@ -47,8 +51,10 @@
                 </td>
                 <td colspan="5">
                     <span class="pull-right">
-                        <input type="checkbox" name="include_event_life" value="yes">Include event life records
-                        <button type="submit" name="submit" value="Export to CVS" class="btn btn-warning" title="Export the filtered events to CVS"><span class="glyphicon glyphicon-floppy-disk"></span>Export</button>
+                        <input type="checkbox" name="include_event_life" value="yes" style="margin-right: 5px;">Include event life records
+                        <button type="submit" name="submit" value="Export to CVS" class="btn btn-warning"
+                                title="Export the filtered events to CVS"
+                                onclick="$('#loadingDiv').show(); document.forms['form_monitoring'].submit();"><span class="glyphicon glyphicon-floppy-disk"></span>Export</button>
                     </span>
                 </td>
             </tr>
@@ -91,7 +97,8 @@
                         <input type="text" value="{{filter_hosts}}" name="filter_hosts" class="form-control" style="width: 100%;"/>
                     </td>
                     <td style="width: 20px;">
-                        <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
+                        <input type="submit" name="submit" value="Filter!" class="btn btn-info"
+                               onclick="$('#loadingDiv').show(); document.forms['form_monitoring'].submit();"/>
                     </td>
             </tr>
             </form>
@@ -186,6 +193,7 @@
     </div>
 
     <script>
+        $("#loadingDiv").show();
         $.datetimepicker.setLocale('en');
 
         $('#dtp_start_date').datetimepicker({
@@ -292,6 +300,8 @@
             }];
             // building the select2 drop down
             buildSelect2(filtered_initiated_by, initiated_by, 'initiated_by');
+
+            $("#loadingDiv").hide();
         });
 
 

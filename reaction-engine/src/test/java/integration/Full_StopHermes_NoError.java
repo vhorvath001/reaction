@@ -10,20 +10,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.time.Clock;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
-import javax.activation.FileTypeMap;
 import javax.mail.Message;
 import javax.mail.Session;
 import javax.mail.internet.MimeMessage;
@@ -34,29 +28,19 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
 import org.reaction.common.contants.Constants;
-import org.reaction.common.security.HmacSignatureBuilder;
 import org.reaction.engine.WebInitializer;
-import org.reaction.engine.security.CredentialLoader;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
 import org.springframework.test.context.jdbc.SqlGroup;
 import org.springframework.test.context.junit4.SpringRunner;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 
 @RunWith(SpringRunner.class)
@@ -167,7 +151,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
     	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
-    	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/nevisidm && adnant container-stop")))
+    	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/acme && ant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("     [echo] Status     : (?<VALUETOBEEXTRACTED>[A-Z]+)")));
     	// ---------------------------------------------------------------------------
@@ -202,7 +186,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	       .andExpect( status().isOk() )
     	       .andExpect(jsonPath("$", Matchers.hasSize(1)))
     	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
-    	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/nevisidm && adnant container-stop")))
+    	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/acme && ant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
     	       .andExpect(jsonPath("$[0].outputPattern", is("")));
     	// ---------------------------------------------------------------------------
@@ -233,21 +217,21 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
 		verify(mockedJavaMailSender, times(4)).send(captorMimeMessages.capture());
 		
     	// sending a mail to administrators that confirmation is needed
-		assertEquals("Confirmation needed for the flow 'stop Hermes DB and app servers'", captorMimeMessages.getAllValues().get(0).getSubject());
+		assertEquals("Reaction Engine - Confirmation needed for the flow 'stop Hermes DB and app servers'", captorMimeMessages.getAllValues().get(0).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(0).getFrom()[0]).toString());
 		assertEquals("ric.flair.wcw@gmail.com", captorMimeMessages.getAllValues().get(0).getRecipients(Message.RecipientType.TO)[0].toString());
 		// sending mail at the beginning of the flow 
 		assertEquals("Hermes PROD will be stopped", captorMimeMessages.getAllValues().get(1).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(1).getFrom()[0]).toString());
-		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(1).getRecipients(Message.RecipientType.TO)[0].toString());
+		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(1).getRecipients(Message.RecipientType.TO)[0].toString());
 		// send a mail to administrators that execution flow is started
-		assertEquals("The execution flow 'stop Hermes DB and app servers' has just started!", captorMimeMessages.getAllValues().get(2).getSubject());
+		assertEquals("Reaction Engine - The execution flow 'stop Hermes DB and app servers' has just started!", captorMimeMessages.getAllValues().get(2).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(2).getFrom()[0]).toString());
-		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
+		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
     	// sending mail at the end of the flow 
 		assertEquals("Maintenance can be started, Hermes is DOWN", captorMimeMessages.getAllValues().get(3).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(3).getFrom()[0]).toString());
-		assertEquals("viktor.horvath@adnovum.hu", captorMimeMessages.getAllValues().get(3).getRecipients(Message.RecipientType.TO)[0].toString());
+		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(3).getRecipients(Message.RecipientType.TO)[0].toString());
     	
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	

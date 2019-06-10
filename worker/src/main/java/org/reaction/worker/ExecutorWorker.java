@@ -12,26 +12,23 @@ import java.util.stream.Collectors;
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.call.RetryRestClient;
 import org.reaction.worker.execution.OSCommanExecutor;
+import org.reaction.worker.utils.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationContext;
 
 
 public class ExecutorWorker {
 
-	
 	private static final Logger LOGGER = LoggerFactory.getLogger(ExecutorWorker.class);
-	
-	@Autowired
-	private ApplicationContext applicationContext;
 	
 	private OSCommanExecutor osCommandExecutor = null;
 	private RestClient restClient = null;
 	private RetryRestClient retryRestClient = null;
 	private volatile boolean shouldRun = true;
 	private ExecutorService threadPool = null;
+	private Storage storage = null;
 
 	@Value("${application.executor.sleeping}")
 	private int sleeping;
@@ -39,27 +36,33 @@ public class ExecutorWorker {
 	private int maxNrRunningCommands;
 	
 	
-	public void start() throws InterruptedException {
+	public void start() {
 		threadPool = Executors.newFixedThreadPool(maxNrRunningCommands);
-		((ExecutorWorker)applicationContext.getBean("executor")).loop();
+		loop();
 	}
 
 	
-	void loop() throws InterruptedException {
+	void loop() {
 		LOGGER.info("The Executor worker thread has been started.");
+		storage.setWorkerType("executor");
 		LocalDateTime prevLoop = LocalDateTime.of(1984, 12, 16, 7, 45, 55);
-		while (shouldRun) {
-			if (prevLoop.until( LocalDateTime.now(), ChronoUnit.SECONDS) > sleeping) {
-				// executing the commands coming from the server
-				execute();
-				// waiting for some sec, configured in the prop file
-				LOGGER.debug("I'll wait for "+sleeping+" sec...");
-				prevLoop = LocalDateTime.now();
+		try {
+			while (shouldRun) {
+				if (prevLoop.until( LocalDateTime.now(), ChronoUnit.SECONDS) > sleeping) {
+					// executing the commands coming from the server
+					execute();
+					// waiting for some sec, configured in the prop file
+					LOGGER.debug("I'll wait for "+sleeping+" sec...");
+					prevLoop = LocalDateTime.now();
+				}
+				Thread.sleep(500);
 			}
-			Thread.sleep(500);
+		} catch(Exception e) {
+			LOGGER.error("Unexpected exception occured! The worker will be shut down.", e);
+		} finally {
+			shutdownThreadPool();
+			retryRestClient.stop();
 		}
-		shutdownThreadPool();
-		retryRestClient.stop();
 	}
 
 
@@ -72,6 +75,7 @@ public class ExecutorWorker {
 			threadPool.submit(new Runnable() {
 				@Override
 				public void run() {
+					MDC.put("workerType", "executor");
 					// executing the same commands one after another
 					for(Map<String, String> c : l) {
 						LOGGER.info("Executing the command\n\t{}\nby the user '{}' and the output pattern is\n\t{}", c.get("command"), c.get("osUser"), c.get("outputPattern"));
@@ -107,6 +111,7 @@ public class ExecutorWorker {
 
 	
 	private void shutdownThreadPool() {
+		LOGGER.info("Shutting down the thread pool...");
 		try {
 		    threadPool.shutdown();
 		    threadPool.awaitTermination(10, TimeUnit.SECONDS);
@@ -120,11 +125,13 @@ public class ExecutorWorker {
 		        LOGGER.error("Cancel non-finished tasks.");
 		    }
 		    threadPool.shutdownNow();
+		    LOGGER.info("The thread pool is stopped.");
 		}		
 	}
 	
 
 	public void stop() {
+		LOGGER.trace("The shouldRun is set to false. " + System.identityHashCode(this));
 		this.shouldRun = false;
 	}
 
@@ -150,6 +157,10 @@ public class ExecutorWorker {
 
 	public void setThreadPool(ExecutorService threadPool) {
 		this.threadPool = threadPool;
+	}
+
+	public void setStorage(Storage storage) {
+		this.storage = storage;
 	}
 
 }

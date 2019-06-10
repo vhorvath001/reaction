@@ -25,6 +25,7 @@ import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.ScheduledExecutionFlow;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.errors.ErrorHandler;
+import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.reaction.engine.service.ExecutionFlowMachineService;
@@ -46,6 +47,8 @@ public class ScheduledRunnableTest {
 	private ScheduledExecutionFlowService mockedScheduledExecutionFlowService;
 	@MockBean
 	private EventService mockedEventService;
+	@MockBean
+	private EventLifeService mockedEventLifeService;
 	@MockBean
 	private ExecutionFlowMachineService mockedExecutionFlowMachineService;
 	@MockBean
@@ -70,9 +73,10 @@ public class ScheduledRunnableTest {
 		Event event = Event.builder().scheduledExecutionFlow(scheduledExecutionFlow)
                                      .executionFlow(executionFlow)
                                      .id(45l)
+                                     .startDate(new GregorianCalendar(2097, Calendar.JANUARY, 30, 22, 10, 0))
                                      .initiatedBy(EventInitiatorEnum.BY_SCHEDULER).build();
 		instance.setEvent(event);
-		instance.setDate( new GregorianCalendar(2017, Calendar.JANUARY, 30, 22, 10, 0).getTime() );
+		instance.setDate( new GregorianCalendar(2097, Calendar.JANUARY, 30, 22, 10, 0).getTime() );
 		
 		Event savedNextEvent = Event.builder().build();
 		
@@ -97,8 +101,8 @@ public class ScheduledRunnableTest {
 		ArgumentCaptor<Event> captorScheduledEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorScheduledEvent.capture());
 		//    second save
-		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		assertEquals("2017-02-06T22:00:00.000+0100", dateFormat.format(captorScheduledEvent.getValue().getStartDate().getTime()));
+		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
+		assertEquals("2097-02-04T22:00:00.000", dateFormat.format(captorScheduledEvent.getValue().getStartDate().getTime()));
 		assertEquals(EventInitiatorEnum.BY_SCHEDULER, captorScheduledEvent.getValue().getInitiatedBy());
 		assertEquals(EventStatusEnum.SCHEDULED, captorScheduledEvent.getValue().getStatus());
 		assertEquals(instance.event.getExecutionFlow(), captorScheduledEvent.getValue().getExecutionFlow());
@@ -124,9 +128,10 @@ public class ScheduledRunnableTest {
 		Event event = Event.builder().scheduledExecutionFlow(scheduledExecutionFlow)
                                      .executionFlow(executionFlow)
                                      .id(45l)
+                                     .startDate(new GregorianCalendar(2097, Calendar.JANUARY, 30, 22, 10, 0))
                                      .initiatedBy(EventInitiatorEnum.BY_LOG).build();
 		instance.setEvent(event);
-		instance.setDate( new GregorianCalendar(2017, Calendar.JANUARY, 30, 22, 10, 0).getTime() );
+		instance.setDate( new GregorianCalendar(2097, Calendar.JANUARY, 30, 22, 10, 0).getTime() );
 		
 		// creating the expectations in mocks
 		//    for mockedEventService
@@ -226,6 +231,7 @@ public class ScheduledRunnableTest {
 	public void clearMocks() {
 		Mockito.reset(mockedScheduledExecutionFlowService);
 		Mockito.reset(mockedEventService);
+		Mockito.reset(mockedEventLifeService);
 		Mockito.reset(mockedExecutionFlowMachineService);
 		Mockito.reset(mockedErrorHandler);
 		Mockito.reset(mockedScheduler);
