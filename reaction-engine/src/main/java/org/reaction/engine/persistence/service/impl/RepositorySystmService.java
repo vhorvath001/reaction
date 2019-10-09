@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import javax.transaction.Transactional;
 
 import org.reaction.common.contants.LogLevelEnum;
+import org.reaction.common.contants.NotificationSourceEnum;
 import org.reaction.common.contants.SystemTypeEnum;
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.common.domain.Systm;
@@ -69,6 +70,7 @@ public class RepositorySystmService implements SystmService {
 
 	
 	@Override
+	@Transactional
 	public Systm getSystmAndFillProperties(Long systmId) {
 		Systm systm = converter.convert(systmEntityRepository.getOne(systmId));
 		if (systm == null) {
@@ -79,6 +81,13 @@ public class RepositorySystmService implements SystmService {
 		}
 	}
 
+
+    @Override
+    @Transactional
+    public Systm getSystmByThirdPartyMonitoringIdAndNotificationSource(String thirdPartyMonitoringId, NotificationSourceEnum notificationSource) {
+        return converter.convert(systmEntityRepository.findByThirdPartyMonitoringIdAndNotificationSource(thirdPartyMonitoringId, notificationSource));
+    }
+	
 	
 	private List<Systm> dig(List<Systm> notLogFiles) {
 		LOGGER.trace("The method 'dig' is called for the following NOT log file systms: \n{}", notLogFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));

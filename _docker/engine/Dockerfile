@@ -45,9 +45,14 @@ RUN sed -i "s|credentials_file: file:/local/reaction/engine/security/credentials
 RUN sed -i "s|<file>reaction-engine.log</file>|<file>/local/reaction/engine/log/reaction-engine.log</file>|g" /local/reaction/engine/logback-include.xml
 # setting the credentials of worker and management app web for authentication
 RUN touch /local/reaction/engine/credentials && echo "localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c" >> /local/reaction/engine/credentials && echo "reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d" >> /local/reaction/engine/credentials
+# setting the correct JDBC URL to the Docker MariaDB container
+RUN sed -i "s|url: jdbc:mysql://localhost:3306/reactionStore?autoReconnect=true|url: jdbc:mysql://mariadb:3306/reactionstore?autoReconnect=true|g" /local/reaction/engine/reaction-engine-application.yml
+RUN sed -i "s|password: reaction|password: reactionengine|g" /local/reaction/engine/reaction-engine-application.yml
+# setting the correct endpoint to the Docker management app container
+RUN sed -i "s|endpoint: http://localhost:7000|endpoint: http://mariadb:80|g" /local/reaction/engine/reaction-engine-application.yml
 
 HEALTHCHECK --interval=10s --retries=10 CMD curl --fail curl --fail http://localhost:8080/reaction-engine/status
 
 CMD ["/opt/tomcat/bin/catalina.sh", "run"]
 
-EXPOSE 8080
+EXPOSE 8080 8443

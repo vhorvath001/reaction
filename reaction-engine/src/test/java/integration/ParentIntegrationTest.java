@@ -32,6 +32,7 @@ public class ParentIntegrationTest {
 
 	
 	protected String URL_PREFIX = "http://localhost";
+	protected static final String ENDPOINT_REACTION_WORKER = "/notification/reaction-worker";
 
 	
     @LocalServerPort

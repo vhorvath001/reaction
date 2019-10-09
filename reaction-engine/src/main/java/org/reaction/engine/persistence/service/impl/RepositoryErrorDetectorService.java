@@ -39,11 +39,11 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	
 	@Override
 	@Transactional
-	public ErrorDetector search(Event event) throws ReactionExecutionFlowException {
+	public ErrorDetector search(Event event, Long systmId) throws ReactionExecutionFlowException {
 		// loading the error detector records from the database
 		//    the error detector might be attached to a higher level systm (why? see RepositorySystmService.getSystmByHost)
-		//    so get all the systms from LOG_FILE (what exists in event.systmId) to APPLICATION
-		List<Long> systmIds = getSystmsFromLowToTop(event);
+		//    so get all the systms starting from LOG_FILE (what exists in event.systmId) to APPLICATION
+		List<Long> systmIds = getSystmsFromLowToTop(systmId);
 		LOGGER.trace("The systmIds after calling the method 'getSystmsFromLowToTop': {}\nThe event is {}", 
 				systmIds.stream().map(id -> id.toString()).collect(Collectors.joining(", ")), event);
 		List<ErrorDetector> errorDetectors = errorDetectorToDomainConverter.convertToList( errorDetectorEntityRepository.findBySystmIds(systmIds) );
@@ -94,9 +94,9 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	
 	// the worker sends back a low level Systm (LOG_FILE) but we need all the all the Systms that belong to this specific systm
 	// so query all the systms from LOG_FILE (what exists in event.systmId) to APPLICATION
-	private List<Long> getSystmsFromLowToTop(Event event) {
+	private List<Long> getSystmsFromLowToTop(Long systmId) {
 		List<Long> systmIds = new ArrayList<>();
-		systmIds.add(event.getSystmId());
+		systmIds.add(systmId);
 		SystmEntity systmEntity = null;
 		do {
 			systmEntity = systmEntityRepository.findOne(systmIds.get(systmIds.size()-1));

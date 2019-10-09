@@ -62,6 +62,19 @@ rest_call:
             # the alias in the truststore that points to the certificate
             # only required if 'CERTIFICATE_BASED' encryption is used
             key_alias: 
+    # configuration to make SSL
+    ssl:
+        enable: true
+        2way_ssl: true
+        enableHostnameVerifier: false
+        # for the worker's publick/private key
+        keystore:
+            location: file:security/ssl_keystore.jks
+            password: secret
+            alias: client_worker
+        truststore:
+            location: file:security/ssl_truststore.jks
+            password: secret
 application:
     reader:
         # the reader waits for the specified number of seconds until it tries to get the system list again

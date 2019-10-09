@@ -23,6 +23,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.reaction.engine.WebInitializer;
 import org.reaction.engine.controller.WorkerController;
+import org.reaction.engine.notification.ReactionWorkerNotificationListenerImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,7 +51,7 @@ public class Ignored extends ParentIntegrationTest {
 
 
 	@Autowired
-	private WorkerController workerController;
+	private ReactionWorkerNotificationListenerImpl reactionWorkerNotificationListenerImpl;
 	
 	
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
@@ -58,7 +59,7 @@ public class Ignored extends ParentIntegrationTest {
     @Test
     public void eventWithTheSameIdentifier() throws Exception {
     	String identifier = "1jfghg874hf65bhfg74hf6";
-    	workerController.identifierCache.add(identifier);
+    	reactionWorkerNotificationListenerImpl.identifierCache.add(identifier);
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 1. report the event ---------------------------
@@ -70,10 +71,10 @@ public class Ignored extends ParentIntegrationTest {
     	request.put("uuid", identifier);
     	request.put("systmId", "3");
 
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
     					 .content(this.fromJson(request))
     			         .contentType(contentType)
-    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
     	       .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
@@ -102,10 +103,10 @@ public class Ignored extends ParentIntegrationTest {
     	request.put("uuid", identifier);
     	request.put("systmId", "3");
 
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
     					 .content(this.fromJson(request))
     			         .contentType(contentType)
-    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
     	       .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
@@ -151,10 +152,10 @@ public class Ignored extends ParentIntegrationTest {
     	request.put("uuid", identifier);
     	request.put("systmId", "3");
 
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
     					 .content(this.fromJson(request))
     			         .contentType(contentType)
-    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
     	       .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
@@ -203,10 +204,10 @@ public class Ignored extends ParentIntegrationTest {
     	request.put("uuid", identifier);
     	request.put("systmId", "3");
 
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
     					 .content(this.fromJson(request))
     			         .contentType(contentType)
-    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
     	       .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
@@ -253,10 +254,10 @@ public class Ignored extends ParentIntegrationTest {
     	request.put("uuid", identifier);
     	request.put("systmId", "3");
 
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
     					 .content(this.fromJson(request))
     			         .contentType(contentType)
-    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
     	       .andExpect(status().isOk());
 
     	// ---------------------------------------------------------------------------
@@ -343,7 +344,7 @@ public class Ignored extends ParentIntegrationTest {
     @After
 	public void clearMocks() {
 		Mockito.reset(mockedJavaMailSender);
-		workerController.identifierCache.clear();
+		reactionWorkerNotificationListenerImpl.identifierCache.clear();
 	}
 
 }

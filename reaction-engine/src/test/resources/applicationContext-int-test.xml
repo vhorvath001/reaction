@@ -12,10 +12,12 @@
 	                                      org.reaction.engine.controller, 
 	                                      org.reaction.engine.persistence.service, 
 	                                      org.reaction.engine.persistence.converter, 
-	                                      org.reaction.engine.service, 
+	                                      org.reaction.engine.service,
+	                                      org.reaction.engine.notification,
+	                                      org.reaction.engine.notification.message.converter,
 	                                      org.reaction.engine.scheduling.utils" />
 
-	<!-- ************** converters ************** -->
+	<!-- ************** domain object converters ************** -->
 	<bean id="errorDetectorToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter" scope="singleton"/>
 	<bean id="eventToEntityConverter" class="org.reaction.engine.persistence.converter.EventToEntityConverter" scope="singleton"/>
 	<bean id="eventToDomainConverter" class="org.reaction.engine.persistence.converter.EventToDomainConverter" scope="singleton"/>

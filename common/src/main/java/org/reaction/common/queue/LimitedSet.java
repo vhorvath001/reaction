@@ -15,7 +15,7 @@ public class LimitedSet<E> extends LinkedList<E> {
 
     @Override
     public boolean add(E o) {
-    	// I don't want to synchronize it as it is not vital to me that there won't be duplications...
+    	// I don't want to synchronise it as it is not vital to me that there won't be duplications...
     	if (!this.contains(o)) {
 	        super.add(o);
 	        while (size() > limit) { super.remove(); }

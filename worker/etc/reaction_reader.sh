@@ -18,7 +18,7 @@ USER=root
 # ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 # ########################################################################################################
 
-VERSION=1.1
+VERSION=1.2-SNAPSHOT
 NAME=reaction-worker-reader-daemon
 DESC="Reaction Reader Daemon service v$VERSION"
 

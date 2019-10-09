@@ -83,10 +83,10 @@ public class MultipleEventNeeded_successfulStart extends ParentIntegrationTest {
     	request.put("uuid", identifier.toString());
     	request.put("systmId", "3");
 
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
     					 .content(this.fromJson(request))
     			         .contentType(contentType)
-    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
     	       .andExpect(status().isOk());
     	// get the event id by the identifier
 		MapSqlParameterSource parameters = new MapSqlParameterSource();
@@ -116,20 +116,20 @@ public class MultipleEventNeeded_successfulStart extends ParentIntegrationTest {
     			                      .put("logLevel", "ERROR")
     			                      .put("uuid", (++identifier).toString())
     			                      .put("systmId", "3").build();
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
 				         .content(this.fromJson(request))
 				         .contentType(contentType)
-				         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+				         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
                .andExpect(status().isOk());
     	//            THIRD
     	request = new RequestBuilder().put("message", message)
     			                      .put("logLevel", "ERROR")
     			                      .put("uuid", (++identifier).toString())
     			                      .put("systmId", "3").build();
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
 				         .content(this.fromJson(request))
 				         .contentType(contentType)
-				         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+				         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
                .andExpect(status().isOk());
     	// ---------------------------------------------------------------------------
     	// --------------------------- 2. confirm the flow ---------------------------

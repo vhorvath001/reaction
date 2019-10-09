@@ -50,6 +50,14 @@ RUN unzip /local/reaction/install/management_app/management_app-1.1.zip -d /loca
 
 # setting the log location of management app
 RUN sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/local/reaction/management_app_log/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_reaction.py
+# setting the correct JDBC URL to the Docker MariaDB container
+RUN sed -i "s|'ENGINE': 'django.db.backends.oracle'|'ENGINE': 'django.db.backends.mysql'|g" /local/reaction/management_app/management_app/settings_reaction.py && \
+sed -i "s|'PASSWORD': 'reaction'|'PASSWORD': 'reactionengine'|g" /local/reaction/management_app/management_app/settings_reaction.py && \
+sed -i "s|'HOST': 'localhost'|'HOST': 'mariadb'|g" /local/reaction/management_app/management_app/settings_reaction.py && \
+sed -i "s|'PORT': '1521'|'PORT': '3306', 'OPTIONS': { 'autocommit': False }|g" /local/reaction/management_app/management_app/settings_reaction.py
+RUN sed -i '1s/^/import pymysql\npymysql.install_as_MySQLdb()\n/' /local/reaction/management_app/management_app/settings_reaction.py
+# setting the correct endpoint to the Docker engine container
+RUN sed -i "s|REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine'|REACTION_ENGINE_REST_URL = 'http://engine:8080/reaction-engine'|g" /local/reaction/management_app/management_app/settings_reaction.py
 
 # configure Apache2 
 RUN echo '<VirtualHost *:80>\n\

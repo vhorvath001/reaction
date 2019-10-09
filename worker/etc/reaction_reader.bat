@@ -11,7 +11,7 @@ REM ############################################################################
 REM ############################ VALUES THAT DON'T NEED TO BE CHANGED ######################################
 REM ########################################################################################################
 
-SET VERSION=1.1
+SET VERSION=1.2-SNAPSHOT
 SET NAME=reaction-worker-reader-daemon
 SET DESC=Reaction Reader Worker Daemon service v%VERSION%
 

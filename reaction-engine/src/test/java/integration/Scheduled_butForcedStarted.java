@@ -104,10 +104,10 @@ public class Scheduled_butForcedStarted extends ParentIntegrationTest {
     	request.put("uuid", identifier);
     	request.put("systmId", "3");
 
-    	mockMvc.perform( post("/worker/event")
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
     					 .content(this.fromJson(request))
     			         .contentType(contentType)
-    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/worker/event")))
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
     	       .andExpect(status().isOk());
     	// get the event id by the identifier
 		MapSqlParameterSource parameters = new MapSqlParameterSource();

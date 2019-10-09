@@ -43,7 +43,7 @@
 	<bean id="storage" class="org.reaction.worker.utils.Storage" scope="singleton"/>
 	
 	<bean id="restClient" class="org.reaction.worker.call.RestClient" scope="prototype">
-		<property name="restTemplate" ref="restTemplate"/>
+		<property name="restTemplate" ref="#{'${rest_call.ssl.enable}'.trim().equals('true') ? 'sslRestTemplate' : 'restTemplate'}"/>
 		<property name="credentialLoader" ref="credentialLoader"/>
 		<property name="cryptoTool" ref="cryptoTool"/>
 		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
@@ -79,12 +79,17 @@
 	<!-- ******************************************************************************* -->
 	<bean id="restTemplate" class="org.springframework.web.client.RestTemplate" scope="singleton">
 		<constructor-arg ref="httpComponentsClientHttpRequestFactory"/>
-			<!-- the interceptor consumes the body of the response and getting 'Attempted read from closed stream' -->
-<!-- 		<property name="interceptors"> -->
-<!--             <list> -->
-<!--                 <bean class="org.reaction.worker.call.LoggingRequestInterceptor" /> -->
-<!--             </list> -->
-<!--         </property>	 -->
+	</bean>
+	<bean id="sslRestTemplate" class="org.reaction.worker.call.SSLRestTemplate" scope="singleton">
+		<constructor-arg ref="httpComponentsClientHttpRequestFactory"/>
+		<constructor-arg value="${rest_call.ssl.enable:false}"/>
+		<constructor-arg value="${rest_call.ssl.2way_ssl:false}"/>
+		<constructor-arg value="${rest_call.ssl.keystore.location:''}"/>
+		<constructor-arg value="${rest_call.ssl.keystore.password:''}"/>
+		<constructor-arg value="${rest_call.ssl.keystore.alias:''}"/>
+		<constructor-arg value="${rest_call.ssl.truststore.location:''}"/>
+		<constructor-arg value="${rest_call.ssl.truststore.password:''}"/>
+		<constructor-arg value="${rest_call.ssl.keystore.enableHostnameVerifier:true}"/>
 	</bean>
     <bean id="httpComponentsClientHttpRequestFactory" class="org.springframework.http.client.HttpComponentsClientHttpRequestFactory">
         <property name="readTimeout" value="${rest_call.url_read_timeout}" />

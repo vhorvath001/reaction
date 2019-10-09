@@ -1,0 +1,32 @@
+version: "3"
+services:
+  mariadb:
+    image: reactionengine/mariadb:1.1
+    networks:
+      - reaction_net
+  engine:
+    image: reactionengine/engine:1.1
+    expose:
+      - "8080"
+      - "8443"
+    ports:
+      - "2880:8080"
+      - "2843:8443"
+    links:
+      - mariadb
+    networks:
+      - reaction_net
+  management_app:
+    image: reactionengine/management_app:1.1
+    expose:
+      - "80"
+    ports:
+      - "2080:80"
+    links:
+      - mariadb
+      - engine
+    networks:
+      - reaction_net
+networks:
+  reaction_net:
+  
