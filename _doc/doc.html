@@ -225,7 +225,14 @@ pre {
                            <a href="#2_1_3_Communication"> 2.1.3. Communication</a>
                            <ul>
                               <li><a href="#2_1_3_1_Retry">2.1.3.1. Retry</a></li>
-                              <li><a href="#2_1_3_2_Security">2.1.3.2. Security</a></li>
+                              <li>
+                                 <a href="#2_1_3_2_Security">2.1.3.2. Security</a>
+                                 <ul>
+                                     <li><a href="#2_1_3_2_1_Authentication">2.1.3.2.1. Authentication</a></li>
+                                     <li><a href="#2_1_3_2_2_HTTPS">2.1.3.2.2. HTTPS</a></li>
+                                     <li><a href="#2_1_3_2_3_MessageEncryption">2.1.3.2.3. Message encryption</a></li>
+                                 </ul>
+                              </li>
                            </ul>
                         </li>
                         <li><a href="#2_1_4_Reader_worker">2.1.4. Reader worker</a></li>
@@ -253,8 +260,16 @@ pre {
                   <li><a href="#2_2_4_Architecture">2.2.4. Architecture</a></li>
                   <li><a href="#2_2_5_How_to_install">2.2.5. How to install</a></li>
                   <li><a href="#2_2_6_Database">2.2.6. Database</a></li>
-                  <li><a href="#2_2_7_Configuration">2.2.7. Configuration</a></li>
-                  <li><a href="#2_2_8_Status">2.2.8. Status</a></li>
+                  <li>
+                     <a href="#2_2_7_Security">2.2.7. Security</a>
+                     <ul>
+                        <li><a href="#2_2_7_1_Authentication">2.2.7.1. Authentication</a></li>
+                        <li><a href="#2_2_7_2_HTTPS">2.2.7.2. HTTPS</a></li>
+                        <li><a href="#2_2_7_3_MessageEncryption">2.2.7.3. Message encryption</a></li>
+                     </ul>
+                  </li>
+                  <li><a href="#2_2_8_Configuration">2.2.8. Configuration</a></li>
+                  <li><a href="#2_2_9_Status">2.2.9. Status</a></li>
                </ul>
                </div>
                </li>
@@ -330,46 +345,61 @@ the problem and execute it step by step. I am not saying that's all what
 and that is all. There are 3rd party tools that can monitor the log files and send a mail / text message but nothing more.</p>
 <p>There are some tasks here that can be done automatically:</p>
 <ul>
-<li>monitor the application log files (managed centrally)</li>
+<li>monitor the application (its log file or other component)</li>
 <li>if an incident occurs then select a process (a flow of commands) to be executed</li>
 <li>execute series of commands on one / more hosts</li>
 </ul>
 <p>So what is Reaction about in short?<br>
 <span style="display: inline-block;text-align:center; padding-top:10px;"><img src="images/reaction_about_short.png" style="width: 70%;"></span>
 </p>
-<p>What needs to be done is to define what log files (host, log file 
-location) have to be monitored, specify the flow of commands (operating 
-system commands that are executed on the same or separate hosts) like an
- activity diagram and bind these together i.e. define the execution flow
- that has to be run if an error (e.g. ImportDataException) is detected in 
-an application log file.</p>
+<p>What needs to be done is to (number 1) define what have to be monitored (e.g. specify the location of a application's log file or a Splunk alert or a Nagios input, etc.), 
+(number 2) specify the flow of commands (they are operating system commands that are executed on the same or separate hosts) to be executed to remedy the problem and 
+(number 3) bind these two together i.e. define the execution flow  that has to be run if an error (e.g. ImportDataException) is detected.</p>
 <p>The good news is <b>that it is exactly what Reaction was born for!</b></p>
 
 <h2 id="1_1_what_is_reaction">1.1. What is Reaction for?</h2>
-<p>Shortly the Reaction system can perceive incidents by monitoring the 
-application log files; if a known regular expression pattern (e.g. <i>
-.*java\.lang\.OutOfMemoryError.*</i>) is detected then select the 
-execution flow (which is basically a series of operating system commands) 
-that can fix the problem and execute its tasks one by one on one/more 
-hosts.</p>
+<p>Shortly the Reaction system can perceive incidents by monitoring or being alerted by different kind of inputs and based on the details of the source (input) it can select an execution
+flow (which is basically a series of operating system commands) that can fix the problem and execute its tasks one by one on one/more host(s).</p>
+<p>The notification about an incident (the input) can come from
+<ul>
+<li>a log file of a business application monitored by the <a href="#2_1_Worker">Reaction Worker</a></li>
+<li>a 3rd party monitoring tool (e.g. Splunk, Nagios, etc.)</li>
+</ul>
+</p>
 
 <p><strong>How can it do all of these? </strong></p>
-<p>First of all the log files have to be specified (i.e. define where they are: host, log file location) that need to be monitored.<br>
-Here you can create hierarchy like: we have the <i>Hermes</i> CRM clustered system that works on 4 server 
+<p><u>First of all</u> the notification source (i.e. the input where the perception of the incident comes from) has to be specified. There are 2 types of sources:<br>
+- We can use a agent (<a href="#2_1_Worker">Reaction Worker</a>) installed on the server host that monitors the log file of the business application.
+This agent will notifies the <a href="#2_2_Reaction Engine">Reaction Engine</a> which will select the method to fix the error.<br>
+- An existing monitoring tool can be also used to be notified about errors in our platform. At the moment the following monitoring tools are supported:
+!!!!££££$$$$TODO$$$$££££!!!! : add the supported monitoring tools
+<ul>
+<li>Splunk</li>
+<li>SolarWinds Server & Application Monitor</li>
+<li>Kibana</li>
+<li>Nagios</li>
+<li>Prometheus</li>
+<li>Elasticsearch </li>
+<li>...</li>
+</ul>
+A hierarchy of the inputs can be created where the children will inherit the properties of their parent. For example: we have the <i>Hermes</i> CRM clustered system that works on 4 server 
 machines with different files per hosts: creating a top level record (Hermes CRM) and 4 children (Hermes server0, ...).</p>
-<p>Then the execution flow has to be created which can contain</p>
+<p><u>Then</u> the execution flow has to be created which can contain</p>
 <ul>
 <li>operating system (Unix or Windows) commands</li>
 <li>if-else conditions</li>
 <li>sending a mail commands</li>
 </ul>
-<p>Finally these two (the execution flow and the systems which are 
-basically the log file location) have to be glued together by creating a
- so-called error detector where you can set the pattern (that will be 
-examined in the log files), select the system (log file) and the flow. </p>
-<p>If this data is set then all you have to do is to start the worker (which
- is a Java application runs in the background) on the machines where the
- log files are or where the OS commands have to be executed.</p>
+<p><u>Finally</u> these two (the execution flow and the notification inputs) have to be glued together by creating a so-called error detector where you can set the pattern 
+(that will be examined in the alert of the notification source), select the notification source and the flow. </p>
+<p>If this data is set then all you have to do is 
+<ul>
+<li>setting the alerts on the existing monitoring tools <b>and / or</b></li>
+<li>starting the worker (which is a Java application runs in the background) on the machines where the log files are or where the OS commands have to be executed.</li>
+<li>laying back and watching your favourite series as Reaction will take care of everything for you :)</li>
+</ul>
+</p>
+
 <p><strong>Main components</strong></p><p>Reaction has 3 components:</p>
 <ul>
 <li>workers
@@ -381,12 +411,9 @@ examined in the log files), select the system (log file) and the flow. </p>
 <li>engine</li>
 <li>administration web application</li>
 </ul>
-<p>The administration web application is the tool where all the 
-information can be specified. Also you can find detailed information 
-about the progress of the started / scheduled flow, flow can be 
-scheduled or started manually, etc.</p>
-<p>The reaction engine is responsible for communicating with the 
-workers, starting/approving/scheduling a flow, managing the flow 
+<p>The administration web application is the tool where all the information can be administered. Also you can find detailed information 
+about the progress of the started / scheduled flow, the flows can be scheduled or started manually, etc.</p>
+<p>The reaction engine is responsible for communicating with the notification inputs (workers, 3rd party monitoring tool), starting/approving/scheduling a flow, managing the flow 
 execution with the workers, etc.</p>
 <p>There are 2 kinds of workers:</p>
 <ul>
@@ -399,22 +426,12 @@ start them. Only the configuration file has to be set up correctly.<br>All the i
 <h2 id="1_2_how_work">1.2. How does it work?</h2>
 <p>First of all have a look at the picture below.</p>
 <span style="display: inline-block;text-align:center;"><img src="images/architecture.png" style="width: 70%;"></span>
-<p>The administrator user can manage the reference data (see later) and 
- maintain the started, scheduled execution flows in the administration 
-web application. Also the application communicates to the Reaction 
-engine (start a flow manually, schedule it, etc.) via REST.</p>
-<p>The Reaction engine manages the events (started, scheduled execution 
-flows) in database, receives new incidents from the reader worker, 
-waiting for the result of the executed OS commands on the executer 
-worker, etc. (via REST)</p>
-<p>The reader worker examines the log file and report incidents (via 
-REST), the executor worker execute OS commands and send its result to 
-the Engine (via REST).</p>
-<p>The Reaction Engine and the Administration web application have to be
- deployed to the server machine(s), the workers should be installed to 
-the host machines where the applications' log files reside. <br>The 
-Engine is a Java application and tested on Tomcat 8, on Wildfly 10 and 
-on Weblogic 12. The admin web application is a python web application 
+<p>The administrator user can manage the reference data (see later) and maintain the started, scheduled execution flows in the administration 
+web application. Also the application communicates to the Reaction engine (start a flow manually, schedule it, etc.) via REST.</p>
+<p>The Reaction engine manages the events (started, scheduled execution flows) in database, can receive new incidents from the reader worker / a monitoring tool, 
+waits for the result of the executed OS commands on the executer worker, etc. (via REST)</p>
+<p>The reader worker examines the log file and report incidents (via REST), the executor worker execute OS commands and send its result back to the Engine (via REST).</p>
+<p>The Engine is a Java application and tested on Tomcat 8, on Wildfly 10 and on Weblogic 12. The admin web application is a python web application 
 and tested on Apache (with mod_wsgi).</p>
 <p>The reader worker has to be started on all the hosts where those 
 systems run whose log files have to be monitored. The executor worker 
@@ -425,17 +442,16 @@ the start of the workers only the administration web application has to
 be used to manage the reference data. All the data synchronisation, etc.
  will be done in the background, automatically. If a new host has to be 
 monitored or involved in the execution flow then the worker RPM has to 
-be installed, configured it via the config file and specify the data in 
+be installed on that machine, configured it via the config file and specify the data in 
 the admin web application.</p>
 <h2 id="1_3_licensing">1.3. Licensing</h2>
-<p>All the Reaction components are under <a href="https://opensource.org/licenses/AGPL-3.0">AGPL-3.0</a> license.</p>
+<p>All the Reaction components are under <a href="https://opensource.org/licenses/LGPL-3.0">LGPL-3.0</a> license.</p>
 
 <h1 id="2_Components">2. Components</h1>
 
 <h2 id="2_1_Worker">2.1. Worker</h2>
 <h3 id="2_1_1_Quic_introduction">2.1.1. Quick introduction</h3>
-<p>The workers are to monitor the log files, report an incident, execute
- an operation system command and send back the result of the command.</p>
+<p>The workers are to monitor the log files, report an incident, execute an operation system command and send back the result of the command.</p>
  
 <h3 id="2_1_2_How_to_install">2.1.2. How to install</h3>
 <p>The installation is different on Linux and on Windows (please see below).</p>
@@ -514,12 +530,29 @@ won't interfere with the main processing.</p>
 <p>Also it can be configured how much time the retry mechanism has to wait between two attempts (see <a href="#2_1_6_Configuration_file">application.reader.call.sleeping</a> and <a href="#2_1_6_Configuration_file">application.executor.call.sleeping</a>).</p>
 
 <h4 id="2_1_3_2_Security">2.1.3.2. Security</h4>
-<p><strong>Authentication </strong></p>
+<h5 id="2_1_3_2_1_Authentication">2.1.3.2.1. Authentication</h5>
 <p>If the worker calls the engine then first it has to authenticate 
 itself. <a href="https://en.wikipedia.org/wiki/Hash-based_message_authentication_code">HMAC authentication </a> 
 is used i.e. the clean-text password is not sent (HTTPS is not needed) and it cannot be decrypted as it is not a static hash. Also it is protected from replay attack by checking timestamp of the HTTP request (not to be too old, <a href="#2_1_6_Configuration_file">reaction.security.nonce.delay</a>) and by storing the unique nonce value which is sent in every HTTP request and checking if the current nonce value is already sent previously (the size of this nonce list can be controlled by <a href="#2_1_6_Configuration_file">reaction.security.nonce.limit</a>).</p>
 <p>The password can be specified in <em>security/credential</em> file (the name of the worker from the <em>conf/worker.yml</em> file will be used as user name). The same credential has to be stored in the engine too (in the <em>credentials</em> file, see later).</p>
-<p><strong>Message encryption </strong></p>
+<h5 id="2_1_3_2_2_HTTPS">2.1.3.2.2. HTTPS</h5>
+<p>SSL connection can be made between the worker and the engine.<br>
+All has to be done is to create the keystore (for 2-way SSL only) with the client's public/private keys and the trustore with the server's public key and specify the 
+<em>rest_call.ssl.*</em> properties (see in <a href="#2_1_6_Configuration_file">2.1.6. Configuration file</a>) on the worker's side and doing the same on the server's side.</p>
+<p>In the sample below self signed certificates are created for the worker (ssl_client_keystore.jks, ssl_client_truststore.jks) and for the server (ssl_server_keystore.jks,
+ssl_server_truststore.jks).</p>
+
+<pre><code>keytool -genkeypair -alias client_worker -keyalg RSA -keysize 1024 -validity 1825 -keystore ssl_client_keystore.jks -storetype JKS -dname "CN=acme.com,OU=client,O=worker,L=CLient Location,ST=Client State,C=Client Country Short Code" -ext SAN=dns:localhost,ip:127.0.0.1 -keypass secret -storepass secret
+keytool -export -alias client_worker -keystore ssl_client_keystore.jks -file client_worker.crt
+
+keytool -genkeypair -alias server_engine -keyalg RSA -keysize 1024 -validity 1825 -keystore ssl_server_keystore.jks -storetype JKS -dname "CN=acme.com,OU=server,O=engine,L=Server Location,ST=Server State,C=Server Country Short Code" -ext SAN=dns:localhost,ip:127.0.0.1 -keypass secret -storepass secret
+keytool -export -alias server_engine -keystore ssl_server_keystore.jks -file server_engine.crt
+
+keytool -importcert -alias server_engine -file server_engine.crt -keystore ssl_client_truststore.jks -keypass secret -storepass secret
+keytool -importcert -alias client_worker -file client_worker.crt -keystore ssl_server_truststore.jks -keypass secret -storepass secret</code></pre>
+
+
+<h5 id="2_1_3_2_3_MessageEncryption">2.1.3.2.3. Message encryption</h5>
 <p>Message-level encryption can be utilised which has the advantage over
  HTTPS that it can go through any firewall / router without remaking the
  HTTPS connection (and maintaining the credentials on these stations, 
@@ -689,6 +722,73 @@ sample value: <em>JCEKS</em></td>
 only required if <em>CREDENTIAL-BASED</em> encryption is used<br>
 sample value: <em>server</em></td>
 </tr>
+
+
+
+<tr>
+<td>rest_call.ssl.enable</td>
+<td>Enable / disable the SSL communication<br>Possible values:
+<ul>
+<li><em>true</em>: enabling the SSL communication</li>
+<li><em>false</em>: disabling the SSL communication</li>
+</ul>
+Sample value: <em>false</em>
+</td>
+</tr>
+<tr>
+<td>rest_call.ssl.2way_ssl</td>
+<td>Using 2-way / 1-way SSL<br>Possible values:
+<ul>
+<li><em>true</em>: using 2-way SSL</li>
+<li><em>false</em>: using 1-way SSL</li>
+</ul>
+Sample value: <em>false</em>
+</td>
+</tr>
+<tr>
+<td>rest_call.ssl.enableHostnameVerifier</td>
+<td>Enable / disable the host name verification<br>Possible values:
+<ul>
+<li><em>true</em>: enabling the host name verification</li>
+<li><em>false</em>: disabling the host name verification</li>
+</ul>
+Sample value: <em>false</em>
+</td>
+</tr>
+<tr>
+<td>rest_call.ssl.keystore.location</td>
+<td>The location of the keystore<br>
+Sample value: <em>file:security/ssl_client_keystore.jks</em>
+</td>
+</tr>
+<tr>
+<td>rest_call.ssl.keystore.password</td>
+<td>The password of the keystore<br>
+Sample value: <em>secret</em>
+</td>
+</tr>
+<tr>
+<td>rest_call.ssl.keystore.alias</td>
+<td>The alias of the private key<br>
+Sample value: <em>client_worker</em>
+</td>
+</tr>
+<tr>
+<td>rest_call.ssl.truststore.location</td>
+<td>The location of the truststore<br>
+Sample value: <em>file:security/ssl_client_truststore.jks</em>
+</td>
+</tr>
+<tr>
+<td>rest_call.ssl.truststore.password</td>
+<td>The password of the truststore<br>
+Sample value: <em>secret</em>
+</td>
+</tr>
+
+
+
+
 <tr>
 <td>application.reader.sleeping</td>
 <td>the reader waits for the specified number of seconds until it tries to get the system list again<br>
@@ -825,8 +925,8 @@ the server (the engine) certificate (public key).</li>
 <h3 id="2_2_1_What_does">2.2.1. What does it do?</h3>
 <p>The engine's tasks are as follows:</p>
 <ul>
-<li>communicating with the workers (see the communication diagrams of 
-reader and executor) - providing REST interface to be called</li>
+<li>communicating with the workers (see the communication diagrams of reader and executor) - providing REST interface to be called</li>
+<li>receiving alerts from 3rd party monitoring tool
 <li>executing the execution flow</li>
 <li>communication with the management web GUI - providing REST interface to be called</li>
 </ul>
@@ -835,14 +935,16 @@ reader and executor) - providing REST interface to be called</li>
 <p>The event of the execution flow can have different states while 
 running. The state transition can be seen on the following diagram:</p>
 <span style="display: inline-block;text-align:center;"><img src="images/engine-state.png" style="width: 80%;"></span>
-<p>The process starts when the workers reports an incident (i.e. it 
-finds a match to the pattern in the log file - the pattern is a 
-regular expression like <em>.*OutOfMemoryError [0-9]+.*</em>). <br>
-The engine tries to find a matching error detector (see more information about the error detector in the reference data). 
+<p>The process starts when the reader worker / monitoring tool reports an incident.The engine tries to find a matching error detector (see more information about 
+the error detector in the reference data).<br>
 It basically means that it looks for an error detector that<br>
-- has a pattern that matches the log text sent by the worker<br>
-- has a system that has a host property which matches the machine where the log was sent from and the log file location are the same<br>
-Be aware that the system might have hierarchy so it might find an error detector whose owns a system that has children and one of the children will fullfill the requirements above (there is a <em>Hermes CRM</em> system and it has 2 server instances, <em>Hermes web 0</em> and <em>Hermes web 1</em> - if the <em>Hermes CRM</em> system is assigned to the error detector then both servers will be examined).</p>
+- has a pattern that matches the log text sent by the notification input source<br>
+- has a system assigned to it that <br>
+&nbsp;&nbsp;&nbsp;- either is a reaction worker type system and it has a host property which matches the machine where the log was sent from and the log file location are the same<br>
+&nbsp;&nbsp;&nbsp;- or has a different type (Splunk, etc.) and its 3rd party monitoring id property matches the one arriving in the alert</p>
+<p>Be aware that the system might have hierarchy so it might find an error detector whose owns a system that has children and one of the children will fulfil the requirements above 
+(there is a <em>Hermes CRM</em> system and it has 2 server instances, <em>Hermes web 0</em> and <em>Hermes web 1</em> - if the <em>Hermes CRM</em> system is assigned to 
+the error detector then both servers will be examined).</p>
 <p>If it cannot find the matching error detector then the event won't 
 processed (saved) but indicating in the log of the engine that it is 
 ignored (no event will be created).</p>
@@ -889,7 +991,7 @@ be scheduled -&gt; SCHEDULED status</li>
 <li>SCHEDULED: if maintenance window is specified and we are not in it</li>
 <li>STARTED</li>
 </ul>
-<p>The flow can be rejected ( -&gt; REJECTED) or approved. If the normal
+<p>At confirmation state the flow can be rejected ( -&gt; REJECTED) or approved. If the normal
  approval is chosen on the web application then the event has to be 
 scheduled (-&gt; not in the maintenance window) or started. If the flow 
 is forced to start (CONFIRMED_AND_FORCED_START) then it will be started 
@@ -915,27 +1017,23 @@ the failed task is skipped.</p>
 <p>Please be aware that the manually started flows (which have to be started now and not scheduled) wont be ever IGNORED!</p>
 
 <h3 id="2_2_3_Reference_data">2.2.3. Reference data</h3>
-<p>The reference data is the base information that the Reaction Engine can work from, it can be managed in the Management Web GUI.<br>
+<p>The reference data is the base data that the Reaction Engine needs to do its job. The data can be administered in the Management Web GUI.<br>
 There are 3 base data type: system, execution flow, error detector.<br>
 Other information is produced by the Reaction engine:
 </p><ul>
-<li>events: when an incident is reported by the worker or a flow is 
-executed/scheduled manually then an event is created to maintain the 
-execution states, data of the flow</li>
-<li>event life: as the flow is composed of tasks so the events must have
- smaller blocks that store the statuses of the execution of the 
+<li>events: when an incident is reported by the external monitoring tool / worker or a flow is executed/scheduled manually then an event is created to maintain the 
+execution states, dates, reason, etc.</li>
+<li>event life: as the flow is composed of tasks so the events must have smaller blocks that store the statuses of the execution of the 
 individual tasks -&gt; event life</li>
 <li>scheduled execution flow: the execution flows that are scheduled by the Scheduler</li>
 </ul>
 
 <h4 id="2_2_3_1_System"><strong>2.2.3.1 System </strong></h4>
-<p>Here the log file locations and the related information are stored.<br>
-It is important that the reader worker won't get the log file location 
-until there is an active error detector specified which is assigned to 
-this system (i.e. if only a system is defined here which contains the 
-host and the log file location but an error detector which has the 
-system is not created then the reader worker won't get the location so 
-it won't monitor the log file)! <br>
+<p>The notification inputs can be stored the so-called system data where the alerts can come from which can initiate to start an execution flow. Basically we can store
+the details of the 3rd party monitoring tool and/or the log file locations.<br>
+It is important that the reader worker won't get the log file location until there is an active error detector specified which is assigned to 
+this system (i.e. if only a system is defined here which contains the host and the log file location but an error detector which has the  
+system is not created then the reader worker won't get the location so it won't monitor the log file)! <br>
 Hierarchy of systems can be built so parent system can be created and attached the log file locations to it. <br>
 For example: the Hermes CRM application has 2 web application servers 
 and 2 backend (REST, SOA, etc) servers and one log files to be monitored
@@ -949,9 +1047,8 @@ and 2 backend (REST, SOA, etc) servers and one log files to be monitored
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Hermes backend 1</em></p>
 <p>The following properties can be set on higher level (on parent system) and the children will inherit them:<br>
 <em>host, log header pattern enabled, log header pattern, log level, log file location, maintenance window</em><br><br>
-For example the log header pattern is the same for <em>Hermes web 0</em> and <em>Hermes web 1</em> so it can be added to <em>Hermes web</em>
- (the log header pattern has to leave empty at the children). The 
-maintenance window is the same for all servers so it is defined Hermes 
+For example the log file location (e.g /opt/tomcat/logs/catalina.out) is the same for <em>Hermes web 0</em> and <em>Hermes web 1</em> so it can be added to <em>Hermes web</em>
+ (the log file location has to leave empty at the children). The maintenance window is the same for all servers so it is set at <em>Hermes</em> 
 only (the maintenance window has to leave empty at the children).</p>
 
 The properties of the <strong>system</strong> reference data:<br><br>
@@ -966,9 +1063,24 @@ The properties of the <strong>system</strong> reference data:<br><br>
 <td>the description of the system</td>
 </tr>
 <tr>
+<td>Notification source</td>
+<td>the source where the alert can come from<br>
+The possible values are: REACTION_WORKER, SPLUNK, ...
+!!!!££££$$$$TODO$$$$££££!!!! : add the supported monitoring tools
+</td>
+</tr>
+<tr>
+<td>3rd party monitoring identifier</td>
+<td>the identifier is used to match the system and the 3rd party monitoring tool<br>
+It can only be set and it is mandatory for non Reaction worker type notification source.<br>
+When the monitoring tool sends an alert to the engine the alert has to contain this id. Please see in the chapter ????? (!!!!££££$$$$TODO$$$$££££!!!! : add chapter) how to set this identifier 
+in the specific monitoring tool.</td>
+</tr>
+<tr>
 <td>Host</td>
-<td>the host where the system (log file) resides<br>It can be any text 
-but it has to be equal to the host name defined in the config file of 
+<td>the host where the system (log file) resides<br>
+It can be set only for Reaction worker type notification source<br>
+It can be any text but it has to be equal to the host name defined in the config file of 
 the worker (2.1.6. Configuration file -&gt; host_name)</td>
 </tr>
 <tr>
@@ -979,6 +1091,7 @@ the worker (2.1.6. Configuration file -&gt; host_name)</td>
 <td>Log file path</td>
 <td>
 <p>the log file location<br>
+It can be set only for Reaction worker type notification source<br>
 sample value: /etc/httpd/logs/error_log</p>
 </td>
 </tr>
@@ -987,6 +1100,7 @@ sample value: /etc/httpd/logs/error_log</p>
 <td>Usually every log entry has a log level, like INFO, ERROR, etc. It 
 can be set what the minimum level is that the worker will take into 
 account to report.<br>
+It can be set only for Reaction worker type notification source<br>
 For example: we are only interested in the warning and above logs (i.e. 
 if something is logged with DEBUG level even if there would be a match 
 it won't be considered by the worker as an incident) so set it to WARN. 
@@ -1001,6 +1115,7 @@ Possible values: TRACE, DEBUG, INFO, WARN, ERROR, FATAL</td>
 <tr>
 <td>Log header pattern</td>
 <td>Usually every log entry in <em>Log file path</em> has a header.<br>
+It can be set only for Reaction worker type notification source<br>
 For example: <em>&lt;Nov 10, 2017 3:12:34,698 PM CET&gt; &lt;Notice&gt; &lt;WebLogicServer&gt; &lt;BEA-000396&gt;</em>.<br>
 It needs to define if the <em>Log level</em> property is set. (how? -&gt; see later at web GUI)</td>
 </tr>
@@ -1163,7 +1278,7 @@ Regular expression can be used but the following named capturing group has to be
 <p><strong>if-else condition </strong></p>
 <p>Evaluating an if-else condition. <br>
 An external command has to precede the if-else operation if the condition contains the <b>$COMMAND_OUTPUT</b> text.<br>
-For example: <b>Integer.parseInt($COMMAND_OUTPUT)==4</b>
+For example: <b>Integer.parseInt($COMMAND_OUTPUT)==4</b></p>
 <table class="t_config_file">
 <tbody>
 <tr>
@@ -1201,6 +1316,7 @@ The output of the previously executed external command can be used by adding the
 <pre><code>$COMMAND_OUTPUT.equals("RUNNING")</code></pre>
 It is very important that the result of the expression has to be a boolean value (true / false). i.e. the following expression is incorrect (as its output is an integer (converting the <b>$COMMAND_OUTPUT</b> text to number))
 <pre><code>Integer.parseInt($COMMAND_OUTPUT)</code></pre>
+The validity of the expression can be tested on the management web GUI.	
 <p><b>Logical operators</b></p>
 Logical operators can be also used as follows:
 <ul>
@@ -1419,15 +1535,73 @@ Don't forget to add execute permission to setenv.sh if it is a new file.</p>
 <p>The default URL for Weblogic and Wildfly is <em>[host]:[port]/reaction-engine</em>. In order to have the same URL for Tomcat I recommend to rename the WAR file to <em>reaction-engine.war</em> before deploying it.</p>
 
 <h4>2.2.5.4. Common configuration for each installation mode</h4>
-<p>The <em>credentials</em> file (the location of this file has to specified in <em>reaction.security.credentials_file property</em> of the engine config file) has to be set up correctly before deploying the application.<br>Sample content of the file:<br>
-<em>localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c<br>
-reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d</em>
+<p>The <em>credentials</em> file (the location of this file has to specified in <em>reaction.security.credentials_file property</em> of the engine config file) has to be set 
+up correctly before deploying the application.
 </p>
 
 <h3 id="2_2_6_Database">2.2.6. Database</h3>
 <p>The database design and building details will be discussed in 2.3.3.</p>
 
-<h3 id="2_2_7_Configuration">2.2.7. Configuration</h3>
+<h3 id="2_2_7_Security">2.2.7. Security</h3>
+
+<h5 id="2_2_7_1_Authentication">2.2.7.1. Authentication</h5>
+The worker has to authenticate itself before doing any operation. It will send its host name (set in <em>host_name</em> property of the worker's config file) and its password 
+(set in <em>security/credential </em> file) and they will checked against the <em>security\credentials</em> file.
+<br>Sample content of the file:<br>
+<em>localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c<br>
+reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d</em>
+
+<h5 id="2_2_7_2_HTTPS">2.2.7.2. HTTPS</h5>
+The SSL configuration depends on the installation type of the engine.
+<h6>Tomcat</h6>
+An SSL HTTP connector has to be added to the <em>server.xml</em>.<br>
+For example (the jks files are built in <a href="#2_1_3_2_2_HTTPS">2.1.3.2.2. HTTPS</a>):<br>
+<pre><code>&lt;Connector port="8443" protocol="org.apache.coyote.http11.Http11NioProtocol"
+maxThreads="150" SSLEnabled="true" clientAuth="true"
+scheme="https" secure="true"
+keystoreFile="conf/ssl_server_keystore.jks"
+keystorePass="secret"
+truststoreFile="conf/ssl_server_truststore.jks"
+truststorePass="secret"&gt;</code></pre>
+
+<h6>Standalone</h6>
+The <em>server.ssl.*</em> properties have to be configured in <em>conf\reaction-engine-application.yml</em>.<br>
+For example (the jks files are built in <a href="#2_1_3_2_2_HTTPS">2.1.3.2.2. HTTPS</a>):<br>
+<pre><code>
+server:
+    ssl:
+        enabled: true # Enable SSL support.
+        enabled-protocols: TLSv1.1,TLSv1.2 # Enabled SSL protocols.
+        ciphers:  # Supported SSL ciphers.
+        client-auth: need # Whether client authentication is wanted ("want") or needed ("need"). Requires a trust store.
+        key-alias:  server_engine # Alias that identifies the key in the key store.
+        key-password: secret  # Password used to access the key in the key store.
+        key-store: security/ssl_server_keystore.jks  # Path to the key store that holds the SSL certificate (typically a jks file).
+        key-store-password: secret # Password used to access the key store.
+        key-store-provider: SUN # Provider for the key store.
+        key-store-type: JKS # Type of the key store.
+        protocol: TLS # SSL protocol to use.
+        trust-store: security/ssl_server_truststore.jks # Trust store that holds SSL certificates.
+        trust-store-password: secret # Password used to access the trust store.
+        trust-store-provider: SUN  # Provider for the trust store.
+        trust-store-type: JKS # Type of the trust store.
+</code></pre>
+
+<h6>Weblogic</h6>
+Please check the configuration in <a href="https://www.oracle.com/webfolder/technetwork/tutorials/obe/fmw/wls/12c/12_2_1/01-38-001-ConfiguringSSL/ConfiguringSSL.html">ConfiguringSSL.html</a>.
+
+<h6>Wildfly</h6>
+Please check the configuration in <a href="https://docs.jboss.org/author/display/WFLY10/Detailed+Configuration">Detaild Configuration</a>.
+
+<h5 id="2_2_7_3_MessageEncryption">2.2.7.3. Message encryption</h5>
+If the worker uses message level encryption (it can be specified on the side of the worker and the request coming from the worker contains if it is encrypted and how) then the engine must 
+be ready to decrpyt / encrypt the data. If <b>CREDENTIAL_BASED</b> encryption is used then no action has to be done as the key (password) is used (for symmetric encryption) from the 
+<em>credentials</em> file (where the password must exist for authentication anyway).<br>
+If <b>CERTIFICATE_BASED</b> encryption is used then the keystore (with the server's private key in it) and truststore (with the worker's public key in it) must exist on the server.<br>
+The <em>reaction.security.encryption.*</em> properties have to be configured in the <i>conf\reaction-engine-application.yml</i> file.<br>
+It can be used only between the worker and the engine.
+
+<h3 id="2_2_8_Configuration">2.2.8. Configuration</h3>
 <p>The reaction engine has 2 files that can be configured:</p>
 <ul>
 <li>included logback config: the logging (logback) can be configured, it is defined with the <em>reaction.logback.config</em> system property <br>it
@@ -1588,9 +1762,10 @@ if it is empty then the internal mail templates will be used</td>
 </table>
 </li>
 </ul>
-<h3 id="2_2_8_Status">2.2.8. Status</h3>
+<h3 id="2_2_9_Status">2.2.9. Status</h3>
 <p>If the Reaction Engine is started then the status can be checked by opening the <em>http://[host]:[port]/reaction-engine/status</em> URL (e.g. <em>http://localhost:7003/reaction-engine/status</em>).<br>
 If the engine runs then it will display HTML page that can confirm that.</p>
+
 <h2 id="2_3_Web_GUI"><br>2.3. Management web GUI</h2>
 <h3 id="2_3_1_What_does">2.3.1. What does it do?</h3>
 <p>The web GUI provides the following functions:</p>
@@ -1684,10 +1859,12 @@ Building dependency tree
 <li>using Django's migration commands</li>
 </ul>
 <h4 id="2_3_3_1_executing_sql_file">2.3.3.1. Executing the SQL file</h4>
-<p>Separate SQL files are provided to create the tables for Oracle and mariaDB. The script creates only the table structure and insert the vital data so it won't create database/schema, database users, etc.<br>
-If other database has to be supported, please open an issue on <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong>. Please be aware that the Django migration supports many different database types!</p>
+<p>Separate SQL files are provided to create the tables for Oracle and mariaDB (they can be found in the Donwload page). The script creates only the table structure and insert 
+the vital data so it won't create database/schema, database users, etc.<br>
+If other database has to be supported, please open an issue on <strong><a href="https://bitbucket.org/ric_flair_wcw/reaction/issues">https://bitbucket.org/ric_flair_wcw/reaction/issues</a></strong>. 
+Please be aware that the Django migration supports many different database types!</p>
 <h4>2.3.3.2. Using Django's migration commands</h4>
-<p>The Python-Django mighration commands can be used to create / alter the database
+<p>The Python-Django migration commands can be used to create / alter the database
  schema. The reason of that is that Django can handle many different 
 database types so it is not needed to provide different SQL scripts per 
 database type. Also Django can handle any change in the database schema 
@@ -1800,6 +1977,7 @@ that weren't executed (due to the evaluation of the if-else conditions or the ex
 <h4 id="2_3_4_4_Administration_system">2.3.4.4. Administration - system</h4>
 <p><strong>List</strong></p>
 <p>In the system list page the existing systems can be viewed.</p>
+!!!!££££$$$$TODO$$$$££££!!!! : add the notification input source type as a column
 <span style="display: inline-block;text-align:center;"><img src="images/screen_system-list.png" style="width: 100%;"></span>
 <p>Hierarchy of systems can be built so not all the systems can be seen 
 here but those which are on the highest level (or depending on whichever
@@ -1869,11 +2047,12 @@ flow.</p>
 basically means that new tasks can be added to the flow, an existing one
  can be altered or deleted. <br>
 It is important to note when creating a new flow the flow has to be saved first before adding any task to it.</p>
-<p>If the execution flow was in use already then it has history (i.e. 
-events saved that can be monitored) so it cannot be edited (otherwise 
-the history couldn't be reviewed correctly in the monitoring page - i.e.
- if a task is deleted then the new flow will contain less tasks). In 
-this case the execution flow is in read-only mode (FROZEN status).<br>However a new version of this can be made by clicking on the <em>Copy</em> button in the List view. If this history is not needed and the current flow has to be modified then by clicking on the <em>Unfreeze it by deleting its history</em> -&gt; the full history of this flow will be deleted and the flow can be edited again (please be careful with this operation). If lots of events belong to the execution flow then it would be better to clean-up the history with SQL commands.</p>
+<p>If the execution flow was in use already then it has history (i.e. the flow was executed at least once) so it cannot be edited (otherwise 
+the history couldn't be reviewed correctly in the monitoring page; for example: if a task is deleted then the new flow will contain less tasks). In 
+this case the execution flow is in read-only mode (FROZEN status).<br>However a new version can be made by clicking on the <em>Copy</em> button in the List view. 
+If this history is not needed and the current flow has to be modified then by clicking on the <em>Unfreeze it by deleting its history</em> -&gt; the full history of 
+this flow will be deleted and the flow can be edited again (please be careful with this operation). If lots of events belong to the execution flow then it would be 
+better to clean-up the history with SQL commands.</p>
 <p>There is one rule that will apply for the flow: before every if-else 
 condition an external task command has to be executed if the condition of the if-else contains the <b>$COMMAND_OUTPUT</b> variable which represents the output of the previously executed external command (to get the value 
 to be evaluated by the if-else). If this rule breaks then the flow becomes invalid (INVALID status) and it cannot be copied and it cannot be used in an error detector.</p>

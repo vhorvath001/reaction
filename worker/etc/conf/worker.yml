@@ -64,16 +64,25 @@ rest_call:
             key_alias: 
     # configuration to make SSL
     ssl:
+        # enabling / disabling the SSL communication
         enable: true
+        # true: using the 2way SSL; false: using 1way SSL
         2way_ssl: true
+        # enabling / disabling the host name verification
         enableHostnameVerifier: false
-        # for the worker's publick/private key
+        # for the worker's public/private key
         keystore:
+            # location of the keystore
             location: file:security/ssl_keystore.jks
+            # the password of the keystore
             password: secret
+            # the alias of the private key
             alias: client_worker
+        # for storing the server's public key for verifying it
         truststore:
+            # location of the truststore
             location: file:security/ssl_truststore.jks
+            # the password of the truststore
             password: secret
 application:
     reader:

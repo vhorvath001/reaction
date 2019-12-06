@@ -152,14 +152,17 @@ public class EncryptionFilter extends OncePerRequestFilter {
 
 
 	private void handleError(HttpServletResponse response, int errorCode, String message, Exception... e) throws IOException {
+	    String custoMessage = message;
+	    
 		if (e.length == 1) {
 			logger.error(message, e[0]);
-			response.sendError(errorCode, message + " " + e[0].getMessage());
+			custoMessage = message + " - " + e[0].getMessage();
 		} else {
 			logger.error(message);
-			response.sendError(errorCode, message);
 		}
 		
+		response.setStatus(errorCode);
+		response.getWriter().println(custoMessage);
 	}
 
     

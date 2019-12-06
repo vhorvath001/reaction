@@ -289,8 +289,7 @@ public class RestClient {
 	private void handleRestException(RestClientException e) {
 		if (e instanceof HttpStatusCodeException) {
 			HttpStatusCodeException httpStatusCodeException = (HttpStatusCodeException)e;
-			LOGGER.error("Warning! The server cannot be called!\nError code: {}\nError message: {}", httpStatusCodeException.getStatusCode(), httpStatusCodeException.getStatusText());
-			LOGGER.debug("\nResponse body: {}\nHTTP header: {}", httpStatusCodeException.getResponseBodyAsString(), httpStatusCodeException.getResponseHeaders().toString());
+			LOGGER.error("Warning! The server cannot be called!\nError code: {}\nError message: {}", httpStatusCodeException.getStatusCode(), httpStatusCodeException.getResponseBodyAsString());
 		} else {
 			LOGGER.error("Warning! The server cannot be called!", e);
 		}

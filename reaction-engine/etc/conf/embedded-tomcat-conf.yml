@@ -10,7 +10,7 @@ server:
 # 2. Advanced configuration
     address:  # Network address to which the server should bind to.
     #context-parameters.*:  # Servlet context init parameters. For instance `server.context-parameters.a: alpha`
-    display-name: ReactionEngineV1.1 # Display name of the application.
+    display-name: ReactionEngineV1.2 # Display name of the application.
     max-http-header-size: 0 # Maximum size in bytes of the HTTP message header.
     server-header:  # Value to use for the Server response header (no header is sent if empty)
     servlet-path: / # Path of the main dispatcher servlet.

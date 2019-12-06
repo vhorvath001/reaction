@@ -28,37 +28,13 @@ import org.springframework.web.client.RestTemplate;
 
 public class SSLRestTemplate extends RestTemplate {
 
-    
-//    static {
-//        try {
-//            System.out.println("---------" + ResourceUtils.getFile("file:/home/vikhor/work/reaction/tmp/worker/security/client_ssl.jks").getAbsolutePath());
-//        System.setProperty("javax.net.debug", "all");
-////        System.setProperty("jdk.tls.client.protocols", "TLSv1.2");
-////        System.setProperty("https.protocols", "TLSv1.2");        
-//        System.setProperty("javax.net.ssl.trustStore", ResourceUtils.getFile("file:/home/vikhor/work/reaction/tmp/worker/security/client_ssl.jks").getAbsolutePath());
-//        System.setProperty("javax.net.ssl.trustStorePassword", "secret");
-//        System.setProperty("javax.net.ssl.keyStore", ResourceUtils.getFile("file:/home/vikhor/work/reaction/tmp/worker/security/client_ssl.jks").getAbsolutePath());
-//        System.setProperty("javax.net.ssl.keyStorePassword", "secret");
-//        } catch(Exception e) {
-//            System.out.println(e);
-//        }
-//    }
 
     public SSLRestTemplate(HttpComponentsClientHttpRequestFactory requestFactory, boolean sslEnable, boolean twoWaySSl, 
                            String locationKeyStore, String passwordKeyStore, String alias,
                            String locationTrustStore, String passwordTrustStore, boolean enableHostnameVerifier) throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException, KeyManagementException, UnrecoverableKeyException {
-        super();
-        
-        System.out.println("sslEnable: " +sslEnable);
-        System.out.println("twoWaySSl: "+twoWaySSl);
-        System.out.println("locationKeyStore: "+locationKeyStore);
-        System.out.println("passwordKeyStore: "+passwordKeyStore);
-        System.out.println("alias: "+alias);
-        System.out.println("locationTrustStore: "+locationTrustStore);
-        System.out.println("passwordTrustStore: "+passwordTrustStore);
-        System.out.println("enableHostnameVerifier: "+enableHostnameVerifier);
         
         if (sslEnable) {
+            // checking the input parameteres
             Assert.hasText(locationTrustStore, "The 'rest_call.ssl.truststore.location' must not be empty!");
             Assert.hasText(passwordTrustStore, "The 'rest_call.ssl.truststore.password' must not be empty!");
             if (twoWaySSl) {
@@ -66,35 +42,30 @@ public class SSLRestTemplate extends RestTemplate {
                 Assert.hasText(passwordKeyStore, "The 'rest_call.ssl.keystore.password' must not be empty!");
                 Assert.hasText(alias, "The 'rest_call.ssl.keystore.alias' must not be empty!");
             }
-    
-//            System.setProperty("javax.net.debug", "all");
-//    //        System.setProperty("jdk.tls.client.protocols", "TLSv1.2");
-//    //        System.setProperty("https.protocols", "TLSv1.2");        
-//            System.setProperty("javax.net.ssl.trustStore", ResourceUtils.getFile(locationKeyStore).getAbsolutePath());
-//            System.setProperty("javax.net.ssl.trustStorePassword", passwordKeyStore);
-//            System.setProperty("javax.net.ssl.keyStore", ResourceUtils.getFile(locationKeyStore).getAbsolutePath());
-//            System.setProperty("javax.net.ssl.keyStorePassword", passwordKeyStore);
             
-            // TODO close the inputstreams
+            // loading the keystore & truststore
             KeyStore keyStore = KeyStore.getInstance("jks");
-            InputStream inputStream = new FileInputStream(ResourceUtils.getFile(locationKeyStore));
-            keyStore.load(inputStream, passwordKeyStore.toCharArray());
-            
             KeyStore trustStore = KeyStore.getInstance("jks");
-            inputStream = new FileInputStream(ResourceUtils.getFile(locationTrustStore));
-            trustStore.load(inputStream, passwordTrustStore.toCharArray());
-            
-            // TODO test with enableHostnameVerifier set to true
-            SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(new SSLContextBuilder().loadTrustMaterial(trustStore, new TrustSelfSignedStrategy())
-                                                                                                             .loadKeyMaterial(keyStore, 
-                                                                                                                              passwordKeyStore.toCharArray(),
-                                                                                                                              (m, s) -> alias).build(),
-                                                                                      enableHostnameVerifier ? new DefaultHostnameVerifier() : new NoopHostnameVerifier());
-            
-            HttpClient httpClient = HttpClients.custom().setSSLSocketFactory(socketFactory).build();
-            requestFactory.setHttpClient(httpClient);
-            
-            this.setRequestFactory(requestFactory);
+            try (InputStream isKeyStore = twoWaySSl ? new FileInputStream(ResourceUtils.getFile(locationKeyStore)) : null;
+                 InputStream isTrustStore = new FileInputStream(ResourceUtils.getFile(locationTrustStore));) {
+                if (twoWaySSl) {
+                    keyStore.load(isKeyStore, passwordKeyStore.toCharArray());
+                }
+                trustStore.load(isTrustStore, passwordTrustStore.toCharArray());
+                
+                // configuring an Apache HttpClient for SSL
+                SSLContextBuilder sslContextBuilder = new SSLContextBuilder().loadTrustMaterial(trustStore, new TrustSelfSignedStrategy());
+                if (twoWaySSl) {
+                    sslContextBuilder.loadKeyMaterial(keyStore, passwordKeyStore.toCharArray(), (m, s) -> alias);
+                }
+                SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(sslContextBuilder.build(),
+                                                                                          enableHostnameVerifier ? new DefaultHostnameVerifier() : new NoopHostnameVerifier());
+                
+                HttpClient httpClient = HttpClients.custom().setSSLSocketFactory(socketFactory).build();
+                requestFactory.setHttpClient(httpClient);
+                
+                this.setRequestFactory(requestFactory);
+            }
         }
     }
 
