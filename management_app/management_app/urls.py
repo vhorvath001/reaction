@@ -24,6 +24,7 @@ from django.conf import settings
 handler500 = 'common.view_utils.custom_500'
 
 urlpatterns = [
+    url(r'^',      include('admin_input_source_type.urls')),
     url(r'^',      include('admin_system.urls')),
     url(r'^',      include('admin_errordetector.urls')),
     url(r'^',      include('admin_execution_flow.urls')),

@@ -21,7 +21,7 @@ logger = logging.getLogger('root')
 
 class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     paginate_by = 10
-    template_name = 'admin_system/list.html'
+    template_name = 'admin_input_source_type/list.html'
     permission_required = 'auth.can_use_admin_system'
 
     def get_queryset(self):
@@ -80,7 +80,7 @@ class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     model = Systm
     form_class = SystemForm
-    template_name = 'admin_system/form.html'
+    template_name = 'admin_input_source_type/form.html'
     permission_required = 'auth.can_use_admin_system'
 
     def get_success_url(self):

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Input source type administration{% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+    {% load custom_tags %}
+
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.min.css' %}" />
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.min.js' %}"></script>
+
+
+    <!-- only for hidden the div of the dialog -->
+    <style>
+        #tree_dialog {
+            display: none;
+        }
+
+        ul li:after {
+            content: "";
+            display: block;
+            height: 1px;
+            width: 100%;
+            margin: 1px;
+        }
+    </style>
+
+
+    <!-------------------------------------- MAIN CONTENT -------------------------------------------->
+    <div class="heading1">Input source type administration</div>
+
+    <div class="container" style="padding-top: 30px;">
+
+        <table class="data_table">
+            <tr>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_code=filter_code %}">Name</a>
+                    {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
+                </th>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='code' filter_name=filter_name filter_code=filter_code %}">code</a>
+                    {% autoescape off %}{% table_header_sort_icon 'code' %}{% endautoescape %}
+                </th>
+                <th colspan="2"/>
+            </tr>
+            <tr>
+                <form method="get" action="{% url 'admin_input_source_type_list' %}">
+
+                <td>
+                    <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
+                </td>
+                <td>
+                    <input type="text" value="{{filter_code}}" name="filter_code" style="width: 100%;"/>
+                </td>
+                <td colspan="2">
+                    <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
+                </td>
+                </form>
+            </tr>
+        {% for input_source_type in object_list %}
+            <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
+                <td>{{ input_source_type.name|truncatechars:55 }}</td>
+                <td>{{ input_source_type.code }}</td>
+                <td><a href="{% url 'admin_input_source_type_update' pk=input_source_type.id %}">Edit</a></td>
+                <td colspan="">
+                    <a href="{% url 'admin_input_source_type_delete' pk=input_source_type.id %}" onclick="return confirm('Are you sure to delete the input source type?')">Delete</a>
+                </td>
+            </tr>
+        {% endfor %}
+        {% if is_paginated %}
+            <tr>
+                {# .... **Now the pagination section** .... #}
+                <td colspan="6">
+                    <span class="pagination">
+                        <span class="page-links">
+                            {% if page_obj.has_previous %}
+                                <a href="?{% url_replace page=page_obj.previous_page_number %}" class="btn btn-info">&#60;&#60; Previous</a>
+                            {% endif %}
+                            <span class="page-current">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                            </span>
+                            {% if page_obj.has_next %}
+                                <a href="?{% url_replace page=page_obj.next_page_number %}" class="btn btn-info">Next &#62;&#62;</a>
+                            {% endif %}
+                        </span>
+                    </span>
+                </td>
+            </tr>
+        {% endif %}
+        </table>
+        {# .... **the Create,... buttons** .... #}
+        <a href="{% url 'admin_input_source_type_create'%}" class="btn btn-primary">Create</a>
+    </div>
+
+
+{% endblock %}

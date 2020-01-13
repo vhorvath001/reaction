@@ -1886,7 +1886,9 @@ before doing so the virtual environment has to be activated (e.g. <em>source /lo
 <li>migrate the changes to the database<br>
 execute the following command in the <em>management_app</em> folder
 <pre><code>python manage.py migrate</code></pre></li>
-<li>execute reaction.sql</li>
+<li>execute <b>reaction_oracle.sql</b> or <b>reaction_mysql.sql</b></li>
+<li>create superuser in order to logging in to the user admin UI<br>
+<pre><code>python manage.py createsuperuser</code></pre></li>
 </ol>
 <p>It is important not to remove the 'migrations' folder that is created
  during the migration! If the database needs to be changed then these 

@@ -90,7 +90,7 @@ task warningVenvNotExist {
         project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
         project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
         project.logger.lifecycle('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
-        project.logger.lifecycle('The python virtual environment (management_app/venv) cannot be found!')
+        project.logger.lifecycle('The python virtual environment (management_app/../venv) cannot be found!')
         project.logger.lifecycle('The static files cannot be collected so the distribution of the')
         project.logger.lifecycle('management app will not be built.')
     }
