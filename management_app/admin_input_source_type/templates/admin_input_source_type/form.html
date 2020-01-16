@@ -8,6 +8,8 @@
 
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
 
+    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+
     <div class="heading1">Input source type administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
     <div class="container" style="padding-top: 30px;">
@@ -16,30 +18,30 @@
 			{{ form.non_field_errors }}
 
             <div class="row" style="padding-bottom: 10px;">
-                <div class="col-md-1">
+                <div class="col-md-2">
                     <label for="{{ form.name.id_for_label }}" style="padding-top: 8px;">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
                 </div>
-                <div class="col-md-11">
+                <div class="col-md-10">
                     {{ form.name }}
                     {{ form.name.errors }}
                 </div>
             </div>
 
             <div class="row" style="padding-bottom: 10px;">
-                <div class="col-md-1">
+                <div class="col-md-2">
                     <label for="{{ form.code.id_for_label }}" style="padding-top: 8px;">Code :</label> <span class="glyphicon glyphicon-asterisk"></span>
                 </div>
-                <div class="col-md-11">
+                <div class="col-md-10">
                     {{ form.code }}
                     {{ form.code.errors }}
                 </div>
             </div>
 
             <div class="row" style="padding-bottom: 10px;">
-                <div class="col-md-1">
+                <div class="col-md-2">
                     <label for="{{ form.transformation_code.id_for_label }}" style="padding-top: 8px;">Transformation code :</label> <span class="glyphicon glyphicon-asterisk"></span>
                 </div>
-                <div class="col-md-11">
+                <div class="col-md-10">
                     {{ form.transformation_code }}
                     {{ form.transformation_code.errors }}
                 </div>

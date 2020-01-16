@@ -14,6 +14,7 @@
 
 <body>
     <script src="{% static 'jquery-3.1.0.min.js' %}"></script>
+	<script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'bootstrap-3.3.7-dist/js/bootstrap.min.js' %}"></script>
 
     <script>
@@ -172,7 +173,7 @@
 			{% endif %}
 			{% if perms.auth.can_use_worker_status %}
 			<div class="menu-item">
-				<a href="{% url 'worker_status' %}"><span class="glyphicon glyphicon-th"></span>Worker status</a>
+				<!--a href="{% url 'worker_status' %}"><span class="glyphicon glyphicon-th"></span>Worker status</a-->
 			</div>
 			{% endif %}
 			{% if perms.auth.can_use_statistics %}

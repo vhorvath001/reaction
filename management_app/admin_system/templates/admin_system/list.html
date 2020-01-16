@@ -160,15 +160,21 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type filter_host=filter_host %}">Name</a>
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_input_source_type__name=filter_input_source_type__name %}">Name</a>
                     {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='type' filter_name=filter_name filter_type=filter_type filter_host=filter_host %}">Type</a>
+                    <a href="?{% url_replace order='type' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_input_source_type__name=filter_input_source_type__name %}">Type</a>
                     {% autoescape off %}{% table_header_sort_icon 'type' %}{% endautoescape %}
                 </th>
+
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='host' filter_name=filter_name filter_type=filter_type filter_host=filter_host %}">Host</a>
+                    <a href="?{% url_replace order='input_source_type' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_input_source_type__name=filter_input_source_type__name %}">Input source</a>
+                    {% autoescape off %}{% table_header_sort_icon 'input_source_type' %}{% endautoescape %}
+                </th>
+
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='host' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_input_source_type__name=filter_input_source_type__name %}">Host</a>
                     {% autoescape off %}{% table_header_sort_icon 'host' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
@@ -183,6 +189,9 @@
                     <input type="text" value="{{filter_type}}" name="filter_type" style="width: 100%;"/>
                 </td>
                 <td>
+                    <input type="text" value="{{filter_input_source_type__name}}" name="filter_input_source_type__name" style="width: 100%;"/>
+                </td>
+                <td>
                     <input type="text" value="{{filter_host}}" name="filter_host" style="width: 100%;"/>
                 </td>
                 <td colspan="2">
@@ -194,6 +203,7 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ system.name|truncatechars:55 }}</td>
                 <td>{{ system.type }}</td>
+                <td>{{ system.input_source_type.name|default_if_none:""|truncatechars:35 }}</td>
                 <td>{{ system.host|default_if_none:""|truncatechars:35 }}</td>
                 <td><a href="{% url 'admin_system_update' pk=system.id %}">Edit</a></td>
                 <td colspan="">

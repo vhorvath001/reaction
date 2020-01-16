@@ -1,14 +1,11 @@
 from django import forms
-import json
 from .models import InputSourceType
-from common.utils import split_and_strip
-from django.db.models import Q
-from django.shortcuts import get_object_or_404
 
 
 class InputSourceTypeForm(forms.ModelForm):
     error_css_class = 'model_form_error'
-
+    name = forms.CharField(max_length=120)
+    code = forms.CharField(max_length=120)
     transformation_code = forms.CharField(widget=forms.Textarea(attrs={"rows": 6}), required=True)
 
     class Meta:

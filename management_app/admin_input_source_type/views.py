@@ -1,17 +1,12 @@
-from django.views.generic import UpdateView, CreateView
-from django.core.urlresolvers import reverse_lazy
-from django.http import HttpResponseRedirect
 from .models import InputSourceType
-from admin_system.models import Systm
-from admin_execution_flow.models import ExecutionFlow
 from .forms import InputSourceTypeForm
 from common.view_utils import FilteredListView
 import logging
-from django.db.models import Q
-from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from admin_system.views import *
-from common.utils import *
+from django.views.generic import ListView, UpdateView, CreateView
+from django.contrib.auth.decorators import login_required, permission_required
+from django.core.urlresolvers import reverse_lazy
+from django.http import HttpResponseRedirect
 
 
 # Create your views here.
@@ -32,26 +27,24 @@ class InputSourceTypeList(LoginRequiredMixin, PermissionRequiredMixin, FilteredL
 
 
 class InputSourceTypeUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
-    model = InputSourceType
     form_class = InputSourceTypeForm
+    model = InputSourceType
     template_name = 'admin_input_source_type/form.html'
     permission_required = 'auth.can_use_admin_input_source_type'
 
     def get_success_url(self):
         return reverse_lazy('admin_input_source_type_list')
 
-    def get_context_data(self, **kwargs):
-        # setting the parent combo box
-        context = super(InputSourceTypeUpdateCreateView, self).get_context_data(**kwargs)
-        context['form_operation'] = 'update' if self.__class__.__name__ == 'InputSourceTypeUpdate' else 'create'
-
-
 class InputSourceTypeUpdate(InputSourceTypeUpdateCreateView, UpdateView):
     pass
 
-
 class InputSourceTypeCreate(InputSourceTypeUpdateCreateView, CreateView):
     pass
+
+# class InputSourceTypeCreate(CreateView):
+#     model = InputSourceType
+#     form_class = InputSourceTypeForm
+#     template_name = 'admin_input_source_type/form.html'
 
 
 @login_required

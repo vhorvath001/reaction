@@ -1,3 +1,5 @@
+import pymysql
+pymysql.install_as_MySQLdb()
 
 import sys
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
@@ -5,7 +7,7 @@ globals().update(vars(sys.modules[modname]))
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 # enable requests debugging; turn it off in production
 #import http.client as http_client
 #http_client.HTTPConnection.debuglevel = 1
@@ -21,11 +23,14 @@ INTERNAL_IPS='127.0.0.1'
 DATABASES = {
     'default': {
         'NAME': 'reactionstore',
-        'ENGINE': 'django.db.backends.oracle',
+        'ENGINE': 'django.db.backends.mysql',
         'USER': 'reaction',
-        'PASSWORD': 'reaction',
+        'PASSWORD': 'reactionengine',
         'HOST': 'localhost',
-        'PORT': '1521'
+        'PORT': '3306',
+        'OPTIONS': {
+            'autocommit': False,
+        },
     }
 }
 

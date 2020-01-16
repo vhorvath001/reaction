@@ -1,4 +1,4 @@
-from django.views.generic import ListView, UpdateView, CreateView
+ from django.views.generic import ListView, UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from .models import Systm
@@ -15,13 +15,14 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from common.rest_utils import login_required_for_rest
 from django.db import transaction
+from admin_input_source_type.models import InputSourceType
 
 # Create your views here.
 logger = logging.getLogger('root')
 
 class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     paginate_by = 10
-    template_name = 'admin_input_source_type/list.html'
+    template_name = 'admin_system/list.html'
     permission_required = 'auth.can_use_admin_system'
 
     def get_queryset(self):
@@ -80,7 +81,7 @@ class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
     model = Systm
     form_class = SystemForm
-    template_name = 'admin_input_source_type/form.html'
+    template_name = 'admin_system/form.html'
     permission_required = 'auth.can_use_admin_system'
 
     def get_success_url(self):
@@ -95,6 +96,17 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
         context['form_operation'] = 'update' if self.__class__.__name__ == 'SystemUpdate' else 'create'
         if self.object is not None:
             self.set_maintenance_window_params(context, self.object.maintenance_window)
+        # setting the input source type id and name to the dropdown
+        choices = []
+        for ist in InputSourceType.objects.order_by('name'):
+            choices.append((ist.id, ist.name))
+        context['form'].fields['input_source_type'].choices = choices
+        # setting the system id and name to the dropdown
+        choices = []
+        complemented_systems = build_complemented_system_names()
+        for ef in complemented_systems:
+            choices.append((ef['id'], ef['name']))
+        context['form'].fields['parent'].choices = choices
         return context
 
     def set_maintenance_window_params(self, context, maintenance_window_json_text):

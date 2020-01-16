@@ -1,7 +1,6 @@
 from django.db import models
 import json
 
-
 class ParentModel(models.Model):
 	LOG_LEVELS = (
 		('TRACE', 'TRACE'),
@@ -67,6 +66,8 @@ class ParentModel(models.Model):
 
 
 # ################################## Systm ##################################
+from admin_input_source_type.models import InputSourceType
+
 class Systm(ParentModel):
 	name = models.CharField(max_length=200, blank=False, unique=True)
 	host = models.CharField(max_length=200, blank=True, null=True)
@@ -78,13 +79,16 @@ class Systm(ParentModel):
 	log_level = models.CharField(choices=ParentModel.LOG_LEVELS, max_length=40, blank=True, null=True)
 	maintenance_window = models.CharField(max_length=2000, blank=True, null=True)
 	parent = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True, related_name="children")
+	input_source_type = models.ForeignKey(InputSourceType, on_delete=models.DO_NOTHING, blank=True, null=True)
 
 	class Meta:
 		db_table = 'SYSTM'
 		default_permissions = ()
 
 	def __str__(self):
-		return "Name: {}\nDescription: {}\nHost: {}\nLog path: {}\nLog header pattern: {}\nType: {}\nLog level: {}\nMaintenance window: {}\nWARNING! Displaying the values of the specific system only (i.e. not loading them from the parents)!" \
+		return "Name: {}\nDescription: {}\nHost: {}\nLog path: {}\nLog header pattern: {}\nType: {}\nLog level: {}\n" \
+			   "Maintenance window: {}\nInpout source type: {}\n" \
+			   "WARNING! Displaying the values of the specific system only (i.e. not loading them from the parents)!" \
 				.format(self.name,
 		                ("" if self.description is None else self.description),
 		                ("" if self.host is None else self.host),
@@ -92,7 +96,8 @@ class Systm(ParentModel):
 		                ("" if self.log_header_pattern is None else self.log_header_pattern),
 		                self.type,
 		                ("" if self.log_level is None else self.log_level),
-		                self.format_window(json.loads(self.maintenance_window)))
+		                self.format_window(json.loads(self.maintenance_window)),
+						("" if self.input_source_type is None else self.input_source_type))
 	
 	def format_window(selfself, mw):
 		f = ''

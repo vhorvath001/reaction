@@ -8,7 +8,6 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
 
-    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'js/system_form.js' %}"></script>
 
 
@@ -96,6 +95,13 @@
                         <label for="{{ form.host.id_for_label }}">Host:</label>
                         {{ form.host }}
                         {{ form.host.errors }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.input_source_type.id_for_label }}">Input source type:</label>
+                        {{ form.input_source_type }}
+                        {{ form.input_source_type.errors }}
                     </div>
                 </div>
             </div>
