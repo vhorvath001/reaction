@@ -12,7 +12,7 @@ class SystemForm(forms.ModelForm):
     maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
     log_path = forms.CharField(widget=forms.TextInput, required=False)
     log_header_pattern = forms.CharField(widget=forms.Textarea(attrs = {"rows": 3}), required=False)
-    # parent = forms.ModelChoiceField(queryset=Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'), required=False)
+    #parent = forms.ModelChoiceField(queryset=Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'), required=False)
     # input_source_type = forms.ModelChoiceField(queryset=InputSourceType.objects.order_by('name'), required=False)
 
     class Meta:
@@ -35,6 +35,11 @@ class SystemForm(forms.ModelForm):
         self.fields['maintenance_window'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['style'] = 'height: 100px;'
         self.fields['input_source_type'].widget.attrs['class'] = 'form-control'
+        is_set, system_name = self.is_input_source_already_set(getattr(self, 'instance', None).parent)
+        if is_set:
+            self.fields['input_source_type'].widget.attrs['readonly'] = True
+            self.fields['input_source_type'].widget.attrs['title'] = system_name
+
 
     def clean_maintenance_window(self):
         maintenance_window = {}
@@ -86,6 +91,15 @@ class SystemForm(forms.ModelForm):
                 return self.check_hier(get_object_or_404(Systm, pk=system.get('parent_id')).__dict__, fields, values)
             else:
                 return values
+
+    def is_input_source_already_set(self, system):
+        if system:
+            if system.input_source_type:
+                return True, system.name
+            else:
+                return is_input_source_already_set(system.parent)
+        else:
+            return False, None
 
 
     @staticmethod

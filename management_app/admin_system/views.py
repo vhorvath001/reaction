@@ -1,4 +1,4 @@
- from django.views.generic import ListView, UpdateView, CreateView
+from django.views.generic import ListView, UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from .models import Systm
@@ -27,7 +27,7 @@ class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
     def get_queryset(self):
         filter = self.build_filter()
-        order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order') , 'id']
+        order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.info('get_queryset - %s|  filter :%s,    order: %s' % (__name__,filter,order))
         return Systm.objects.filter(**filter).order_by(*order)
 
@@ -97,7 +97,7 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
         if self.object is not None:
             self.set_maintenance_window_params(context, self.object.maintenance_window)
         # setting the input source type id and name to the dropdown
-        choices = []
+        choices = [(None, '---------')]
         for ist in InputSourceType.objects.order_by('name'):
             choices.append((ist.id, ist.name))
         context['form'].fields['input_source_type'].choices = choices
@@ -212,7 +212,7 @@ def build_complemented_system_names():
 #   already_found -> the systm_entity is ordered by parent so if the id is already found once but the loop stepped to a system whose parent is different then the loop can be terminated (more effective loop)
 # Parameters
 #       systm_list : the system list to be sent back
-#       systm_entites: the database entities list the contains all the systems
+#       systm_entites: the database entity list the contains all the systems
 #       current_systm_entity: basically the parent system entity which was added already
 #       complemented_system_name: the system name that contains the parents too
 def complement_system(systm_list, systm_entites, current_systm_entity, complemented_system_name):
