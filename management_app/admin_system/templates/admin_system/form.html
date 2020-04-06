@@ -5,6 +5,7 @@
 {% block content %}
 
     {% load staticfiles %}
+    {% load custom_tags %}
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
 
@@ -102,6 +103,7 @@
                         <label for="{{ form.input_source_type.id_for_label }}">Input source type:</label>
                         {{ form.input_source_type }}
                         {{ form.input_source_type.errors }}
+                        {% autoescape off %}{% systm_set_in_parent set_in_parent.input_source_type %}{% endautoescape %}
                     </div>
                 </div>
             </div>
@@ -114,6 +116,7 @@
                 <label for="{{ form.description.id_for_label }}">Description:</label>
                 {{ form.description }}
                 {{ form.description.errors }}
+
             </div>
             <div class="form-group">
                 <label for="{{ form.maintenance_window.id_for_label }}">Maintenance window: <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Enter date range like 20:00-23:00, 23:30-06:00.&#10;More date ranges can be set separated by comma.&#10;The date ranges can overflow to the following day. Eg. Mon: 23:00-04:00&#10;If no maintenance window is set for a day then no execution flow can run on that day. If you set the '00:00-24:00' for one day then the window is open on the whole day for that day. The '19:00-23:59' means that the maintenance window is open between 7PM and the end of the day (i.e. it is open at 23:59:59,999 too).&#10;WARNING! If you don't specify any date range (for none of the days) then the window is open on each day all day!&#10;If you define the following time ranges for Monday '23:00-02:00, 04:00-05:30' then it means that the maintenance window will be open on Monday morning between 04:00 and 05:30 and on Monday night between 23:00-24:00 and on Tuesday morning between 00:00-02:00!"></span></label>

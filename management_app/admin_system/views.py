@@ -101,8 +101,10 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
         for ist in InputSourceType.objects.order_by('name'):
             choices.append((ist.id, ist.name))
         context['form'].fields['input_source_type'].choices = choices
+        # if the input_source_type is set on one of the parents then add the parent and the value to the context
+        context['set_in_parent'] = { 'input_source_type': self.get_set_in_parent(self.object, 'input_source_type') }
         # setting the system id and name to the dropdown
-        choices = []
+        choices = [(None, '---------')]
         complemented_systems = build_complemented_system_names()
         for ef in complemented_systems:
             choices.append((ef['id'], ef['name']))
@@ -126,6 +128,16 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
                 context['maint_w_saturday'] = ', '.join(maintenance_window.get('Sat'))
             if maintenance_window.get('Sun') is not None:
                 context['maint_w_sunday'] = ', '.join(maintenance_window.get('Sun'))
+
+    def get_set_in_parent(self, systm, field):
+        if systm.parent:
+            if getattr(systm.parent, field):
+                return {'parent': systm.parent.name,
+                        'value': getattr(systm.parent, field) }
+            else:
+                return self.get_set_in_parent(systm.parent, field)
+        else:
+            return None
 
 
 class SystemUpdate(SystemUpdateCreateView, UpdateView):

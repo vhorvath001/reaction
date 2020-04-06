@@ -61,6 +61,18 @@ def dashboard_dateperiod_combobox(id, on_change_func):
            '</select>'
 
 
+@register.simple_tag(takes_context=True)
+def systm_set_in_parent(context, map):
+    # if context.request.GET.get('set_in_parent') and context.request.GET.get('set_in_parent').get(field):
+    #     data = context.request.GET.get('set_in_parent').get(field)
+    #     return '<p>It is already set in ' + data.parent + ' parent! The value to be set is ' + data.value + '.</p>'
+    # else:
+    #     return ''
+    if map:
+        return '<p>It is already set in the parent system <b>' + map['parent'] + '</b>! The value to be set is <b>' + map['value'].name + '</b>.</p>'
+    else:
+        return ''
+
 
 # See: https://push.cx/2007/django-template-tag-for-dictionary-access
 @register.filter

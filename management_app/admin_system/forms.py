@@ -35,10 +35,6 @@ class SystemForm(forms.ModelForm):
         self.fields['maintenance_window'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['style'] = 'height: 100px;'
         self.fields['input_source_type'].widget.attrs['class'] = 'form-control'
-        is_set, system_name = self.is_input_source_already_set(getattr(self, 'instance', None).parent)
-        if is_set:
-            self.fields['input_source_type'].widget.attrs['readonly'] = True
-            self.fields['input_source_type'].widget.attrs['title'] = system_name
 
 
     def clean_maintenance_window(self):
@@ -62,7 +58,7 @@ class SystemForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super(SystemForm, self).clean()
         if cleaned_data.get('type') == 'LOG_FILE':
-            fields = ['host', 'log_path', 'log_level', 'log_header_pattern', 'log_header_pattern_enabled']
+            fields = ['host', 'log_path', 'log_level', 'log_header_pattern', 'log_header_pattern_enabled', 'input_source_type_id']
             if not cleaned_data['log_header_pattern_enabled']:
                 fields.remove('log_level')
             if cleaned_data['parent']:
@@ -71,14 +67,14 @@ class SystemForm(forms.ModelForm):
             # check if the log header pattern is enabled but no pattern is defined
             if cleaned_data['log_header_pattern_enabled'] and not values.get('log_header_pattern'):
                 self.add_error('log_header_pattern', 'The log header pattern is enabled but no pattern is defined on this system or on any its parents')
-            for field in ['host', 'log_path', 'log_level']:
+            for field in ['host', 'log_path', 'log_level', 'input_source_type_id']:
                 if not values.get(field):
                     # if the log_header_pattern_enabled is false then no need to check if the log_level is defined as it won't be used anyway
                     if not field == 'log_level':
-                        self.add_error(field, 'Not having value on this system or on any of its parents!')
+                        self.add_error(field, 'Not having value on this record or on any of its parents!')
                     else:
                         if cleaned_data['log_header_pattern_enabled']:
-                            self.add_error(field, 'Not having value on this system or on any of its parents!')
+                            self.add_error(field, 'Not having value on this record or on any of its parents!')
 
     def check_hier(self, system, fields, values):
         # first add the new dictionary (just mined from the current system) and add the 'values' parameter (mined previously) => the parent value won't overwrite its child
@@ -91,16 +87,6 @@ class SystemForm(forms.ModelForm):
                 return self.check_hier(get_object_or_404(Systm, pk=system.get('parent_id')).__dict__, fields, values)
             else:
                 return values
-
-    def is_input_source_already_set(self, system):
-        if system:
-            if system.input_source_type:
-                return True, system.name
-            else:
-                return is_input_source_already_set(system.parent)
-        else:
-            return False, None
-
 
     @staticmethod
     def label_from_instance(obj):

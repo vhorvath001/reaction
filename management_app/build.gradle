@@ -3,6 +3,7 @@ group = 'org.reaction.management_app'
 
 ext.collectStatic = { dummy -> 
     def cmd = [ 'bash', '-c', 'cd ' + projectDir + '/.. && pwd && source venv/bin/activate && cd management_app && python manage.py collectstatic' ]
+    println "The following command will be executed: $cmd"
 	def proc = cmd.execute();
     proc.waitForProcessOutput(System.out, System.err);
     if (proc.exitValue()) {
