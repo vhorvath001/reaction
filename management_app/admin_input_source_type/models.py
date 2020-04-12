@@ -5,7 +5,7 @@ from admin_system.models import ParentModel
 class InputSourceType(ParentModel):
     name = models.CharField(max_length=200, blank=False, unique=True)
     code = models.CharField(max_length=40, blank=False, unique=True)
-    transformation_code = models.CharField(max_length=4000, blank=False)
+    transformation_code = models.CharField(max_length=4000, blank=True, null=True)
 
     class Meta:
         db_table = 'INPUT_SOURCE_TYPE'

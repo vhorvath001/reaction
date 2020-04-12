@@ -1,6 +1,7 @@
 var positions = [];
 
 $( function() {
+
     // showing tooltip to help how to specify the date format at log header
     $(function() {
         $( '#icon_question_dateformat' ).tooltip({
@@ -39,6 +40,19 @@ $( function() {
             $( "#d_advanced_settings" ).accordion( "option", "active", 0);
 
         }
+
+        // ---------------------- handling the change event on the ibput type source dropdown ----------------------
+        $("#id_input_source_type").change(function() {
+            if ($( "#id_input_source_type option:selected" ).text() != 'Reaction Worker') {
+                $("#div_log_path").addClass("make_it_disappear");
+                $("#div_host").addClass("make_it_disappear");
+                $("#d_advanced_settings").addClass("make_it_disappear");
+            } else {
+                $("#div_log_path").removeClass("make_it_disappear");
+                $("#div_host").removeClass("make_it_disappear");
+                $("#d_advanced_settings").removeClass("make_it_disappear");
+            }
+        });
     });
 
     // ---------------------- jQuery for configuring the dialog to build the log header pattern ----------------------

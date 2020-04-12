@@ -612,3 +612,7 @@ body > .container {
     padding-top: 3px;
     padding-bottom: 10px;
 }
+
+.make_it_disappear {
+    display: none !important;
+}

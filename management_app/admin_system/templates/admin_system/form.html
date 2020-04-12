@@ -31,6 +31,7 @@
         var systemId = {% if object.pk is None%}null{% else %}{{object.pk}}{% endif %};
         var accordion_active = {% if form.errors.log_header_pattern or form.errors.log_level %}true{% else %}false{% endif %};
 
+
         function call_check_header_pattern(systemId, logEntry) {
             // displaying the loading DIV
             $("#loadingDiv").show();
@@ -93,21 +94,21 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="{{ form.host.id_for_label }}">Host:</label>
-                        {{ form.host }}
-                        {{ form.host.errors }}
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group">
                         <label for="{{ form.input_source_type.id_for_label }}">Input source type:</label>
                         {{ form.input_source_type }}
                         {{ form.input_source_type.errors }}
                         {% autoescape off %}{% systm_set_in_parent set_in_parent.input_source_type %}{% endautoescape %}
                     </div>
                 </div>
+                <div class="col-md-6">
+                    <div id="div_host" class="form-group{% if object.input_source_type.code != 'REACTION-WORKER' %} make_it_disappear{% endif %}">
+                        <label for="{{ form.host.id_for_label }}">Host:</label>
+                        {{ form.host }}
+                        {{ form.host.errors }}
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
+            <div id="div_log_path" class="form-group{% if object.input_source_type.code != 'REACTION-WORKER' %} make_it_disappear{% endif %}">
                 <label for="{{ form.log_path.id_for_label }}">Log file path: <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="The OS (e.g. UNIX) user that runs the reader worker (usually it is the 'root' user) must be able to read the file and the parent folders of the file must have read+execute permission!"></span></label>
                 {{ form.log_path }}
                 {{ form.log_path.errors }}
@@ -172,7 +173,7 @@
                 <label id="l_maint_w_sunday_error" style="color: red;"/>
             </div>
 
-            <div id="d_advanced_settings" style="padding-bottom: 30px;">
+            <div id="d_advanced_settings" style="padding-bottom: 30px;" {% if object.input_source_type.code != 'REACTION-WORKER' %}class="make_it_disappear"{% endif %}>
                 <h3>Advanced settings</h3>
                 <div class="form-group">
                     <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!&#10;If the length of a character (i.e. space) can vary then you can use the ~UNKNOWN there (e.g. [~UNKNOWN: ])."></span>

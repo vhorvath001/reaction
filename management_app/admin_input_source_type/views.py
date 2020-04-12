@@ -7,6 +7,7 @@ from django.views.generic import ListView, UpdateView, CreateView
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
+from django.db.models import Q
 
 
 # Create your views here.
@@ -23,7 +24,7 @@ class InputSourceTypeList(LoginRequiredMixin, PermissionRequiredMixin, FilteredL
         filter = self.build_filter()
         order = ['name' if 'order' not in self.request.GET else self.request.GET.get('order'), 'id']
         logger.info('get_queryset - {}|  filter :{},    order: {}'.format(__name__, filter, order))
-        return InputSourceType.objects.filter(**filter).order_by(*order)
+        return InputSourceType.objects.filter(~Q(code='REACTION-WORKER'), **filter).order_by(*order)
 
 
 class InputSourceTypeUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
