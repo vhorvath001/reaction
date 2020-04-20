@@ -3,6 +3,7 @@ from admin_system.models import Systm
 from admin_execution_flow.models import ExecutionFlow, Task
 from scheduler.models import ScheduledExecutionFlow
 from admin_system.models import ParentModel
+from admin_input_source_type.models import InputSourceType
 import datetime
 
 # ################################## Event ##################################
@@ -21,6 +22,7 @@ class Event(ParentModel):
 	error_detector = models.ForeignKey("admin_errordetector.ErrorDetector", on_delete=models.DO_NOTHING, blank=True, null=True, db_index=True)
 	systm = models.ForeignKey(Systm, on_delete=models.DO_NOTHING, blank = True, null = True, db_index=True)
 	scheduled_execution_flow = models.ForeignKey(ScheduledExecutionFlow, on_delete=models.DO_NOTHING, blank=True, null=True, db_index=True)
+	input_source_type = models.ForeignKey(InputSourceType, on_delete=models.DO_NOTHING, blank=True, null=True, db_index=True)
 
 	class Meta:
 		db_table = 'EVENT'

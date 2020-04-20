@@ -5,6 +5,7 @@ from common.view_utils import FilteredListView
 from .models import Event, EventLife, Task
 from monitoring.service_clients import *
 from monitoring.models import CommandsToBeExecuted
+from admin_input_source_type.models import InputSourceType
 from django.shortcuts import get_object_or_404, redirect
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -49,7 +50,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         # build the filter
         filter = self.build_filter()
         #      build log level & event type filters
-        self.build_multichoice_filter('log_level', filter)
+        self.build_multichoice_filter('input_source_type', filter)
         self.build_multichoice_filter('status', filter)
         self.build_multichoice_filter('initiated_by', filter)
         #      build the date filters
@@ -116,6 +117,9 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         context['filter_log_level'] = self.request.GET.getlist('filter_log_level')
         context['filter_status'] = self.request.GET.getlist('filter_status')
         context['filter_initiated_by'] = self.request.GET.getlist('filter_initiated_by')
+        context['filter_input_source_type'] = self.request.GET.getlist('filter_input_source_type')
+        input_source_types = InputSourceType.objects.order_by('name')
+        context['input_source_types'] = '[' + ','.join("{id:'" + str(input_source_type.pk) + "',text:'" + str(input_source_type.name) + "'}" for input_source_type in input_source_types) + ']';
         return context
     
     def build_cvs(self, writer, events, include):

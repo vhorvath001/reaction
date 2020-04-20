@@ -331,6 +331,10 @@
                     {{ event.status }}
                 </td>
                 <td colspan="2">
+                    <label>Input source type:</label>
+                    {{ event.input_source_type.name|default_if_none:"" }}
+                </td>
+                <td colspan="2">
                     <label>Log level:</label>
                     {{ event.log_level|default_if_none:"" }}
                 </td>
