@@ -11,8 +11,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.reaction.engine.WebInitializer;
-import org.reaction.engine.notification.ReactionWorkerNotificationListenerImpl;
-import org.reaction.engine.notification.SplunkNotificationListenerImpl;
+import org.reaction.engine.controller.WorkerController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,9 +40,9 @@ import integration.ParentIntegrationTest;
 public class PreventingReplayAttack extends ParentIntegrationTest {
 
 
-    private static final String REST_ENDPOINT = "/notification/reaction-worker";
+    private static final String REST_ENDPOINT = "/worker/event";
 	@Autowired
-	private SplunkNotificationListenerImpl reactionWorkerNotificationListenerImpl;
+	private WorkerController workerController;
 	
 	
     @Test
@@ -132,7 +131,7 @@ public class PreventingReplayAttack extends ParentIntegrationTest {
     @After
 	public void clearMocks() {
 		Mockito.reset(mockedJavaMailSender);
-		reactionWorkerNotificationListenerImpl.identifierCache.clear();
+		workerController.identifierCache.clear();
 	}
 
 }

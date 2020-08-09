@@ -8,7 +8,7 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 
 public interface ErrorDetectorService {
 
-	public ErrorDetector search(Event event, Long systmId) throws ReactionExecutionFlowException;
+	public ErrorDetector search(Event event) throws ReactionExecutionFlowException;
 	
 	public List<ErrorDetector> getErrorDetectorsBySystemdIds(List<Long> ids);
 

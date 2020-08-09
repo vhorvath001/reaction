@@ -14,7 +14,6 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.contants.NotificationSourceEnum;
 import org.reaction.common.contants.SystemTypeEnum;
 
 import lombok.AllArgsConstructor;
@@ -85,15 +84,6 @@ public class SystmEntity {
 	@Column(name = "MAINTENANCE_WINDOW")
 	private String maintenanceWindow;
 	
-    @Column(name = "NOTIFICATION_SOURCE")
-    @Enumerated(EnumType.STRING)
-    private NotificationSourceEnum notificationSource;
-
-	// if the notification source is a 3rd party monitoring tool then its reference id is stored here
-	// Splunk -> SplunkMessage.app
-	@Column(name = "THIRD_PARTY_MONITORING_ID")
-	private String thirdPartyMonitoringId;
-
 	// a hierarchy can be built (e.g. Melius is the highest level -> SYSTEM) and it has 4 servers (SERVER)
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "PARENT_ID")

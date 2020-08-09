@@ -31,7 +31,7 @@
         <security:intercept-url pattern="/utils/expression/check" access="authenticated" />
     	<!-- HMAC and encryption (set in encryptionFilter) -->
         <security:intercept-url pattern="/worker/command/**" access="authenticated" />
-        <security:intercept-url pattern="/notification/reaction-worker" access="authenticated" />
+        <security:intercept-url pattern="/worker/event" access="authenticated" />
         <security:intercept-url pattern="/worker/system/**" access="authenticated" />
     	<!-- deny all others -->
         <security:intercept-url pattern="/**" access="denyAll" />
@@ -69,7 +69,7 @@
     			<value>worker/command/.+</value>
     			<value>worker/system/.+</value>
     			<value>worker/command/result</value>
-    			<value>/notification/reaction-worker</value>
+    			<value>worker/event</value>
     		</list>
     	</property>
     </bean>

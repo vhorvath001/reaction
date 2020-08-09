@@ -39,11 +39,11 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	
 	@Override
 	@Transactional
-	public ErrorDetector search(Event event, Long systmId) throws ReactionExecutionFlowException {
+	public ErrorDetector search(Event event) throws ReactionExecutionFlowException {
 		// loading the error detector records from the database
 		//    the error detector might be attached to a higher level systm (why? see RepositorySystmService.getSystmByHost)
 		//    so get all the systms starting from LOG_FILE (what exists in event.systmId) to APPLICATION
-		List<Long> systmIds = getSystmsFromLowToTop(systmId);
+		List<Long> systmIds = getSystmsFromLowToTop(event.getSystmId());
 		LOGGER.trace("The systmIds after calling the method 'getSystmsFromLowToTop': {}\nThe event is {}", 
 				systmIds.stream().map(id -> id.toString()).collect(Collectors.joining(", ")), event);
 		List<ErrorDetector> errorDetectors = errorDetectorToDomainConverter.convertToList( errorDetectorEntityRepository.findBySystmIds(systmIds) );

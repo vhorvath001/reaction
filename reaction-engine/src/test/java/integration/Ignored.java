@@ -23,7 +23,6 @@ import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.reaction.engine.WebInitializer;
 import org.reaction.engine.controller.WorkerController;
-import org.reaction.engine.notification.ReactionWorkerNotificationListenerImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -51,7 +50,7 @@ public class Ignored extends ParentIntegrationTest {
 
 
 	@Autowired
-	private ReactionWorkerNotificationListenerImpl reactionWorkerNotificationListenerImpl;
+	private WorkerController workerController;
 	
 	
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
@@ -59,7 +58,7 @@ public class Ignored extends ParentIntegrationTest {
     @Test
     public void eventWithTheSameIdentifier() throws Exception {
     	String identifier = "1jfghg874hf65bhfg74hf6";
-    	reactionWorkerNotificationListenerImpl.identifierCache.add(identifier);
+    	workerController.identifierCache.add(identifier);
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 1. report the event ---------------------------
@@ -344,7 +343,7 @@ public class Ignored extends ParentIntegrationTest {
     @After
 	public void clearMocks() {
 		Mockito.reset(mockedJavaMailSender);
-		reactionWorkerNotificationListenerImpl.identifierCache.clear();
+		workerController.identifierCache.clear();
 	}
 
 }
