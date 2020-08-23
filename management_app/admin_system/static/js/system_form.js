@@ -41,7 +41,7 @@ $( function() {
 
         }
 
-        // ---------------------- handling the change event on the ibput type source dropdown ----------------------
+        // ---------------------- handling the change event on the input type source drop-down ----------------------
         $("#id_input_source_type").change(function() {
             if ($( "#id_input_source_type option:selected" ).text() != 'Reaction Worker') {
                 $("#div_log_path").addClass("make_it_disappear");

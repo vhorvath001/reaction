@@ -9,42 +9,65 @@
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+    <script src="{% static 'js/form.js' %}"></script>
 
     <div class="heading1">Input source type administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
     <div class="container" style="padding-top: 30px;">
-		<form method="post">
+		<form method="post" id="form_identifiers" onsubmit="return buildPathToIdentifiers()">
 			{% csrf_token %}
 			{{ form.non_field_errors }}
 
-            <div class="row" style="padding-bottom: 10px;">
-                <div class="col-md-2">
-                    <label for="{{ form.name.id_for_label }}" style="padding-top: 8px;">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Name : <span class="glyphicon glyphicon-asterisk"></span></label>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-7">
+                    <div class="form-group">
+                        <label for="{{ form.code.id_for_label }}">Code :<span class="glyphicon glyphicon-asterisk"></span></label>
+                        {{ form.code }}
+                        {{ form.code.errors }}
+                    </div>
                 </div>
-                <div class="col-md-10">
-                    {{ form.name }}
-                    {{ form.name.errors }}
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label for="{{ form.data_type.id_for_label }}">Data type: <span class="glyphicon glyphicon-asterisk"></span></label>
+                        {{ form.data_type }}
+                        {{ form.data_type.errors }}
+                    </div>
                 </div>
             </div>
 
-            <div class="row" style="padding-bottom: 10px;">
-                <div class="col-md-2">
-                    <label for="{{ form.code.id_for_label }}" style="padding-top: 8px;">Code :</label> <span class="glyphicon glyphicon-asterisk"></span>
-                </div>
-                <div class="col-md-10">
-                    {{ form.code }}
-                    {{ form.code.errors }}
-                </div>
+            <div id="div_namespaces" class="form-group{% if object.data_type != 'XML' %} make_it_disappear{% endif %}">
+                <label for="{{ form.name.id_for_label }}">Namespaces :</label>
+                {{ form.namespaces }}
+                {{ form.namespaces.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Path to the code of the System : </label>
+                {{ form.path_to_system_code }}
+                {{ form.path_to_system_code.errors }}
             </div>
 
             <div class="row" style="padding-bottom: 10px;">
-                <div class="col-md-2">
-                    <label for="{{ form.transformation_code.id_for_label }}" style="padding-top: 8px;">Transformation code :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                <div class="col-md-12">
+                    <label for="{{ form.path_to_system_code.id_for_label }}" style="padding-top: 8px;">Identifiers</label>
                 </div>
-                <div class="col-md-10">
-                    {{ form.transformation_code }}
-                    {{ form.transformation_code.errors }}
+                <div class="col-md-12">
+                    <table class="data_table" id="table_identifiers">
+                        <tr>
+                            <th class="data_table_header">Name <span class="glyphicon glyphicon-asterisk"></span></th>
+                            <th class="data_table_header">Description</th>
+                            <th class="data_table_header">Path <span class="glyphicon glyphicon-asterisk"></span></th>
+                        </tr>
+                    </table>
+                    <button type="button" class="btn btn-secondary" onclick="addRowToIdentifiers()">Add a new row</button>
                 </div>
+
             </div>
 
             <br>
@@ -54,4 +77,19 @@
 		</form>
 	</div>
 
+    <script>
+        $(document).ready(function() {
+            // ---------------------- handling the change event on the data type drop-down ----------------------
+            $("#id_data_type").change(function() {
+                if ($( "#id_data_type option:selected" ).text() != 'XML') {
+                    $("#div_namespaces").addClass("make_it_disappear");
+                } else {
+                    $("#div_namespaces").removeClass("make_it_disappear");
+                }
+            });
+
+            loadIdentifierTable({% autoescape off %} {{object.path_to_identifiers}} {% endautoescape %});
+        });
+
+    </script>
 {% endblock %}
