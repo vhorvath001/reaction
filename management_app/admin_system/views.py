@@ -2,7 +2,7 @@ from django.views.generic import ListView, UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from .models import Systm
-from .serializers import SystemSerializer
+from .serializers import SystemSerializer, InputSourceTypeSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .forms import SystemForm
@@ -16,6 +16,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from common.rest_utils import login_required_for_rest
 from django.db import transaction
 from admin_input_source_type.models import InputSourceType
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+
 
 # Create your views here.
 logger = logging.getLogger('root')
@@ -102,7 +105,13 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
             choices.append((ist.id, ist.name))
         context['form'].fields['input_source_type'].choices = choices
         # if the input_source_type is set on one of the parents then add the parent and the value to the context
-        context['set_in_parent'] = { 'input_source_type': self.get_set_in_parent(self.object, 'input_source_type') }
+        if context['form_operation'] == 'create':
+            if 'parent' in context['form'].initial:
+                parent = context['form'].initial['parent']
+                context['set_in_parent'] = { 'input_source_type': self.get_set_in_parent(parent, 'input_source_type') }
+        else:
+            if self.object.parent:
+                context['set_in_parent'] = {'input_source_type': self.get_set_in_parent(self.object.parent, 'input_source_type')}
         # setting the system id and name to the dropdown
         choices = [(None, '---------')]
         complemented_systems = build_complemented_system_names()
@@ -129,20 +138,19 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
             if maintenance_window.get('Sun') is not None:
                 context['maint_w_sunday'] = ', '.join(maintenance_window.get('Sun'))
 
-    def get_set_in_parent(self, systm, field):
-        if systm.parent:
-            if getattr(systm.parent, field):
-                return {'parent': systm.parent.name,
-                        'value': getattr(systm.parent, field) }
-            else:
-                return self.get_set_in_parent(systm.parent, field)
+    def get_set_in_parent(self, parent, field):
+        if getattr(parent, field):
+            return {'parent': parent.name,
+                    'value': getattr(parent, field)}
         else:
-            return None
+            if parent.parent:
+                return self.get_set_in_parent(systm.parent, field)
+            else:
+                return None
 
 
 class SystemUpdate(SystemUpdateCreateView, UpdateView):
     pass
-
 
 class SystemCreate(SystemUpdateCreateView, CreateView):
     def get_initial(self):
@@ -153,8 +161,6 @@ class SystemCreate(SystemUpdateCreateView, CreateView):
 
     def form_valid(self, form):
         self.object = form.save()
-        # do something with self.object
-        # remember the import: from django.http import HttpResponseRedirect
         return HttpResponseRedirect(self.get_success_url())
 
 
@@ -202,6 +208,17 @@ def get_systems(request):
     return Response(systm_list, status=status.HTTP_200_OK)
 
 
+@login_required_for_rest
+@permission_required('auth.can_use_admin_execution_flow')
+@api_view(['GET'])
+@transaction.atomic
+def get_input_source_type(request, pk):
+    logger.info('Getting the input source type. pk={}, request={}'.format(pk, request))
+
+    input_source_type = get_object_or_404(InputSourceType, id=pk)
+    serializer = InputSourceTypeSerializer(input_source_type, many=False)
+
+    return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 # -------------------------------------------------- utility functions --------------------------------------------------

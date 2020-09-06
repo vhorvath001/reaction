@@ -13,7 +13,6 @@ class InputSourceType(ParentModel):
     code = models.CharField(max_length=40, blank=False, unique=True)
     data_type = models.CharField(choices=DATA_TYPES, max_length=4, blank=False)
     namespaces = models.CharField(max_length=2000, blank=True, null=True)
-    path_to_system_code = models.CharField(max_length=300, blank=True, null=True)
     path_to_identifiers = models.CharField(max_length=3000, blank=True, null=True)
 
     class Meta:

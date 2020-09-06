@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from . import models
+from admin_input_source_type.models import InputSourceType
 
 class RecursiveField(serializers.Serializer):
     def to_representation(self, value):
@@ -14,3 +15,10 @@ class SystemSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Systm
         fields = ('id', 'name', 'type', 'host', 'log_path', 'log_header_pattern', 'description', 'log_level', 'maintenance_window', 'children')
+
+
+class InputSourceTypeSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = InputSourceType
+        fields = ('name', 'code', 'data_type', 'namespaces', 'path_to_identifiers')

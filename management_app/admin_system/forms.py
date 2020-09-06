@@ -5,6 +5,7 @@ from common.utils import split_and_strip
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from admin_input_source_type.models import InputSourceType
+import re
 
 
 class SystemForm(forms.ModelForm):
@@ -17,7 +18,8 @@ class SystemForm(forms.ModelForm):
 
     class Meta:
         model = Systm
-        fields = ['name', 'host', 'log_path', 'log_header_pattern', 'log_header_pattern_enabled', 'description', 'type', 'log_level', 'maintenance_window', 'parent', 'input_source_type']
+        fields = ['name', 'host', 'log_path', 'log_header_pattern', 'log_header_pattern_enabled', 'description', 'type', 'log_level', 'maintenance_window',
+                  'parent', 'input_source_type', 'identifiers']
 
     def __init__(self, *args, **kwargs):
         super(SystemForm, self).__init__(*args, **kwargs)
@@ -35,6 +37,7 @@ class SystemForm(forms.ModelForm):
         self.fields['maintenance_window'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['style'] = 'height: 100px;'
         self.fields['input_source_type'].widget.attrs['class'] = 'form-control'
+        self.fields['input_source_type'].widget.attrs['onchange'] = 'rebuildIdentifiers()'
 
 
     def clean_maintenance_window(self):
@@ -63,18 +66,25 @@ class SystemForm(forms.ModelForm):
                 fields.remove('log_level')
             if cleaned_data['parent']:
                 cleaned_data['parent_id'] = cleaned_data['parent'].id
+            if cleaned_data['input_source_type']:
+                cleaned_data['input_source_type_id'] = cleaned_data['input_source_type'].id
             values = self.check_hier(cleaned_data, fields, {})
-            # check if the log header pattern is enabled but no pattern is defined
-            if cleaned_data['log_header_pattern_enabled'] and not values.get('log_header_pattern'):
-                self.add_error('log_header_pattern', 'The log header pattern is enabled but no pattern is defined on this system or on any its parents')
-            for field in ['host', 'log_path', 'log_level', 'input_source_type_id']:
-                if not values.get(field):
-                    # if the log_header_pattern_enabled is false then no need to check if the log_level is defined as it won't be used anyway
-                    if not field == 'log_level':
-                        self.add_error(field, 'Not having value on this record or on any of its parents!')
-                    else:
-                        if cleaned_data['log_header_pattern_enabled']:
-                            self.add_error(field, 'Not having value on this record or on any of its parents!')
+            if not values.get('input_source_type_id'):
+                self.add_error('input_source_type', 'Not having value on this record or on any of its parents!')
+            else:
+                input_source_type = get_object_or_404(InputSourceType, pk=values.get('input_source_type_id'))
+                if input_source_type.code == 'REACTION-WORKER':
+                    # check if the log header pattern is enabled but no pattern is defined
+                    if cleaned_data['log_header_pattern_enabled'] and not values.get('log_header_pattern'):
+                        self.add_error('log_header_pattern', 'The log header pattern is enabled but no pattern is defined on this system or on any its parents')
+                    for field in ['host', 'log_path', 'log_level']:
+                        if not values.get(field):
+                            # if the log_header_pattern_enabled is false then no need to check if the log_level is defined as it won't be used anyway
+                            if not field == 'log_level':
+                                self.add_error(field, 'Not having value on this record or on any of its parents!')
+                            else:
+                                if cleaned_data['log_header_pattern_enabled']:
+                                    self.add_error(field, 'Not having value on this record or on any of its parents!')
 
     def check_hier(self, system, fields, values):
         # first add the new dictionary (just mined from the current system) and add the 'values' parameter (mined previously) => the parent value won't overwrite its child

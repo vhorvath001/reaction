@@ -80,6 +80,7 @@ class Systm(ParentModel):
 	maintenance_window = models.CharField(max_length=2000, blank=True, null=True)
 	parent = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True, related_name="children")
 	input_source_type = models.ForeignKey(InputSourceType, on_delete=models.DO_NOTHING, blank=True, null=True)
+	identifiers = models.CharField(max_length=3000, blank=True, null=True)
 
 	class Meta:
 		db_table = 'SYSTM'

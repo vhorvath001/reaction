@@ -6,11 +6,11 @@ class InputSourceTypeForm(forms.ModelForm):
     error_css_class = 'model_form_error'
     name = forms.CharField(max_length=120)
     code = forms.CharField(max_length=120)
-    namespaces = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=True)
+    namespaces = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
 
     class Meta:
         model = InputSourceType
-        fields = ['name', 'code', 'data_type', 'namespaces', 'path_to_system_code', 'path_to_identifiers']
+        fields = ['name', 'code', 'data_type', 'namespaces', 'path_to_identifiers']
 
     def __init__(self, *args, **kwargs):
         super(InputSourceTypeForm, self).__init__(*args, **kwargs)
@@ -20,4 +20,3 @@ class InputSourceTypeForm(forms.ModelForm):
         self.fields['data_type'].widget.attrs['class'] = 'form-control'
         self.fields['namespaces'].widget.attrs['class'] = 'form-control'
         self.fields['namespaces'].widget.attrs['style'] = 'resize: vertical'
-        self.fields['path_to_system_code'].widget.attrs['class'] = 'form-control'

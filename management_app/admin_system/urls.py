@@ -19,4 +19,5 @@ urlpatterns = [
 
     # for REST service
     url(r'^administration/system/list$',                                                      views.get_systems,                     name = 'admin_system'),
+    url(r'^administration/system/input_source_type/(?P<pk>[0-9]+)$',                          views.get_input_source_type,           name = 'admin_system_input_source_type'),
 ]

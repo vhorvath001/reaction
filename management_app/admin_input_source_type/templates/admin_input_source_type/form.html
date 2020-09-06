@@ -47,15 +47,9 @@
                 {{ form.namespaces.errors }}
             </div>
 
-            <div class="form-group">
-                <label for="{{ form.name.id_for_label }}">Path to the code of the System : </label>
-                {{ form.path_to_system_code }}
-                {{ form.path_to_system_code.errors }}
-            </div>
-
             <div class="row" style="padding-bottom: 10px;">
                 <div class="col-md-12">
-                    <label for="{{ form.path_to_system_code.id_for_label }}" style="padding-top: 8px;">Identifiers</label>
+                    <label style="padding-top: 8px;">Identifiers</label>
                 </div>
                 <div class="col-md-12">
                     <table class="data_table" id="table_identifiers">
@@ -66,8 +60,10 @@
                         </tr>
                     </table>
                     <button type="button" class="btn btn-secondary" onclick="addRowToIdentifiers()">Add a new row</button>
+                    <div>
+                        <label id="l_identifiers_errors" style="color:red;"></label>
+                    </div>
                 </div>
-
             </div>
 
             <br>
