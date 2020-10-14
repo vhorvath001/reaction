@@ -22,7 +22,6 @@ import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.ExternalTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
-import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.mail.ReactionMailSender;

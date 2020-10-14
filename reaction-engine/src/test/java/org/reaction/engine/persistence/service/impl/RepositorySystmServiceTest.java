@@ -19,6 +19,7 @@ import org.junit.runner.RunWith;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.SystemTypeEnum;
 import org.reaction.common.domain.Systm;
+import org.reaction.engine.persistence.model.InputSourceTypeEntity;
 import org.reaction.engine.persistence.model.SystmEntity;
 import org.reaction.engine.persistence.repository.SystmEntityRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,8 @@ public class RepositorySystmServiceTest {
 	private SystmEntity soaServersSystem;
 	private SystmEntity soaServer1System;
 	private SystmEntity soaServer2System;
+	private InputSourceTypeEntity inputSourceTypeEntity = InputSourceTypeEntity.builder().id(0l)
+                                                                                         .code("REACTION-WORKER").build(); 
 	
 	
 	@Before
@@ -161,6 +164,7 @@ public class RepositorySystmServiceTest {
 		meliusSystem = SystmEntity.builder().id(0l)
 											.name("Melius")
 											.logLevel(LogLevelEnum.ERROR)
+											.inputSourceTypeEntity(inputSourceTypeEntity)
 											.type(SystemTypeEnum.APPLICATION).build();
 		soaServersSystem = SystmEntity.builder().id(1l)
 												.name("SOA servers")
@@ -195,6 +199,7 @@ public class RepositorySystmServiceTest {
 											.type(SystemTypeEnum.APPLICATION).build();
 		soaServersSystem = SystmEntity.builder().id(1l)
 												.name("SOA servers")
+												.inputSourceTypeEntity(inputSourceTypeEntity)
 												.type(SystemTypeEnum.GROUP)
 												.parent(meliusSystem).build();
 		soaServer1System = SystmEntity.builder().id(2l)

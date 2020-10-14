@@ -30,5 +30,7 @@ public class Systm {
 	protected LogLevelEnum logLevel;
 	private MaintenanceWindow maintenanceWindow;
 	private Systm parent;
+	private InputSourceType inputSourceType;
+	private String identifiers;
 	
 }

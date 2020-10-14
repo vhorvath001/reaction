@@ -8,7 +8,6 @@ import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionExecutionFlowException;
-import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.log.LogAnalyzer;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.persistence.service.ExecutionFlowService;

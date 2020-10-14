@@ -15,6 +15,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.SystemTypeEnum;
+import org.reaction.common.domain.InputSourceType;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.log.LogReader;
@@ -53,6 +54,7 @@ public class ReaderWorkerTest {
 	@Qualifier("storage")
 	private Storage storage;
 
+	private InputSourceType inputSourceType = InputSourceType.builder().id(1l).code("REACTION-WORKER").build();
 	
 	@Before
 	public void setUp() {
@@ -74,12 +76,12 @@ public class ReaderWorkerTest {
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -118,17 +120,17 @@ public class ReaderWorkerTest {
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
 				"/local/weblogic/domain/server1/log/soa2.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -156,19 +158,19 @@ public class ReaderWorkerTest {
 				"/websphere/log/server.log", 
 				"([~LOGLEVEL]) -- [~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		// existing system (logpath changed)
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa_1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		// existing system (not changed)
 		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
 				"/local/weblogic/domain/server1/log/soa2.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -219,12 +221,12 @@ public class ReaderWorkerTest {
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		patterns = new ArrayList<>();
 		patterns.add(pattern);
 		pattern = new HashMap<>();
@@ -234,7 +236,7 @@ public class ReaderWorkerTest {
 				"/local/weblogic/domain/server1/log/soa2.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -263,13 +265,13 @@ public class ReaderWorkerTest {
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		// existing system (logpath changed)
 		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
 				"/local/weblogic/domain/server1/log/soa_1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		// existing system (pattern is changed)
 		patterns = new ArrayList<>();
 		pattern = new HashMap<>();
@@ -282,7 +284,7 @@ public class ReaderWorkerTest {
 				"/local/weblogic/domain/server1/log/soa2.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
 				null, SystemTypeEnum.LOG_FILE, LogLevelEnum.ERROR, null,
-				null, patterns));
+				null, patterns, inputSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);

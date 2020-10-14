@@ -95,6 +95,7 @@ echo "The Reaction Worker is uninstalled successfully."
 /local/reaction/worker-%{version}/lib/spring-core-4.2.4.RELEASE.jar
 /local/reaction/worker-%{version}/lib/spring-expression-4.2.4.RELEASE.jar
 /local/reaction/worker-%{version}/lib/spring-web-4.2.4.RELEASE.jar
+/local/reaction/worker-%{version}/lib/javax.annotation-api-1.3.2.jar
 /local/reaction/worker-%{version}/reaction_executor.bat
 /local/reaction/worker-%{version}/reaction_executor.sh
 /local/reaction/worker-%{version}/reaction_reader.bat

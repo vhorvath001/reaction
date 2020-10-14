@@ -58,6 +58,8 @@ dependencies {
     compile 'commons-io:commons-io:2.5'
     
     compile 'org.codehaus.janino:janino:3.0.11'
+    
+    compile 'com.jayway.jsonpath:json-path:2.4.0'
 
 	// JAXB is not in JDK11
 	compile 'javax.xml.bind:jaxb-api:2.3.0'
@@ -78,6 +80,12 @@ dependencies {
     testCompile 'com.jayway.restassured:rest-assured:2.9.0'
     testCompile 'org.springframework.boot:spring-boot-starter-test'
     testCompile 'org.springframework.boot:spring-boot-starter-actuator'
+    
+//    testCompile 'org.eclipse.jetty:jetty-http:9.4.7.v20170914:tests'
+//    testCompile 'org.eclipse.jetty:jetty-http:9.4.7.v20170914'
+//    testCompile 'org.eclipse.jetty:jetty-servlet:9.4.7.v20170914:tests'
+//    testCompile 'org.eclipse.jetty:jetty-servlet:9.4.7.v20170914'
+    
 
     testCompile 'com.h2database:h2'
     testRuntime 'org.springframework.boot:spring-boot-starter-tomcat'

@@ -88,6 +88,13 @@ public class SystmEntity {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "PARENT_ID")
 	private SystmEntity parent;
+	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "INPUT_SOURCE_TYPE_ID")
+	private InputSourceTypeEntity inputSourceTypeEntity;
+	
+	@Column(name = "IDENTIFIERS")
+	private String identifiers;
 
 }
 

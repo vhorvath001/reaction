@@ -1,3 +1,0 @@
-1. create an application in Splunk
-2. create an alert with a webhook action
-	'Settings' / 'Searches, reports, and alerts'  -> click on 'New Alert' button

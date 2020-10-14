@@ -1,4 +1,4 @@
-package integration;
+package integration.reactionWorker;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -57,7 +57,7 @@ import org.springframework.test.context.junit4.SpringRunner;
     @Sql(executionPhase = ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:after-test.sql") 
 })
 @ContextConfiguration("classpath:applicationContext-int-test.xml")
-public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
+public class Scheduled_butForcedStarted extends ParentIntegrationTest {
 
 	
 	@Autowired
@@ -66,13 +66,15 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 	
 	
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
-    //    - without maintenance window (I emptied it, see from line 84) => no scheduling
+    //    - without maintenance window (I emptied it) => no scheduling
     //    - no error
 	//    - no full test but only till the first command
-	//    ok, the issue is as follows: see in Scheduled_butForcedStarted
+	//    ok, the issue is as follows: there is an infinite loop as isInMaintenanceWindow(...) will be always false in DefaultExecutionFlowMachineService and it schedules the event again and again
+	//      I tried to resolve the problem (MaintenanceWindow and SystmService cannot be mocked; cannot update the SYSTM table either as the update is in a different transaction and it doesn't have any 
+	//         effect on the main one) but no success -> likely I won't be able to test the ScheduleRunnable => that's why I added the ugly workaround to MaintenanceWindow	
     @Test
     public void start() throws Exception {
-    	String identifier = "1jfghg874hf65bhfg74hf60002";
+    	String identifier = "1jfghg874hf65bhfg74hf6000";
     	
 		// create the expectations for the mocks
     	//   for mockedJavaMailSender
@@ -120,10 +122,10 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
     	request.put("eventId", eventId);
     	request.put("byWhom", "vikhor");
     	
-    	mockMvc.perform( post("/executionflow/approve") 
+    	mockMvc.perform( post("/executionflow/approve_and_forced_start")
     					 .content(this.fromJson(request))
     					 .contentType(contentType)
-    					 .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/executionflow/approve")))
+    					 .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/executionflow/approve_and_forced_start")))
     		    .andExpect(status().isOk());
     	
     	// ---------------------------------------------------------------------------
@@ -146,10 +148,6 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 		assertEquals("Reaction Engine - The execution flow 'stop Hermes DB and app servers' has just started!", captorMimeMessages.getAllValues().get(2).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(2).getFrom()[0]).toString());
 		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
-		
-		verify(mockedThreadPoolTaskScheduler, times(1)).schedule(any(ScheduledRunnable.class), any(Date.class));
-		verify(mockedThreadPoolTaskScheduler, times(1)).setBeanName(any());
-		//verify(mockedThreadPoolTaskScheduler, times(1)).setBeanName(any());
 		
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	
@@ -181,7 +179,7 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
     	
 		// check the EVENT_LIFE table
     	result = jdbcTemplate.queryForList("SELECT * FROM event_life ORDER BY id", new MapSqlParameterSource());
-    	assertEquals(5, result.size());
+    	assertEquals(4, result.size());
     	// CONFIRMATION_NEEDED
     	assertEquals("CONFIRMATION_NEEDED", result.get(0).get("STATUS"));
     	assertEquals(-2, result.get(0).get("ORDR"));
@@ -191,38 +189,31 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
     	assertEquals(1, history.size());
     	assertEquals("CONFIRMATION_NEEDED", history.get(0).get("eventStatus"));
     	// CONFIRMATION is done
-    	assertEquals("CONFIRMED", result.get(1).get("STATUS"));
+    	assertEquals("CONFIRMED_AND_FORCED_START", result.get(1).get("STATUS"));
     	assertEquals(-2, result.get(1).get("ORDR"));
     	assertNull(result.get(1).get("TASK_ID"));
     	assertEquals("vikhor", result.get(1).get("BY_WHOM"));
     	history = toJson(result.get(1).get("HISTORY").toString(), List.class);
     	assertEquals(1, history.size());
-    	assertEquals("CONFIRMED", history.get(0).get("eventStatus"));
-    	// SCHEDULED
-    	assertEquals("SCHEDULED", result.get(2).get("STATUS"));
-    	assertEquals(-1, result.get(2).get("ORDR"));
-    	assertNull(result.get(2).get("TASK_ID"));
-    	history = toJson(result.get(2).get("HISTORY").toString(), List.class);
-    	assertEquals(1, history.size());
-    	assertEquals("SCHEDULED", history.get(0).get("eventStatus"));
+    	assertEquals("CONFIRMED_AND_FORCED_START", history.get(0).get("eventStatus"));
     	// send mail at the beginning
-    	assertEquals("FINISHED", result.get(3).get("STATUS"));
-    	assertEquals(0, result.get(3).get("ORDR"));
-    	assertEquals(2l, result.get(3).get("TASK_ID"));
-    	assertNull(result.get(3).get("BY_WHOM"));
-    	history = toJson(result.get(3).get("HISTORY").toString(), List.class);
+    	assertEquals("FINISHED", result.get(2).get("STATUS"));
+    	assertEquals(0, result.get(2).get("ORDR"));
+    	assertEquals(2l, result.get(2).get("TASK_ID"));
+    	assertNull(result.get(2).get("BY_WHOM"));
+    	history = toJson(result.get(2).get("HISTORY").toString(), List.class);
     	assertEquals(2, history.size());
     	assertEquals("STARTED", history.get(0).get("eventStatus"));
     	assertEquals("FINISHED", history.get(1).get("eventStatus"));
     	// stopping DB
-    	assertEquals("WAITING_FOR_EXECUTION", result.get(4).get("STATUS"));
-    	assertEquals(1, result.get(4).get("ORDR"));
-    	assertEquals(1l, result.get(4).get("TASK_ID"));
-    	assertNull(result.get(4).get("BY_WHOM"));
-    	assertNull(result.get(4).get("EXT_COMMAND_SUCCESSFUL"));
-    	assertNull(result.get(4).get("EXTRACTED_VALUE"));
-    	assertNull(result.get(4).get("OUTPUT"));
-    	history = toJson(result.get(4).get("HISTORY").toString(), List.class);
+    	assertEquals("WAITING_FOR_EXECUTION", result.get(3).get("STATUS"));
+    	assertEquals(1, result.get(3).get("ORDR"));
+    	assertEquals(1l, result.get(3).get("TASK_ID"));
+    	assertNull(result.get(3).get("BY_WHOM"));
+    	assertNull(result.get(3).get("EXT_COMMAND_SUCCESSFUL"));
+    	assertNull(result.get(3).get("EXTRACTED_VALUE"));
+    	assertNull(result.get(3).get("OUTPUT"));
+    	history = toJson(result.get(3).get("HISTORY").toString(), List.class);
     	assertEquals(2, history.size());
     	assertEquals("STARTED", history.get(0).get("eventStatus"));
     	assertEquals("WAITING_FOR_EXECUTION", history.get(1).get("eventStatus"));

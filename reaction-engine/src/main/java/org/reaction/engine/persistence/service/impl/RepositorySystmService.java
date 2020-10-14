@@ -8,10 +8,13 @@ import javax.transaction.Transactional;
 
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.SystemTypeEnum;
+import org.reaction.common.domain.InputSourceType;
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.common.domain.Systm;
 import org.reaction.common.exception.ReactionRuntimeException;
+import org.reaction.engine.persistence.converter.InputSourceTypeToEntityConverter;
 import org.reaction.engine.persistence.converter.SystmToDomainConverter;
+import org.reaction.engine.persistence.model.InputSourceTypeEntity;
 import org.reaction.engine.persistence.model.SystmEntity;
 import org.reaction.engine.persistence.repository.SystmEntityRepository;
 import org.reaction.engine.persistence.service.SystmService;
@@ -19,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 public class RepositorySystmService implements SystmService {
@@ -29,14 +33,17 @@ public class RepositorySystmService implements SystmService {
 	@Autowired
 	private SystmEntityRepository systmEntityRepository;
 	@Autowired
-	private SystmToDomainConverter<SystmEntity, Systm> converter;
+	private SystmToDomainConverter<SystmEntity, Systm> systmToDomainConverter;
+	@Autowired
+	private InputSourceTypeToEntityConverter<InputSourceType, InputSourceTypeEntity> inputSourceTypeToEntityConverter;
 	
 	
 	@Override
 	@Transactional
 	public List<Systm> getSystmByHost(String host) {
+		LOGGER.debug("getSystmByHost");
 		// searching for the systm records in the DB by host
-		List<Systm> systms = converter.convertToList( systmEntityRepository.findByHost(host) );
+		List<Systm> systms = systmToDomainConverter.convertToList( systmEntityRepository.findByHost(host) );
 		LOGGER.trace("The following systms were found: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		// there is a hierarchy in Systm => the LOG_FILE SystemTypeEnum Systm DOs have to be sent back but it is possible that 2 or more LOG_FILE Systms inherit 
 		//      the host (or other properties) value from a GROUP or APPLICATION Systm
@@ -56,6 +63,25 @@ public class RepositorySystmService implements SystmService {
 	
 	@Override
 	@Transactional
+	public List<Systm> getSystmByInputSourceType(InputSourceType inputSourceType) {
+		LOGGER.debug("getSystmByInputSourceType");
+		// searching for the systm records in the DB by inputSourceType
+		List<Systm> systms = systmToDomainConverter.convertToList( systmEntityRepository.findByInputSourceTypeEntity(inputSourceTypeToEntityConverter.convert(inputSourceType)) );
+		LOGGER.trace("The following systms were found: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+		// extraction the lowest level systems
+		List<Systm> logFiles = systms.stream().filter(s -> s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList());
+		// fill the null values from the parent (or from the parent of their parent, etc.)
+		fillIfNull(logFiles);
+		LOGGER.trace("The following systm are LOG_FILEs: \n{}", logFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+		logFiles.addAll(
+				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
+		);
+		return logFiles;
+	}
+
+	
+	@Override
+	@Transactional
 	public SystmEntity getSystmEntity(Long systmId) {
 		return systmEntityRepository.getOne(systmId);
 	}
@@ -64,14 +90,14 @@ public class RepositorySystmService implements SystmService {
 	@Override
 	@Transactional
 	public Systm getSystm(Long systmId) {
-		return converter.convert(systmEntityRepository.getOne(systmId));
+		return systmToDomainConverter.convert(systmEntityRepository.getOne(systmId));
 	}
 
 	
 	@Override
 	@Transactional
 	public Systm getSystmAndFillProperties(Long systmId) {
-		Systm systm = converter.convert(systmEntityRepository.getOne(systmId));
+		Systm systm = systmToDomainConverter.convert(systmEntityRepository.getOne(systmId));
 		if (systm == null) {
 			return null;
 		} else {
@@ -88,7 +114,7 @@ public class RepositorySystmService implements SystmService {
 			// the notLogFiles list contains not LOG_FILE Systems only so find all their children and put them in the children list
 			// the children have to inherit properties from their parent if the property is null
 			for (Systm s : notLogFiles) {
-				List<Systm> childrenSystms = converter.convertToList(systmEntityRepository.findByParent( SystmEntity.builder().id(s.getId()).build() ));
+				List<Systm> childrenSystms = systmToDomainConverter.convertToList(systmEntityRepository.findByParent( SystmEntity.builder().id(s.getId()).build() ));
 				children.addAll(childrenSystms);
 			}
 			LOGGER.trace("The systm list contains not LOG_FILE Systems only so find all their children and put them in the children list, the children are\n{}", 
@@ -118,32 +144,41 @@ public class RepositorySystmService implements SystmService {
 
 	private void fillIfNull(Systm systm) {
 		LOGGER.trace("fillIfNull - systm:\n{}", systm);
-		Boolean logHeaderPatternEnabled = systm.getLogHeaderPatternEnabled();
-		if (systm.getHost() == null || systm.getHost().length() == 0) {
-			systm.setHost(getHostFromParentSystm(systm.getParent()));
-		}
-		if (systm.getLogHeaderPatternEnabled() == null) {
-			logHeaderPatternEnabled = getLogHeaderPatternEnabledFromParentSystm(systm.getParent());
-			systm.setLogHeaderPatternEnabled(logHeaderPatternEnabled);
-		}
-		if (systm.getLogHeaderPattern() == null || systm.getLogHeaderPattern().length() == 0) {
-			String logHeaderPattern = getLogHeaderPatternFromParentSystm(systm.getParent());
-			// only throw exception if the logHeaderPatternEnabled is true but the logHeaderPattern is null
-			if (logHeaderPatternEnabled && logHeaderPattern == null) {
-				throw new ReactionRuntimeException("The LogHeaderPattern is enabled and LogHeaderPattern value is not defined!");
+		if (systm.getInputSourceType() == null) {
+			systm.setInputSourceType(getInputSourceTypeFromParentSystm(systm.getParent()));
+		}		
+		if (systm.getInputSourceType().getCode().equals("REACTION-WORKER")) {
+			Boolean logHeaderPatternEnabled = systm.getLogHeaderPatternEnabled();
+			if (systm.getHost() == null || systm.getHost().length() == 0) {
+				systm.setHost(getHostFromParentSystm(systm.getParent()));
 			}
-			systm.setLogHeaderPattern(logHeaderPattern);
-		}
-		if (systm.getLogLevel() == null) {
-			LogLevelEnum logLevel = getLogLevelFromParentSystm(systm.getParent());
-			// only throw exception if the logHeaderPatternEnabled is true but the logLevel is null
-			if (logHeaderPatternEnabled && logLevel == null) {
-				throw new ReactionRuntimeException("The LogHeaderPattern is enabled and logLevel value is not defined!");
+			if (systm.getLogHeaderPatternEnabled() == null) {
+				logHeaderPatternEnabled = getLogHeaderPatternEnabledFromParentSystm(systm.getParent());
+				systm.setLogHeaderPatternEnabled(logHeaderPatternEnabled);
 			}
-			systm.setLogLevel(logLevel);
-		}
-		if (systm.getLogPath() == null || systm.getLogPath().length() == 0) {
-			systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
+			if (systm.getLogHeaderPattern() == null || systm.getLogHeaderPattern().length() == 0) {
+				String logHeaderPattern = getLogHeaderPatternFromParentSystm(systm.getParent());
+				// only throw exception if the logHeaderPatternEnabled is true but the logHeaderPattern is null
+				if (logHeaderPatternEnabled && logHeaderPattern == null) {
+					throw new ReactionRuntimeException("The LogHeaderPattern is enabled and LogHeaderPattern value is not defined!");
+				}
+				systm.setLogHeaderPattern(logHeaderPattern);
+			}
+			if (systm.getLogLevel() == null) {
+				LogLevelEnum logLevel = getLogLevelFromParentSystm(systm.getParent());
+				// only throw exception if the logHeaderPatternEnabled is true but the logLevel is null
+				if (logHeaderPatternEnabled && logLevel == null) {
+					throw new ReactionRuntimeException("The LogHeaderPattern is enabled and logLevel value is not defined!");
+				}
+				systm.setLogLevel(logLevel);
+			}
+			if (systm.getLogPath() == null || systm.getLogPath().length() == 0) {
+				systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
+			}
+		} else {
+			if (StringUtils.isEmpty(systm.getIdentifiers())) {
+				systm.setIdentifiers(getIdentifiersFromParentSystm(systm.getParent()));
+			}
 		}
 		if (systm.getMaintenanceWindow().isEmpty()) {
 			systm.setMaintenanceWindow(getMaintenanceWindowFromParentSystm(systm.getParent()));
@@ -151,6 +186,22 @@ public class RepositorySystmService implements SystmService {
 	}
 	
 	
+	private String getIdentifiersFromParentSystm(Systm parent) {
+		if (parent == null) {
+			throw new ReactionRuntimeException("The identifiers is not defined!");
+		}
+		return parent.getIdentifiers() == null ? getIdentifiersFromParentSystm(parent.getParent()) : parent.getIdentifiers();
+	}
+
+
+	private InputSourceType getInputSourceTypeFromParentSystm(Systm parent) {
+		if (parent == null) {
+			throw new ReactionRuntimeException("The input source type is not defined!");
+		}
+		return parent.getInputSourceType() == null ? getInputSourceTypeFromParentSystm(parent.getParent()) : parent.getInputSourceType();
+	}
+
+
 	private Boolean getLogHeaderPatternEnabledFromParentSystm(Systm parent) {
 		if (parent == null) {
 			throw new ReactionRuntimeException("The log header pattern enabled value is not defined!");

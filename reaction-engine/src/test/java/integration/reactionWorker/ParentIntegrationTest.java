@@ -1,4 +1,4 @@
-package integration;
+package integration.reactionWorker;
 
 import static org.junit.Assert.assertNotNull;
 
@@ -11,10 +11,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.xml.parsers.ParserConfigurationException;
+
 import org.reaction.common.security.HmacSignatureBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.actuate.autoconfigure.LocalManagementPort;
 import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -24,6 +27,8 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mock.http.MockHttpOutputMessage;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.util.StreamUtils;
+import org.xml.sax.SAXException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,7 +48,7 @@ public class ParentIntegrationTest {
     protected MediaType contentType = new MediaType(MediaType.APPLICATION_JSON.getType(),
                                                   MediaType.APPLICATION_JSON.getSubtype(),
                                                   Charset.forName("utf8"));
-	private HttpMessageConverter mappingJackson2HttpMessageConverter;
+	protected HttpMessageConverter mappingJackson2HttpMessageConverter;
 	
 	@Autowired
 	protected MockMvc mockMvc;
@@ -65,6 +70,11 @@ public class ParentIntegrationTest {
     	return this.objectMapper.readValue(s, clazz);
     }
     
+    
+    protected String readFile(String path) throws IOException {
+		return StreamUtils.copyToString(new ClassPathResource(path).getInputStream(), Charset.defaultCharset());
+	}
+
     
     protected HttpHeaders buildHttpHeaders(HttpMethod httpMethod, Object objectToBeSent, String url) {
 		HttpHeaders httpHeaders = new HttpHeaders();
@@ -107,7 +117,7 @@ public class ParentIntegrationTest {
         return httpHeaders;
 	}
 
-	
+    
     @Autowired
     void setConverters(HttpMessageConverter<?>[] converters) {
         this.mappingJackson2HttpMessageConverter = Arrays.asList(converters).stream()

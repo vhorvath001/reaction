@@ -27,7 +27,7 @@
             <div class="row">
                 <div class="col-md-7">
                     <div class="form-group">
-                        <label for="{{ form.code.id_for_label }}">Code :<span class="glyphicon glyphicon-asterisk"></span></label>
+                        <label for="{{ form.code.id_for_label }}">Code :<span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-question-sign" title="I'd recommend to specify a value here that doesn't have to be URL encoded..."></span></label>
                         {{ form.code }}
                         {{ form.code.errors }}
                     </div>
@@ -41,8 +41,14 @@
                 </div>
             </div>
 
+            <div class="form-group">
+                <label for="{{ form.path_to_error_message.id_for_label }}">Path to the error message : <span class="glyphicon glyphicon-asterisk"></span></label>
+                {{ form.path_to_error_message }}
+                {{ form.path_to_error_message.errors }}
+            </div>
+
             <div id="div_namespaces" class="form-group{% if object.data_type != 'XML' %} make_it_disappear{% endif %}">
-                <label for="{{ form.name.id_for_label }}">Namespaces :</label>
+                <label for="{{ form.name.id_for_label }}">Namespaces: <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Specify the namespace with the prefix as they look look like in the XML without the 'xmlns:' text separated by new line! For example:&#10;soap=&quot;http://www.w3.org/2003/05/soap-envelope/&quot;&#10;acme=&quot;http://acme.com/ric/flair/&quot;"></span></label>
                 {{ form.namespaces }}
                 {{ form.namespaces.errors }}
             </div>

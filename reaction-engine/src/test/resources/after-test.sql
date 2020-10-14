@@ -18,3 +18,4 @@ DELETE FROM error_detector;
 DELETE FROM task;
 DELETE FROM execution_flow;
 DELETE FROM systm;
+delete from INPUT_SOURCE_TYPE;

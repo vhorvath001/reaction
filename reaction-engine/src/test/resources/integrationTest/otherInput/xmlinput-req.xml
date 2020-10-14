@@ -1,0 +1,13 @@
+<soapenv:Envelope
+	xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+	xmlns:ns="http://acme.com/ns">
+	<soapenv:Body>
+		<ns:request>
+			<ns:event>
+				<ns:host>localhost</ns:host>
+				<ns:source>/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log</ns:source>
+				<ns:message>2019-07-25 15:25:40.393 ERROR [org.reaction.engine.ReactionApplication:53]  - Error occured while stopping the application context! java.lang.NullPointerException: </ns:message>
+			</ns:event>
+		</ns:request>
+	</soapenv:Body>
+</soapenv:Envelope>

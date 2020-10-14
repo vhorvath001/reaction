@@ -1,4 +1,4 @@
-package integration;
+package integration.reactionWorker;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertEquals;
@@ -44,23 +44,24 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 
 @RunWith(SpringRunner.class)
-@TestPropertySource(locations = "classpath:application-integrationtests.properties")
-@ContextConfiguration("classpath:applicationContext-int-test.xml")
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
 @AutoConfigureMockMvc
+@TestPropertySource(locations = "classpath:application-integrationtests.properties")
 @SqlGroup({
     @Sql(executionPhase = ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:before-test.sql"),
     @Sql(executionPhase = ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:after-test.sql") 
 })
-public class Full_StopHermes_NoError extends ParentIntegrationTest {
+@ContextConfiguration("classpath:applicationContext-int-test.xml")
+public class MultipleEventNeeded_successfulStart extends ParentIntegrationTest {
 
     
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
+	//    - multiple event is needed (the event will arrive in the timeframe)
     //    - no maintenance window (I emptied it) => no scheduling
     //    - no error
     @Test
-    public void start() throws Exception {
-    	String identifier = "1jfghg874hf65bhfg74hf61";
+    public void successfulStart() throws Exception {
+    	Integer identifier = 16;
     	
 		// create the expectations for the mocks
     	//   for mockedJavaMailSender
@@ -68,18 +69,18 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	when(mockedJavaMailSender.createMimeMessage()).then(inv -> new MimeMessage(session));
     	
 		// maintenance window is not needed in this test
-    	Map<String,Object> params = new HashMap<>();
-    	params.put("id", 1l);
-    	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = :id", params);
+    	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
+    	this.jdbcTemplate.update("UPDATE error_detector SET multiple_events_cnt=3,multiple_events_timefr=60 WHERE id = 2", new HashMap<>());
     	
     	// ---------------------------------------------------------------------------
-    	// --------------------------- 1. report the event ---------------------------
+    	// --------------------------- 1. report the event (3-times) -----------------
     	// ---------------------------------------------------------------------------
+    	//            FIRST
     	Map<String, String> request = new HashMap<>();
     	String message = "2017-06-28 11:39:44,515 INFO  [stdout] (ServerService Thread Pool -- 36) Caused by: java.lang.OutOfMemoryError: Java heap space";
     	request.put("message", message);
     	request.put("logLevel", "ERROR");
-    	request.put("uuid", identifier);
+    	request.put("uuid", identifier.toString());
     	request.put("systmId", "3");
 
     	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
@@ -89,10 +90,47 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	       .andExpect(status().isOk());
     	// get the event id by the identifier
 		MapSqlParameterSource parameters = new MapSqlParameterSource();
-		parameters.addValue("identifier", identifier);    	
+		parameters.addValue("identifier", identifier.toString());    	
     	List<Map<String, Object>> resultSet = jdbcTemplate.queryForList("SELECT id FROM event WHERE identifier = :identifier", parameters);
     	String eventId = resultSet.get(0).get("ID").toString();
+    	
+    	// the event cannot be confirmed and no commands to be executed can be retrieved for the event
+    	//      no confirmation
+    	request = new HashMap<>();
+    	request.put("eventId", eventId);
+    	request.put("byWhom", "vikhor");    	
+    	mockMvc.perform( post("/executionflow/approve")
+    			         .content(this.fromJson(request)).contentType(contentType)
+    			         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/executionflow/approve")))
+    	       .andExpect(status().is4xxClientError());
+    	//      no commands
+    	String host = "urmlprod60";
+    	mockMvc.perform( post("/worker/command/"+host)
+		                .contentType(contentType)
+		                .headers(buildHttpHeaders(HttpMethod.POST, null, URL_PREFIX + "/worker/command/"+host)))
+  		       .andExpect( status().isOk() )
+		       .andExpect(jsonPath("$", Matchers.hasSize(0)));
 
+    	//            SECOND
+    	request = new RequestBuilder().put("message", message)
+    			                      .put("logLevel", "ERROR")
+    			                      .put("uuid", (++identifier).toString())
+    			                      .put("systmId", "3").build();
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
+				         .content(this.fromJson(request))
+				         .contentType(contentType)
+				         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
+               .andExpect(status().isOk());
+    	//            THIRD
+    	request = new RequestBuilder().put("message", message)
+    			                      .put("logLevel", "ERROR")
+    			                      .put("uuid", (++identifier).toString())
+    			                      .put("systmId", "3").build();
+    	mockMvc.perform( post(ENDPOINT_REACTION_WORKER)
+				         .content(this.fromJson(request))
+				         .contentType(contentType)
+				         .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + ENDPOINT_REACTION_WORKER)))
+               .andExpect(status().isOk());
     	// ---------------------------------------------------------------------------
     	// --------------------------- 2. confirm the flow ---------------------------
     	// ---------------------------------------------------------------------------
@@ -104,7 +142,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     					 .content(this.fromJson(request))
     					 .contentType(contentType)
     					 .headers(buildHttpHeaders(HttpMethod.POST, request, URL_PREFIX + "/executionflow/approve")))
-    		    .andExpect(status().isOk());
+               .andExpect(status().isOk());
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 3.a. get the commands to be executed (stopping the DB)
@@ -112,7 +150,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	// get the event life id
     	resultSet = jdbcTemplate.queryForList("SELECT id FROM event_life WHERE event_id = :event_id AND status = 'WAITING_FOR_EXECUTION'", new RequestBuilder().put("event_id", eventId).build());
     	String eventLifeId = resultSet.get(0).get("ID").toString();
-    	String host = "urmlprod60";
+
     	mockMvc.perform( post("/worker/command/"+host)
     			         .contentType(contentType)
     			         .headers(buildHttpHeaders(HttpMethod.POST, null, URL_PREFIX + "/worker/command/"+host)))
@@ -212,6 +250,8 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	// --------------------------- Verifying -------------------------------------
     	// ---------------------------------------------------------------------------
     	//                                 the mock
+    	// sending mail that confirmation is needed
+    	//                                 the mock
 		verify(mockedJavaMailSender, times(4)).createMimeMessage();
 		ArgumentCaptor<MimeMessage> captorMimeMessages = ArgumentCaptor.forClass(MimeMessage.class);
 		verify(mockedJavaMailSender, times(4)).send(captorMimeMessages.capture());
@@ -232,11 +272,11 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
 		assertEquals("Maintenance can be started, Hermes is DOWN", captorMimeMessages.getAllValues().get(3).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(3).getFrom()[0]).toString());
 		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(3).getRecipients(Message.RecipientType.TO)[0].toString());
-    	
+		
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	
     	//                                 the database
-    	checkDbAtEnd(identifier, message, output1, output2, output3);
+    	checkDbAtEnd(identifier.toString(), message, output1, output2, output3);
     }
 
 
@@ -247,12 +287,12 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	
     	Map<String,Object> rec = result.get(0);
     	assertNotNull(rec.get("END_DATE"));
-    	assertNull(rec.get("FIRST_EVENT_ARRIVED"));
-    	assertEquals(identifier, rec.get("IDENTIFIER"));
+    	assertNotNull(rec.get("FIRST_EVENT_ARRIVED"));
+    	assertEquals("16", rec.get("IDENTIFIER"));
     	assertEquals("BY_LOG", rec.get("INITIATED_BY"));
     	assertEquals("ERROR", rec.get("LOG_LEVEL"));
     	assertEquals(message, rec.get("MESSAGE"));
-    	assertNull(rec.get("MULTIPLE_EVENTS_COUNTER"));
+    	assertEquals(3, rec.get("MULTIPLE_EVENTS_COUNTER"));
     	assertNull(rec.get("REASON"));
     	assertNotNull(rec.get("START_DATE"));
     	assertEquals("FINISHED", rec.get("STATUS"));
@@ -358,9 +398,6 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	assertEquals(2, history.size());
     	assertEquals("STARTED", history.get(0).get("eventStatus"));
     	assertEquals("FINISHED", history.get(1).get("eventStatus"));
-
-		result = jdbcTemplate.queryForList("SELECT * FROM execution_flow WHERE id = 1", new MapSqlParameterSource());
-    	assertEquals("FROZEN", result.get(0).get("STATUS"));
 	}
 
 

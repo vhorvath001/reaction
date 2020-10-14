@@ -13,6 +13,8 @@
 	<mvc:annotation-driven/>
    
 	<!-- ************** converters ************** -->
+	<bean id="inputSourceTypeToDomainConverter" class="org.reaction.engine.persistence.converter.InputSourceTypeToDomainConverter" scope="singleton"/>
+	<bean id="inputSourceTypeToEntityConverter" class="org.reaction.engine.persistence.converter.InputSourceTypeToEntityConverter" scope="singleton"/>
 	<bean id="errorDetectorToDomainConverter" class="org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter" scope="singleton"/>
 	<bean id="eventToEntityConverter" class="org.reaction.engine.persistence.converter.EventToEntityConverter" scope="singleton"/>
 	<bean id="eventToDomainConverter" class="org.reaction.engine.persistence.converter.EventToDomainConverter" scope="singleton"/>
@@ -56,6 +58,7 @@
 	<bean id="cryptoTool" class="org.reaction.common.security.CryptoTool" scope="singleton">
 		<property name="encryptionEnvironmentLoader" ref="encryptionEnvironmentLoader"/>
 	</bean>
+	<bean id="objectMapper" class="com.fasterxml.jackson.databind.ObjectMapper" scope="singleton"/>
 
 	<bean id="encryptionEnvironmentLoader" class="org.reaction.common.security.EncryptionEnvironmentLoader" scope="singleton">
 		<property name="keystoreLocation" value="${reaction.security.encryption.keystore.location:}"/>

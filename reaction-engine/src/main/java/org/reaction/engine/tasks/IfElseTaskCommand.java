@@ -1,6 +1,5 @@
 package org.reaction.engine.tasks;
 
-import java.lang.reflect.InvocationTargetException;
 import java.util.Calendar;
 
 import org.reaction.common.contants.EventStatusEnum;
@@ -14,9 +13,6 @@ import org.reaction.engine.persistence.service.EventLifeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.expression.ExpressionParser;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 import lombok.ToString;
 

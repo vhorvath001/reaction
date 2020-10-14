@@ -10,7 +10,7 @@ class InputSourceTypeForm(forms.ModelForm):
 
     class Meta:
         model = InputSourceType
-        fields = ['name', 'code', 'data_type', 'namespaces', 'path_to_identifiers']
+        fields = ['name', 'code', 'data_type', 'path_to_error_message', 'namespaces', 'path_to_identifiers']
 
     def __init__(self, *args, **kwargs):
         super(InputSourceTypeForm, self).__init__(*args, **kwargs)
@@ -20,3 +20,4 @@ class InputSourceTypeForm(forms.ModelForm):
         self.fields['data_type'].widget.attrs['class'] = 'form-control'
         self.fields['namespaces'].widget.attrs['class'] = 'form-control'
         self.fields['namespaces'].widget.attrs['style'] = 'resize: vertical'
+        self.fields['path_to_error_message'].widget.attrs['class'] = 'form-control'

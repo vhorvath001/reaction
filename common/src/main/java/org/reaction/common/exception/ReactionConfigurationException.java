@@ -8,4 +8,8 @@ public class ReactionConfigurationException extends Exception {
 		super(message);
 	}
 	
+	public ReactionConfigurationException(String message, Throwable t) {
+		super(message, t);
+	}
+
 }

@@ -1,13 +1,11 @@
 package org.reaction.engine.expression;
 
+import static org.junit.Assert.assertTrue;
+import static org.reaction.engine.expression.ExpressionInterpreter.VARIABLE;
+
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.reaction.common.exception.ReactionExecutionFlowException;
-import org.springframework.test.context.junit4.SpringRunner;
-
-import static org.junit.Assert.*;
-import static org.reaction.engine.expression.ExpressionInterpreter.VARIABLE;
 
 public class ExpressionInterpreterTest {
 

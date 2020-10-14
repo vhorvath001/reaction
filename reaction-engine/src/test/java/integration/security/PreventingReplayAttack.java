@@ -25,7 +25,7 @@ import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
 import org.springframework.test.context.jdbc.SqlGroup;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import integration.ParentIntegrationTest;
+import integration.reactionWorker.ParentIntegrationTest;
 
 
 @RunWith(SpringRunner.class)

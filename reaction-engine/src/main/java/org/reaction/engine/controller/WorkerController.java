@@ -277,7 +277,7 @@ public class WorkerController extends ParentController {
 				LOGGER.trace("patterns: {}", patterns);
 				// create the SystmWithPattern
 				systmWithPatternList.add(new SystmWithErrorDetectorPattern(systm.getId(), systm.getName(), systm.getHost(), systm.getLogPath(), systm.getLogHeaderPattern(), systm.getLogHeaderPatternEnabled(),
-						systm.getDescription(), systm.getType(), systm.getLogLevel(), null, null, patterns));
+						systm.getDescription(), systm.getType(), systm.getLogLevel(), null, null, patterns, systm.getInputSourceType(), systm.getIdentifiers()));
 			}
 		}
 		LOGGER.debug("Systm records to be sent back: \n{}", systmWithPatternList.stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));

@@ -9,5 +9,7 @@
 	
 	<!-- ************** converters ************** -->
 	<bean id="systmToDomainConverter" class="org.reaction.engine.persistence.converter.SystmToDomainConverter" scope="singleton"/>
+	<bean id="inputSourceTypeToDomainConverter" class="org.reaction.engine.persistence.converter.InputSourceTypeToDomainConverter" scope="singleton"/>
+	<bean id="inputSourceTypeToEntityConverter" class="org.reaction.engine.persistence.converter.InputSourceTypeToEntityConverter" scope="singleton"/>
 
 </beans>

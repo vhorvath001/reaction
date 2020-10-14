@@ -13,6 +13,10 @@
         <!-- permit the status page (see the hmacAuthenticationFilter bean definition too) -->
         <security:intercept-url pattern="/pages/status.html" access="IS_AUTHENTICATED_ANONYMOUSLY" />
     </security:http>
+    <security:http create-session="stateless" use-expressions="false" auto-config="true" pattern="/notification/event/**">
+        <security:intercept-url pattern="/notification/event" access="IS_AUTHENTICATED_ANONYMOUSLY" />
+        <security:csrf disabled="true" />
+    </security:http>
 
  	<!-- ******************** rules with encryption and HMAC authentication ******************** -->
     <security:http create-session="stateless" use-expressions="true" authentication-manager-ref="authenticationManager" auto-config="true" 
@@ -57,6 +61,7 @@
     		<list>
     			<value>^/status$</value>
     			<value>^/pages/status.html$</value>
+    			<value>^/notification/event.*</value>
     		</list>
     	</property>
     </bean>
@@ -81,6 +86,7 @@
     		<list>
     			<value>^/status$</value>
     			<value>^/pages/status.html$</value>
+    			<value>^/notification/event.*</value>
     		</list>
     	</property>
     </bean>

@@ -3,13 +3,18 @@ package org.reaction.engine.persistence.converter;
 
 import java.time.Clock;
 
+import org.reaction.common.domain.InputSourceType;
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.common.domain.Systm;
+import org.reaction.engine.persistence.model.InputSourceTypeEntity;
 import org.reaction.engine.persistence.model.SystmEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 
 
 public class SystmToDomainConverter<A, B> implements SuperConverter<SystmEntity, Systm> {
 
+	@Autowired
+	private InputSourceTypeToDomainConverter<InputSourceTypeEntity, InputSourceType> inputSourceTypeToDomainConverter;
 
 	@Override
 	public Systm apply(SystmEntity e) {
@@ -17,7 +22,7 @@ public class SystmToDomainConverter<A, B> implements SuperConverter<SystmEntity,
 			return null;
 		}
 		// setting the basic properties
-		Systm system = Systm.builder()
+		return Systm.builder()
                               .id(e.getId())
                               .description(e.getDescription())
                               .host(e.getHost())
@@ -28,8 +33,9 @@ public class SystmToDomainConverter<A, B> implements SuperConverter<SystmEntity,
                               .logHeaderPattern(e.getLogHeaderPattern())
                               .logHeaderPatternEnabled(e.getLogHeaderPatternEnabled())
                               .maintenanceWindow(new MaintenanceWindow(e.getMaintenanceWindow(), Clock.systemDefaultZone()))
-                              .type(e.getType()).build();
-		return system;
+                              .type(e.getType())
+                              .inputSourceType( inputSourceTypeToDomainConverter.convert(e.getInputSourceTypeEntity()) )
+                              .identifiers(e.getIdentifiers()).build();
 	}
 	
 }
