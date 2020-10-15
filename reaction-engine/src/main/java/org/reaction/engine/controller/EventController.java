@@ -20,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StreamUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,43 +38,35 @@ public class EventController {
 	private EventProcessingService eventProcessingService;
 
 	
-	@PostMapping(value = "/notification/event", 
+	@PostMapping(value = "/notification/event/{inputSourceTypeCode}", 
 			     consumes = { MediaType.APPLICATION_XML_VALUE,MediaType.APPLICATION_JSON_VALUE })
 	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<String> receiveEvent(HttpServletRequest req) {
+	public ResponseEntity<String> receiveEvent(HttpServletRequest req, @PathVariable String inputSourceTypeCode) {
 		String uuid = UUID.randomUUID().toString();
 		MDC.put("uuid", uuid);
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 	            "An event has just arrived from external source"+
 	            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
 		LOGGER.debug("HttpServletRequest: {}", req);
-		String inputSourceTypeCode = req.getParameter(PARAM_INPUT_SOURCE_TYPE);
 		try {
-			if (StringUtils.isEmpty(inputSourceTypeCode)) {
-				LOGGER.error("The request doesn't contain the '{}' parameter! The event cannot be processed.", PARAM_INPUT_SOURCE_TYPE);
-				throw new BadRequestException(String.format("The request doesn't contain the '%s' parameter! The event cannot be processed.", PARAM_INPUT_SOURCE_TYPE));
-			} else {
-				try {
-					String requestBody = StreamUtils.copyToString(req.getInputStream(), StandardCharsets.UTF_8);
-					HttpStatus httpStatus = eventProcessingService.process(inputSourceTypeCode, requestBody, uuid);
-					return new ResponseEntity<>(httpStatus);
-				} catch(ReactionRuntimeException ree) {
-					LOGGER.error("Runtime exception!", ree);
-					throw new BadRequestException(ree.getMessage());
-				} catch(XPathExpressionException xee) {
-					LOGGER.error("Error occured when trying to extract from XML!", xee);
-					throw new BadRequestException("Error occured when trying to extract from XML!");
-				} catch(JsonPathException spe) {
-					LOGGER.error("Error occured when trying to extract from JSON!", spe);
-					throw new BadRequestException("Error occured when trying to extract from JSON!");
-				} catch(ReactionConfigurationException rce) {
-					LOGGER.error("There is a problem with the Reaction Engine's configuration!", rce);
-					throw new InternalServerErrorException("There is a problem with the Reaction Engine's configuration! - " + rce.getMessage());
-				} catch(Exception e) {
-					LOGGER.error("Error occured during the event candidate processing!", e);
-					throw new InternalServerErrorException(e.getMessage());
-				}
-			}
+			String requestBody = StreamUtils.copyToString(req.getInputStream(), StandardCharsets.UTF_8);
+			HttpStatus httpStatus = eventProcessingService.process(inputSourceTypeCode, requestBody, uuid);
+			return new ResponseEntity<>(httpStatus);
+		} catch(ReactionRuntimeException ree) {
+			LOGGER.error("Runtime exception!", ree);
+			throw new BadRequestException(ree.getMessage());
+		} catch(XPathExpressionException xee) {
+			LOGGER.error("Error occured when trying to extract from XML!", xee);
+			throw new BadRequestException("Error occured when trying to extract from XML!");
+		} catch(JsonPathException spe) {
+			LOGGER.error("Error occured when trying to extract from JSON!", spe);
+			throw new BadRequestException("Error occured when trying to extract from JSON!");
+		} catch(ReactionConfigurationException rce) {
+			LOGGER.error("There is a problem with the Reaction Engine's configuration!", rce);
+			throw new InternalServerErrorException("There is a problem with the Reaction Engine's configuration! - " + rce.getMessage());
+		} catch(Exception e) {
+			LOGGER.error("Error occured during the event candidate processing!", e);
+			throw new InternalServerErrorException(e.getMessage());
 		} finally {
 			MDC.remove("uuid");
 		}

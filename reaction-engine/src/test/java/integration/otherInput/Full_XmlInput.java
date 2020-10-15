@@ -60,9 +60,9 @@ public class Full_XmlInput extends ParentIntegrationTest {
 		String request = readFile("integrationTest/otherInput/xmlinput-req.xml");
 		
     	// firing the JSON request
-    	mockMvc.perform( post(url + "?inputSourceType=acmemonitor")
+    	mockMvc.perform( post(url + "/acmemonitor")
 							 .content(request)
-							 .servletPath(url)
+							 .servletPath(url + "/acmemonitor")
 					         .contentType(contentType))
 			             .andExpect(status().isCreated());
     	

@@ -61,7 +61,7 @@
     		<list>
     			<value>^/status$</value>
     			<value>^/pages/status.html$</value>
-    			<value>^/notification/event.*</value>
+    			<value>^/notification/event/.+</value>
     		</list>
     	</property>
     </bean>
@@ -86,7 +86,7 @@
     		<list>
     			<value>^/status$</value>
     			<value>^/pages/status.html$</value>
-    			<value>^/notification/event.*</value>
+    			<value>^/notification/event/.+</value>
     		</list>
     	</property>
     </bean>

@@ -60,9 +60,9 @@ public class Full_Splunk extends ParentIntegrationTest {
     	String request = readFile("integrationTest/otherInput/Splunk-req.json");
     	
     	// firing the JSON request
-    	mockMvc.perform( post(url + "?inputSourceType=splunk8")
+    	mockMvc.perform( post(url + "/splunk8")
 							 .content(request)
-							 .servletPath(url)
+							 .servletPath(url + "/splunk8")
 					         .contentType(contentType))
 			             .andExpect(status().isCreated());
     	
@@ -79,15 +79,31 @@ public class Full_Splunk extends ParentIntegrationTest {
 	
 	
 	@Test
-	public void missingInputSourceTypeURLParameter( ) throws Exception {
+	public void missingInputSourceType( ) throws Exception {
     	// firing the JSON request
     	mockMvc.perform( post(url)
 							 .content("s")
 							 .servletPath(url)
 					         .contentType(contentType))
-			             .andExpect(status().isBadRequest());		
+			             .andExpect(status().isUnauthorized());		
 	}
 	
+
+    @Test
+    // not checking the EventMachineService as it is already checked in integration.reactionWorker
+    public void invalidInputSourceType() throws Exception {
+        // preparing the request to be sent
+        String request = readFile("integrationTest/otherInput/Splunk-req.json");
+        
+        // firing the JSON request
+        mockMvc.perform( post(url + "/ssssplunk8")
+                             .content(request)
+                             .servletPath(url + "/ssssplunk8")
+                             .contentType(contentType))
+                         .andExpect(status().isBadRequest());
+    }
+
+    
 	@Configuration
 	static class TestConfig {
 		
