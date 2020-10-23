@@ -31,12 +31,20 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='name' filter_name=filter_name filter_code=filter_code %}">Name</a>
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_code=filter_code filter_data_type=filter_data_type filter_authentication_type=filter_authentication_type %}">Name</a>
                     {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='code' filter_name=filter_name filter_code=filter_code %}">code</a>
+                    <a href="?{% url_replace order='code' filter_name=filter_name filter_code=filter_code filter_data_type=filter_data_type filter_authentication_type=filter_authentication_type %}">Code</a>
                     {% autoescape off %}{% table_header_sort_icon 'code' %}{% endautoescape %}
+                </th>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='data_type' filter_name=filter_name filter_code=filter_code filter_data_type=filter_data_type filter_authentication_type=filter_authentication_type %}">Data type</a>
+                    {% autoescape off %}{% table_header_sort_icon 'data_type' %}{% endautoescape %}
+                </th>
+                <th class="data_table_header">
+                    <a href="?{% url_replace order='authentication_type' filter_name=filter_name filter_code=filter_code filter_data_type=filter_data_type filter_authentication_type=filter_authentication_type %}">Authentication type</a>
+                    {% autoescape off %}{% table_header_sort_icon 'authentication_type' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
             </tr>
@@ -49,6 +57,12 @@
                 <td>
                     <input type="text" value="{{filter_code}}" name="filter_code" style="width: 100%;"/>
                 </td>
+                <td>
+                    <input type="text" value="{{filter_data_type}}" name="filter_data_type" style="width: 100%;"/>
+                </td>
+                <td>
+                    <input type="text" value="{{filter_authentication_type}}" name="filter_authentication_type" style="width: 100%;"/>
+                </td>
                 <td colspan="2">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
                 </td>
@@ -58,6 +72,8 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ input_source_type.name|truncatechars:55 }}</td>
                 <td>{{ input_source_type.code }}</td>
+                <td>{{ input_source_type.data_type|default_if_none:"" }}</td>
+                <td>{{ input_source_type.authentication_type|default_if_none:"" }}</td>
                 <td><a href="{% url 'admin_input_source_type_update' pk=input_source_type.id %}">Edit</a></td>
                 <td colspan="">
                     <a href="{% url 'admin_input_source_type_delete' pk=input_source_type.id %}" onclick="return confirm('Are you sure to delete the input source type?')">Delete</a>

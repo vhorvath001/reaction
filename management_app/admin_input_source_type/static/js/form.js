@@ -1,4 +1,16 @@
 var numRows = 1;
+var user;
+
+
+function openSetSecretDialog() {
+    $("#d_set_secret").dialog("open");
+}
+
+
+function openSetCredentialsDialog() {
+    $("#i_auth_user").val(user);
+    $("#d_set_credentials").dialog("open");
+}
 
 
 function addRowToIdentifiers() {
@@ -32,11 +44,13 @@ function loadIdentifierTable(json) {
     }
 }
 
+
 function setIdentifierField(field) {
     if (identifier[field] != null) {
         $("#identifiers_"+field+"_" + (numRows-1)).val(identifier[field]);
     }
 }
+
 
 function buildPathToIdentifiers() {
     let form = document.forms.form_identifiers;
@@ -61,4 +75,45 @@ function buildPathToIdentifiers() {
     }
     $('<input>').attr('type', 'hidden').attr('name', 'path_to_identifiers').attr('value', JSON.stringify(ids)).appendTo('#form_identifiers');
     return true;
+}
+
+
+function showButton() {
+    authType = $('input[name=authentication_type]:checked', '#form_identifiers').val();
+    if (authType == 'NONE') {
+        $("#b_set_basic_auth").remove();
+        $("#b_set_secret").remove();
+    } else if (authType == 'SECRET') {
+        $("#b_set_basic_auth").remove();
+        $("#id_authentication_type_1").parent().append('<button id="b_set_secret" type="button" class="btn btn-sm" onclick="openSetSecretDialog()" style="margin-left:40px">Set secret</button>');
+    } else if (authType == 'BASIC_AUTH') {
+        $("#b_set_secret").remove();
+        $("#id_authentication_type_2").parent().append('<button id="b_set_basic_auth" type="button" class="btn btn-sm" onclick="openSetCredentialsDialog()" style="margin-left:40px">Set credentials</button>');
+    }
+}
+
+
+function setAuthDialogOkButtonDisablingRule() {
+    $('#i_auth_secret').keyup(function() {
+        if ($(this).val().length == 0) {
+            $('#b_set_secret_ok').attr('disabled', 'disabled');
+        } else {
+            $('#b_set_secret_ok').removeAttr('disabled');
+        }
+    });
+
+    $('#i_auth_user').keyup(function() {
+        if ($(this).val().length == 0 || $("#i_auth_password").val().length == 0) {
+            $('#b_set_credentials_ok').attr('disabled', 'disabled');
+        } else {
+            $('#b_set_credentials_ok').removeAttr('disabled');
+        }
+    });
+    $('#i_auth_password').keyup(function() {
+        if ($(this).val().length == 0 || $("#i_auth_user").val().length == 0) {
+            $('#b_set_credentials_ok').attr('disabled', 'disabled');
+        } else {
+            $('#b_set_credentials_ok').removeAttr('disabled');
+        }
+    });
 }

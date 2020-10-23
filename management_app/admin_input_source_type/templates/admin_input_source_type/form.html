@@ -7,6 +7,13 @@
     {% load staticfiles %}
 
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
+    <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
+
+    <style>
+        #d_set_secret {
+            display: none;
+        }
+    </style>
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'js/form.js' %}"></script>
@@ -18,6 +25,9 @@
 			{% csrf_token %}
 			{{ form.non_field_errors }}
 
+            <input type="hidden" id="h_form_user" name="user" value="" />
+            <input type="hidden" id="h_form_secret" name="secret" value="" />
+
             <div class="form-group">
                 <label for="{{ form.name.id_for_label }}">Name : <span class="glyphicon glyphicon-asterisk"></span></label>
                 {{ form.name }}
@@ -27,7 +37,7 @@
             <div class="row">
                 <div class="col-md-7">
                     <div class="form-group">
-                        <label for="{{ form.code.id_for_label }}">Code :<span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-question-sign" title="I'd recommend to specify a value here that doesn't have to be URL encoded..."></span></label>
+                        <label for="{{ form.code.id_for_label }}">Code :<span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-question-sign" title="I'd recommend to specify a value here that doesn't have to be URL encoded. This value will be the part of the external source's URL. For example if you set 'splunk8' here then the URL in Splunk will be something like 'https://acme.net.uk/reaction-engine/notification/event/splunk8'."></span></label>
                         {{ form.code }}
                         {{ form.code.errors }}
                     </div>
@@ -56,6 +66,7 @@
             <div class="row" style="padding-bottom: 10px;">
                 <div class="col-md-12">
                     <label style="padding-top: 8px;">Identifiers</label>
+                    <hr style="margin:0px;">
                 </div>
                 <div class="col-md-12">
                     <table class="data_table" id="table_identifiers">
@@ -72,12 +83,75 @@
                 </div>
             </div>
 
+            <div class="row" style="padding-bottom: 10px;">
+                <div class="col-md-12">
+                    <label style="padding-top: 8px;">Security</label>
+                    <hr style="margin:0px;">
+                </div>
+                <div class="col-md-12">
+                    <div class="col-md-3">
+                        <label>Enforce SSL</label>
+                        {{ form.enforce_ssl }}
+                    </div>
+                    <div class="col-md-9">
+                        <label>Authentication</label>
+                        {{ form.authentication_type }}
+                        {{ form.authentication_type.errors }}
+                    </div>
+                </div>
+            </div>
+
             <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
 
 		</form>
 	</div>
+
+
+    <!-- the div element for displaying the dialog to set the secret for SECRET auth type -->
+    <div id="d_set_secret" title="Set the secret for SECRET authentication type">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label>Please specify the secret value for authentication!</label>
+                <div class="alert alert-danger" role="alert">
+                    <span class="glyphicon glyphicon-exclamation-sign dashboard_markers_top_icon vcenter" style="color:red;"></span>
+                    Please make a note of the password as only the hashed value of the password will be stored in the database!
+                </div>
+                <div class="form-group">
+                    <label>Secret: <span class="glyphicon glyphicon-asterisk"></span></label>
+                    <input id="i_auth_secret" type="text" style="width: 100%;"/>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <input id="b_set_secret_ok" type="submit" value="Ok" class="btn btn-info pull-right" disabled="disabled">
+        </div>
+    </div>
+
+    <!-- the div element for displaying the dialog to set the user+pwd for BASIC_AUTH auth type -->
+    <div id="d_set_credentials" title="Set the user+password for BASIC_AUTH authentication type">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label>Please specify the user+password values for authentication!</label>
+                <div class="alert alert-danger" role="alert">
+                    <span class="glyphicon glyphicon-exclamation-sign dashboard_markers_top_icon vcenter" style="color:red;"></span>
+                    Please make a note of the password as only the hashed value of the password will be stored in the database!
+                </div>
+                <div class="form-group">
+                    <label>User: <span class="glyphicon glyphicon-asterisk"></span></label>
+                    <input id="i_auth_user" type="text" style="width: 100%;"/>
+                </div>
+                <div class="form-group">
+                    <label>Password: <span class="glyphicon glyphicon-asterisk"></span></label>
+                    <input id="i_auth_password" type="text" style="width: 100%;"/>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <input id="b_set_credentials_ok" type="submit" value="Ok" class="btn btn-info pull-right" disabled="disabled">
+        </div>
+    </div>
 
     <script>
         $(document).ready(function() {
@@ -90,7 +164,43 @@
                 }
             });
 
+            $('input:radio[name="authentication_type"]').change(
+                function() {
+                    if ($(this).is(':checked') ) {
+                        showButton();
+                    }
+                }
+            );
+
+            $("#b_set_secret_ok").click(function (e) {
+                $("#h_form_secret").val( $("#i_auth_secret").val() );
+                $("#d_set_secret").dialog("close");
+            });
+
+            $("#b_set_credentials_ok").click(function (e) {
+                $("#h_form_user").val( $("#i_auth_user").val() );
+                $("#h_form_secret").val( $("#i_auth_password").val() );
+                $("#d_set_credentials").dialog("close");
+            });
+
+            $("#d_set_secret").dialog({
+                autoOpen: false,
+                height: 300,
+                width: 900,
+                modal: true
+            });
+
+            $("#d_set_credentials").dialog({
+                autoOpen: false,
+                height: 360,
+                width: 900,
+                modal: true
+            });
+
             loadIdentifierTable({% autoescape off %} {{object.path_to_identifiers}} {% endautoescape %});
+            showButton();
+            setAuthDialogOkButtonDisablingRule();
+            user = '{{ object.user|default_if_none:"" }}';
         });
 
     </script>

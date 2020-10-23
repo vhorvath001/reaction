@@ -7,10 +7,12 @@ class InputSourceTypeForm(forms.ModelForm):
     name = forms.CharField(max_length=120)
     code = forms.CharField(max_length=120)
     namespaces = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
+    authentication_type = forms.ChoiceField(choices=InputSourceType.AUTHENTICATION_TYPE, widget=forms.RadioSelect)
 
     class Meta:
         model = InputSourceType
-        fields = ['name', 'code', 'data_type', 'path_to_error_message', 'namespaces', 'path_to_identifiers']
+        fields = ['name', 'code', 'data_type', 'path_to_error_message', 'namespaces', 'path_to_identifiers',
+                  'enforce_ssl', 'authentication_type', 'user', 'secret']
 
     def __init__(self, *args, **kwargs):
         super(InputSourceTypeForm, self).__init__(*args, **kwargs)
@@ -21,3 +23,25 @@ class InputSourceTypeForm(forms.ModelForm):
         self.fields['namespaces'].widget.attrs['class'] = 'form-control'
         self.fields['namespaces'].widget.attrs['style'] = 'resize: vertical'
         self.fields['path_to_error_message'].widget.attrs['class'] = 'form-control'
+
+    def clean(self):
+        cleaned_data = super(InputSourceTypeForm, self).clean()
+        field = 'authentication_type'
+        if cleaned_data.get(field) == 'SECRET' and not cleaned_data['secret'] and not self.initial['secret']:
+            self.add_error(field, 'The authentication type is SECRET but no secret value is set!')
+        elif cleaned_data.get(field) == 'BASIC_AUTH':
+            if not cleaned_data['secret'] and not self.initial['secret']:
+                self.add_error(field, 'The authentication type is BASIC_AUTH but the secret value is not set!')
+            if not cleaned_data['user'] and not self.initial['user']:
+                self.add_error(field, 'The authentication type is BASIC_AUTH but the user value is not set!')
+        # when not saving a new user/secret then these 2 will be None but I want to keep the previously stored values
+        if cleaned_data.get(field) == 'BASIC_AUTH' and (not cleaned_data['user'] or not cleaned_data['secret']):
+            cleaned_data['user'] = self.initial['user']
+            cleaned_data['secret'] = self.initial['secret']
+        if cleaned_data.get(field) == 'SECRET':
+            cleaned_data['user'] = None
+            if not cleaned_data['secret']:
+                cleaned_data['secret'] = self.initial['secret']
+        if cleaned_data.get(field) == 'NONE':
+            cleaned_data['user'] = None
+            cleaned_data['secret'] = None

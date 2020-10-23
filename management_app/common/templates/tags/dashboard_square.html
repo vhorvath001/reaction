@@ -46,6 +46,6 @@
     </div>
     <div id="{{ dashboard_square_id }}_{{resource_name}}_selection" class="dashboard_square_empty"
             onclick="clickOnEmptyDashboardSquare('{{ dashboard_square_id }}')">
-        <label class="dashboard_square_empty_label">Please click here to select a {{resource_name}}!</label>
+        <label class="dashboard_square_empty_label">Please click here to select a {% if resource_name == 'systm' %}system{% else %}{{resource_name}}{%endif%}!</label>
     </div>
 </div>
