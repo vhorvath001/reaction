@@ -78,8 +78,16 @@ function buildPathToIdentifiers() {
 }
 
 
-function showButton() {
+function whenAuthTypeRadioButtonIsChanged() {
     authType = $('input[name=authentication_type]:checked', '#form_identifiers').val();
+    // set enforceSsl on if auth type is not NONE
+    if (authType == 'NONE') {
+        $("#id_enforce_ssl").prop( "disabled", false );
+    } else {
+        $("#id_enforce_ssl").prop( "disabled", true );
+        $("#id_enforce_ssl").prop( "checked", true );
+    }
+    // change the button to be shown
     if (authType == 'NONE') {
         $("#b_set_basic_auth").remove();
         $("#b_set_secret").remove();

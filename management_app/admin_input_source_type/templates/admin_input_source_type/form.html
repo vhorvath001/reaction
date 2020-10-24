@@ -167,7 +167,7 @@
             $('input:radio[name="authentication_type"]').change(
                 function() {
                     if ($(this).is(':checked') ) {
-                        showButton();
+                        whenAuthTypeRadioButtonIsChanged();
                     }
                 }
             );
@@ -198,7 +198,7 @@
             });
 
             loadIdentifierTable({% autoescape off %} {{object.path_to_identifiers}} {% endautoescape %});
-            showButton();
+            whenAuthTypeRadioButtonIsChanged();
             setAuthDialogOkButtonDisablingRule();
             user = '{{ object.user|default_if_none:"" }}';
         });
