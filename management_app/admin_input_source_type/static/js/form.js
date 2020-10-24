@@ -125,3 +125,17 @@ function setAuthDialogOkButtonDisablingRule() {
         }
     });
 }
+
+function hashCode(ss){
+    if (Array.prototype.reduce){
+        return ss.split("").reduce(function(a,b){a=((a<<5)-a)+b.charCodeAt(0);return a&a},0);
+    }
+    var hash = 0;
+    if (ss.length === 0) return hash;
+    for (var i = 0; i < ss.length; i++) {
+        var character  = ss.charCodeAt(i);
+        hash  = ((hash<<5)-hash)+character;
+        hash = hash & hash; // Convert to 32bit integer
+    }
+    return hash;
+}
