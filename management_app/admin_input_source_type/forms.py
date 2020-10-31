@@ -1,5 +1,7 @@
 from django import forms
 from .models import InputSourceType
+import base64
+import re
 
 
 class InputSourceTypeForm(forms.ModelForm):
@@ -34,6 +36,9 @@ class InputSourceTypeForm(forms.ModelForm):
                 self.add_error(field, 'The authentication type is BASIC_AUTH but the secret value is not set!')
             if not cleaned_data['user'] and not self.initial['user']:
                 self.add_error(field, 'The authentication type is BASIC_AUTH but the user value is not set!')
+        # the user can contain only [a-zA-Z0-9\_]
+        if not re.compile('^[a-zA-Z0-9_]+$').match(cleaned_data['user']):
+            self.add_error(field, 'The user name can contain only a-z, A-Z, 0-9 and _ characters!')
         # when not saving a new user/secret then these 2 will be None but I want to keep the previously stored values
         if cleaned_data.get(field) == 'BASIC_AUTH' and (not cleaned_data['user'] or not cleaned_data['secret']):
             cleaned_data['user'] = self.initial['user']
