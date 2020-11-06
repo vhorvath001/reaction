@@ -13,8 +13,12 @@ import org.springframework.context.annotation.ImportResource;
 // For standalone
 @Configuration
 @ImportResource({ "classpath:applicationContext.xml", "classpath:securityContext.xml" })
-@ComponentScan(basePackages = { "org.reaction.engine.controller", "org.reaction.engine.persistence.service",
-		"org.reaction.engine.persistence.converter", "org.reaction.engine.service",
+@ComponentScan(basePackages = {
+		"org.reaction.engine.controller",
+		"org.reaction.engine.persistence.service",
+		"org.reaction.engine.persistence.converter",
+		"org.reaction.engine.service",
+		"org.reaction.engine.errors",
 		"org.reaction.engine.scheduling.utils" })
 @EnableAutoConfiguration
 @SpringBootApplication

@@ -141,10 +141,18 @@ INSERT INTO profile (id, access_groups, user_id) VALUES (3,'Middleware, DBA, UNI
 INSERT INTO profile (id, access_groups, user_id) VALUES (4,'DBA, Middleware, Microsoft Technologies, UNIX',5);
 
 
-INSERT INTO INPUT_SOURCE_TYPE (id, name, code, data_type, namespaces, path_to_identifiers, path_to_error_message) values 
-	(0, 'Splunk 8', 'splunk8', 'JSON', null, '[{"name": "host","desc": "Host","path": "$.result.host"},{"name": "logfile","desc": "Log file","path": "$.result.source"}]', '$.result._raw');
-INSERT INTO INPUT_SOURCE_TYPE (id, code, name) VALUES 
+INSERT INTO INPUT_SOURCE_TYPE (id, name, code, data_type, namespaces, path_to_identifiers, path_to_error_message, ENFORCE_SSL, AUTHENTICATION_TYPE, SECRET, USER) values
+	(0, 'Splunk 8', 'splunk8', 'JSON', null, '[{"name": "host","desc": "Host","path": "$.result.host"},{"name": "logfile","desc": "Log file","path": "$.result.source"}]', '$.result._raw', false, 'NONE', null, null);
+INSERT INTO INPUT_SOURCE_TYPE (id, code, name) VALUES
 	(1, 'REACTION-WORKER', 'Reaction Worker');
+INSERT INTO INPUT_SOURCE_TYPE (id, name, code, data_type, namespaces, path_to_identifiers, path_to_error_message,
+    ENFORCE_SSL, AUTHENTICATION_TYPE, SECRET, USER) values
+	(2, 'Splunk 8 BASIC AUTH', 'splunk8_BASIC_AUTH', 'JSON', null, '[{"name": "host","desc": "Host","path": "$.result.host"},{"name": "logfile","desc": "Log file","path": "$.result.source"}]', '$.result._raw',
+	false, 'BASIC_AUTH', 'ric_flair', 'O37g9wDaKgc01aDNf8CEuWTYVfx/YRzoZ9rYejp2Q8ckcc5BjYsYLJFhWwdC1sqE5mVK8h0BaBcn7mqnUU52Q==');
+INSERT INTO INPUT_SOURCE_TYPE (id, name, code, data_type, namespaces, path_to_identifiers, path_to_error_message,
+    ENFORCE_SSL, AUTHENTICATION_TYPE, SECRET, USER) values
+	(3, 'Splunk 8 SECRET', 'splunk8_SECRET', 'JSON', null, '[{"name": "host","desc": "Host","path": "$.result.host"},{"name": "logfile","desc": "Log file","path": "$.result.source"}]', '$.result._raw',
+	false, 'SECRET', 'O37g9wDaKgc01aDNf8CEuWTYVfx/YRzoZ9rYejp2Q8ckcc5BjYsYLJFhWwdC1sqE5mVK8h0BaBcn7mqnUU52Q==', null);
 
 INSERT INTO systm (id, name, host, log_path, log_header_pattern, log_header_pattern_enabled, description, type, log_level, maintenance_window, parent_id) VALUES 
 	(1,'Hermes',NULL,NULL,NULL,false,'Billing application','APPLICATION',null,'{"Mon": ["02:50-02:51"], "Tue": ["02:50-02:51"], "Wed": ["02:50-02:51"], "Thu": ["02:50-02:51"], "Fri": ["02:50-02:51"], "Sat": ["02:50-02:51"], "Sun": ["02:50-02:51"]}',NULL);

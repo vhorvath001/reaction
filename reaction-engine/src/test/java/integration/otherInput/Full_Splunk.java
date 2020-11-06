@@ -1,12 +1,6 @@
 package integration.otherInput;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
+import integration.reactionWorker.ParentIntegrationTest;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -29,7 +23,12 @@ import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
 import org.springframework.test.context.jdbc.SqlGroup;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import integration.reactionWorker.ParentIntegrationTest;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @RunWith(SpringRunner.class)
@@ -87,23 +86,51 @@ public class Full_Splunk extends ParentIntegrationTest {
 					         .contentType(contentType))
 			             .andExpect(status().isUnauthorized());		
 	}
-	
 
-    @Test
-    // not checking the EventMachineService as it is already checked in integration.reactionWorker
-    public void invalidInputSourceType() throws Exception {
+
+	@Test
+	public void invalidInputSourceType() throws Exception {
+		// preparing the request to be sent
+		String request = readFile("integrationTest/otherInput/Splunk-req.json");
+
+		// firing the JSON request
+		mockMvc.perform( post(url + "/ssssplunk8")
+				.content(request)
+				.servletPath(url + "/ssssplunk8")
+				.contentType(contentType))
+				.andExpect(status().isBadRequest());
+	}
+
+
+	@Test
+    public void invalidBasicAuthPassword() throws Exception {
         // preparing the request to be sent
         String request = readFile("integrationTest/otherInput/Splunk-req.json");
         
         // firing the JSON request
-        mockMvc.perform( post(url + "/ssssplunk8")
+        mockMvc.perform( post(url + "/splunk8_BASIC_AUTH")
                              .content(request)
-                             .servletPath(url + "/ssssplunk8")
+                             .servletPath(url + "/splunk8_BASIC_AUTH")
+				             .header("Authorization", "Basic cmljX2ZsYWlyOmRpZmZlcmVudA==")
                              .contentType(contentType))
-                         .andExpect(status().isBadRequest());
+                         .andExpect(status().isUnauthorized());
     }
 
-    
+
+	@Test
+	public void invalidSecret() throws Exception {
+		// preparing the request to be sent
+		String request = readFile("integrationTest/otherInput/Splunk-req.json");
+
+		// firing the JSON request
+		mockMvc.perform( post(url + "/splunk8_SECRET?secret=ric_flair")
+				.content(request)
+				.servletPath(url + "/splunk8_SECRET")
+				.contentType(contentType))
+				.andExpect(status().isUnauthorized());
+	}
+
+
 	@Configuration
 	static class TestConfig {
 		

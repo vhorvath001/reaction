@@ -16,7 +16,7 @@
     </style>
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
-    <script src="{% static 'js/form.js' %}"></script>
+    <script src="{% static 'js/input_source_type_form.js' %}"></script>
 
     <div class="heading1">Input source type administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
@@ -173,13 +173,13 @@
             );
 
             $("#b_set_secret_ok").click(function (e) {
-                $("#h_form_secret").val( hashCode($("#i_auth_secret").val()) );
+                $("#h_form_secret").val( $("#i_auth_secret").val() );
                 $("#d_set_secret").dialog("close");
             });
 
             $("#b_set_credentials_ok").click(function (e) {
                 $("#h_form_user").val( $("#i_auth_user").val() );
-                $("#h_form_secret").val( hashCode($("#i_auth_password").val()) );
+                $("#h_form_secret").val( $("#i_auth_password").val() );
                 $("#d_set_credentials").dialog("close");
             });
 

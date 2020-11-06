@@ -1,11 +1,5 @@
 package org.reaction.engine.errors;
 
-import java.util.Calendar;
-import java.util.List;
-import java.util.Locale;
-
-import javax.transaction.Transactional;
-
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
@@ -18,8 +12,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.thymeleaf.context.Context;
 
+import javax.transaction.Transactional;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Locale;
+
+@Component
 public class DefaultErrorHandler implements ErrorHandler {
 
 	
@@ -40,7 +41,6 @@ public class DefaultErrorHandler implements ErrorHandler {
 	private String managementWebAppEndpoint;
 	@Value("#{new Boolean('${reaction.mail.enabled.error_unknown}'.trim())}")
 	Boolean sendMail;
-
 	
 	
 	@Override

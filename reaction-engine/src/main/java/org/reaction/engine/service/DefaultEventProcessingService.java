@@ -1,23 +1,11 @@
 package org.reaction.engine.service;
 
-import java.io.IOException;
-import java.io.StringReader;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import javax.xml.namespace.NamespaceContext;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.xpath.XPath;
-import javax.xml.xpath.XPathConstants;
-import javax.xml.xpath.XPathExpressionException;
-import javax.xml.xpath.XPathFactory;
-
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jayway.jsonpath.DocumentContext;
+import com.jayway.jsonpath.JsonPath;
 import org.reaction.common.contants.DataTypeEnum;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.ErrorDetector;
@@ -28,7 +16,6 @@ import org.reaction.common.exception.ReactionConfigurationException;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
-import org.reaction.engine.persistence.service.InputSourceTypeService;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.service.utils.ExternalInputData;
 import org.slf4j.Logger;
@@ -41,12 +28,19 @@ import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jayway.jsonpath.DocumentContext;
-import com.jayway.jsonpath.JsonPath;
+import javax.transaction.Transactional;
+import javax.xml.namespace.NamespaceContext;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.xpath.XPath;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathExpressionException;
+import javax.xml.xpath.XPathFactory;
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -55,8 +49,6 @@ public class DefaultEventProcessingService implements EventProcessingService {
 	
 	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultEventProcessingService.class);
 	
-	@Autowired
-	private InputSourceTypeService inputSourceTypeService;
 	@Autowired
 	private ObjectMapper objectMapper;
 	@Autowired
@@ -71,11 +63,10 @@ public class DefaultEventProcessingService implements EventProcessingService {
 	
 	
 	@Override
-	public HttpStatus process(String inputSourceTypeCode, String requestBody, String uuid) throws XPathExpressionException, JsonParseException, JsonMappingException, IOException, ReactionConfigurationException, ReactionExecutionFlowException {
-		LOGGER.info("An event candidate has arrived. input source type code={}", inputSourceTypeCode);
+	@Transactional
+	public HttpStatus process(InputSourceType inputSourceType, String requestBody, String uuid) throws XPathExpressionException, JsonParseException, JsonMappingException, IOException, ReactionConfigurationException, ReactionExecutionFlowException {
+		LOGGER.info("An event candidate has arrived. input source type ={}", inputSourceType);
 		LOGGER.debug("Request body = {}", requestBody);
-		// get the input source type
-		InputSourceType inputSourceType = getInputSourceType(inputSourceTypeCode);
 		// get namespace map
 		Map<String,String> namespaces = getNamespaces(inputSourceType.getNamespaces());
 		// unmarshalling the payload text to JSON or to XML
@@ -239,15 +230,6 @@ public class DefaultEventProcessingService implements EventProcessingService {
 			default:
 				throw new ReactionRuntimeException(String.format("Unknown data type '%s'!", dataType));
 		}
-	}
-
-
-	private InputSourceType getInputSourceType(String inputSourceTypeCode) {
-		InputSourceType inputSourceType = inputSourceTypeService.getInputSourceTypeByCode(inputSourceTypeCode);
-		if (inputSourceType == null) {
-			throw new ReactionRuntimeException(String.format("The input source type '%s' doesn't exist!", inputSourceTypeCode));
-		}
-		return inputSourceType;
 	}
 
 }

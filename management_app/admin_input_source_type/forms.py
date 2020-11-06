@@ -2,6 +2,8 @@ from django import forms
 from .models import InputSourceType
 import base64
 import re
+import hashlib
+import hmac
 
 
 class InputSourceTypeForm(forms.ModelForm):
@@ -40,6 +42,10 @@ class InputSourceTypeForm(forms.ModelForm):
         if not re.compile('^[a-zA-Z0-9_]+$').match(cleaned_data['user']):
             self.add_error(field, 'The user name can contain only a-z, A-Z, 0-9 and _ characters!')
         # when not saving a new user/secret then these 2 will be None but I want to keep the previously stored values
+        if cleaned_data['secret']:
+            digester = hmac.new('ricflairwcw'.encode('utf-8'), digestmod=hashlib.sha512)
+            digester.update(cleaned_data['secret'].encode('utf-8'))
+            cleaned_data['secret'] = str(base64.b64encode(digester.digest()), 'UTF-8')
         if cleaned_data.get(field) == 'BASIC_AUTH' and (not cleaned_data['user'] or not cleaned_data['secret']):
             cleaned_data['user'] = self.initial['user']
             cleaned_data['secret'] = self.initial['secret']

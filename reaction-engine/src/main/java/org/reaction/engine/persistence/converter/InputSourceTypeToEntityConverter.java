@@ -21,6 +21,10 @@ public class InputSourceTypeToEntityConverter<A, B> implements SuperConverter<In
 				                                          .pathToErrorMessage(e.getPathToErrorMessage())
 				                                          .namespaces(e.getNamespaces())
 				                                          .pathToIdentifiers(e.getPathToIdentifiers())
+														  .enforceSsl(e.getEnforceSsl())
+														  .authenticationType(e.getAuthenticationType())
+														  .user(e.getUser())
+														  .secret(e.getSecret())
 				                                          .build();
 	}
 	

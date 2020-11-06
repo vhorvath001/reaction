@@ -16,7 +16,8 @@ import org.springframework.web.WebApplicationInitializer;
 		                       "org.reaction.engine.persistence.service",
 		                       "org.reaction.engine.persistence.converter",
 		                       "org.reaction.engine.service",
-		                       "org.reaction.engine.scheduling.utils"})
+		                       "org.reaction.engine.scheduling.utils",
+                               "org.reaction.engine.errors" })
 @EnableAutoConfiguration
 public class WebInitializer extends SpringBootServletInitializer implements WebApplicationInitializer {
 

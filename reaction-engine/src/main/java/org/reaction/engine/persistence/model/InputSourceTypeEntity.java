@@ -1,21 +1,13 @@
 package org.reaction.engine.persistence.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-
-import org.reaction.common.contants.DataTypeEnum;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.reaction.common.contants.AuthenticationTypeEnum;
+import org.reaction.common.contants.DataTypeEnum;
+
+import javax.persistence.*;
 
 @Entity
 @Table(name = "INPUT_SOURCE_TYPE")
@@ -48,5 +40,18 @@ public class InputSourceTypeEntity {
 
 	@Column(name = "PATH_TO_IDENTIFIERS")
 	private String pathToIdentifiers;
+
+	@Column(name = "ENFORCE_SSL")
+	private Boolean enforceSsl;
+
+	@Column(name = "AUTHENTICATION_TYPE")
+	@Enumerated(EnumType.STRING)
+	private AuthenticationTypeEnum authenticationType;
+
+	@Column(name = "SECRET")
+	private String secret;
+
+	@Column(name = "USER")
+	private String user;
 
 }

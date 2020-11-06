@@ -141,9 +141,10 @@ INSERT INTO profile (id, access_groups, user_id) VALUES (3,'Middleware, DBA, UNI
 INSERT INTO profile (id, access_groups, user_id) VALUES (4,'DBA, Middleware, Microsoft Technologies, UNIX',5);
 
 
-INSERT INTO INPUT_SOURCE_TYPE (id, name, code, data_type, namespaces, path_to_identifiers, path_to_error_message) values 
+INSERT INTO INPUT_SOURCE_TYPE (id, name, code, data_type, namespaces, path_to_identifiers, path_to_error_message, ENFORCE_SSL, AUTHENTICATION_TYPE, SECRET, USER) values
 	(0, 'Acme Monitor', 'acmemonitor', 'XML', STRINGDECODE('soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\nns=\"http://acme.com/ns\"'), 
-	'[{"name": "host","desc": "Host","path": "/soap:Envelope/soap:Body/ns:request/ns:event/ns:host"},{"name": "logfile","desc": "Log file","path": "/soap:Envelope/soap:Body/ns:request/ns:event/ns:source"}]', '/soap:Envelope/soap:Body/ns:request/ns:event/ns:message');
+	'[{"name": "host","desc": "Host","path": "/soap:Envelope/soap:Body/ns:request/ns:event/ns:host"},{"name": "logfile","desc": "Log file","path": "/soap:Envelope/soap:Body/ns:request/ns:event/ns:source"}]', '/soap:Envelope/soap:Body/ns:request/ns:event/ns:message',
+	false, 'NONE', null, null);
 INSERT INTO INPUT_SOURCE_TYPE (id, code, name) VALUES 
 	(1, 'REACTION-WORKER', 'Reaction Worker');
 

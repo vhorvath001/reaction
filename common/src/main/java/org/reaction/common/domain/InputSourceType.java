@@ -1,12 +1,12 @@
 package org.reaction.common.domain;
 
 
-import org.reaction.common.contants.DataTypeEnum;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.reaction.common.contants.AuthenticationTypeEnum;
+import org.reaction.common.contants.DataTypeEnum;
 
 @Builder
 @NoArgsConstructor
@@ -21,5 +21,9 @@ public class InputSourceType {
 	private String pathToErrorMessage;
 	private String namespaces;
 	private String pathToIdentifiers;
+	private Boolean enforceSsl;
+	private AuthenticationTypeEnum authenticationType;
+	private String secret;
+	private String user;
 
 }
