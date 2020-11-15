@@ -26,6 +26,23 @@ function addRowToIdentifiers() {
 }
 
 
+function openTestIdentifiersDialog() {
+    $("#div_test_identifiers").empty();
+    let form = document.forms.form_identifiers;
+    let formData = new FormData(form);
+    let tdHtml = '';
+    for(let i=1; i <= numRows; i++) {
+        if (formData.has('identifiers_name_'+i)) {
+            let identifierName = formData.get('identifiers_name_'+i);
+            let identifierPath = formData.get('identifiers_path_'+i);
+            tdHtml += '<tr><td>'+identifierName+'</td><td>'+identifierPath+'</td><td><label id="l_test_extr_val_'+i+'" color="green"></label></td></tr>';
+        }
+    }
+    $("#tbody_test_identfiers").html(tdHtml);
+    $("#d_test_identifiers").dialog("open");
+}
+
+
 function deleteRowFromIdentifiers(rowId) {
     $(rowId).remove();
 }
@@ -122,6 +139,17 @@ function setAuthDialogOkButtonDisablingRule() {
             $('#b_set_credentials_ok').attr('disabled', 'disabled');
         } else {
             $('#b_set_credentials_ok').removeAttr('disabled');
+        }
+    });
+}
+
+
+function setTestIdentifiersDialogOkButtonDisablingRule() {
+    $('#ta_test_message').keyup(function() {
+        if ($(this).val().length == 0) {
+            $('#b_test_ok').attr('disabled', 'disabled');
+        } else {
+            $('#b_test_ok').removeAttr('disabled');
         }
     });
 }

@@ -10,4 +10,7 @@ urlpatterns = [
 
     url(r'^administration/input_source_type/(?P<pk>[0-9]+)/delete$',                   views.delete_input_source_type,                       name = 'admin_input_source_type_delete'),
 
+    # for REST service
+    url(r'^administration/input_source_type/check$',                                   views.send_identifiers_to_be_tested,                  name='send_identifiers_to_be_tested'),
+
 ]

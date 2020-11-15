@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Base64Utils;
 import org.springframework.util.StringUtils;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
@@ -68,7 +69,7 @@ public class DefaultEventProcessingService implements EventProcessingService {
 		LOGGER.info("An event candidate has arrived. input source type ={}", inputSourceType);
 		LOGGER.debug("Request body = {}", requestBody);
 		// get namespace map
-		Map<String,String> namespaces = getNamespaces(inputSourceType.getNamespaces());
+		Map<String,String> namespaces = getNamespaces(inputSourceType.getNamespaces(), inputSourceType.getDataType());
 		// unmarshalling the payload text to JSON or to XML
 		Object payload = unmarshall(inputSourceType.getDataType(), requestBody);
 		// extracting the information from payload
@@ -90,6 +91,34 @@ public class DefaultEventProcessingService implements EventProcessingService {
 		} else {
 			LOGGER.warn("No ErrorDetector record belongs to arrived event => it cannot be processed, it is ignored.");
 			return HttpStatus.OK;
+		}
+	}
+
+
+	@Override
+	public List<String> checkIdentifiers(String message, List<String> identifiers, String dataTypeString, String namespacesString) throws ReactionConfigurationException {
+		List<String> values = new ArrayList<>();
+		DataTypeEnum dataType = DataTypeEnum.valueOf(dataTypeString);
+		String payloadText = decodeBase64(message);
+		LOGGER.trace("payloadText: {}", payloadText);
+		Object payload = unmarshall(dataType, payloadText);
+		Map<String,String> namespaces = getNamespaces(namespacesString, dataType);
+		for(String identifier : identifiers) {
+			try {
+				values.add(extract(payload, identifier, dataType, namespaces));
+			} catch(Exception e) {
+				values.add(e.getMessage());
+			}
+			LOGGER.trace("value: {}", values.get(values.size()-1));
+		}
+		return values;
+	}
+
+	private String decodeBase64(String message) {
+		try {
+			return new String(Base64Utils.decodeFromString(message));
+		} catch(Exception e) {
+			throw new ReactionRuntimeException("Exception occurred when Base64 decoding the message!");
 		}
 	}
 
@@ -131,7 +160,10 @@ public class DefaultEventProcessingService implements EventProcessingService {
 	}
 
 
-	private Map<String,String> getNamespaces(String namespacesString) throws ReactionConfigurationException {
+	private Map<String,String> getNamespaces(String namespacesString, DataTypeEnum dataType) throws ReactionConfigurationException {
+		if (!dataType.equals(DataTypeEnum.XML)) {
+			return null;
+		}
 		Map<String,String> namespaces = new HashMap<>();
 		if (namespacesString != null) {
 			for(String _line : namespacesString.split("\\r?\\n")) {
@@ -183,9 +215,11 @@ public class DefaultEventProcessingService implements EventProcessingService {
 
 	private String extract(Object payload, String path, DataTypeEnum dataType, Map<String,String> namespaces) throws XPathExpressionException {
 		LOGGER.debug("Extracting the path '{}' from the {} object with the namespaces {}.", path, dataType, namespaces);
+		String value = null;
 		switch(dataType) {
 			case JSON:
-				return ((DocumentContext)payload).read(path);
+				value = ((DocumentContext)payload).read(path);
+				break;
 			case XML:
 				XPath xPath = XPathFactory.newInstance().newXPath();
 				xPath.setNamespaceContext(
@@ -203,12 +237,11 @@ public class DefaultEventProcessingService implements EventProcessingService {
 							return namespaces.get(key);
 						}
 				    });
-				String extractedValue = (String) xPath.compile(path).evaluate((Document)payload, XPathConstants.STRING);
-				LOGGER.debug("The extracted value is {}.", extractedValue);
-				return extractedValue;
-			default:
-				throw new ReactionRuntimeException("Unknown data type! - " + dataType);
+				value = (String) xPath.compile(path).evaluate((Document)payload, XPathConstants.STRING);
+				break;
 		}
+		LOGGER.debug("The extracted value is {}.", value);
+		return value;
 	}
 
 

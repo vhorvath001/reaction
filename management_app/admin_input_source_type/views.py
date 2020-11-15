@@ -8,6 +8,10 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from django.db.models import Q
+from rest_framework.decorators import api_view
+from common.rest_utils import login_required_for_rest
+from admin_input_source_type.service_clients import *
+from rest_framework.response import Response
 
 
 # Create your views here.
@@ -54,3 +58,18 @@ def delete_input_source_type(request, pk):
     logger.info('delete_input_source_type is called - request={}; pk={}'.format(request,pk))
     InputSourceType.objects.filter(id=pk).delete()
     return HttpResponseRedirect(reverse_lazy('admin_input_source_type_list'))
+
+
+# check the expression
+@api_view(['POST'])
+@login_required_for_rest
+@permission_required('auth.can_use_admin_input_source_type')
+def send_identifiers_to_be_tested(request):
+    logger.info('send_identifiers_to_be_tested / GET is called - request={}'.format(request.data))
+    # calling the REST service
+    rest_response = call_check_identifiers(request.data.get('message'),
+                                           request.POST.getlist('identifiers[]'),
+                                           request.data.get('dataType'),
+                                           request.data.get('namespaces'))
+    logger.debug('rest_response={}'.format(rest_response))
+    return Response(status=rest_response.error_code, data=rest_response.message)

@@ -1,29 +1,30 @@
 package org.reaction.engine.controller;
 
-import java.util.Calendar;
-import java.util.HashMap;
-import java.util.Map;
-
 import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.Systm;
+import org.reaction.common.exception.ReactionConfigurationException;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.log.LogAnalyzer;
+import org.reaction.engine.errors.ResourceException;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
 import org.reaction.engine.persistence.service.SystmService;
+import org.reaction.engine.service.EventProcessingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.support.CronSequenceGenerator;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping(value = "/utils", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -39,6 +40,8 @@ public class EverythingElseController extends ParentController {
 	private ExecutionFlowService executionFlowService; 
 	@Autowired
 	private ExpressionInterpreter expressionInterpreter;
+	@Autowired
+	private EventProcessingService eventProcessingService;
 	
 	
 	// I have to send the cron in the request body as I cannot encode the / character (getting back 400 Bad Request) -> http://stackoverflow.com/questions/4069002/receive-an-http-400-error-if-2f-is-part-of-the-get-url-in-jboss
@@ -124,4 +127,28 @@ public class EverythingElseController extends ParentController {
 		
 		return expressionInterpreter.evaluate(commandOutput, expression);
 	}
+
+
+	@RequestMapping(value = "/identifiers/check", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<List<String>> checkIdentifiers(@RequestBody Map<String,Object> request) {
+		LOGGER.info("A request arrived to check the admin input source type's identifiers. request={}", request);
+		String message = (String)request.get("message");
+		List<String> identifiers = (List<String>) request.get("identifiers");
+		String dataType = (String)request.get("dataType");
+		String namespaces = (String)request.get("namespaces");
+		LOGGER.debug("identifiers: {}", identifiers);
+
+		try {
+			List<String> values = eventProcessingService.checkIdentifiers(message, identifiers, dataType, namespaces);
+			LOGGER.debug("The result is {}", values);
+			return new ResponseEntity<List<String>>(values, HttpStatus.OK);
+		} catch (ReactionConfigurationException rce) {
+			LOGGER.error("ReactionConfigurationException occurred!", rce);
+			throw new ResourceException(HttpStatus.INTERNAL_SERVER_ERROR, rce.getMessage());
+		} catch(Exception e) {
+			LOGGER.error("Exception occurred!", e);
+			throw new ResourceException(HttpStatus.BAD_REQUEST, e.getMessage());
+		}
+	}
+
 }

@@ -77,6 +77,7 @@
                         </tr>
                     </table>
                     <button type="button" class="btn btn-secondary" onclick="addRowToIdentifiers()">Add a new row</button>
+                    <button type="button" class="btn btn-secondary" onclick="openTestIdentifiersDialog()">Test the identifiers</button>
                     <div>
                         <label id="l_identifiers_errors" style="color:red;"></label>
                     </div>
@@ -153,6 +154,36 @@
         </div>
     </div>
 
+    <!-- the div element for displaying the dialog to test the identifiers -->
+    <div id="d_test_identifiers" title="Test the identifiers">
+        <div class="col-md-12">
+            <div class="form-group" style="height: 40vh">
+                <label>Message:</label>
+                <div>
+                    <textarea type="text" id="ta_test_message" class="form-control" style="height:90%; overflow-y: scroll;overflow: auto; resize: vertical;"></textarea>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <input id="b_test_ok" type="submit" value="Ok" onclick="sendIdentifiersToBeTested()" class="btn btn-info pull-right" disabled="disabled">
+            </div>
+            <div class="form-group">
+                <label>The specified identifiers</label>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Path</th>
+                                <th>Extracted value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_test_identfiers"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         $(document).ready(function() {
             // ---------------------- handling the change event on the data type drop-down ----------------------
@@ -197,11 +228,67 @@
                 modal: true
             });
 
+            $("#d_test_identifiers").dialog({
+                autoOpen: false,
+                height: $(window).height()*0.6,
+                width: $(window).width()*0.85,
+                modal: true
+            });
+
             loadIdentifierTable({% autoescape off %} {{object.path_to_identifiers}} {% endautoescape %});
             whenAuthTypeRadioButtonIsChanged();
             setAuthDialogOkButtonDisablingRule();
+            setTestIdentifiersDialogOkButtonDisablingRule();
             user = '{{ object.user|default_if_none:"" }}';
         });
+
+
+        function sendIdentifiersToBeTested(eventLifeId, what) {
+            // displaying the loading DIV
+            $("#loadingDiv").show();
+            // sending the identifiers
+            let form = document.forms.form_identifiers;
+            let formData = new FormData(form);
+            let identifiers = [];
+            for(let i=1; i <= numRows; i++) {
+                if (formData.has('identifiers_name_'+i)) {
+                    identifiers.push( formData.get('identifiers_path_'+i) );
+                }
+            }
+            let payload = {'dataType': $("#id_data_type").val(),
+                           'namespaces': $("#id_namespaces").val(),
+                           'identifiers[]': identifiers,
+                           'message':  btoa($("#ta_test_message").val())};
+            // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
+            var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                        xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                    }
+                }
+            });
+            let url = '{% url "send_identifiers_to_be_tested" %}';
+            $.ajax({
+                type: 'POST',
+                url: url,
+                data: payload,
+                timeout: 20000,
+                accepts: {
+                    text: "application/json"
+                },
+                success: function (valuesText, result) {
+                    $("#loadingDiv").hide();
+                    let values = JSON.parse(valuesText);
+                    for (i = 0; i < values.length; i++) {
+                        $("#l_test_extr_val_" + (i+1)).html(values[i]);
+                    }
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
+        }
 
     </script>
 {% endblock %}
