@@ -261,15 +261,25 @@ pre {
                   <li><a href="#2_2_5_How_to_install">2.2.5. How to install</a></li>
                   <li><a href="#2_2_6_Database">2.2.6. Database</a></li>
                   <li>
-                     <a href="#2_2_7_Security">2.2.7. Security</a>
+                     <a href="#2_2_7_3rd-party-app-integration">2.2.7. 3rd-party monitoring apps integration</a>
                      <ul>
-                        <li><a href="#2_2_7_1_Authentication">2.2.7.1. Authentication</a></li>
-                        <li><a href="#2_2_7_2_HTTPS">2.2.7.2. HTTPS</a></li>
-                        <li><a href="#2_2_7_3_MessageEncryption">2.2.7.3. Message encryption</a></li>
+                        <li><a href="#2_2_7_1_Splunk">2.2.7.1. Splunk</a></li>
+                        <li><a href="#2_2_7_2_Nagios">2.2.7.2. Nagios</a></li>
+                        <li><a href="#2_2_7_3_Prometheus">2.2.7.3. Prometheus</a></li>
+                        <li><a href="#2_2_7_4_Solarwinds">2.2.7.4. Solarwinds</a></li>
+                        <li><a href="#2_2_7_5_Dynatrace">2.2.7.5. Dynatrace</a></li>
                      </ul>
                   </li>
-                  <li><a href="#2_2_8_Configuration">2.2.8. Configuration</a></li>
-                  <li><a href="#2_2_9_Status">2.2.9. Status</a></li>
+                  <li>
+                     <a href="#2_2_8_Security">2.2.8. Security</a>
+                     <ul>
+                        <li><a href="#2_2_8_1_Authentication">2.2.8.1. Authentication</a></li>
+                        <li><a href="#2_2_8_2_HTTPS">2.2.8.2. HTTPS</a></li>
+                        <li><a href="#2_2_8_3_MessageEncryption">2.2.8.3. Message encryption</a></li>
+                     </ul>
+                  </li>
+                  <li><a href="#2_2_9_Configuration">2.2.9. Configuration</a></li>
+                  <li><a href="#2_2_10_Status">2.2.10. Status check</a></li>
                </ul>
                </div>
                </li>
@@ -1542,16 +1552,236 @@ up correctly before deploying the application.
 <h3 id="2_2_6_Database">2.2.6. Database</h3>
 <p>The database design and building details will be discussed in 2.3.3.</p>
 
-<h3 id="2_2_7_Security">2.2.7. Security</h3>
+<h3 id="2_2_7_3rd-party-app-integration">2.2.7. 3rd-party monitoring apps integration</h3>
 
-<h5 id="2_2_7_1_Authentication">2.2.7.1. Authentication</h5>
+<h4 id="2_2_7_1_Splunk">2.2.7.1. Splunk</h4>
+
+Splunk 8.1
+1. create an application in Splunk
+menu 'Apps' / Manage Apps' -> 'Create App' button
+2. create an alert with a webhook action
+'Settings' / 'Searches, reports, and alerts'  -> click on 'New Alert' button
+set the Title, Search (*get_queryset - approval.views*), App, Alert type (real-time), Trigger Actions (Webhook and set the URL (e.g. http://localhost:8080/reaction-engine/notification/event/splunk_81?secret=kanya2))
+(3. for SSL: just use the HTTPS URL: https://localhost:8443/reaction-engine/notification/event/splunk_81?secret=kanya2
+
+{
+   "sid":"rt_scheduler__dataadmin_cmVhY3Rpb25lLWVuZ2luZQ__RMD5547ca1c6025ea839_at_1605898620_17.2",
+   "search_name":"Sending to Reaction Engine",
+   "app":"reactione-engine",
+   "owner":"dataadmin",
+   "results_link":"http://localhost.localdomain:8000/app/search/search?q=%7Cloadjob%20rt_scheduler__dataadmin_cmVhY3Rpb25lLWVuZ2luZQ__RMD5547ca1c6025ea839_at_1605898620_17.2%20%7C%20head%201%20%7C%20tail%201&earliest=0&latest=now",
+   "result":{
+   "_confstr":"source::/home/vikhor/work/reaction/src/reaction/management_app/reaction_debug.log|host::localhost|management-app_reaction_debug.log",
+   "_eventtype_color":"",
+   "_indextime":"1605899902",
+   "_kv":"1",
+   "_raw":"2020-11-20 19:18:21,919 [INFO] /home/vikhor/work/reaction/src/reaction/management_app/approval/views.py/root.get_queryset:37 --- get_queryset - approval.views|  filter :{},    order: ['-start_date', 'id']",
+   "_serial":"2",
+   "_si":[
+   "localhost.localdomain",
+   "main"
+   ],
+   "_sourcetype":"management-app_reaction_debug.log",
+   "_subsecond":".919",
+   "_time":"1605899901.919",
+   "date_hour":"19",
+   "date_mday":"20",
+   "date_minute":"18",
+   "date_month":"november",
+   "date_second":"21",
+   "date_wday":"friday",
+   "date_year":"2020",
+   "date_zone":"local",
+   "eventtype":"",
+   "host":"localhost",
+   "index":"main",
+   "linecount":"",
+   "punct":"--_::,_[]_/////////./.:_---__-_.|___:{},____:_['-'",
+   "source":"/home/vikhor/work/reaction/src/reaction/management_app/reaction_debug.log",
+   "sourcetype":"management-app_reaction_debug.log",
+   "splunk_server":"localhost.localdomain",
+   "timeendpos":"24",
+   "timestartpos":"0"
+   }
+}
+
+<h4 id="2_2_7_2_Nagios">2.2.7.2. Nagios</h4>
+
+   The definitions:
+   https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/3/en/objectdefinitions.html
+   The placeholders that can be used:
+   https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/3/en/macrolist.html
+
+
+   define the following:
+
+   define service {
+   host_name                   computer-2.broadband
+   service_description         is_splunk_running
+   check_command               check_http!-p 8000!!!!!!!
+   max_check_attempts          1
+   notification_period         24x7
+   notification_options        w,c,r,u,f,s,
+   notifications_enabled       1
+   contacts                    reaction
+   stalking_options            o,w,c,u,N,
+   register                    1
+   }
+
+   define contact {
+   contact_name                        reaction
+   service_notifications_enabled       1
+   service_notification_period         24x7
+   service_notification_options        w,u,c,f,s
+   host_notification_commands          notify_reaction
+   service_notification_commands       notify_reaction
+   can_submit_commands                 1
+   }
+
+   define command {
+   command_name             notify_reaction
+   command_line             /usr/bin/curl --header "Content-Type: application/json" --request POST --data '{"error": "host is down", "host": "$HOSTADDRESS$:q"}' --inecure https://computer-2.broadband:8443/reaction-engine/notification/event/nagios
+   }
+
+   define host {
+   host_name               computer-2.broadband
+   address                 computer-2.broadband
+   max_check_attempts      1
+   active_check_enabled    1
+   notification_period     24x7
+   notifications_enabled   1
+   register                1
+   }
+
+<h4 id="2_2_7_3_Prometheus">2.2.7.3. Prometheus</h4>
+
+   Prometheus 2.23.0
+
+   alertmanager.yml
+   global:
+   resolve_timeout: 5m
+   route:
+   group_by: ['alertname']
+   group_wait: 10s
+   group_interval: 10s
+   repeat_interval: 1h
+   receiver: 'web.hook'
+   receivers:
+   - name: 'web.hook'
+   webhook_configs:
+   - url: 'https://localhost:8443/reaction-engine/notification/event/prometheus_2_23'
+   http_config:
+   basic_auth:
+   username: ricflair
+   password: kanya2
+   tls_config:
+   insecure_skip_verify: true
+   inhibit_rules:
+   - source_match:
+   severity: 'warning'
+   target_match:
+   severity: 'warning'
+   equal: ['alertname', 'dev', 'instance']
+
+   receivers:
+   - name: 'web.hook'
+   webhook_configs:
+   - url: 'https://localhost:8443/reaction-engine/notification/event/prometheus_2_23?secret=topsecret'
+   http_config:
+   tls_config:
+   insecure_skip_verify: true
+
+
+   prometheus.yml
+   global:
+   scrape_interval:     15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
+   evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
+   # scrape_timeout is set to the global default (10s).
+   alerting:
+   alertmanagers:
+   - static_configs:
+   - targets:
+   - localhost:9093
+   rule_files:
+   - "rules.yml"
+   scrape_configs:
+   - job_name: 'prometheus'
+   static_configs:
+   - targets: ['localhost:9090']
+   - job_name: "node"
+   static_configs:
+   - targets:
+   - "localhost:9100"
+
+
+
+   {
+   "receiver":"web\\.hook",
+   "status":"firing",
+   "alerts":[
+   {
+   "status":"firing",
+   "labels":{
+   "alertname":"HostOutOfMemory",
+   "instance":"localhost:9100",
+   "job":"node",
+   "severity":"critical"
+   },
+   "annotations":{
+   "description":"Node memory is filling up (\u003c 25% left)\n  VALUE = 8.358424453717888\n  LABELS: map[instance:localhost:9100 job:node]",
+   "summary":"Host out of memory (instance localhost:9100)"
+   },
+   "startsAt":"2020-11-30T14:05:08.326990857Z",
+   "endsAt":"0001-01-01T00:00:00Z",
+   "generatorURL":"http://localhost.localdomain:9090/graph?g0.expr=node_memory_MemAvailable_bytes+%2F+node_memory_MemTotal_bytes+%2A+100+%3C+99\u0026g0.tab=1",
+   "fingerprint":"676f77b4a7cf46ed"
+   }
+   ],
+   "groupLabels":{
+   "alertname":"HostOutOfMemory"
+   },
+   "commonLabels":{
+   "alertname":"HostOutOfMemory",
+   "instance":"localhost:9100",
+   "job":"node",
+   "severity":"critical"
+   },
+   "commonAnnotations":{
+   "description":"Node memory is filling up (\u003c 25% left)\n  VALUE = 8.358424453717888\n  LABELS: map[instance:localhost:9100 job:node]",
+   "summary":"Host out of memory (instance localhost:9100)"
+   },
+   "externalURL":"http://localhost.localdomain:9093",
+   "version":"4",
+   "groupKey":"{}:{alertname=\"HostOutOfMemory\"}",
+   "truncatedAlerts":0
+   }
+
+<h4 id="2_2_7_4_Solarwinds">2.2.7.4. Solarwinds</h4>
+
+   Server & Application Monitor from SolarWinds
+   2020.2.1 HF 1
+
+   I couldn't install Solarwinds and the POST JSON message can be anything anyway
+
+<h4 id="2_2_7_5_Dynatrace">2.2.7.5. Dynatrace</h4>
+
+   I could only install the dynatrace OneAgent in trial mode
+   -> the server ran on https://rtt92402.live.dynatrace.com/#settings/integration/notification/integrationwebhook
+   -> I couldn't create a webhook which pointed back to my local reaction engine
+
+   The POST JSON message can be anything any way, the placeholders are described here:
+   https://www.dynatrace.com/support/help/setup-and-configuration/integrations/third-party-integrations/problem-notification-systems/webhook-integration/
+
+<h3 id="2_2_8_Security">2.2.8. Security</h3>
+
+<h5 id="2_2_8_1_Authentication">2.2.8.1. Authentication</h5>
 The worker has to authenticate itself before doing any operation. It will send its host name (set in <em>host_name</em> property of the worker's config file) and its password 
 (set in <em>security/credential </em> file) and they will checked against the <em>security\credentials</em> file.
 <br>Sample content of the file:<br>
 <em>localhost=f0dedb78-3eb6-4a56-8428-e8e40584a01c<br>
 reaction-management-web-app=e5574bf1-13c5-476a-b1d3-500bc640564d</em>
 
-<h5 id="2_2_7_2_HTTPS">2.2.7.2. HTTPS</h5>
+<h5 id="2_2_8_2_HTTPS">2.2.8.2. HTTPS</h5>
 The SSL configuration depends on the installation type of the engine.
 <h6>Tomcat</h6>
 An SSL HTTP connector has to be added to the <em>server.xml</em>.<br>
@@ -1593,7 +1823,7 @@ Please check the configuration in <a href="https://www.oracle.com/webfolder/tech
 <h6>Wildfly</h6>
 Please check the configuration in <a href="https://docs.jboss.org/author/display/WFLY10/Detailed+Configuration">Detaild Configuration</a>.
 
-<h5 id="2_2_7_3_MessageEncryption">2.2.7.3. Message encryption</h5>
+<h5 id="2_2_8_3_MessageEncryption">2.2.8.3. Message encryption</h5>
 If the worker uses message level encryption (it can be specified on the side of the worker and the request coming from the worker contains if it is encrypted and how) then the engine must 
 be ready to decrpyt / encrypt the data. If <b>CREDENTIAL_BASED</b> encryption is used then no action has to be done as the key (password) is used (for symmetric encryption) from the 
 <em>credentials</em> file (where the password must exist for authentication anyway).<br>
@@ -1601,7 +1831,7 @@ If <b>CERTIFICATE_BASED</b> encryption is used then the keystore (with the serve
 The <em>reaction.security.encryption.*</em> properties have to be configured in the <i>conf\reaction-engine-application.yml</i> file.<br>
 It can be used only between the worker and the engine.
 
-<h3 id="2_2_8_Configuration">2.2.8. Configuration</h3>
+<h3 id="2_2_9_Configuration">2.2.9. Configuration</h3>
 <p>The reaction engine has 2 files that can be configured:</p>
 <ul>
 <li>included logback config: the logging (logback) can be configured, it is defined with the <em>reaction.logback.config</em> system property <br>it
@@ -1762,7 +1992,7 @@ if it is empty then the internal mail templates will be used</td>
 </table>
 </li>
 </ul>
-<h3 id="2_2_9_Status">2.2.9. Status</h3>
+<h3 id="2_2_10_Status">2.2.10. Status check</h3>
 <p>If the Reaction Engine is started then the status can be checked by opening the <em>http://[host]:[port]/reaction-engine/status</em> URL (e.g. <em>http://localhost:7003/reaction-engine/status</em>).<br>
 If the engine runs then it will display HTML page that can confirm that.</p>
 
