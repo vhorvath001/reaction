@@ -91,6 +91,9 @@ function buildPathToIdentifiers() {
         }
     }
     $('<input>').attr('type', 'hidden').attr('name', 'path_to_identifiers').attr('value', JSON.stringify(ids)).appendTo('#form_identifiers');
+
+    $("#id_enforce_ssl").prop( "disabled", false );
+
     return true;
 }
 

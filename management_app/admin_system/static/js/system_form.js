@@ -316,18 +316,19 @@ function loadIdentifierTable(identifiers, path_to_identifiers) {
         $("#table_identifiers").find("tr:gt(0)").remove();
         numRows = 1;
         for(let i=0; i<path_to_identifiers.length; i++) {
-            addRowToIdentifiers(path_to_identifiers[i], (identifiers.length > i ? identifiers[i] : null));
+            addRowToIdentifiers(path_to_identifiers[i], identifiers);
         }
     }
 }
 
-function addRowToIdentifiers(path_to_identifier, identifier) {
+function addRowToIdentifiers(path_to_identifier, identifiers) {
     var table = document.getElementById("table_identifiers");
     var row = table.insertRow(numRows);
     row.className = 'class="{% cycle \'data_table_event_odd\' \'data_table_even_line\' %}"';
     row.id = "table_identifiers_row_" + numRows;
     row.insertCell(0).innerHTML = '<label title="' + path_to_identifier['desc'] + '">' + path_to_identifier['name'] + '</label>';
-    row.insertCell(1).innerHTML = '<input type="text" id="identifiers_value_'+numRows+'" name="identifiers_value_'+numRows+'" value="' + (identifier==null ? '' : identifier['value']) + '" class="form-control" required>';
+    row.insertCell(1).innerHTML = '<input type="text" id="identifiers_value_'+numRows+'" name="identifiers_value_'+numRows+'" value="' +
+            (identifiers==null || identifiers[path_to_identifier['name']]==null ? '' : identifiers[path_to_identifier['name']] ) + '" class="form-control" required>';
     row.insertCell(2).innerHTML = '<input type="hidden" name="identifiers_name_'+numRows+'" value="' + path_to_identifier['name'] + '" >';
     numRows++;
 }
@@ -335,14 +336,13 @@ function addRowToIdentifiers(path_to_identifier, identifier) {
 function buildIdentifiers() {
     let form = document.forms.f_system_update;
     let formData = new FormData(form);
-    let ids = [];
+    let ids = {};
     for(let i=1; i <= numRows; i++) {
         if (formData.has('identifiers_name_'+i)) {
             let identifierName = formData.get('identifiers_name_'+i);
-            ids.push({
-                name: formData.get('identifiers_name_'+i),
-                value: formData.get('identifiers_value_'+i),
-            });
+            let key = formData.get('identifiers_name_'+i);
+            let val = formData.get('identifiers_value_'+i);
+            ids[key] = val;
         }
     }
     $('<input>').attr('type', 'hidden').attr('name', 'identifiers').attr('value', JSON.stringify(ids)).appendTo('#f_system_update');

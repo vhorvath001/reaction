@@ -13,8 +13,6 @@ class SystemForm(forms.ModelForm):
     maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
     log_path = forms.CharField(widget=forms.TextInput, required=False)
     log_header_pattern = forms.CharField(widget=forms.Textarea(attrs = {"rows": 3}), required=False)
-    #parent = forms.ModelChoiceField(queryset=Systm.objects.filter(Q(type='APPLICATION') | Q(type='GROUP')).order_by('name'), required=False)
-    # input_source_type = forms.ModelChoiceField(queryset=InputSourceType.objects.order_by('name'), required=False)
 
     class Meta:
         model = Systm

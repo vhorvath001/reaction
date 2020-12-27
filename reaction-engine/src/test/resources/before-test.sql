@@ -141,7 +141,7 @@ INSERT INTO profile (id, access_groups, user_id) VALUES (3,'Middleware, DBA, UNI
 INSERT INTO profile (id, access_groups, user_id) VALUES (4,'DBA, Middleware, Microsoft Technologies, UNIX',5);
 
 -- loading the data
-INSERT INTO INPUT_SOURCE_TYPE (id, code, name) VALUES 
+INSERT INTO input_source_type (id, code, name) VALUES
 	(1, 'REACTION-WORKER', 'Reaction Worker');
 
 

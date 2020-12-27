@@ -139,23 +139,24 @@ public class DefaultEventProcessingService implements EventProcessingService {
 		for(Systm systm : systms) {
 			try {
 				Map<String,String> identifiers = objectMapper.readValue(systm.getIdentifiers(), new TypeReference<Map<String,String>>() {});
+				LOGGER.debug("externalInputData.identifiers: {}   ?==   identifiers: {}", externalInputData.getIdentifiers(), identifiers);
 				if (externalInputData.getIdentifiers().equals(identifiers)) {
 					foundSystms.add(systm);
 				}
 			} catch(IOException|NullPointerException e) {
-				LOGGER.error("Error occured when trying the parse the 'identifiers' in the following System: {}", systm);
+				LOGGER.error("Error occurred when trying the parse the 'identifiers' in the following System: {}", systm);
 				throw new ReactionConfigurationException("Error occured when reading the JSON text from Systm.identifiers!", e);
 			}
 		}
 		if (foundSystms.size() == 0) {
-            LOGGER.error("No system could be found for the input source type '{}' and the identifiers: {}", inputSourceType.getName(), externalInputData.getIdentifiers());
+            LOGGER.error("No system could be found for the input source type '{}'. The identifiers are {}.", inputSourceType.getName(), externalInputData.getIdentifiers());
             throw new ReactionRuntimeException("No system could be found for the specific input source type and the identifiers!");
 		} else if (foundSystms.size() == 1) {
 			LOGGER.debug("The found system is {}.", foundSystms.get(0));
 			return foundSystms.get(0);
 		} else {
 			LOGGER.error("More than lowest level system are found but only one is expected! The found systems are {}", foundSystms.stream().map(s -> s.toString()).collect(Collectors.joining(", ")));
-			throw new ReactionConfigurationException("More than lowest level system are found but only one is expected!");
+			throw new ReactionConfigurationException("More than one lowest level system are found but only one is expected!");
 		}
 	}
 
@@ -192,11 +193,11 @@ public class DefaultEventProcessingService implements EventProcessingService {
 		List<Map<String,String>> identifiers = getIdentifiers(inputSourceType.getPathToIdentifiers());
 		
 		for(Map<String,String> identifier : identifiers) {
-		    if (StringUtils.isEmpty(identifier.get("desc")) || StringUtils.isEmpty(identifier.get("path"))) {
-                LOGGER.error("The 'desc' or 'path' cannot be found in the 'pathToIdentifiers' in the following InputSourceType: {}", inputSourceType);
-                throw new ReactionConfigurationException("The 'desc' or 'path' cannot be found in the 'pathToIdentifiers' in the InputSourceType!");
+		    if (StringUtils.isEmpty(identifier.get("name")) || StringUtils.isEmpty(identifier.get("path"))) {
+                LOGGER.error("The 'name' or 'path' cannot be found in the 'pathToIdentifiers' in the following InputSourceType: {}", inputSourceType);
+                throw new ReactionConfigurationException("The 'name' or 'path' cannot be found in the 'pathToIdentifiers' in the InputSourceType!");
 		    }
-			externalInputData.getIdentifiers().put(identifier.get("desc"), 
+			externalInputData.getIdentifiers().put(identifier.get("name"),
 					                               extract(payload, identifier.get("path"), inputSourceType.getDataType(), namespaces));
 			
 		}

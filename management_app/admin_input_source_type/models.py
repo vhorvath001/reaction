@@ -6,7 +6,8 @@ from admin_system.models import ParentModel
 class InputSourceType(ParentModel):
     DATA_TYPES = (
         ('XML', 'XML'),
-        ('JSON', 'JSON')
+        ('JSON', 'JSON'),
+        ('NONE', 'NONE')
     )
     AUTHENTICATION_TYPE = (
         ('NONE', 'None'),
@@ -30,6 +31,6 @@ class InputSourceType(ParentModel):
         default_permissions = ()
 
     def __str__(self):
-        return "Name: {}\nCode: {}\nTransformation code: {}\nData tyoe: {}".format(self.name,
-                                                                    self.code,
-                                                                    self.data_type)
+        return "Name: {}\nCode: {}\nData type: {}".format(self.name,
+                                                          self.code,
+                                                          self.data_type)

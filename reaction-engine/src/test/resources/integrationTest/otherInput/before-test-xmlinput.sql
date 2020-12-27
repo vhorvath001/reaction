@@ -145,8 +145,7 @@ INSERT INTO INPUT_SOURCE_TYPE (id, name, code, data_type, namespaces, path_to_id
 	(0, 'Acme Monitor', 'acmemonitor', 'XML', STRINGDECODE('soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\nns=\"http://acme.com/ns\"'), 
 	'[{"name": "host","desc": "Host","path": "/soap:Envelope/soap:Body/ns:request/ns:event/ns:host"},{"name": "logfile","desc": "Log file","path": "/soap:Envelope/soap:Body/ns:request/ns:event/ns:source"}]', '/soap:Envelope/soap:Body/ns:request/ns:event/ns:message',
 	false, 'NONE', null, null);
-INSERT INTO INPUT_SOURCE_TYPE (id, code, name) VALUES 
-	(1, 'REACTION-WORKER', 'Reaction Worker');
+INSERT INTO INPUT_SOURCE_TYPE (code, name, data_type) VALUES ('REACTION-WORKER', 'Reaction Worker', 'NONE');
 
 INSERT INTO systm (id, name, host, log_path, log_header_pattern, log_header_pattern_enabled, description, type, log_level, maintenance_window, parent_id) VALUES 
 	(1,'Hermes',NULL,NULL,NULL,false,'Billing application','APPLICATION',null,'{"Mon": ["02:50-02:51"], "Tue": ["02:50-02:51"], "Wed": ["02:50-02:51"], "Thu": ["02:50-02:51"], "Fri": ["02:50-02:51"], "Sat": ["02:50-02:51"], "Sun": ["02:50-02:51"]}',NULL);
@@ -155,7 +154,7 @@ INSERT INTO systm (id, name, host, log_path, log_header_pattern, log_header_patt
 INSERT INTO systm (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id) VALUES 
 	(2,'Hermes SOA server 0','urmlprod20',NULL,NULL,'','LOG_FILE',NULL,'{}',4);
 INSERT INTO systm (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,INPUT_SOURCE_TYPE_ID,IDENTIFIERS) VALUES 
-	(3,'Hermes SOA server 1','urmlprod21',NULL,NULL,'','LOG_FILE',NULL,'{}',4,0,'{"Log file": "/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log", "Host": "localhost"}');
+	(3,'Hermes SOA server 1','urmlprod21',NULL,NULL,'','LOG_FILE',NULL,'{}',4,0,'{"logfile": "/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log", "host": "localhost"}');
 INSERT INTO systm (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id) VALUES 
 	(5,'Hermes web app','urmlprod30',NULL,NULL,'','LOG_FILE',NULL,'{}',1);
 

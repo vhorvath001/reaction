@@ -63,7 +63,7 @@ public class DefaultEventProcessingServiceTest {
                                                                    .pathToIdentifiers("[{\"name\": \"host\",\"desc\": \"Host\",\"path\": \"$.result.host\"},{\"name\": \"logfile\",\"desc\": \"Log file\",\"path\": \"$.result.source\"}]")
                                                                    .dataType(DataTypeEnum.JSON).build();
         List<Systm> systms = Collections.singletonList(Systm.builder().id(0l)
-                                                                      .identifiers("{\"Log file\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"Host\": \"localhost\"}").build());
+                                                                      .identifiers("{\"logfile\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"host\": \"localhost\"}").build());
         ExecutionFlow executionFlow = ExecutionFlow.builder().build();
         ErrorDetector errorDetector = ErrorDetector.builder().executionFlow(executionFlow).build();
 		String requestBody = readFile("integrationTest/otherInput/Splunk-req.json");
@@ -99,7 +99,7 @@ public class DefaultEventProcessingServiceTest {
                                                                    .namespaces("soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\nns=\"http://acme.com/ns\"")
                                                                    .dataType(DataTypeEnum.XML).build();
         List<Systm> systms = Collections.singletonList(Systm.builder().id(0l)
-                                                                      .identifiers("{\"Log file\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"Host\": \"localhost\"}").build());
+                                                                      .identifiers("{\"logfile\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"host\": \"localhost\"}").build());
         ExecutionFlow executionFlow = ExecutionFlow.builder().build();
         ErrorDetector errorDetector = ErrorDetector.builder().executionFlow(executionFlow).build();
         String requestBody = readFile("integrationTest/otherInput/xmlinput-req.xml");
@@ -189,9 +189,9 @@ public class DefaultEventProcessingServiceTest {
                                                                    .dataType(DataTypeEnum.XML).build();
         List<Systm> systms = new ArrayList<>();
         systms.add(Systm.builder().id(0l)
-                                  .identifiers("{\"Log file\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"Host\": \"localhost\"}").build());
+                                  .identifiers("{\"logfile\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"host\": \"localhost\"}").build());
         systms.add(Systm.builder().id(0l)
-                                  .identifiers("{\"Log file\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"Host\": \"localhost\"}").build());
+                                  .identifiers("{\"logfile\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"host\": \"localhost\"}").build());
         String requestBody = readFile("integrationTest/otherInput/xmlinput-req.xml");
         
         // setting the expectations for mocks
@@ -203,7 +203,7 @@ public class DefaultEventProcessingServiceTest {
             instance.process(inputSourceType, requestBody, uuid);
             fail("ReactionConfigurationException should have been thrown!");
         } catch(ReactionConfigurationException e) {
-            assertEquals(String.format("More than lowest level system are found but only one is expected!"), e.getMessage());
+            assertEquals(String.format("More than one lowest level system are found but only one is expected!"), e.getMessage());
         }
         verifyZeroInteractions(mockedEventMachineService);
     }
@@ -248,7 +248,7 @@ public class DefaultEventProcessingServiceTest {
                                                                    .namespaces("soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\nns=\"http://acme.com/ns\"")
                                                                    .dataType(DataTypeEnum.XML).build();
         List<Systm> systms = Collections.singletonList(Systm.builder().id(0l)
-                                                                      .identifiers("{\"Log file\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"Host\": \"localhost\"}").build());
+                                                                      .identifiers("{\"logfile\": \"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log\", \"host\": \"localhost\"}").build());
         String requestBody = readFile("integrationTest/otherInput/xmlinput-req.xml");
         
         // setting the expectations for mocks

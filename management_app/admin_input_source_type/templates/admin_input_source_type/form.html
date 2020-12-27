@@ -52,7 +52,7 @@
             </div>
 
             <div class="form-group">
-                <label for="{{ form.path_to_error_message.id_for_label }}">Path to the error message : <span class="glyphicon glyphicon-asterisk"></span></label>
+                <label for="{{ form.path_to_error_message.id_for_label }}">Path to the error message : <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Use XPath for XML and JSONPath (https://github.com/json-path/JsonPath) for JSON."></span> </label>
                 {{ form.path_to_error_message }}
                 {{ form.path_to_error_message.errors }}
             </div>
@@ -73,7 +73,7 @@
                         <tr>
                             <th class="data_table_header">Name <span class="glyphicon glyphicon-asterisk"></span></th>
                             <th class="data_table_header">Description</th>
-                            <th class="data_table_header">Path <span class="glyphicon glyphicon-asterisk"></span></th>
+                            <th class="data_table_header">Path <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Use XPath for XML and JSONPath (https://github.com/json-path/JsonPath) for JSON."></span> </th>
                         </tr>
                     </table>
                     <button type="button" class="btn btn-secondary" onclick="addRowToIdentifiers()">Add a new row</button>

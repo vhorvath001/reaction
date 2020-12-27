@@ -1,11 +1,5 @@
 package org.reaction.engine.persistence.service.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import javax.transaction.Transactional;
-
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.SystemTypeEnum;
 import org.reaction.common.domain.InputSourceType;
@@ -23,6 +17,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+
+import javax.transaction.Transactional;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class RepositorySystmService implements SystmService {
@@ -72,11 +71,15 @@ public class RepositorySystmService implements SystmService {
 		List<Systm> logFiles = systms.stream().filter(s -> s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList());
 		// fill the null values from the parent (or from the parent of their parent, etc.)
 		fillIfNull(logFiles);
-		LOGGER.trace("The following systm are LOG_FILEs: \n{}", logFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+		LOGGER.trace("The following systms are LOG_FILEs: \n{}", logFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		logFiles.addAll(
 				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
 		);
-		return logFiles;
+		LOGGER.trace("The log file systems before filtering are {}.", logFiles);
+		LOGGER.trace("The filter inputSourceType is {}.", inputSourceType);
+		systms = logFiles.stream().filter(s -> s.getInputSourceType().getCode().equals(inputSourceType.getCode())).collect(Collectors.toList());
+		LOGGER.debug("The found systems are {}.", systms);
+		return systms;
 	}
 
 	
@@ -146,7 +149,7 @@ public class RepositorySystmService implements SystmService {
 		LOGGER.trace("fillIfNull - systm:\n{}", systm);
 		if (systm.getInputSourceType() == null) {
 			systm.setInputSourceType(getInputSourceTypeFromParentSystm(systm.getParent()));
-		}		
+		}
 		if (systm.getInputSourceType().getCode().equals("REACTION-WORKER")) {
 			Boolean logHeaderPatternEnabled = systm.getLogHeaderPatternEnabled();
 			if (systm.getHost() == null || systm.getHost().length() == 0) {
@@ -176,7 +179,7 @@ public class RepositorySystmService implements SystmService {
 				systm.setLogPath(getLogPathFromParentSystm(systm.getParent()));
 			}
 		} else {
-			if (StringUtils.isEmpty(systm.getIdentifiers())) {
+			if (StringUtils.isEmpty(systm.getIdentifiers()) || "[]".equals(systm.getIdentifiers().replace(" ", ""))) {
 				systm.setIdentifiers(getIdentifiersFromParentSystm(systm.getParent()));
 			}
 		}
@@ -190,7 +193,7 @@ public class RepositorySystmService implements SystmService {
 		if (parent == null) {
 			throw new ReactionRuntimeException("The identifiers is not defined!");
 		}
-		return parent.getIdentifiers() == null ? getIdentifiersFromParentSystm(parent.getParent()) : parent.getIdentifiers();
+		return StringUtils.isEmpty(parent.getIdentifiers()) || "{}".equals(parent.getIdentifiers().replace(" ", "")) ? getIdentifiersFromParentSystm(parent.getParent()) : parent.getIdentifiers();
 	}
 
 

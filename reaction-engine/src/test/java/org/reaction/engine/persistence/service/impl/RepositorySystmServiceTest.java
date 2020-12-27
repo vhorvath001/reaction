@@ -1,23 +1,12 @@
 package org.reaction.engine.persistence.service.impl;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentMatcher;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.SystemTypeEnum;
+import org.reaction.common.domain.InputSourceType;
 import org.reaction.common.domain.Systm;
 import org.reaction.engine.persistence.model.InputSourceTypeEntity;
 import org.reaction.engine.persistence.model.SystmEntity;
@@ -27,6 +16,16 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.*;
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.argThat;
+import static org.mockito.Mockito.*;
 
 @RunWith(SpringRunner.class)
 @ContextConfiguration(locations="classpath:applicationContext-unit-test.xml")
@@ -43,10 +42,14 @@ public class RepositorySystmServiceTest {
 	private SystmEntity soaServersSystem;
 	private SystmEntity soaServer1System;
 	private SystmEntity soaServer2System;
-	private InputSourceTypeEntity inputSourceTypeEntity = InputSourceTypeEntity.builder().id(0l)
-                                                                                         .code("REACTION-WORKER").build(); 
-	
-	
+	private InputSourceTypeEntity reactionInputSourceTypeEntity = InputSourceTypeEntity.builder().id(0l)
+                                                                                         .code("REACTION-WORKER").build();
+	private InputSourceTypeEntity splunkInputSourceTypeEntity = InputSourceTypeEntity.builder().id(1l)
+			                                                                                   .code("splunk8").build();
+	private InputSourceType splunkInputSourceType = InputSourceType.builder().id(1l)
+																			 .code("splunk8").build();
+
+
 	@Before
 	public void setUp() {
 		instance = applicationContext.getBean(RepositorySystmService.class);
@@ -158,13 +161,33 @@ public class RepositorySystmServiceTest {
 		verify(mockedSystmEntityRepository, times(1)).findByHost(host);
 		verifyNoMoreInteractions(mockedSystmEntityRepository);
 	}
-	
-	
+
+
+	@Test
+	public void tgetSystmByInputSourceType_successful() {
+		builSystemHier3();
+
+		// creating the expectations in mocks
+		//    for mockedSystmEntityRepository
+		when(mockedSystmEntityRepository.findByInputSourceTypeEntity(splunkInputSourceTypeEntity)).thenReturn( Collections.singletonList(soaServersSystem) );
+		when(mockedSystmEntityRepository.findByParent(argThat(new IsRequestWithId(soaServersSystem.getId())))).thenReturn(Arrays.asList(new SystmEntity[]{soaServer1System, soaServer2System}));
+//				Mockito.when(client.get(Mockito.argThat(new IsRequestWithId(1)))).thenReturn("100");
+
+		// call the method to be tested
+		List<Systm> systms = instance.getSystmByInputSourceType(splunkInputSourceType);
+
+		// check & verify
+		assertEquals(1, systms.size());
+		assertEquals(soaServer2System.getName(), systms.get(0).getName());
+		assertEquals(soaServersSystem.getIdentifiers(), systms.get(0).getIdentifiers());
+	}
+
+
 	private SystmEntity builSystemHier1() {
 		meliusSystem = SystmEntity.builder().id(0l)
 											.name("Melius")
 											.logLevel(LogLevelEnum.ERROR)
-											.inputSourceTypeEntity(inputSourceTypeEntity)
+											.inputSourceTypeEntity(reactionInputSourceTypeEntity)
 											.type(SystemTypeEnum.APPLICATION).build();
 		soaServersSystem = SystmEntity.builder().id(1l)
 												.name("SOA servers")
@@ -199,7 +222,7 @@ public class RepositorySystmServiceTest {
 											.type(SystemTypeEnum.APPLICATION).build();
 		soaServersSystem = SystmEntity.builder().id(1l)
 												.name("SOA servers")
-												.inputSourceTypeEntity(inputSourceTypeEntity)
+												.inputSourceTypeEntity(reactionInputSourceTypeEntity)
 												.type(SystemTypeEnum.GROUP)
 												.parent(meliusSystem).build();
 		soaServer1System = SystmEntity.builder().id(2l)
@@ -216,4 +239,45 @@ public class RepositorySystmServiceTest {
 		return meliusSystem;
 	}
 
+	private SystmEntity builSystemHier3() {
+		meliusSystem = SystmEntity.builder().id(0l)
+				.name("Melius")
+				.maintenanceWindow("{ \"Sun\": [\"00:00-24:00\"] }")
+				.type(SystemTypeEnum.APPLICATION).build();
+		soaServersSystem = SystmEntity.builder().id(1l)
+				.name("SOA servers")
+				.inputSourceTypeEntity(splunkInputSourceTypeEntity)
+				.identifiers("[{\"name\":\"host\",\"value\":\"localhost\"},{\"name\":\"source\",\"value\":\"/home/vikhor/work/reaction/src/reaction/management_app/reaction_debug.log\"}]")
+				.type(SystemTypeEnum.GROUP)
+				.parent(meliusSystem).build();
+		soaServer1System = SystmEntity.builder().id(2l)
+				.name("SOA server1")
+				.inputSourceTypeEntity(reactionInputSourceTypeEntity)
+				.type(SystemTypeEnum.LOG_FILE)
+				.host("a")
+				.logPath("b")
+				.logHeaderPatternEnabled(false)
+				.parent(soaServersSystem).build();
+		soaServer2System = SystmEntity.builder().id(3l)
+				.name("SOA server2")
+				.type(SystemTypeEnum.LOG_FILE)
+				.identifiers("[]")
+				.parent(soaServersSystem).build();
+		return meliusSystem;
+	}
+
+	class IsRequestWithId extends ArgumentMatcher<SystmEntity> {
+
+		private final Long id;
+
+		public IsRequestWithId(long id) {
+			this.id = id;
+		}
+
+		@Override
+		public boolean matches(Object arg) {
+			SystmEntity systmEntity = (SystmEntity)arg;
+			return id == systmEntity.getId();
+		}
+	}
 }
