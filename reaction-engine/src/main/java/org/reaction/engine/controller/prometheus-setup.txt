@@ -1,0 +1,100 @@
+Prometheus 2.23.0
+
+alertmanager.yml
+            global:
+              resolve_timeout: 5m
+            route:
+              group_by: ['alertname']
+              group_wait: 10s
+              group_interval: 10s
+              repeat_interval: 1h
+              receiver: 'web.hook'
+            receivers:
+            - name: 'web.hook'
+              webhook_configs:
+              - url: 'https://localhost:8443/reaction-engine/notification/event/prometheus_2_23'
+                http_config:
+                  basic_auth:
+                    username: ricflair
+                    password: kanya2
+                  tls_config:
+                    insecure_skip_verify: true
+            inhibit_rules:
+              - source_match:
+                  severity: 'warning'
+                target_match:
+                  severity: 'warning'
+                equal: ['alertname', 'dev', 'instance']
+
+            receivers:
+            - name: 'web.hook'
+              webhook_configs:
+              - url: 'https://localhost:8443/reaction-engine/notification/event/prometheus_2_23?secret=topsecret'
+                http_config:
+                  tls_config:
+                    insecure_skip_verify: true
+
+
+prometheus.yml
+            global:
+              scrape_interval:     15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
+              evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
+              # scrape_timeout is set to the global default (10s).
+            alerting:
+              alertmanagers:
+              - static_configs:
+                - targets:
+                  - localhost:9093
+            rule_files:
+              - "rules.yml"
+            scrape_configs:
+              - job_name: 'prometheus'
+                static_configs:
+                - targets: ['localhost:9090']
+              - job_name: "node"
+                static_configs:
+                - targets:
+                    - "localhost:9100"
+
+
+
+{
+   "receiver":"web\\.hook",
+   "status":"firing",
+   "alerts":[
+      {
+         "status":"firing",
+         "labels":{
+            "alertname":"HostOutOfMemory",
+            "instance":"localhost:9100",
+            "job":"node",
+            "severity":"critical"
+         },
+         "annotations":{
+            "description":"Node memory is filling up (\u003c 25% left)\n  VALUE = 8.358424453717888\n  LABELS: map[instance:localhost:9100 job:node]",
+            "summary":"Host out of memory (instance localhost:9100)"
+         },
+         "startsAt":"2020-11-30T14:05:08.326990857Z",
+         "endsAt":"0001-01-01T00:00:00Z",
+         "generatorURL":"http://localhost.localdomain:9090/graph?g0.expr=node_memory_MemAvailable_bytes+%2F+node_memory_MemTotal_bytes+%2A+100+%3C+99\u0026g0.tab=1",
+         "fingerprint":"676f77b4a7cf46ed"
+      }
+   ],
+   "groupLabels":{
+      "alertname":"HostOutOfMemory"
+   },
+   "commonLabels":{
+      "alertname":"HostOutOfMemory",
+      "instance":"localhost:9100",
+      "job":"node",
+      "severity":"critical"
+   },
+   "commonAnnotations":{
+      "description":"Node memory is filling up (\u003c 25% left)\n  VALUE = 8.358424453717888\n  LABELS: map[instance:localhost:9100 job:node]",
+      "summary":"Host out of memory (instance localhost:9100)"
+   },
+   "externalURL":"http://localhost.localdomain:9093",
+   "version":"4",
+   "groupKey":"{}:{alertname=\"HostOutOfMemory\"}",
+   "truncatedAlerts":0
+}

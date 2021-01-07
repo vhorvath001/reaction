@@ -2,7 +2,7 @@ package org.reaction.engine.tasks;
 
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.*;
-import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
@@ -96,8 +96,8 @@ public abstract class SuperNextCommand extends SuperCommand {
 		        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
 		        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
 		        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
-		        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : "");
-		        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : "");
+		        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof CommandByWorkerTask ? ((CommandByWorkerTask)eventLife.getTask().getSuperTask()).getHost() : "");
+		        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof CommandByWorkerTask ? ((CommandByWorkerTask)eventLife.getTask().getSuperTask()).getCommand() : "");
 		        context.setVariable("eventLife_output", e.getMessage());
 		        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null && eventLife.getEvent().getErrorDetector().getExecutionFlow() != null ?
 						eventLife.getEvent().getErrorDetector().getExecutionFlow() :

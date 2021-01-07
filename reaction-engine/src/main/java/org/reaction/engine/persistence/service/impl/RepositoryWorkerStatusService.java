@@ -1,21 +1,20 @@
 package org.reaction.engine.persistence.service.impl;
 
-import java.util.Calendar;
-
-import javax.transaction.Transactional;
-
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.Systm;
-import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.engine.persistence.model.WorkerStatusEntity;
 import org.reaction.engine.persistence.repository.WorkerStatusEntityRepository;
 import org.reaction.engine.persistence.service.SystmService;
 import org.reaction.engine.persistence.service.WorkerStatusService;
-import org.reaction.engine.tasks.ExternalTaskCommand;
+import org.reaction.engine.tasks.CommandByWorkerTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import javax.transaction.Transactional;
+import java.util.Calendar;
 
 @Service
 public class RepositoryWorkerStatusService implements WorkerStatusService {
@@ -73,7 +72,7 @@ public class RepositoryWorkerStatusService implements WorkerStatusService {
 	public void refreshExecutorSendCommandResult(EventLife eventLife) {
 		try {
 			// getting the host name
-			String hostName = ( (ExternalTask)((ExternalTaskCommand)eventLife.getTask()).getSuperTask()).getHost();
+			String hostName = ( (CommandByWorkerTask)((CommandByWorkerTaskCommand)eventLife.getTask()).getSuperTask()).getHost();
 			// insert / update the WorkerStatusEntity
 			WorkerStatusEntity entity = workerStatusEntityRepository.findByHost(hostName);
 			if (entity == null) {

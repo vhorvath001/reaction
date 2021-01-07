@@ -1,17 +1,13 @@
 package org.reaction.common.domain.task;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Data
 @Builder
 @EqualsAndHashCode(callSuper=true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class ExternalTask extends SuperTask {
+public class CommandByWorkerTask extends SuperTask {
 
 	
 	private String command;

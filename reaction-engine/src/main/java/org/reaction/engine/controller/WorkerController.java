@@ -1,53 +1,31 @@
 package org.reaction.engine.controller;
 
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.stream.Collectors;
-
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.domain.CommandsToBeExecuted;
-import org.reaction.common.domain.ErrorDetector;
-import org.reaction.common.domain.Event;
-import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.Systm;
-import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.domain.*;
+import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.common.dto.SystmWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.queue.LimitedSet;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
-import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
-import org.reaction.engine.persistence.service.ErrorDetectorService;
-import org.reaction.engine.persistence.service.EventLifeService;
-import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ExecutionFlowService;
-import org.reaction.engine.persistence.service.SystmService;
-import org.reaction.engine.persistence.service.WorkerStatusService;
+import org.reaction.engine.persistence.service.*;
 import org.reaction.engine.service.EventMachineService;
-import org.reaction.engine.tasks.ExternalTaskCommand;
+import org.reaction.engine.tasks.CommandByWorkerTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.thymeleaf.context.Context;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -155,10 +133,10 @@ public class WorkerController extends ParentController {
 			// creating a map from CommandsToBeExecuted 
 			Map<String,String> m = new HashMap<>();
 			m.put("eventLifeId", Long.toString(c.getEventLife().getId()));
-			ExternalTaskCommand etc = (ExternalTaskCommand) c.getEventLife().getTask();
-			m.put("command", ((ExternalTask)etc.getSuperTask()).getCommand() );
-			m.put("osUser", ((ExternalTask)etc.getSuperTask()).getOsUser() );
-			m.put("outputPattern", ((ExternalTask)etc.getSuperTask()).getOutputPattern() );
+			CommandByWorkerTaskCommand commandByWorkerTaskCommand = (CommandByWorkerTaskCommand) c.getEventLife().getTask();
+			m.put("command", ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getCommand() );
+			m.put("osUser", ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getOsUser() );
+			m.put("outputPattern", ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getOutputPattern() );
 			return m;
 		}).collect(Collectors.toList());
 		LOGGER.debug("The commands to send back are: \n{}", result.stream().map(Map::toString).collect(Collectors.joining(", ")));
@@ -166,7 +144,7 @@ public class WorkerController extends ParentController {
 	}
 	
 	
-	// the external tasks are executed asynchronously -> the worker can send back the result of the external task via this endpoint
+	// the commandByWorker tasks are executed asynchronously -> the worker can send back the result of the COMMAND_BY_WORKER task via this endpoint
 	// TODO using PUT instead of POST!!!! this call has to be made idempotent!!!!
 	@RequestMapping(value = "/command/result", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public void setCommandResult(@RequestBody Map<String,String> commandResult) throws ReactionExecutionFlowException {
@@ -213,8 +191,8 @@ public class WorkerController extends ParentController {
 			        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
 			        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
 			        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
-			        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getHost() : null);
-			        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof ExternalTask ? ((ExternalTask)eventLife.getTask().getSuperTask()).getCommand() : null);
+			        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof CommandByWorkerTask ? ((CommandByWorkerTask)eventLife.getTask().getSuperTask()).getHost() : null);
+			        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof CommandByWorkerTask ? ((CommandByWorkerTask)eventLife.getTask().getSuperTask()).getCommand() : null);
 			        context.setVariable("eventLife_output", eventLife.getOutput());
 			        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null ? eventLife.getEvent().getErrorDetector().getExecutionFlow() : eventLife.getEvent().getExecutionFlow();
 			        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());

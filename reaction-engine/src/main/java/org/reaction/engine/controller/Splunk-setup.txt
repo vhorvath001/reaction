@@ -1,63 +1,59 @@
+Splunk 8.1
 1. create an application in Splunk
+    menu 'Apps' / Manage Apps' -> 'Create App' button
 2. create an alert with a webhook action
 	'Settings' / 'Searches, reports, and alerts'  -> click on 'New Alert' button
-+3. move the alert to the app created in step 1
-+4. create a system with type SPLUNK in Reaction and its name has to be equal to the name of the app created in step 1
-	
-+// https://docs.splunk.com/Documentation/Splunk/6.3.0/Alert/Webhooks
-+// http://dev.splunk.com/view/dev-guide/SP-CAAAE7A
-+/*
-+{
-+    "result": {
-+        "user": "nick",
-+        "client_ip": "10.4.0.28",
-+        "status": "failure",
-+        "reason": "user-initiated"
-+    },
-+    "sid": "scheduler__admin__search__W2_at_1427942640_178",
-+    "results_link": "http:// splunk.local:8000/app/search/@go?sid=scheduler__admin__search__W2_at_1427942640_178",
-+    "search_name": Failed_Login_Attempts,
-+    "owner": "admin",
-+    "app": "search"
-+}
-+
-+{  
-+   "result":{  
-+      "timestartpos":"0",
-+      "timeendpos":"24",
-+      "_kv":"1",
-+      "date_zone":"local",
-+      "linecount":"",
-+      "_serial":"1",
-+      "eventtype":"",
-+      "date_year":"2019",
-+      "_eventtype_color":"",
-+      "_raw":"2019-07-25 15:25:40.393 ERROR [org.reaction.engine.ReactionApplication:53]  - Error occured while stopping the application context! \njava.lang.NullPointerException: null\n\tat org.reaction.engine.ReactionApplication.stop(ReactionApplication.java:51)\n\tat org.reaction.engine.ReactionApplication.lambda$main$0(ReactionApplication.java:29)\n\tat java.lang.Thread.run(Thread.java:748)",
-+      "_si":[  
-+         "localhost.localdomain",
-+         "main"
-+      ],
-+      "_time":"1564064740.393",
-+      "_confstr":"source::/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log|host::localhost.localdomain|reaction-engine",
-+      "_sourcetype":"reaction-engine",
-+      "date_month":"july",
-+      "host":"localhost.localdomain",
-+      "_indextime":"1564064743",
-+      "date_mday":"25",
-+      "sourcetype":"reaction-engine",
-+      "splunk_server":"localhost.localdomain",
-+      "index":"main",
-+      "punct":"--_::.__[...:]__-_______!_..:_t_....(.:)t_....$$(.",
-+      "_subsecond":".393",
-+      "date_second":"40",
-+      "date_wday":"thursday",
-+      "date_minute":"25",
-+      "date_hour":"15",
-+      "source":"/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log"
-+   },
-+   "results_link":"http://localhost.localdomain:8000/app/reaction-engine-standalone/search?q=%7Cloadjob%20rt_scheduler__dataadmin_cmVhY3Rpb24tZW5naW5lLXN0YW5kYWxvbmU__RMD57dfd28f7a7d7744e_at_1564064699_3.0%20%7C%20head%202%20%7C%20tail%201&earliest=0&latest=now",
-+   "app":"reaction-engine-standalone",
-+   "search_name":"Alert - NullPointerException",
-+   "sid":"rt_scheduler__dataadmin_cmVhY3Rpb24tZW5naW5lLXN0YW5kYWxvbmU__RMD57dfd28f7a7d7744e_at_1564064699_3.0",
-+   "owner":"dataadmin"
-+}
+	    set the Title, Search (*get_queryset - approval.views*), App, Alert type (real-time), Trigger Actions (Webhook and set the URL (e.g. http://localhost:8080/reaction-engine/notification/event/splunk_81?secret=kanya2))
+(3. for SSL: just use the HTTPS URL: https://localhost:8443/reaction-engine/notification/event/splunk_81?secret=kanya2
+
+{"sid": "rt_scheduler__dataadmin_cmVhY3Rpb25lLWVuZ2luZQ__RMD5547
+ca1c6025ea839_at_1606520580_16.1", "search_name": "Sending to Reaction Engine", "app": "reactione-engine", "owner": "dataadmin", "results_link": "http://localhost.localdomain:8000/app/search/search?q=%7Cloadjob%
+20rt_scheduler__dataadmin_cmVhY3Rpb25lLWVuZ2luZQ__RMD5547ca1c6025ea839_at_1606520580_16.1%20%7C%20head%201%20%7C%20tail%201&earliest=0&latest=now", "result": {"_confstr": "source::/home/vikhor/work/reaction/src/
+reaction/management_app/reaction_debug.log|host::localhost|management-app_reaction_debug.log", "_eventtype_color": "", "_indextime": "1606572385", "_kv": "1", "_raw": "2020-11-28 14:06:24,141 [INFO] /home/vikhor
+/work/reaction/src/reaction/management_app/approval/views.py/root.get_queryset:37 --- get_queryset - approval.views|  filter :{},    order: ['-start_date', 'id']", "_serial": "1", "_si": ["localhost.localdomain"
+, "main"], "_sourcetype": "management-app_reaction_debug.log", "_subsecond": ".141", "_time": "1606572384.141", "date_hour": "14", "date_mday": "28", "date_minute": "6", "date_month": "november", "date_second":
+"24", "date_wday": "saturday", "date_year": "2020", "date_zone": "local", "eventtype": "", "host": "localhost", "index": "main", "linecount": "", "punct": "--_::,_[]_/////////./.:_---__-_.|___:{},____:_['-'", "s
+ource": "/home/vikhor/work/reaction/src/reaction/management_app/reaction_debug.log", "sourcetype": "management-app_reaction_debug.log", "splunk_server": "localhost.localdomain", "timeendpos": "24", "timestartpos
+": "0"}}
+
+
+{
+   "sid":"rt_scheduler__dataadmin_cmVhY3Rpb25lLWVuZ2luZQ__RMD5547ca1c6025ea839_at_1605898620_17.2",
+   "search_name":"Sending to Reaction Engine",
+   "app":"reactione-engine",
+   "owner":"dataadmin",
+   "results_link":"http://localhost.localdomain:8000/app/search/search?q=%7Cloadjob%20rt_scheduler__dataadmin_cmVhY3Rpb25lLWVuZ2luZQ__RMD5547ca1c6025ea839_at_1605898620_17.2%20%7C%20head%201%20%7C%20tail%201&earliest=0&latest=now",
+   "result":{
+      "_confstr":"source::/home/vikhor/work/reaction/src/reaction/management_app/reaction_debug.log|host::localhost|management-app_reaction_debug.log",
+      "_eventtype_color":"",
+      "_indextime":"1605899902",
+      "_kv":"1",
+      "_raw":"2020-11-20 19:18:21,919 [INFO] /home/vikhor/work/reaction/src/reaction/management_app/approval/views.py/root.get_queryset:37 --- get_queryset - approval.views|  filter :{},    order: ['-start_date', 'id']",
+      "_serial":"2",
+      "_si":[
+         "localhost.localdomain",
+         "main"
+      ],
+      "_sourcetype":"management-app_reaction_debug.log",
+      "_subsecond":".919",
+      "_time":"1605899901.919",
+      "date_hour":"19",
+      "date_mday":"20",
+      "date_minute":"18",
+      "date_month":"november",
+      "date_second":"21",
+      "date_wday":"friday",
+      "date_year":"2020",
+      "date_zone":"local",
+      "eventtype":"",
+      "host":"localhost",
+      "index":"main",
+      "linecount":"",
+      "punct":"--_::,_[]_/////////./.:_---__-_.|___:{},____:_['-'",
+      "source":"/home/vikhor/work/reaction/src/reaction/management_app/reaction_debug.log",
+      "sourcetype":"management-app_reaction_debug.log",
+      "splunk_server":"localhost.localdomain",
+      "timeendpos":"24",
+      "timestartpos":"0"
+   }
+}

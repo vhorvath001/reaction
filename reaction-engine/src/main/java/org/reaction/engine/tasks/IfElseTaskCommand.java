@@ -1,7 +1,6 @@
 package org.reaction.engine.tasks;
 
-import java.util.Calendar;
-
+import lombok.ToString;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.InternalIfElseTask;
@@ -14,7 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import lombok.ToString;
+import java.util.Calendar;
 
 
 @ToString(exclude = {"eventLifeService"})
@@ -46,8 +45,8 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		// the 'value' has to be retrieved from the previous EventLife
 		EventLife prevEventLife = eventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
 		if (internalIfElseTask.getIfExpression().contains(ExpressionInterpreter.VARIABLE) && 
-				(prevEventLife == null || !(prevEventLife.getTask() instanceof ExternalTaskCommand))) {
-			throw new ReactionExecutionFlowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an external command doesn't precede it!");
+				(prevEventLife == null || !(prevEventLife.getTask() instanceof CommandByWorkerTaskCommand))) {
+			throw new ReactionExecutionFlowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an COMMAND_BY_WORKER command doesn't precede it!");
 		}
 		String value = prevEventLife.getExtractedValue();
 		// evaluating the IF-ELSE condition expression

@@ -22,7 +22,7 @@ class ParentModel(models.Model):
 	)
 	INTERNAL_TASKS = (
 		('IF_ELSE', 'If-else internal task'),
-		('EXTERNAL' , 'External task'),
+		('COMMAND_BY_WORKER', 'Command executed by Worker task'),
 		('EMAIL_SENDING', 'Email sending task'),
         ('FAILURE', 'Failure task'),
 	)

@@ -1,42 +1,31 @@
 package org.reaction.engine.tasks;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.fail;
-import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
-
-import java.util.Calendar;
-import java.util.List;
-
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.mail.ReactionMailSender;
-import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
-import org.reaction.engine.persistence.service.EventLifeService;
-import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ExecutionFlowService;
-import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
-import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.persistence.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.Calendar;
+import java.util.List;
+
+import static org.junit.Assert.*;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.*;
 
 @RunWith(SpringRunner.class)
 public class IfElseTaskCommandTest {
@@ -54,7 +43,7 @@ public class IfElseTaskCommandTest {
 	@MockBean
 	private EventService mockedEventService;
 	@MockBean
-	private ExternalTaskCommand mockedNextCommand;
+	private CommandByWorkerTaskCommand mockedNextCommand;
 	@MockBean
 	private ReactionMailSender mockedMailSender;
 	@MockBean
@@ -77,9 +66,9 @@ public class IfElseTaskCommandTest {
 				                                 .eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED)
 				                                 .id(0l).build();
-		ExternalTask firstCommand = ExternalTask.builder().build();
+		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
-		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
+		CommandByWorkerTaskCommand firstCommandInIf = new CommandByWorkerTaskCommand(firstCommand);
 		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 100");
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
@@ -89,7 +78,7 @@ public class IfElseTaskCommandTest {
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
                                                      .extractedValue("123")
-                                                     .task(new ExternalTaskCommand(null)).build();
+                                                     .task(new CommandByWorkerTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		EventLife savedEventLife = EventLife.builder().build();
 		//       updating the current eventLife
@@ -98,9 +87,9 @@ public class IfElseTaskCommandTest {
 		EventLife savedNewEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedNewEventLife);
 		//	    for mockedNextCommand
-		ExternalTask nextExternalTask = ExternalTask.builder().build();
-		nextExternalTask.setOrder(23);
-		when(mockedNextCommand.getSuperTask()).thenReturn(nextExternalTask);
+		CommandByWorkerTask nextCommandByWorkerTask = CommandByWorkerTask.builder().build();
+		nextCommandByWorkerTask.setOrder(23);
+		when(mockedNextCommand.getSuperTask()).thenReturn(nextCommandByWorkerTask);
 		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
 		//    for mockedTaskService
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
@@ -148,9 +137,9 @@ public class IfElseTaskCommandTest {
 		                            .eventDate(Calendar.getInstance())
 		                            .eventStatus(EventStatusEnum.STARTED)
 		                            .id(0l).build();
-		ExternalTask firstCommand = ExternalTask.builder().build();
+		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
-		ExternalTaskCommand firstCommandInElse = new ExternalTaskCommand(firstCommand);
+		CommandByWorkerTaskCommand firstCommandInElse = new CommandByWorkerTaskCommand(firstCommand);
 		instance.getInternalIfElseTask().setIfExpression("Float.parseFloat("+ExpressionInterpreter.VARIABLE+") > 99.654");
 		instance.getInternalIfElseTask().setFirstCommandInIf(null);
 		instance.getInternalIfElseTask().setFirstCommandInElse(firstCommandInElse);
@@ -160,7 +149,7 @@ public class IfElseTaskCommandTest {
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
 		                                			 .extractedValue("23.3")
-		                                			 .task(new ExternalTaskCommand(null)).build();
+		                                			 .task(new CommandByWorkerTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		EventLife savedEventLife = EventLife.builder().build();
 		//       updating the current eventLife
@@ -169,9 +158,9 @@ public class IfElseTaskCommandTest {
 		EventLife savedNewEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedNewEventLife);
 		//	    for mockedNextCommand
-		ExternalTask nextExternalTask = ExternalTask.builder().build();
-		nextExternalTask.setOrder(23);
-		when(mockedNextCommand.getSuperTask()).thenReturn(nextExternalTask);
+		CommandByWorkerTask nextCommandByWorkerTask = CommandByWorkerTask.builder().build();
+		nextCommandByWorkerTask.setOrder(23);
+		when(mockedNextCommand.getSuperTask()).thenReturn(nextCommandByWorkerTask);
 		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
 		//    for mockedTaskService
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
@@ -219,9 +208,9 @@ public class IfElseTaskCommandTest {
 		                            .eventDate(Calendar.getInstance())
 		                            .eventStatus(EventStatusEnum.STARTED)
 		                            .id(0l).build();
-		ExternalTask firstCommand = ExternalTask.builder().build();
+		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
-		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
+		CommandByWorkerTaskCommand firstCommandInIf = new CommandByWorkerTaskCommand(firstCommand);
 		instance.getInternalIfElseTask().setIfExpression(ExpressionInterpreter.VARIABLE+" == \"kanya2\" || "+ExpressionInterpreter.VARIABLE+" == \"RicFlair\"");
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
@@ -231,7 +220,7 @@ public class IfElseTaskCommandTest {
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
 		                                			 .extractedValue("RicFlair")
-		                                			 .task(new ExternalTaskCommand(null)).build();
+		                                			 .task(new CommandByWorkerTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		EventLife savedEventLife = EventLife.builder().build();
 		//       updating the current eventLife
@@ -240,9 +229,9 @@ public class IfElseTaskCommandTest {
 		EventLife savedNewEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedNewEventLife);
 		//	    for mockedNextCommand
-		ExternalTask nextExternalTask = ExternalTask.builder().build();
-		nextExternalTask.setOrder(23);
-		when(mockedNextCommand.getSuperTask()).thenReturn(nextExternalTask);
+		CommandByWorkerTask nextCommandByWorkerTask = CommandByWorkerTask.builder().build();
+		nextCommandByWorkerTask.setOrder(23);
+		when(mockedNextCommand.getSuperTask()).thenReturn(nextCommandByWorkerTask);
 		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
 		//    for mockedTaskService
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
@@ -288,9 +277,9 @@ public class IfElseTaskCommandTest {
 				                                 .eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED)
 				                                 .id(0l).build();
-		ExternalTask firstCommand = ExternalTask.builder().build();
+		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
-		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
+		CommandByWorkerTaskCommand firstCommandInIf = new CommandByWorkerTaskCommand(firstCommand);
 		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 99.654");
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
@@ -300,7 +289,7 @@ public class IfElseTaskCommandTest {
 		//    for mockedEventLifeService
 		EventLife prevEventLife = EventLife.builder().id(0l)
                                                      .extractedValue("RicFlair")
-                                                     .task(new ExternalTaskCommand(null)).build();
+                                                     .task(new CommandByWorkerTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
 		
 		// call the method to be tested
@@ -318,7 +307,7 @@ public class IfElseTaskCommandTest {
 
 	
 	// unsuccessful test
-	//   - the condition contains the $COMMAND_OUTPUT but no previous external command exists
+	//   - the condition contains the $COMMAND_OUTPUT but no previous COMMAND_BY_WORKER command exists
 	@Test
 	public void test_execute_unsuccessful_noPrevExtCommand() throws ReactionExecutionFlowException {
 		Event event = Event.builder().build();
@@ -327,9 +316,9 @@ public class IfElseTaskCommandTest {
 				                                 .eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED)
 				                                 .id(0l).build();
-		ExternalTask firstCommand = ExternalTask.builder().build();
+		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
-		ExternalTaskCommand firstCommandInIf = new ExternalTaskCommand(firstCommand);
+		CommandByWorkerTaskCommand firstCommandInIf = new CommandByWorkerTaskCommand(firstCommand);
 		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 99.654");
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
@@ -344,7 +333,7 @@ public class IfElseTaskCommandTest {
 			instance._execute(eventLife);
 			fail("A ReactionExecutionFlowException should have been thrown!");
 		} catch(ReactionExecutionFlowException e) {
-			assertEquals("The eventLife ("+eventLife.getId()+") contains an if-else task but an external command doesn't precede it!", e.getMessage());
+			assertEquals("The eventLife ("+eventLife.getId()+") contains an if-else task but an COMMAND_BY_WORKER command doesn't precede it!", e.getMessage());
 		}
 		
 		// check & verify

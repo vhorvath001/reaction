@@ -1,28 +1,5 @@
 package org.reaction.engine.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
-
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.GregorianCalendar;
-import java.util.List;
-
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -32,28 +9,33 @@ import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.ExecutionFlowStatusEnum;
 import org.reaction.common.contants.PermissionEnum;
-import org.reaction.common.domain.ErrorDetector;
-import org.reaction.common.domain.Event;
-import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.MaintenanceWindow;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.domain.*;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
-import org.reaction.engine.persistence.service.ErrorDetectorService;
-import org.reaction.engine.persistence.service.EventLifeService;
-import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ExecutionFlowService;
-import org.reaction.engine.persistence.service.SystmService;
-import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.persistence.service.*;
 import org.reaction.engine.scheduling.Scheduler;
-import org.reaction.engine.tasks.ExternalTaskCommand;
+import org.reaction.engine.tasks.CommandByWorkerTaskCommand;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.*;
 
 
 @RunWith(SpringRunner.class)
@@ -74,7 +56,7 @@ public class DefaultExecutionFlowMachineServiceTest_startIt {
 	@MockBean
 	private Scheduler mockedScheduler;
 	@MockBean
-	private ExternalTaskCommand mockedCommand;
+	private CommandByWorkerTaskCommand mockedCommand;
 	@MockBean
 	private Clock mockedClock;
 	@MockBean

@@ -37,7 +37,11 @@
             <div class="row">
                 <div class="col-md-7">
                     <div class="form-group">
-                        <label for="{{ form.code.id_for_label }}">Code :<span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-question-sign" title="I'd recommend to specify a value here that doesn't have to be URL encoded. This value will be the part of the external source's URL. For example if you set 'splunk8' here then the URL in Splunk will be something like 'https://acme.net.uk/reaction-engine/notification/event/splunk8'."></span></label>
+                        <label for="{{ form.code.id_for_label }}">
+                            Code :
+                            <span class="glyphicon glyphicon-asterisk"></span>
+                            <span class="glyphicon glyphicon-question-sign" title="I'd recommend to specify a value here that doesn't have to be URL encoded. This value will be the part of the external source's URL. For example if you set 'splunk8' here then the URL in Splunk will be something like 'https://acme.net.uk/reaction-engine/notification/event/splunk8'."></span>
+                        </label>
                         {{ form.code }}
                         {{ form.code.errors }}
                     </div>

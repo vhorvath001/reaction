@@ -1,0 +1,47 @@
+Nagios
+
+The definitions:
+    https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/3/en/objectdefinitions.html
+The placeholders that can be used:
+    https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/3/en/macrolist.html
+
+
+define the following:
+
+define service {
+    host_name                   computer-2.broadband
+	service_description         is_splunk_running
+	check_command               check_http!-p 8000!!!!!!!
+	max_check_attempts          1
+	notification_period         24x7
+	notification_options        w,c,r,u,f,s,
+	notifications_enabled       1
+	contacts                    reaction
+	stalking_options            o,w,c,u,N,
+	register                    1
+}
+
+define contact {
+    contact_name                        reaction
+	service_notifications_enabled       1
+	service_notification_period         24x7
+	service_notification_options        w,u,c,f,s
+	host_notification_commands          notify_reaction
+	service_notification_commands       notify_reaction
+	can_submit_commands                 1
+}
+
+define command {
+    command_name             notify_reaction
+	command_line             /usr/bin/curl --header "Content-Type: application/json" --request POST --data '{"error": "host is down", "host": "$HOSTADDRESS$:q"}' --inecure https://computer-2.broadband:8443/reaction-engine/notification/event/nagios
+}
+
+define host {
+    host_name               computer-2.broadband
+	address                 computer-2.broadband
+	max_check_attempts      1
+	active_check_enabled    1
+	notification_period     24x7
+	notifications_enabled   1
+	register                1
+}

@@ -1,0 +1,29 @@
+creating the keystore for 1way SSL
+            https://www.thomasvitale.com/https-spring-boot-ssl-certificate/
+
+
+
+I. Standalone
+Config changes
+
+            server:
+                port: 8443
+                ssl:
+                    enabled: true # Enable SSL support.
+                    key-alias: tomcat # Alias that identifies the key in the key store.
+                    key-password: password # Password used to access the key in the key store.
+                    key-store: file:security/keystore.jks # Path to the key store that holds the SSL certificate (typically a jks file).
+                    key-store-password: password # Password used to access the key store.
+                    key-store-type: jks # Type of the key store.
+
+
+
+II. Tomcat
+            in conf/server.xml
+
+               <Connector
+                       protocol="org.apache.coyote.http11.Http11NioProtocol"
+                       port="8443" maxThreads="200"
+                       scheme="https" secure="true" SSLEnabled="true"
+                       keystoreFile="/opt/tomcat/security/keystore.jks" keystorePass="password"
+                       clientAuth="false" sslProtocol="TLS"/>

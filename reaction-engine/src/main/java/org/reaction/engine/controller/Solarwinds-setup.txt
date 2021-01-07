@@ -1,0 +1,4 @@
+Server & Application Monitor from SolarWinds
+2020.2.1 HF 1
+
+I couldn't install Solarwinds and the POST JSON message can be anything anyway

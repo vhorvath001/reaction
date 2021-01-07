@@ -26,8 +26,8 @@
 	<bean id="scheduledExecutionFlowToEntityConverter" class="org.reaction.engine.persistence.converter.ScheduledExecutionFlowToEntityConverter" scope="singleton"/>
 
 	<!-- ************** commands ************** -->
-	<bean id="externalTaskCommand" class="org.reaction.engine.tasks.ExternalTaskCommand" scope="prototype">
-		<constructor-arg name="externalTask" value="" />
+	<bean id="commandByWorkerTaskCommand" class="org.reaction.engine.tasks.CommandByWorkerTaskCommand" scope="prototype">
+		<constructor-arg name="commandByWorkerTask" value="" />
 	</bean>
 	<bean id="ifElseTaskCommand" class="org.reaction.engine.tasks.IfElseTaskCommand" scope="prototype">
 		<constructor-arg name="internalIfElseTask" value="" />

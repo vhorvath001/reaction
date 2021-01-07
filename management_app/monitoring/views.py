@@ -124,8 +124,10 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
     
     def build_cvs(self, writer, events, include):
         # build the header (1st row in CSV)
-        event_header = ['Identifier', 'Start date', 'End_date', 'Log level', 'Status', 'Initiated by', 'First event arrived', 'Counter of multiple events', 'Execution flow - name', 'Execution flow - conf. needed', 'Execution flow - status', 'Error detector - name', 'System - name', 'System - log path', 'System - type', 'System - log level', 'Hosts']
-        event_life_header = ['EL date', 'EL task - name', 'EL task - type', 'EL status', 'EL task - host', 'EL task - OS user', 'EL task - command', 'EL task - output pattern', 'EL task - IF operation', 'EL task - IF value', 'EL extracted value', 'EL external command successful']
+        event_header = ['Identifier', 'Start date', 'End_date', 'Log level', 'Status', 'Initiated by', 'First event arrived', 'Counter of multiple events', 'Execution flow - name',
+                        'Execution flow - conf. needed', 'Execution flow - status', 'Error detector - name', 'System - name', 'System - log path', 'System - type', 'System - log level', 'Hosts']
+        event_life_header = ['EL date', 'EL task - name', 'EL task - type', 'EL status', 'EL task - host', 'EL task - OS user', 'EL task - command', 'EL task - output pattern', 'EL task - IF operation',
+                             'EL task - IF value', 'EL extracted value', 'EL command successful']
         if include :
             event_header.extend(event_life_header)
         writer.writerow(event_header)

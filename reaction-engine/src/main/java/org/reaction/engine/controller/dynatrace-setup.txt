@@ -1,0 +1,6 @@
+I could only install the dynatrace OneAgent in trial mode
+    -> the server ran on https://rtt92402.live.dynatrace.com/#settings/integration/notification/integrationwebhook
+    -> I couldn't create a webhook which pointed back to my local reaction engine
+
+The POST JSON message can be anything any way, the placeholders are described here:
+    https://www.dynatrace.com/support/help/setup-and-configuration/integrations/third-party-integrations/problem-notification-systems/webhook-integration/

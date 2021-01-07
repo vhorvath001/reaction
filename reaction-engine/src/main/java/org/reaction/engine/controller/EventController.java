@@ -46,8 +46,8 @@ public class EventController {
 		String uuid = UUID.randomUUID().toString();
 		MDC.put("uuid", uuid);
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
-	            "An event has just arrived from external source"+
-	            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+	            "An event has just arrived from {} source"+
+	            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", inputSourceTypeCode);
 		LOGGER.debug("HttpServletRequest: {}", req);
 		try {
 			String requestBody = StreamUtils.copyToString(req.getInputStream(), StandardCharsets.UTF_8);

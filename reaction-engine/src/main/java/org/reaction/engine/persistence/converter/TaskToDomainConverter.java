@@ -1,26 +1,18 @@
 package org.reaction.engine.persistence.converter;
 
+import org.reaction.common.domain.ExecutionFlow;
+import org.reaction.common.domain.SuperCommand;
+import org.reaction.common.domain.task.*;
+import org.reaction.engine.persistence.model.TaskEntity;
+import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.tasks.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.SuperCommand;
-import org.reaction.common.domain.task.EmailSendingTask;
-import org.reaction.common.domain.task.ExternalTask;
-import org.reaction.common.domain.task.FailureTask;
-import org.reaction.common.domain.task.InternalIfElseTask;
-import org.reaction.common.domain.task.SuperTask;
-import org.reaction.engine.persistence.model.TaskEntity;
-import org.reaction.engine.persistence.service.TaskService;
-import org.reaction.engine.tasks.EmailSendingTaskCommand;
-import org.reaction.engine.tasks.ExternalTaskCommand;
-import org.reaction.engine.tasks.FailureTaskCommand;
-import org.reaction.engine.tasks.IfElseTaskCommand;
-import org.reaction.engine.tasks.SuperNextCommand;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 
 public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, SuperCommand> {
 
@@ -42,14 +34,14 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 			executionFlow = ExecutionFlow.builder().id(t.getExecutionFlowEntity().getId()).build();
 		}
 		switch(t.getInternalTask()) {
-			case EXTERNAL:
-				ExternalTask externalTask = ExternalTask.builder()
+			case COMMAND_BY_WORKER:
+				CommandByWorkerTask commandByWorkerTask = CommandByWorkerTask.builder()
                 										.command(t.getCommand())
                 										.osUser(t.getOsUser())
                 										.host(t.getHost())
                 										.outputPattern(t.getOutputPattern()).build();
-				setBasicProperties(externalTask, t, executionFlow);
-				command = (ExternalTaskCommand) context.getBean("externalTaskCommand", externalTask);
+				setBasicProperties(commandByWorkerTask, t, executionFlow);
+				command = (CommandByWorkerTaskCommand) context.getBean("commandByWorkerTaskCommand", commandByWorkerTask);
 				break;
 			case IF_ELSE:
 				List<SuperCommand> ifBranchCommands = taskService.getByPrimaryTaskOrderBy(t.getId());

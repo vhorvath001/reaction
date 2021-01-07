@@ -320,7 +320,7 @@ def insert_or_move_task(request, pk):
     else:
         task_destination = Task(execution_flow=get_object_or_404(ExecutionFlow, pk=request.data['task_destination'][6:]),
                                 ordr=0,
-                                internal_task='EXTERNAL')
+                                internal_task='COMMAND_BY_WORKER')
     #
     if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] and task_destination.internal_task != 'IF_ELSE':
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!'), None
@@ -399,9 +399,9 @@ def insert_or_move_task(request, pk):
                 new_ordr += 1
         # adding 2 empty tasks to the TRUE and FALSE branches
         elif request.data['if_else_type'] == 'WITH_TRUE_AND_FALSE':
-            empty_task_true = Task(name=uuid.uuid4(), internal_task='EXTERNAL', host=uuid.uuid4(), command=uuid.uuid4(), primary_task = task_source)
+            empty_task_true = Task(name=uuid.uuid4(), internal_task='COMMAND_BY_WORKER', host=uuid.uuid4(), command=uuid.uuid4(), primary_task = task_source)
             empty_task_true.save()
-            empty_task_false = Task(name=uuid.uuid4(), internal_task='EXTERNAL', host=uuid.uuid4(), command=uuid.uuid4(), secondary_task=task_source)
+            empty_task_false = Task(name=uuid.uuid4(), internal_task='COMMAND_BY_WORKER', host=uuid.uuid4(), command=uuid.uuid4(), secondary_task=task_source)
             empty_task_false.save()
     return Response(status=status.HTTP_200_OK), task_source
 
@@ -418,7 +418,7 @@ def check_incoming_data(new_task):
         if not new_task.get('mail_content'):
             ok = False
             errors['mail_content'] = 'This field may not be blank.'
-    elif new_task.get('internal_task') == 'EXTERNAL':
+    elif new_task.get('internal_task') == 'COMMAND_BY_WORKER':
         if not new_task.get('command'):
             ok = False
             errors['command'] = 'This field may not be blank.'
@@ -435,7 +435,7 @@ def check_incoming_data(new_task):
 def validate_execution_flow(request, pk):
     logger.debug('validate_execution_flow is called - pk={}'.format(pk))
     # the rules of validation
-    #    1. in front of every IF-ELSE an EXTERNAL command must exist if the $COMMAND_OUTPUT exists in the condition
+    #    1. in front of every IF-ELSE an COMMAND_BY_WORKER command must exist if the $COMMAND_OUTPUT exists in the condition
     error = validate_one_floor(pk, ParentType.execution_flow)
     # alter the valid field of the execution flow
     obj = ExecutionFlow.objects.get(pk=pk)
@@ -460,9 +460,9 @@ def validate_one_floor(parent_id, parent_type):
             ifelse_list.append(task_for_one_floor.id)
             # minus 1 is needed as the ordr starts from 1 but the index from 0
             ordr = task_for_one_floor.ordr-1
-            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an EXTERNAL one and $COMMAND_OUTPUT is in the condition then ERROR!
-            if '$COMMAND_OUTPUT' in task_for_one_floor.if_expression and ((ordr == 0) or tasks_for_one_floor[ordr-1].internal_task != 'EXTERNAL'):
-                return 'The task ({}) is an IF-ELSE (and its condition contains $COMMAND_OUTPUT) but it is not preceded by an EXTERNAL command!'.format(task_for_one_floor.name)
+            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an COMMAND_BY_WORKER one and $COMMAND_OUTPUT is in the condition then ERROR!
+            if '$COMMAND_OUTPUT' in task_for_one_floor.if_expression and ((ordr == 0) or tasks_for_one_floor[ordr-1].internal_task != 'COMMAND_BY_WORKER'):
+                return 'The task ({}) is an IF-ELSE (and its condition contains $COMMAND_OUTPUT) but it is not preceded by an COMMAND_BY_WORKER command!'.format(task_for_one_floor.name)
     # if the specific task is an IF-ELSE then put it in a list and jump into them here, at the end -> to make it recursive
     for id in ifelse_list:
         error = validate_one_floor(id, ParentType.primary_task)
@@ -510,7 +510,7 @@ def copy_tasks(parent_id, new_parent_obj, parent_type):
 
 # the following 3 functions are for updating the hosts of the execution flow
 def update_hosts(execution_flow):
-    all_hosts = [x.host for x in get_all_tasks(execution_flow.id, 'EXECUTION_FLOW', []) if x.internal_task == 'EXTERNAL' and x.host is not None]
+    all_hosts = [x.host for x in get_all_tasks(execution_flow.id, 'EXECUTION_FLOW', []) if x.internal_task == 'COMMAND_BY_WORKER' and x.host is not None]
     hosts = sorted( list( set(all_hosts) ) )
     execution_flow.hosts = ', '.join(hosts)
     execution_flow.save()

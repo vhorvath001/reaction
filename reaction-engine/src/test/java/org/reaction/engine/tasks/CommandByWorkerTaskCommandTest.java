@@ -1,28 +1,14 @@
 package org.reaction.engine.tasks;
 
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
-
-import java.util.Calendar;
-
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.task.ExternalTask;
+import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
-import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
-import org.reaction.engine.persistence.service.EventLifeService;
-import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ExecutionFlowService;
-import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
-import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.persistence.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
@@ -30,12 +16,17 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.Calendar;
+
+import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.*;
+
 @RunWith(SpringRunner.class)
-public class ExternalTaskCommandTest {
+public class CommandByWorkerTaskCommandTest {
 
 	
 	@Autowired
-	private ExternalTaskCommand instance;
+	private CommandByWorkerTaskCommand instance;
 	@MockBean
 	private CommandsToBeExecutedService mockedCommandsToBeExecutedService;
 	@MockBean
@@ -81,13 +72,13 @@ public class ExternalTaskCommandTest {
 	
 	
     @Configuration
-    @Import(ExternalTaskCommand.class)
+    @Import(CommandByWorkerTaskCommand.class)
     static class Config {
     	@Bean
-    	public ExternalTask externalTask() {
-    		ExternalTask externalTask = ExternalTask.builder().command("ls -l")
-                                                              .host("localhost").build();
-    		return externalTask;
+    	public CommandByWorkerTask commandByWorkerTask() {
+    		CommandByWorkerTask commandByWorkerTask = CommandByWorkerTask.builder().command("ls -l")
+                                                                                   .host("localhost").build();
+    		return commandByWorkerTask;
     	}
     }
 

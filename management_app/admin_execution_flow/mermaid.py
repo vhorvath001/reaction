@@ -20,7 +20,7 @@ class FlowNodes:
         return '  execution_flow_node_{0}{{{1}}}'.format(id, FlowNodes.wrap(name))
 
     @staticmethod
-    def node_external(id, name):
+    def node_command_by_worker(id, name):
         return '  execution_flow_node_{0}({1})'.format(id, FlowNodes.wrap(name))
 
     @staticmethod
@@ -38,7 +38,7 @@ class FlowNodes:
                     html.escape(html.escape(expression)).replace('&#x27;','&apos;'))
 
     @staticmethod
-    def clickandtooltip_external(id, command, host, order, os_user, output_pattern):
+    def clickandtooltip_command_by_worker(id, command, host, order, os_user, output_pattern):
         return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
             .format(id,
                     html.escape(html.escape(host).replace('&#x27;','&apos;')),
@@ -100,9 +100,9 @@ class FlowBuilder:
         last_nodes_to_be_removed = []
         for task_for_one_floor in tasks_for_one_floor:
             # specifying the current node
-            if task_for_one_floor.internal_task == 'EXTERNAL':
-                current_node = FlowNodes.node_external(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_external(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
+            if task_for_one_floor.internal_task == 'COMMAND_BY_WORKER':
+                current_node = FlowNodes.node_command_by_worker(task_for_one_floor.id, task_for_one_floor.name)
+                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_command_by_worker(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
             elif task_for_one_floor.internal_task == 'IF_ELSE':
                 current_node = FlowNodes.node_if_else(task_for_one_floor.id, task_for_one_floor.name)
                 click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_expression, task_for_one_floor.ordr)
