@@ -43,6 +43,7 @@
         var tasks;
         var expression;
         var isHoverActive = true;
+        var isResetPassword = false;
 
         // ---------------------- mermaid initialization ----------------------
         var config = {
@@ -62,25 +63,11 @@
             $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
 
             // building the tooltip for the command
-            $(function() {
-                $( '#icon_question_command' ).tooltip({
-                    content: $('#t_command').html(),
-                    open: function (event, ui) {
-                        ui.tooltip.css("max-width", "800px");
-                    }
-                });
-                $( '#icon_question_new_command' ).tooltip({
-                    content: $('#t_command').html(),
-                    open: function (event, ui) {
-                        ui.tooltip.css("max-width", "800px");
-                    }
-                });
-            });
+            buildTooltipForCommand();
 
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
-                height: 650,
                 width: 1020,
                 modal: true,
                 position: { my: 'top', at: 'top+50' },
@@ -97,7 +84,6 @@
             // ---------------------- jQuery for configuring the new task data dialog ----------------------
             $("#execution_flow_task_insert_dialog").dialog({
                 autoOpen: false,
-                height: 350,
                 width: 950,
                 modal: true,
                 position: { my: 'top', at: 'top+70' },
@@ -149,6 +135,7 @@
                         $("#s_insert_after_task").append('<option value="START_'+getExecutionFlowId()+'">Start [START]</option>');
                         $("#s_insert_after_task").val('START_'+getExecutionFlowId());
                         $("#s_insert_new_task_type").val( $("#s_insert_1st_task").val() );
+                        buildTooltipForCommand();
                         insertTask();
                     },
                     Cancel: function() {
@@ -275,16 +262,19 @@
                         $("#l_internal_task").html("Sending an email");
                     } else if (task.internal_task == 'COMMAND_BY_WORKER') {
                         $("#l_internal_task").html("Executing a command by the Reaction Worker");
+                    } else if (task.internal_task == 'COMMAND_USING_SSH') {
+                        $("#l_internal_task").html("Executing a command using SSH");
                     } else if (task.internal_task == 'FAILURE') {
                         $("#l_internal_task").html("Failing the flow");
                     } else {
                         $("#l_internal_task").html("Evaluating an IF-ELSE condition");
                     }
                     // hiding / showing the necessary fields
-                    $("#tr_command").toggle(task.internal_task == "COMMAND_BY_WORKER");
-                    $("#tr_os_user").toggle(task.internal_task == "COMMAND_BY_WORKER");
-                    $("#tr_host").toggle(task.internal_task == "COMMAND_BY_WORKER");
-                    $("#tr_output_pattern").toggle(task.internal_task == "COMMAND_BY_WORKER");
+                    $("#tr_command").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
+                    $("#tr_os_user").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
+                    $("#tr_os_password").toggle(task.internal_task == "COMMAND_USING_SSH");
+                    $("#tr_host").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
+                    $("#tr_output_pattern").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_if").toggle(task.internal_task == "IF_ELSE");
                     $("#tr_mail_recipients").toggle(task.internal_task == "EMAIL_SENDING");
                     $("#tr_mail_subject").toggle(task.internal_task == "EMAIL_SENDING");
@@ -300,6 +290,16 @@
                         $("#i_os_user").val(task.os_user);
                         $("#i_host").val(task.host);
                         $("#i_output_pattern").val(task.output_pattern);
+                        // displaying star icon for mandatory fields
+                        $("#tr_os_user > label > span").removeClass("glyphicon-asterisk");
+                    } else if (task.internal_task == "COMMAND_USING_SSH") {
+                        $("#i_command").val(task.command);
+                        $("#i_os_user").val(task.os_user);
+                        $("#i_os_password").val(task.os_password);
+                        $("#i_host").val(task.host);
+                        $("#i_output_pattern").val(task.output_pattern);
+                        // displaying star icon for mandatory fields
+                        $("#tr_os_user > label > span").addClass("glyphicon-asterisk");
                     } else if (task.internal_task == "EMAIL_SENDING") {
                         $("#i_mail_recipients").val(task.mail_recipients);
                         $("#i_mail_subject").val(task.mail_subject);
@@ -379,6 +379,13 @@
                 task['command'] = $("#i_command").val();
                 task['os_user'] = $("#i_os_user").val();
                 task['output_pattern'] = $("#i_output_pattern").val();
+            } else if (task.internal_task == "COMMAND_USING_SSH") {
+                task['host'] = $("#i_host").val();
+                task['command'] = $("#i_command").val();
+                task['os_user'] = $("#i_os_user").val();
+                task['os_password'] = $("#i_os_password").val();
+                task['output_pattern'] = $("#i_output_pattern").val();
+                task['is_reset_password'] = isResetPassword;
             } else if (task.internal_task == "EMAIL_SENDING") {
                 task['mail_recipients'] = $("#i_mail_recipients").val();
                 task['mail_subject'] = $("#i_mail_subject").val();
@@ -395,10 +402,11 @@
                     name : $("#i_new_name").val(),
                     internal_task : taskType,
                     if_expression : taskType == "IF_ELSE" ? $("#i_new_if_expression").val() : null,
-                    host : taskType == "COMMAND_BY_WORKER" ? $("#i_new_host").val() : null,
-                    command : taskType == "COMMAND_BY_WORKER" ? $("#i_new_command").val() : null,
-                    os_user : taskType == "COMMAND_BY_WORKER" ? $("#i_new_os_user").val() : null,
-                    output_pattern : taskType == "COMMAND_BY_WORKER" ? $("#i_new_output_pattern").val() : null,
+                    host : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_host").val() : null,
+                    command : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_command").val() : null,
+                    os_user : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_os_user").val() : null,
+                    os_password :taskType == "COMMAND_USING_SSH" ? $("#i_new_os_password").val() : null,
+                    output_pattern : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_output_pattern").val() : null,
                     mail_recipients : taskType == "EMAIL_SENDING" ? $("#i_new_mail_recipients").val() : null,
                     mail_subject : taskType == "EMAIL_SENDING" ? $("#i_new_mail_subject").val() : null,
                     mail_content : taskType == "EMAIL_SENDING" ? $("#i_new_mail_content").val() : null,
@@ -459,10 +467,11 @@
             $( "#sp_new_task_display" ).html( $("#s_insert_new_task_type").val() );
             // hiding / showing the necessary fields
             var taskType = $("#s_insert_new_task_type").val();
-            $("#tr_new_command").toggle(taskType == "COMMAND_BY_WORKER");
-            $("#tr_new_os_user").toggle(taskType == "COMMAND_BY_WORKER");
-            $("#tr_new_host").toggle(taskType == "COMMAND_BY_WORKER");
-            $("#tr_new_output_pattern").toggle(taskType == "COMMAND_BY_WORKER");
+            $("#tr_new_command").toggle(taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH");
+            $("#tr_new_os_user").toggle(taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH");
+            $("#tr_new_os_password").toggle(taskType == "COMMAND_USING_SSH");
+            $("#tr_new_host").toggle(taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH");
+            $("#tr_new_output_pattern").toggle(taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH");
             $("#tr_new_if").toggle(taskType == "IF_ELSE");
             $("#tr_new_mail_recipients").toggle(taskType == "EMAIL_SENDING");
             $("#tr_new_mail_subject").toggle(taskType == "EMAIL_SENDING");
@@ -471,12 +480,19 @@
             $("#i_new_name").val("");
             $("#i_new_command").val("");
             $("#i_new_os_user").val("");
+            $("#i_new_os_password").val("");
             $("#i_new_host").val("");
             $("#i_new_output_pattern").val("");
             $("#i_new_if_expression").val("");
             $("#i_new_mail_recipients").val("");
             $("#i_new_mail_subject").val("");
             $("#i_new_mail_content").val("");
+            // displaying star icon for mandatory fields
+            if (taskType == "COMMAND_USING_SSH") {
+                $("#tr_new_os_user > label > span").addClass("glyphicon-asterisk");
+            } else {
+                $("#tr_new_os_user > label > span").removeClass("glyphicon-asterisk");
+            }
         }
 
 
@@ -593,6 +609,32 @@
             } else {
                 el.val(extr);
             }
+        }
+
+        function buildTooltipForCommand() {
+            let taskType = $("#s_insert_new_task_type").val();
+            let tooltip_id = taskType == "COMMAND_BY_WORKER" ? "#t_command_by_worker" : "#t_command_using_ssh";
+            $(function() {
+                $( '#icon_question_command' ).tooltip({
+                    content: $('#t_command').html(),
+                    open: function (event, ui) {
+                        ui.tooltip.css("max-width", "800px");
+                    }
+                });
+                $( '#icon_question_new_command' ).tooltip({
+                    content: $(tooltip_id).html(),
+                    open: function (event, ui) {
+                        ui.tooltip.css("max-width", "800px");
+                    }
+                });
+            });
+        }
+
+        function resetPassword() {
+            $("#b_pwd_reset").addClass("hide");
+            $("#i_os_password").removeClass("hide");
+            $("#i_os_password").val('');
+            isResetPassword = true;
         }
 
 
@@ -749,9 +791,16 @@
                 </div>
             </div>
             <div class="form-group" id="tr_os_user">
-                <label class="control-label col-md-2">OS user:<span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <label class="control-label col-md-2">OS user:<span class="glyphicon"></span><span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_os_user" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_os_password">
+                <label class="control-label col-md-2">OS password:<span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The password of the operation system user that will execute the command using SSH."></span> </label>
+                <div class="col-md-10">
+                    <input id="b_pwd_reset" type="button" value="Reset" onclick="resetPassword();" class="btn btn-secondary" />
+                    <input id="i_os_password" type="text" class="form-control hide">
                 </div>
             </div>
             <div class="form-group" id="tr_host">
@@ -833,6 +882,7 @@
                 <label style="display:inline;">Insert a new
                     <select id="s_insert_new_task_type" class="form-control-static">
                         <option value="COMMAND_BY_WORKER">Command executed by the the Reaction Worker</option>
+                        <option value="COMMAND_USING_SSH">Command executed using SSH</option>
                         <option value="IF_ELSE">If-Else</option>
                         <option value="EMAIL_SENDING">Email sending</option>
                         <option value="FAILURE">Failure</option>
@@ -889,9 +939,15 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_os_user">
-                <label class="control-label col-md-3">OS users:<span class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <label class="control-label col-md-3">OS users:<span class="glyphicon"></span><span class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_os_user" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_os_password">
+                <label class="control-label col-md-3">OS password:<span class="glyphicon glyphicon-asterisk"><span class="glyphicon glyphicon-question-sign" title="The password of the operation system user that will execute the command using SSH."></span> </label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_os_password" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_host">
@@ -974,6 +1030,7 @@
                 <div>It will be a(n)
                 <select id="s_insert_1st_task" class="form-control-static">
                     <option value="COMMAND_BY_WORKER">Command executed by Worker</option>
+                    <option value="COMMAND_USING_SSH">Command executed using SSH</option>
                     <option value="EMAIL_SENDING">Email sending</option>
                     <option value="FAILURE">Failure</option>
                 </select> task.
@@ -982,7 +1039,7 @@
     </div>
 
 <!-- TOOLTIP for date pattern: the table is for displaying when defining the log header pattern -->
-<div id="t_command"  style="width: 800px;display:none">
+<div id="t_command_by_worker"  style="width: 800px;display:none">
     The command will be executed by the root user (or with the user that is started the executer -> see in reaction_executor.sh) by default.<br>
     If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:
     <br><br>
@@ -993,6 +1050,9 @@
     <br><br>
     If Linux shell built-in command has to be used (like <b>[ -d /tmp/reactionflow ] && echo ...</b>) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command
     will be executed with <b>bash -c</b> so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like <b>echo "Current time:`date +%Y%m%d%H%M%S`"</b>) then also recommended to use the <b>bash -c</b> (i.e. specifying the OS user).
+</div>
+<div id="t_command_using_ssh"  style="width: 800px;display:none">
+    The command will be executed by the OS user set below using SSH.
 </div>
 
 {% endblock %}

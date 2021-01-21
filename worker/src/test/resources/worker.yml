@@ -8,7 +8,7 @@ rest_call:
     encryption:
         type: CERTIFICATE_BASED
         key_size: 128
-        transformation: RSA/ECB/PKCS1Padding
+        transformation: AES
         keystore:
             location: c:\work\reaction\src\reaction\worker\etc\security\client_ADNLT653_keystore.jck
             password: password

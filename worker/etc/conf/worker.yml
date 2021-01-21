@@ -30,10 +30,10 @@ rest_call:
         # If AES 256 or AES 512 is used than the server must be ready too! i.e. the JDK on the server has to be updated too
         # only required if 'CERTIFICATE_BASED' encryption is used
         key_size: 128
-        # the name of the transformation, e.g. RSA/ECB/PKCS1Padding
+        # the name of the transformation, e.g. AES
         # required if encryption is used
         # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
-        transformation: RSA/ECB/PKCS1Padding
+        transformation: AES
         keystore:
             # the location of the keystore where the private key of the Reaction Worker is to decrypt the message
             # only required if 'CERTIFICATE_BASED' encryption is used

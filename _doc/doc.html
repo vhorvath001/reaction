@@ -669,18 +669,16 @@ Sample value: <em>NONE</em></td>
 </tr>
 <tr>
 <td>rest_call.encryption.key_size</td>
-<td>the key size in bits<br>The maximum size can be 128 bit by default. 
-If AES 256 or AES 512 has to be used then the JDK has to be upgraded 
-with Java Cryptography Extension (JCE) - (search for <em>jdk jce aes 256</em> 
-in google). If AES 256 or AES 512 is used than the server must be ready 
-to handle it too! (i.e. the JDK on the server has to be updated too) <br>
+<td>the key size in bits<br>The maximum size can be 128 bit by default until Java 8u151.
+If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for <em>jdk jce aes 256</em>
+in google). If AES 256 or AES 512 is used than the server must be ready to handle it too! (i.e. the JDK on the server has to be updated too) <br>
 sample value: <em>128</em></td>
 </tr>
 <tr>
 <td>rest_call.encryption.transformation</td>
 <td>the name of the transformation<br>
 For more info please see: <a href="https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher">https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher</a>.<br>
-sample value: <em>RSA/ECB/PKCS1Padding</em></td>
+sample value: <em>AES</em></td>
 </tr>
 <tr>
 <td>rest_call.encryption.keystore.location</td>
@@ -1918,7 +1916,7 @@ sample value: <em>10000</em></td>
 <td>reaction.security.encryption.transformation</td>
 <td>the name of the transformation<br>
 for more info please see: <a href="https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher">https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher</a><br>
-sample value: <em>RSA/ECB/PKCS1Padding</em></td>
+sample value: <em>AES</em></td>
 </tr>
 <tr>
 <td>reaction.security.encryption.keystore.location</td>

@@ -1,6 +1,10 @@
 from django.db.models import Q
 from functools import reduce
 from operator import or_
+from Crypto.Cipher import AES
+import base64
+import os
+
 
 # #####################################################################
 #                   defining util functions
@@ -23,3 +27,27 @@ def build_filter_access_groups(access_groups, for_event, prefix):
         argument_list.append(Q(**{prefix+'access_group__exact': access_group}))
         argument_list.append(Q(**{prefix+'access_group__isnull': True}))
     return reduce(or_, argument_list)
+
+
+# #####################################################################
+#                      encryption
+# #####################################################################
+def pad(byte_array):
+    BLOCK_SIZE = 16
+    pad_len = BLOCK_SIZE - len(byte_array) % BLOCK_SIZE
+    return byte_array + (bytes([pad_len]) * pad_len)
+
+
+def encrypt(key, message):
+    byte_array = message.encode("UTF-8")
+    padded = pad(byte_array)
+
+    key32 = "".join([' ' if i >= len(key) else key[i] for i in range(32)])
+
+    # generate a random iv and prepend that to the encrypted result.
+    # The recipient then needs to unpack the iv and use it.
+    iv = os.urandom(AES.block_size)
+    cipher = AES.new(key32.encode("UTF-8"), AES.MODE_CBC, iv)
+    encrypted = cipher.encrypt(padded)
+    # Note we PREPEND the unencrypted iv to the encrypted message
+    return base64.b64encode(iv+encrypted).decode("UTF-8")

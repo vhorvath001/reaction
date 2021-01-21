@@ -134,7 +134,7 @@ rest_call.encryption.type: Specifying if the encryption will be symmetric (crede
                  - NONE              : no encryption is needed
 		 Sample value: NONE
 rest_call.encryption.key_size: The key size in bits. The maximum size can be 128 bit by default. If AES 256 or AES 512 has to be used then the JDK has to be upgraded with Java Cryptography Extension (JCE) - (search for 'jdk jce aes 256' in google). If AES 256 or AES 512 is used than the server mus be ready too! i.e. the JDK on the server has to be updated too. Sample value: 128
-rest_call.encryption.transformation: The name of the transformation, e.g. RSA/ECB/PKCS1Padding. For more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher. Sample value: RSA/ECB/PKCS1Padding
+rest_call.encryption.transformation: The name of the transformation, e.g. AES. For more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher. Sample value: AES
 rest_call.encryption.keystore.location: The location of the keystore where the private key of the Reaction Worker is to decrypt the message. Only required if 'credential-based' encryption is used. Sample value: /local/vikhor/reaction/worker/ADNLT653/security/clientkeystore.jck
 rest_call.encryption.keystore.password: The password of the keystore. Only required if 'credential-based' encryption is used. Sample value: password
 rest_call.encryption.keystore.type: The type of the keystore, e.g. JCEKS. Only required if 'credential-based' encryption is used. Sample value: JCEKS
@@ -377,7 +377,7 @@ reaction.security.credentials_file: the location of the credentials file that co
                                     sample value: C:\work\reaction\src\reaction\reaction-engine\etc\security\credentials
 reaction.security.encryption.transformation: the name of the transformation
                                              for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
-											 sample value: RSA/ECB/PKCS1Padding
+											 sample value: AES
 reaction.security.encryption.keystore.location: the location of the keystore where the private key of the Reaction Engine is to decrypt the message
                                                 sample value: c:/work/reaction/src/reaction/_security/serverkeystore.jck
 reaction.security.encryption.keystore.password: the password of the keystore

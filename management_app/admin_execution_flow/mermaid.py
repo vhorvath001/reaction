@@ -24,6 +24,10 @@ class FlowNodes:
         return '  execution_flow_node_{0}({1})'.format(id, FlowNodes.wrap(name))
 
     @staticmethod
+    def node_command_using_ssh(id, name):
+        return '  execution_flow_node_{0}[{1}]'.format(id, FlowNodes.wrap(name))
+
+    @staticmethod
     def node_sending_email(id, name):
         return '  execution_flow_node_{0}(({1}))'.format(id, FlowNodes.wrap(name))
 
@@ -33,13 +37,22 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_if_else(id, expression, order):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Expression:</td><td>{}</td></tr> </table>"'\
+        return '  click execution_flow_node_{} dummyFunc "<div><b>If-else task</b></div> <table> <tr><td>Expression:</td><td>{}</td></tr> </table>"'\
             .format(id,
                     html.escape(html.escape(expression)).replace('&#x27;','&apos;'))
 
     @staticmethod
     def clickandtooltip_command_by_worker(id, command, host, order, os_user, output_pattern):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
+        return '  click execution_flow_node_{} dummyFunc "<div><b>Command executed by the Reaction Worker</b></div> <table> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
+            .format(id,
+                    html.escape(html.escape(host).replace('&#x27;','&apos;')),
+                    html.escape(html.escape(command).replace('&#x27;','&apos;')), # the apostrophe was displayed in tooltip like &&x27; -> replace the hex code to HTML entity
+                    '' if os_user is None else os_user,
+                    '' if output_pattern is None else html.escape(html.escape(output_pattern)).replace('&#x27;','&apos;'))
+
+    @staticmethod
+    def clickandtooltip_command_using_ssh(id, command, host, order, os_user, output_pattern):
+        return '  click execution_flow_node_{} dummyFunc "<div><b>Command executed using SSH</b></div> <table> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"' \
             .format(id,
                     html.escape(html.escape(host).replace('&#x27;','&apos;')),
                     html.escape(html.escape(command).replace('&#x27;','&apos;')), # the apostrophe was displayed in tooltip like &&x27; -> replace the hex code to HTML entity
@@ -48,11 +61,19 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_sending_mail(id, recipients, subject, content):
-        return '  click execution_flow_node_{} dummyFunc "<table> <tr><td>Recipients:</td><td>{}</td></tr> <tr><td>Subject:</td><td>{}</td></tr> <tr><td>Content:</td><td>{}</td></tr> </table>"' \
+        return '  click execution_flow_node_{} dummyFunc "<div><b>Sending e-mail</b></div> <table> <tr><td>Recipients:</td><td>{}</td></tr> <tr><td>Subject:</td><td>{}</td></tr> <tr><td>Content:</td><td>{}</td></tr> </table>"' \
             .format(id,
                     recipients,
                     subject,
                     content.replace('<','&lt;').replace('>','&gt;'))
+
+    @staticmethod
+    def clickandtooltip_failure(id):
+        return '  click execution_flow_node_{} dummyFunc "<div><b>Fail the flow task</b></div>"'.format(id)
+
+    @staticmethod
+    def style_command_using_ssh(id):
+        return '  style execution_flow_node_{} fill:#adebad'.format(id)
 
     @staticmethod
     def style_if_else(id):
@@ -103,6 +124,10 @@ class FlowBuilder:
             if task_for_one_floor.internal_task == 'COMMAND_BY_WORKER':
                 current_node = FlowNodes.node_command_by_worker(task_for_one_floor.id, task_for_one_floor.name)
                 click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_command_by_worker(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
+            if task_for_one_floor.internal_task == 'COMMAND_USING_SSH':
+                current_node = FlowNodes.node_command_using_ssh(task_for_one_floor.id, task_for_one_floor.name)
+                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_command_using_ssh(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
+                style_text += '\n' + FlowNodes.style_command_using_ssh(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'IF_ELSE':
                 current_node = FlowNodes.node_if_else(task_for_one_floor.id, task_for_one_floor.name)
                 click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_if_else(task_for_one_floor.id, task_for_one_floor.if_expression, task_for_one_floor.ordr)
@@ -113,6 +138,7 @@ class FlowBuilder:
                 style_text += '\n' + FlowNodes.style_sending_email(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'FAILURE':
                 current_node = FlowNodes.node_failure(task_for_one_floor.id, task_for_one_floor.name)
+                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_failure(task_for_one_floor.id)
                 style_text += '\n' + FlowNodes.style_failure(task_for_one_floor.id)
             # adding the prev node + arrow + current node
             if prev_task_type == 'IF_ELSE':

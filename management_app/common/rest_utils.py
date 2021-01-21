@@ -2,7 +2,7 @@ from rest_framework.views import exception_handler
 from rest_framework.response import Response
 from rest_framework import status
 import requests
-from django.conf import settings # import the settings file
+from django.conf import settings
 import logging
 import json
 import uuid

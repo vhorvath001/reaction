@@ -28,6 +28,7 @@ class Task(ParentModel):
 	ordr = models.IntegerField(default=1)
 	command = models.CharField(max_length=2000, blank=True, null=True)
 	os_user = models.CharField(max_length=200, blank=True, null=True)
+	os_password = models.CharField(max_length=200, blank=True, null=True)
 	host = models.CharField(max_length=100, blank = True, null = True)
 	internal_task = models.CharField(choices=ParentModel.INTERNAL_TASKS, max_length = 40)
 	if_expression = models.CharField(max_length = 2000, blank = True, null = True)

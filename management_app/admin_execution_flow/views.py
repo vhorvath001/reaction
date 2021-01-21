@@ -27,6 +27,7 @@ import copy
 from common.rest_utils import login_required_for_rest
 from common.utils import *
 from admin_execution_flow.service_clients import *
+from django.conf import settings
 
 logger = logging.getLogger('root')
 
@@ -183,6 +184,10 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
     def put(self, request, pk, format=None):
         logger.info('Updating (PUT) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
+        if request.data['is_reset_password']:
+            request.data['os_password'] = encrypt_password(request.data['os_password'])
+        else:
+            request.data['os_password'] = task.os_password
         serializer = TaskSerializer(task, data=request.data, many=False)
         if serializer.is_valid():
             serializer.save()
@@ -301,6 +306,7 @@ def insert_or_move_task(request, pk):
                            host=request.data.get('newTask').get('host'),
                            command=request.data.get('newTask').get('command'),
                            os_user=request.data.get('newTask').get('os_user'),
+                           os_password=encrypt_password(request.data.get('newTask').get('os_password')),
                            output_pattern=request.data.get('newTask').get('output_pattern'),
                            mail_recipients=request.data.get('newTask').get('mail_recipients'),
                            mail_subject=request.data.get('newTask').get('mail_subject'),
@@ -425,6 +431,19 @@ def check_incoming_data(new_task):
         if not new_task.get('host'):
             ok = False
             errors['host'] = 'This field may not be blank.'
+    elif new_task.get('internal_task') == 'COMMAND_USING_SSH':
+        if not new_task.get('command'):
+            ok = False
+            errors['command'] = 'This field may not be blank.'
+        if not new_task.get('host'):
+            ok = False
+            errors['host'] = 'This field may not be blank.'
+        if not new_task.get('os_user'):
+            ok = False
+            errors['os_user'] = 'This field may not be blank.'
+        if not new_task.get('os_password'):
+            ok = False
+            errors['os_password'] = 'This field may not be blank.'
     elif new_task.get('internal_task') == 'IF_ELSE':
         if not new_task.get('if_expression'):
             ok = False
@@ -539,3 +558,11 @@ def get_all_tasks(parent_id, parent_type, tasks):
         get_all_tasks(_task, 'PRIMARY_TASK', tasks)
         get_all_tasks(_task, 'SECONDARY_TASK', tasks)
     return tasks
+
+def encrypt_password(clean_text_pwd):
+    if clean_text_pwd:
+        f = open(settings.PASSWORD_ENCRYPTION_KEY_IN_FILE, 'r')
+        key = f.read()
+        return encrypt(key, clean_text_pwd)
+    else:
+        return clean_text_pwd
