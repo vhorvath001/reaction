@@ -71,6 +71,12 @@
                 width: 1020,
                 modal: true,
                 position: { my: 'top', at: 'top+50' },
+                open: function( event, ui ) {
+                        isResetPassword = false;
+                        $("#i_os_password").addClass("hide");
+                        $("#i_os_password").val('');
+                        $("#b_pwd_reset").removeClass("hide");
+                },
                 buttons: {
                     "Save": saveTask,
                     Cancel: function() {
