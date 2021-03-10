@@ -25,12 +25,12 @@ class TaskSerializer(serializers.ModelSerializer):
                 self.fields['mail_subject'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
                 self.fields['mail_content'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
             elif self.instance.internal_task == 'COMMAND_BY_WORKER':
-                self.fields['command'] = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+                self.fields['command'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
                 self.fields['host'] = serializers.CharField(allow_blank=False, allow_null=False)
             elif self.instance.internal_task == 'COMMAND_USING_SSH':
-                self.fields['command'] = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+                self.fields['command'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
                 self.fields['host'] = serializers.CharField(allow_blank=False, allow_null=False)
-                self.fields['os_user'] = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+                self.fields['os_user'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
                 self.fields['os_password'] = serializers.CharField(allow_blank=False, allow_null=False)
             elif self.instance.internal_task == 'IF_ELSE':
                 self.fields['if_expression'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)

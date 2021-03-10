@@ -89,7 +89,7 @@ class FlowNodes:
 
     @staticmethod
     def wrap(name):
-        aa = '<br>'.join( textwrap.wrap(name, width=26) )
+        aa = '<br>'.join( textwrap.wrap(name or '-', width=26) )
         return aa
 
 

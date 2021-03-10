@@ -7,6 +7,7 @@ import org.reaction.common.domain.CommandsToBeExecuted;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.engine.auth.AuthQuery;
+import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +44,8 @@ public class CommandByWorkerTaskCommandTest {
 	private ScheduledExecutionFlowService mockedScheduledExecutionFlowService;
 	@MockBean
 	private AuthQuery mockedAuthQuery;
-
+	@MockBean
+	private ErrorHandler errorHandler;
 	
 	@Test
 	public void test_execute_successful() {

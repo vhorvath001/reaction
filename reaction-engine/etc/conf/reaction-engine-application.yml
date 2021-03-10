@@ -93,6 +93,9 @@ reaction:
             # on the server the last used nonce values are stored and checked if the nonce of the current HTTP request is already used
             # the 'limit' can control how many nonce values will be kept
             limit: 10000
+        password_encryption:
+            # the file that contains the encryption key to encrypt the password of the OS user when executing command using SSH
+            key_file: /home/vikhor/work/reaction/src/reaction/management_app/management_app/password_encryption.key
         encryption:
             # the name of the transformation, e.g. AES
             # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher
@@ -138,4 +141,12 @@ reaction:
             error_while_running_the_flow: true
         # External template folder which can contain the mail templates; if this is not empty then check when the app starts if the templates are in the specified folder; if it is empty then the internal mail templates will be used
         # please don't forget the trailing per character at the end of the path!
-        template_folder: 
+        template_folder:
+    commands:
+        using-ssh:
+            # the command using SSH is executed in a separate thread in order to be able to run more commands parallel on the server; the threadpool can be configured here
+            threadpool:
+                # the max number of threads can run parallel
+                max-pool-size: 200
+                # th threadPoolExecutor's core pool size
+                core-pool-size: 10

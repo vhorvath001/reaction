@@ -43,6 +43,16 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 				setBasicProperties(commandByWorkerTask, t, executionFlow);
 				command = (CommandByWorkerTaskCommand) context.getBean("commandByWorkerTaskCommand", commandByWorkerTask);
 				break;
+			case COMMAND_USING_SSH:
+				CommandUsingSSHTask commandUsingSSHTask = CommandUsingSSHTask.builder()
+						.command(t.getCommand())
+						.osUser(t.getOsUser())
+						.osPassword(t.getOsPassword())
+						.host(t.getHost())
+						.outputPattern(t.getOutputPattern()).build();
+				setBasicProperties(commandUsingSSHTask, t, executionFlow);
+				command = (CommandUsingSSHTaskCommand) context.getBean("commandUsingSSHTaskCommand", commandUsingSSHTask);
+				break;
 			case IF_ELSE:
 				List<SuperCommand> ifBranchCommands = taskService.getByPrimaryTaskOrderBy(t.getId());
                 List<SuperCommand> elseBranchCommands = taskService.getBySecondaryTaskOrderBy(t.getId());

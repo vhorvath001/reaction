@@ -14,6 +14,7 @@ import org.springframework.context.annotation.ImportResource;
 @Configuration
 @ImportResource({ "classpath:applicationContext.xml", "classpath:securityContext.xml" })
 @ComponentScan(basePackages = {
+		"org.reaction.engine.config",
 		"org.reaction.engine.controller",
 		"org.reaction.engine.persistence.service",
 		"org.reaction.engine.persistence.converter",

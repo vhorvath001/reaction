@@ -1,21 +1,19 @@
 package org.reaction.engine.tasks;
 
 import org.reaction.common.contants.EventStatusEnum;
-import org.reaction.common.domain.*;
-import org.reaction.common.domain.task.CommandByWorkerTask;
+import org.reaction.common.domain.Event;
+import org.reaction.common.domain.EventLife;
+import org.reaction.common.domain.SuperCommand;
 import org.reaction.common.exception.ReactionExecutionFlowException;
-import org.reaction.engine.auth.AuthQuery;
-import org.reaction.engine.mail.ReactionMailSender;
-import org.reaction.engine.persistence.service.*;
+import org.reaction.engine.errors.ErrorHandler;
+import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.persistence.service.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.thymeleaf.context.Context;
 
 import java.util.Calendar;
-import java.util.List;
-import java.util.Locale;
 
 public abstract class SuperNextCommand extends SuperCommand {
 
@@ -29,19 +27,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 	@Autowired
 	private EventService eventService;
 	@Autowired
-	private ReactionMailSender reactionMailSender;
-    @Autowired
-    private ExecutionFlowService executionFlowService;
-	@Autowired
-	private ScheduledExecutionFlowService scheduledExecutionFlowService;
-	@Autowired
-	private AuthQuery authQuery;
-	
-	@Value("${reaction.management_web_app.endpoint}")
-	private String managementWebAppEndpoint;
-	@Value("#{new Boolean('${reaction.mail.enabled.error_while_running_the_flow}'.trim())}")
-	private Boolean sendMail;
-	
+	private ErrorHandler errorHandler;
 	
 	// if the taskId is not null it means that the next is called from if-else task and the next task is determined there
 	// the taskId is null at any other case
@@ -88,66 +74,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 		try {
 			super.execute(eventLife);
 		} catch(Exception e) {
-			try {
-				LOGGER.error("Error happened during the execution of the command!", e);
-				LOGGER.error("{}", eventLife);
-				// setting the values for the template
-		        final Context context = new Context(Locale.UK);
-		        context.setVariable("event_identifier", eventLife.getEvent().getIdentifier());
-		        context.setVariable("task_name", eventLife.getTask().getSuperTask().getName());
-		        context.setVariable("task_type", eventLife.getTask().getSuperTask().getClass().getSimpleName());
-		        context.setVariable("task_host", eventLife.getTask().getSuperTask() instanceof CommandByWorkerTask ? ((CommandByWorkerTask)eventLife.getTask().getSuperTask()).getHost() : "");
-		        context.setVariable("task_command", eventLife.getTask().getSuperTask() instanceof CommandByWorkerTask ? ((CommandByWorkerTask)eventLife.getTask().getSuperTask()).getCommand() : "");
-		        context.setVariable("eventLife_output", e.getMessage());
-		        ExecutionFlow executionFlow = eventLife.getEvent().getErrorDetector() != null && eventLife.getEvent().getErrorDetector().getExecutionFlow() != null ?
-						eventLife.getEvent().getErrorDetector().getExecutionFlow() :
-						eventLife.getEvent().getExecutionFlow();
-		        context.setVariable("executionFlow_name", executionFlowService.getExecutionFlow(executionFlow.getId()).getName());
-		        context.setVariable("event_id", eventLife.getEvent().getId());
-		        context.setVariable("web_gui_url", managementWebAppEndpoint);		        
-		        // sending the mail
-		        if (sendMail) {
-			        try {
-				        List<String> recipients = null;
-				        if (executionFlow.getErrorMailSendingRecipients() != null && executionFlow.getErrorMailSendingRecipients().size() > 0) {
-				        	// if the error mail sending is checked in the get recipients from there
-				        	recipients = executionFlow.getErrorMailSendingRecipients();
-				        } else {
-				        	// otherwise the recipients are the members of the access groups assigned to the flow
-				        	recipients = authQuery.getEmailsByAccesGroups(executionFlow.getAccessGroups());
-				        }
-	        			reactionMailSender.sendMail(recipients, "Reaction Engine - error occured when running an execution flow!", eventLife.getEvent(), context, "externalErrorMailTemplate");
-					} catch(Exception e2) {
-						LOGGER.error("The error mail cannot be sent out!", e2);
-					}
-		        }
-				// altering the event
-				Event event = eventLife.getEvent();
-				event.setStatus(EventStatusEnum.FAILED);
-				event.setEndDate(Calendar.getInstance());
-				Event savedEvent = eventService.save(event);
-				LOGGER.debug("The following Even is saved: \n{}", savedEvent);
-				// altering the event life
-				Calendar now = Calendar.getInstance();
-				eventLife.setEventDate(now);
-				eventLife.setErrorMessage(e.getLocalizedMessage());
-				eventLife.setEventStatus(EventStatusEnum.FAILED);
-				eventLife.addToHistory();
-				EventLife savedEventLife = eventLifeService.save( eventLife );
-				LOGGER.debug("The following EvenLife is saved: \n{}", savedEventLife);
-				// stop the related scheduler if there is any
-				if (event.getScheduledExecutionFlow() != null) {
-					ScheduledExecutionFlow scheduledExecutionFlow = event.getScheduledExecutionFlow();
-					LOGGER.warn("Due to an error the scheduled execution flow (scheduled execution flow id={}) will be stopped!", scheduledExecutionFlow.getId());
-					scheduledExecutionFlow.setScheduledAlready(false);
-					scheduledExecutionFlow.setErrorAtLastRun(e.getMessage());
-					scheduledExecutionFlowService.save(scheduledExecutionFlow);
-				}
-				
-			} catch(Throwable t) {
-				LOGGER.error("Great, an error occured while I tried to handle another one...!", t);
-			}
-			
+			errorHandler.handleErrorInCommand(eventLife, e);
 		}
-	}	
+	}
 }

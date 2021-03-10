@@ -1,24 +1,12 @@
 package org.reaction.engine.persistence.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-
-import org.reaction.common.contants.TaskEnum;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.reaction.common.contants.TaskEnum;
+
+import javax.persistence.*;
 
 
 @Entity
@@ -45,6 +33,9 @@ public class TaskEntity {
 	
 	@Column(name = "OS_USER")
 	private String osUser;
+
+	@Column(name = "OS_PASSWORD")
+	private String osPassword;
 
 	@Column(name = "HOST")
 	private String host;

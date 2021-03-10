@@ -1,17 +1,5 @@
 package org.reaction.engine.errors;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
-
-import java.util.Collections;
-import java.util.List;
-
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -25,11 +13,21 @@ import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
+import org.reaction.engine.persistence.service.ScheduledExecutionFlowService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.*;
 
 
 @RunWith(SpringRunner.class)
@@ -48,6 +46,8 @@ public class DefaultErrorHandlerTest {
 	private ExecutionFlowService mockedExecutionFlowService;
 	@MockBean
 	private AuthQuery mockedAuthQuery;
+	@MockBean
+	private ScheduledExecutionFlowService scheduledExecutionFlowService;
 	
 	
 	@Test
@@ -106,7 +106,12 @@ public class DefaultErrorHandlerTest {
 		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedReactionMailSender, mockedExecutionFlowService);
 	}
 	
-	
+
+	@Test
+	public void testHandleErrorInCommand() {
+		// TODO ...
+	}
+
     @Configuration
     @Import(DefaultErrorHandler.class)
     static class Config {

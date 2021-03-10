@@ -184,10 +184,7 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
     def put(self, request, pk, format=None):
         logger.info('Updating (PUT) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
-        if request.data['is_reset_password']:
-            request.data['os_password'] = encrypt_password(request.data['os_password'])
-        else:
-            request.data['os_password'] = task.os_password
+        encrypt_os_password(request, task)
         serializer = TaskSerializer(task, data=request.data, many=False)
         if serializer.is_valid():
             serializer.save()
@@ -300,7 +297,7 @@ def insert_or_move_task(request, pk):
         ok, errors = check_incoming_data(request.data.get('newTask'))
         if not ok:
             return Response(status=status.HTTP_400_BAD_REQUEST, data=errors), None
-        task_source = Task(name = request.data.get('newTask').get('name'),
+        task_source = Task(name=request.data.get('newTask').get('name') if request.data.get('newTask').get('name') else uuid.uuid4(),
                            internal_task = request.data.get('newTask').get('internal_task'),
                            if_expression=request.data.get('newTask').get('if_expression'),
                            host=request.data.get('newTask').get('host'),
@@ -326,7 +323,7 @@ def insert_or_move_task(request, pk):
     else:
         task_destination = Task(execution_flow=get_object_or_404(ExecutionFlow, pk=request.data['task_destination'][6:]),
                                 ordr=0,
-                                internal_task='COMMAND_BY_WORKER')
+                                internal_task='COMMAND_USING_SSH')
     #
     if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] and task_destination.internal_task != 'IF_ELSE':
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!'), None
@@ -405,15 +402,19 @@ def insert_or_move_task(request, pk):
                 new_ordr += 1
         # adding 2 empty tasks to the TRUE and FALSE branches
         elif request.data['if_else_type'] == 'WITH_TRUE_AND_FALSE':
-            empty_task_true = Task(name=uuid.uuid4(), internal_task='COMMAND_BY_WORKER', host=uuid.uuid4(), command=uuid.uuid4(), primary_task = task_source)
+            empty_task_true = Task(name=uuid.uuid4(), internal_task='COMMAND_USING_SSH', host=uuid.uuid4(), command=uuid.uuid4(), primary_task = task_source)
             empty_task_true.save()
-            empty_task_false = Task(name=uuid.uuid4(), internal_task='COMMAND_BY_WORKER', host=uuid.uuid4(), command=uuid.uuid4(), secondary_task=task_source)
+            empty_task_false = Task(name=uuid.uuid4(), internal_task='COMMAND_USING_SSH', host=uuid.uuid4(), command=uuid.uuid4(), secondary_task=task_source)
             empty_task_false.save()
     return Response(status=status.HTTP_200_OK), task_source
+
 
 def check_incoming_data(new_task):
     ok = True
     errors = {}
+    if not new_task.get('name'):
+        ok = False
+        errors['name'] = 'This field may not be blank.'
     if new_task.get('internal_task') == 'EMAIL_SENDING':
         if not new_task.get('mail_recipients'):
             ok = False
@@ -454,7 +455,7 @@ def check_incoming_data(new_task):
 def validate_execution_flow(request, pk):
     logger.debug('validate_execution_flow is called - pk={}'.format(pk))
     # the rules of validation
-    #    1. in front of every IF-ELSE an COMMAND_BY_WORKER command must exist if the $COMMAND_OUTPUT exists in the condition
+    #    1. in front of every IF-ELSE an COMMAND_BY_WORKER or COMMAND_USING_SSH command must exist if the $COMMAND_OUTPUT exists in the condition
     error = validate_one_floor(pk, ParentType.execution_flow)
     # alter the valid field of the execution flow
     obj = ExecutionFlow.objects.get(pk=pk)
@@ -479,9 +480,11 @@ def validate_one_floor(parent_id, parent_type):
             ifelse_list.append(task_for_one_floor.id)
             # minus 1 is needed as the ordr starts from 1 but the index from 0
             ordr = task_for_one_floor.ordr-1
-            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an COMMAND_BY_WORKER one and $COMMAND_OUTPUT is in the condition then ERROR!
-            if '$COMMAND_OUTPUT' in task_for_one_floor.if_expression and ((ordr == 0) or tasks_for_one_floor[ordr-1].internal_task != 'COMMAND_BY_WORKER'):
-                return 'The task ({}) is an IF-ELSE (and its condition contains $COMMAND_OUTPUT) but it is not preceded by an COMMAND_BY_WORKER command!'.format(task_for_one_floor.name)
+            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an COMMAND_BY_WORKER or COMMAND_USING_SSH and $COMMAND_OUTPUT is in the condition then ERROR!
+            if '$COMMAND_OUTPUT' in task_for_one_floor.if_expression and \
+                    (ordr == 0 or
+                     tasks_for_one_floor[ordr-1].internal_task not in ['COMMAND_BY_WORKER', 'COMMAND_USING_SSH']):
+                return 'The task ({}) is an IF-ELSE (and its condition contains $COMMAND_OUTPUT) but it is not preceded by an COMMAND_BY_WORKER or COMMAND_USING_SSH command!'.format(task_for_one_floor.name)
     # if the specific task is an IF-ELSE then put it in a list and jump into them here, at the end -> to make it recursive
     for id in ifelse_list:
         error = validate_one_floor(id, ParentType.primary_task)
@@ -529,7 +532,8 @@ def copy_tasks(parent_id, new_parent_obj, parent_type):
 
 # the following 3 functions are for updating the hosts of the execution flow
 def update_hosts(execution_flow):
-    all_hosts = [x.host for x in get_all_tasks(execution_flow.id, 'EXECUTION_FLOW', []) if x.internal_task == 'COMMAND_BY_WORKER' and x.host is not None]
+    all_hosts = [x.host for x in get_all_tasks(execution_flow.id, 'EXECUTION_FLOW', [])
+                 if (x.internal_task == 'COMMAND_BY_WORKER' or x.internal_task == 'COMMAND_USING_SSH') and x.host is not None]
     hosts = sorted( list( set(all_hosts) ) )
     execution_flow.hosts = ', '.join(hosts)
     execution_flow.save()
@@ -559,9 +563,18 @@ def get_all_tasks(parent_id, parent_type, tasks):
         get_all_tasks(_task, 'SECONDARY_TASK', tasks)
     return tasks
 
+
+def encrypt_os_password(request, task):
+    if 'is_reset_password' in request.data:
+        if request.data['is_reset_password']:
+            request.data['os_password'] = encrypt_password(request.data['os_password'])
+        else:
+            request.data['os_password'] = task.os_password
+
+
 def encrypt_password(clean_text_pwd):
     if clean_text_pwd:
-        f = open(settings.PASSWORD_ENCRYPTION_KEY_IN_FILE, 'r')
+        f = open(settings.PASSWORD_ENCRYPTION_KEY_FILE, 'r')
         key = f.read()
         return encrypt(key, clean_text_pwd)
     else:

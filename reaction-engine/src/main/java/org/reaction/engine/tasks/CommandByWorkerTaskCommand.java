@@ -12,6 +12,7 @@ import org.reaction.engine.persistence.service.EventLifeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.StringUtils;
 
 import java.util.Calendar;
 
@@ -58,10 +59,10 @@ public class CommandByWorkerTaskCommand extends SuperNextCommand {
 
 
 	private void checkCommandProperties() {
-        if (commandByWorkerTask.getCommand() == null || commandByWorkerTask.getCommand().length() == 0) {
+        if (StringUtils.isEmpty(commandByWorkerTask.getCommand())) {
 			throw new ReactionRuntimeException("Command of the COMMAND_BY_WORKER task is not defined!");
         }
-        if (commandByWorkerTask.getHost() == null || commandByWorkerTask.getHost().length() == 0) {
+        if (StringUtils.isEmpty(commandByWorkerTask.getHost())) {
 			throw new ReactionRuntimeException("Host of the COMMAND_BY_WORKER task is not defined!");
         }
 	}

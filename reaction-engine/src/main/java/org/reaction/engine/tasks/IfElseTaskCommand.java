@@ -45,8 +45,9 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		// the 'value' has to be retrieved from the previous EventLife
 		EventLife prevEventLife = eventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
 		if (internalIfElseTask.getIfExpression().contains(ExpressionInterpreter.VARIABLE) && 
-				(prevEventLife == null || !(prevEventLife.getTask() instanceof CommandByWorkerTaskCommand))) {
-			throw new ReactionExecutionFlowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an COMMAND_BY_WORKER command doesn't precede it!");
+				(prevEventLife == null || (!(prevEventLife.getTask() instanceof CommandByWorkerTaskCommand) &&
+						                   !(prevEventLife.getTask() instanceof CommandUsingSSHTaskCommand)))) {
+			throw new ReactionExecutionFlowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an COMMAND_BY_WORKER or COMMAND_USING_SSH command doesn't precede it!");
 		}
 		String value = prevEventLife.getExtractedValue();
 		// evaluating the IF-ELSE condition expression

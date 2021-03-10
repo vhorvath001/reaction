@@ -288,6 +288,7 @@
                     // showing the copy task option
                     $("#div_copy_task").toggle(task.internal_task != "IF_ELSE");
                     $("#hr_copy_task").toggle(task.internal_task != "IF_ELSE");
+                    $("#stp_host").addClass("hide");
                     // setting the textfields
                     if (task.internal_task == "IF_ELSE") {
                         $("#i_if_expression").val(task.if_expression);
@@ -306,6 +307,7 @@
                         $("#i_output_pattern").val(task.output_pattern);
                         // displaying star icon for mandatory fields
                         $("#tr_os_user > label > span").addClass("glyphicon-asterisk");
+                        $("#stp_host").removeClass("hide");
                     } else if (task.internal_task == "EMAIL_SENDING") {
                         $("#i_mail_recipients").val(task.mail_recipients);
                         $("#i_mail_subject").val(task.mail_subject);
@@ -324,10 +326,6 @@
                             text: "application/json"
                         },
                         success: function (_tasks, text) {
-                            //var options = '<option value="START_'+execution_flowId+'">Start [START]</option>';
-                            //$.each(_tasks, function(nr, _task) {
-                            //    options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+_task.internal_task+']' + '</option>';
-                            //});
                             tasks = _tasks;
                             var options = buildTaskDropDown(execution_flowId, true);
                             $("#s_move_after_task").empty();
@@ -494,8 +492,10 @@
             $("#i_new_mail_subject").val("");
             $("#i_new_mail_content").val("");
             // displaying star icon for mandatory fields
+            $("#stp_new_host").addClass("hide");
             if (taskType == "COMMAND_USING_SSH") {
                 $("#tr_new_os_user > label > span").addClass("glyphicon-asterisk");
+                $("#stp_new_host").removeClass("hide");
             } else {
                 $("#tr_new_os_user > label > span").removeClass("glyphicon-asterisk");
             }
@@ -810,7 +810,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_host">
-                <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span></label>
+                <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span> <span id="stp_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If nothing is set then port 22 will be used."></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_host" class="form-control">
                 </div>
@@ -935,7 +935,7 @@
             <div class="form-group">
                 <label class="control-label col-md-3">Name:<span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-9">
-                    <input type="text" id="i_new_name" class="form-control" maxlength="200">
+                    <input type="text" id="i_new_name" class="form-control" maxlength="200" required="true">
                 </div>
             </div>
             <div class="form-group" id="tr_new_command">
@@ -957,7 +957,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_host">
-                <label class="control-label col-md-3">Host: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <label class="control-label col-md-3">Host: <span class="glyphicon glyphicon-asterisk"></span> <span id="stp_new_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If nothing is set then port 22 will be used."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_host" class="form-control">
                 </div>

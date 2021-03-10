@@ -10,6 +10,7 @@ import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.common.domain.task.InternalIfElseTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.engine.auth.AuthQuery;
+import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.*;
@@ -52,6 +53,8 @@ public class IfElseTaskCommandTest {
 	private ScheduledExecutionFlowService mockedScheduledExecutionFlowService;
 	@MockBean
 	private AuthQuery mockedAuthQuery;
+	@MockBean
+	private ErrorHandler errorHandler;
 
 	
 	// successful test
@@ -166,8 +169,7 @@ public class IfElseTaskCommandTest {
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
 		//    for 
 		when(mockedEventService.getEvent(event.getId())).thenReturn(event);
-		
-		
+
 		// call the method to be tested
 		instance._execute(eventLife);
 		
@@ -237,8 +239,7 @@ public class IfElseTaskCommandTest {
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
 		//    for 
 		when(mockedEventService.getEvent(event.getId())).thenReturn(event);
-		
-		
+
 		// call the method to be tested
 		instance._execute(eventLife);
 		
