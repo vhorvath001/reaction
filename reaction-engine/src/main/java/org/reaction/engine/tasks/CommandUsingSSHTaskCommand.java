@@ -30,18 +30,20 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Calendar;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -71,6 +73,8 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 	private JSch jsch;
 	@Value("${reaction.security.password_encryption.key_file}")
 	private String encryptionKeyFile;
+    @Value("${reaction.commands.using-ssh.default-execution-timeout}")
+    private Integer defaultExecutionTimeout;
 
 	public CommandUsingSSHTaskCommand(CommandUsingSSHTask commandUsingSSHTask) {
 		this.commandUsingSSHTask = commandUsingSSHTask;
@@ -112,7 +116,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 	}
 
 
-	private Object[] executeCommandUsingSSH() throws ReactionExecutionFlowException {
+	private Object[] executeCommandUsingSSH() throws Exception {
 		String host = getHost(commandUsingSSHTask.getHost());
 		int port = getPort(commandUsingSSHTask.getHost());
 		String username = commandUsingSSHTask.getOsUser();
@@ -165,7 +169,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 	}
 
 
-	private Object[] viaSSH(String host, int port, String username, String password, String command, String outputPattern) throws JSchException, IOException {
+	private Object[] viaSSH(String host, int port, String username, String password, String command, String outputPattern) throws Exception {
 		Session session = null;
 		ChannelExec channel = null;
 
@@ -178,11 +182,10 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 			channel = (ChannelExec) session.openChannel("exec");  // session.openChannel("shell");
 			// adding ;echo $? at the end of the command to retrieve the exit status
 			channel.setCommand((command + "; echo $?").getBytes(StandardCharsets.UTF_8));
-			BufferedReader inputReader = new BufferedReader(new InputStreamReader(channel.getInputStream()));
-			BufferedReader errorReader = new BufferedReader(new InputStreamReader(channel.getErrStream()));
+			channel.setInputStream(null);
 			channel.connect();
 
-			return extractOutputValue(channel, inputReader, errorReader, outputPattern);
+			return extractOutputValue(channel, channel.getInputStream(), channel.getErrStream(), outputPattern);
 		} finally {
 			if (session != null) {
 				session.disconnect();
@@ -193,56 +196,88 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 		}
 	}
 
-	private Object[] extractOutputValue(ChannelExec channel, BufferedReader inputReader, BufferedReader errorReader, String outputPattern) throws IOException {
+	private Object[] extractOutputValue(ChannelExec channel, InputStream inputStream, InputStream errorStream, String outputPattern) throws Exception {
 		Object[] result = new Object[4];
 		Pattern pattern = Pattern.compile(outputPattern);
-		String line;
 		String extractedOutput = null;
 		LimitedList<String> limitedQueueInput = new LimitedList<>(15);
 		String exitStatus = null;
-		// TODO it can be an infinite loop...
-		while (true) {
-			while ((line = inputReader.readLine()) != null) {
-				limitedQueueInput.add(line);
-				if (StringUtils.isEmpty(outputPattern)) {
-					extractedOutput = line;
-				} else {
-					Matcher matcher = pattern.matcher(line);
-					if (matcher.find()) {
-						extractedOutput = matcher.group("VALUETOBEEXTRACTED");
-					}
-				}
-				exitStatus = line;
-			}
-			if (channel.isClosed()){
-				break;
-			}
-			try{Thread.sleep(100);}catch(Exception ee){}
-		}
+
+        byte[] buffer = new byte[1024];
+        Optional<String> streamValueOptional = readStream(channel, inputStream, buffer);
+        if (streamValueOptional.isPresent()) {
+            for (String line : streamValueOptional.get().split("[\\r\\n]+")) {
+                if (!StringUtils.isEmpty(line)) {
+                    limitedQueueInput.add(line);
+                    if (StringUtils.isEmpty(outputPattern)) {
+                        extractedOutput = line;
+                    } else {
+                        Matcher matcher = pattern.matcher(line);
+                        if (matcher.find()) {
+                            extractedOutput = matcher.group("VALUETOBEEXTRACTED");
+                        }
+                    }
+                    exitStatus = line;
+                }
+            }
+        } else {
+            limitedQueueInput.add("WARNING! The command execution was interrupted as it took too long!");
+        }
 		LOGGER.debug("limitedQueueInput: {}", limitedQueueInput.stream().collect(Collectors.joining("\n")));
 
 		LimitedList<String> limitedQueueError = new LimitedList<>(15);
-		// TODO it can be an infinite loop...
-		while(true){
-			while ((line = errorReader.readLine()) != null) {
-				limitedQueueError.add(line);
-			}
-			if (channel.isClosed()){
-				break;
-			}
-			try{Thread.sleep(100);}catch(Exception ee){}
-		}
+		// if the normal stream was interrupted then don't read the error stream
+        if (streamValueOptional.isPresent()) {
+            streamValueOptional = readStream(channel, errorStream, buffer);
+            if (streamValueOptional.isPresent()) {
+                for (String line : streamValueOptional.get().split("[\\r\\n]+")) {
+                    if (!StringUtils.isEmpty(line)) {
+                        limitedQueueError.add(line);
+                    }
+                }
+            } else {
+                limitedQueueError.add("WARNING! The command execution was interrupted as it took too long!");
+            }
+        }
 		LOGGER.debug("limitedQueueError: {}", limitedQueueError.stream().collect(Collectors.joining("\n")));
 		LOGGER.debug("exit-status: {}", channel.getExitStatus());
 
 		result[0] = extractedOutput;
 		result[1] = limitedQueueInput.stream().collect(Collectors.joining("\n"));
 		result[2] = limitedQueueError.stream().collect(Collectors.joining("\n"));
-		result[3] = exitStatus.equals("0");
+		result[3] = exitStatus != null && exitStatus.equals("0");
 		return result;
 	}
 
-	private void updateStatusFinished(EventLife eventLife, String extractedValue, String fullOutput, boolean successful) {
+    private Optional<String> readStream(ChannelExec channel, InputStream inputStream, byte[] buffer) throws Exception {
+	    StringBuilder output = new StringBuilder();
+	    Instant then = Instant.now();
+        Integer executionTimeout = Optional.ofNullable(commandUsingSSHTask.getExecutionTimeout() != null ? commandUsingSSHTask.getExecutionTimeout() :
+                                                       defaultExecutionTimeout == null || defaultExecutionTimeout < 0 ? null : defaultExecutionTimeout)
+                                           .orElseThrow(() -> new ReactionRuntimeException("The value of the config 'reaction.commands.using-ssh.default-execution-timeout' is not specified or less/equal to zero!"));
+
+		Duration duration = Duration.ofSeconds(executionTimeout);
+        while (true) {
+            while(inputStream.available() > 0){
+                int i= inputStream.read(buffer, 0, 1024);
+                if (i < 0) break;
+                output.append(new String(buffer, 0, i));
+            }
+            if (channel.isClosed()){
+                if (inputStream.available() > 0) continue;
+                break;
+            }
+            if (executionTimeout != -1 && Duration.between(then, Instant.now()).toMillis() > duration.toMillis()) {
+                LOGGER.warn("The command execution is interrupted as it took too long! execution timeout={}", executionTimeout);
+				channel.sendSignal("INT");
+				return Optional.empty();
+			}
+            try{Thread.sleep(500);}catch(Exception ee){}
+        }
+        return Optional.of(output.toString());
+    }
+
+    private void updateStatusFinished(EventLife eventLife, String extractedValue, String fullOutput, boolean successful) {
 		eventLife.setEventDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
 		eventLife.setOutput(fullOutput);

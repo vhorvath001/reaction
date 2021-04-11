@@ -49,6 +49,7 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
 						.osUser(t.getOsUser())
 						.osPassword(t.getOsPassword())
 						.host(t.getHost())
+						.executionTimeout(t.getExecutionTimeout())
 						.outputPattern(t.getOutputPattern()).build();
 				setBasicProperties(commandUsingSSHTask, t, executionFlow);
 				command = (CommandUsingSSHTaskCommand) context.getBean("commandUsingSSHTaskCommand", commandUsingSSHTask);

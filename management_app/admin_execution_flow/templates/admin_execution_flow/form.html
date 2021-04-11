@@ -68,7 +68,7 @@
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
-                width: 1020,
+                width: '75%',
                 modal: true,
                 position: { my: 'top', at: 'top+50' },
                 open: function( event, ui ) {
@@ -280,6 +280,7 @@
                     $("#tr_os_user").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_os_password").toggle(task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_host").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
+                    $("#tr_execution_timeout").toggle(task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_output_pattern").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_if").toggle(task.internal_task == "IF_ELSE");
                     $("#tr_mail_recipients").toggle(task.internal_task == "EMAIL_SENDING");
@@ -304,6 +305,7 @@
                         $("#i_os_user").val(task.os_user);
                         $("#i_os_password").val(task.os_password);
                         $("#i_host").val(task.host);
+                        $("#i_execution_timeout").val(task.execution_timeout);
                         $("#i_output_pattern").val(task.output_pattern);
                         // displaying star icon for mandatory fields
                         $("#tr_os_user > label > span").addClass("glyphicon-asterisk");
@@ -385,6 +387,7 @@
                 task['output_pattern'] = $("#i_output_pattern").val();
             } else if (task.internal_task == "COMMAND_USING_SSH") {
                 task['host'] = $("#i_host").val();
+                task['execution_timeout'] = $("#i_execution_timeout").val();
                 task['command'] = $("#i_command").val();
                 task['os_user'] = $("#i_os_user").val();
                 task['os_password'] = $("#i_os_password").val();
@@ -407,6 +410,7 @@
                     internal_task : taskType,
                     if_expression : taskType == "IF_ELSE" ? $("#i_new_if_expression").val() : null,
                     host : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_host").val() : null,
+                    execution_timeout : taskType == "COMMAND_USING_SSH" ? $("#i_new_execution_timeout").val() : null,
                     command : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_command").val() : null,
                     os_user : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_os_user").val() : null,
                     os_password :taskType == "COMMAND_USING_SSH" ? $("#i_new_os_password").val() : null,
@@ -475,6 +479,7 @@
             $("#tr_new_os_user").toggle(taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH");
             $("#tr_new_os_password").toggle(taskType == "COMMAND_USING_SSH");
             $("#tr_new_host").toggle(taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH");
+            $("#tr_new_execution_timeout").toggle(taskType == "COMMAND_USING_SSH");
             $("#tr_new_output_pattern").toggle(taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH");
             $("#tr_new_if").toggle(taskType == "IF_ELSE");
             $("#tr_new_mail_recipients").toggle(taskType == "EMAIL_SENDING");
@@ -486,6 +491,7 @@
             $("#i_new_os_user").val("");
             $("#i_new_os_password").val("");
             $("#i_new_host").val("");
+            $("#i_new_execution_timeout").val("");
             $("#i_new_output_pattern").val("");
             $("#i_new_if_expression").val("");
             $("#i_new_mail_recipients").val("");
@@ -666,57 +672,64 @@
 
     <div class="heading1">Execution Flow administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
-    <div class="container" style="padding-top: 30px;">
+    <div class="container-fluid" style="padding: 30px;">
         <form method="post">
             {% csrf_token %}
             {{ form.non_field_errors }}
 
-            <div class="form-group">
-                {% if object.status != 'FROZEN' %}
-                    <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
-                    {{ form.name }}
-                    {{ form.name.errors }}
-                {% else %}
-                    <label >Name :</label>
-                    {{ object.name }}
-                    <input type="hidden" name="name" value="{{object.name}}" >
-                {% endif %}
-            </div>
             <div class="row">
-                <div class="col-md-5 .col-md-offset-1">
+                <div class="col-md-6">
                     <div class="form-group">
-                        <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec): <span class="glyphicon glyphicon-question-sign" title="How many seconds does the engine have to wait to run the same flow again. Sometimes it is not recommended to execute the same flow in every minute..."></span> </label>
-                        {{ form.time_between_exec }}
-                        {{ form.time_between_exec.errors }}
+                        {% if object.status != 'FROZEN' %}
+                            <label for="{{ form.name.id_for_label }}">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                            {{ form.name }}
+                            {{ form.name.errors }}
+                        {% else %}
+                            <label >Name :</label>
+                            {{ object.name }}
+                            <input type="hidden" name="name" value="{{object.name}}" >
+                        {% endif %}
+                    </div>
+                    <br>
+                    <div class="row">
+                        <div class="col-md-5 .col-md-offset-1">
+                            <div class="form-group">
+                                <label for="{{ form.time_between_exec.id_for_label }}">Period between executions (sec): <span class="glyphicon glyphicon-question-sign" title="How many seconds does the engine have to wait to run the same flow again. Sometimes it is not recommended to execute the same flow in every minute..."></span> </label>
+                                {{ form.time_between_exec }}
+                                {{ form.time_between_exec.errors }}
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min): <span class="glyphicon glyphicon-question-sign" title="The approximate execution time of the flow.&#10;If it is long running flow then it shouldn't be executed just before the end of the maintenance window (i.e. the execution time is 60 min, the maintenance window is between 19:00 and 23:30 and the event occurred at 22:50 then it won't be executed).&#10;If it cannot be executed on a specific day then it will be rescheduled."></span> </label>
+                                {{ form.execution_time }}
+                                {{ form.execution_time.errors }}
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="form-group">
+                        <label for="{{ form.access_group.id_for_label }}">Access group :</label>
+                        {{ form.access_group }}
+                        {{ form.access_group.errors }}
                     </div>
                 </div>
-                <div class="col-md-5">
+
+                <div class="col-md-6">
                     <div class="form-group">
-                        <label for="{{ form.multiple_events_cnt.id_for_label }}">Approximate execution time (min): <span class="glyphicon glyphicon-question-sign" title="The approximate execution time of the flow.&#10;If it is long running flow then it shouldn't be executed just before the end of the maintenance window (i.e. the execution time is 60 min, the maintenance window is between 19:00 and 23:30 and the event occurred at 22:50 then it won't be executed).&#10;If it cannot be executed on a specific day then it will be rescheduled."></span> </label>
-                        {{ form.execution_time }}
-                        {{ form.execution_time.errors }}
+                        <label for="{{ form.error_mail_sending_recipients.id_for_label }}">If an error occurs then send mail to the following email address(es) :</label>
+                        <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma.&#10;If the field is left empty then mail will be sent to all the users that have the access groups that are assigned to the execution flow (e.g. the DBA access groups is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication)."></span>
+                        {{ form.error_mail_sending_recipients }}
+                        {{ form.error_mail_sending_recipients.errors }}
+                    </div>
+                    <br>
+                    <div class="form-group">
+                        <label for="{{ form.start_mail_sending_recipients.id_for_label }}">If the flow is started (automatically) by a log event then send mail to the following email address(es) :</label>
+                        <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma.&#10;If the field is left empty then mail will be sent to all the users that have the access groups that are assigned to the execution flow (e.g. the DBA access groups is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication)."></span>
+                        {{ form.start_mail_sending_recipients }}
+                        {{ form.start_mail_sending_recipients.errors }}
                     </div>
                 </div>
-            </div>
-            <div class="form-group">
-                <label for="{{ form.access_group.id_for_label }}">Access group :</label>
-                {{ form.access_group }}
-                {{ form.access_group.errors }}
-            </div>
-
-            <br>
-
-            <div class="form-group">
-                <label for="{{ form.error_mail_sending_recipients.id_for_label }}">If an error occurs then send mail to the following email address(es) :</label>
-                <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma.&#10;If the field is left empty then mail will be sent to all the users that have the access groups that are assigned to the execution flow (e.g. the DBA access groups is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication)."></span>
-                {{ form.error_mail_sending_recipients }}
-                {{ form.error_mail_sending_recipients.errors }}
-            </div>
-            <div class="form-group">
-                <label for="{{ form.start_mail_sending_recipients.id_for_label }}">If the flow is started (automatically) by a log event then send mail to the following email address(es) :</label>
-                <span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma.&#10;If the field is left empty then mail will be sent to all the users that have the access groups that are assigned to the execution flow (e.g. the DBA access groups is assigned to the X flow then all the users will receive mail that are in the DBA group in Django authentication)."></span>
-                {{ form.start_mail_sending_recipients }}
-                {{ form.start_mail_sending_recipients.errors }}
             </div>
 
             <br>
@@ -728,8 +741,19 @@
         </form>
     </div>
 
-    <div class="container">
-        <h2>Building the execution flow</h2>
+    <div class="container-fluid">
+        <h3>Building the execution flow</h3>
+    </div>
+    <div class="container-fluid">
+        <div class="mermaid mermaid-container" id="flowDiv">
+            {% if form_operation == 'update' %}
+                {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
+            {% else %}
+                <b>The execution flow can be started to build only if it is saved already! Please save it first and come back to edit it.</b>
+            {% endif %}
+        </div>
+    </div>
+    <div class="container-fluid" style="padding-top: 20px;">
         {% if form_operation == 'update' %}
             {% csrf_token %}
             {% if object.status == 'VALID' %}
@@ -760,16 +784,6 @@
             {% endif %}
         {% endif %}
     </div>
-    <div class="container-fluid">
-        <div class="mermaid mermaid-container" id="flowDiv">
-            {% if form_operation == 'update' %}
-                {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
-            {% else %}
-                <b>The execution flow can be started to build only if it is saved already! Please save it first and come back to edit it.</b>
-            {% endif %}
-        </div>
-    </div>
-
 
     <!-------------------------------------------- the div element for displaying the details dialog of execution_flow task -------------------------------------------->
     <div id="execution_flow_task_details_dialog" title="Execution flow task details" class="hide">
@@ -813,6 +827,12 @@
                 <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span> <span id="stp_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If nothing is set then port 22 will be used."></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_host" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_execution_timeout">
+                <label class="control-label col-md-2">Execution timeout: <span id="stp_execution_timeout" class="glyphicon glyphicon-question-sign hide" title="After the execution timeout value the command execution will be interrupted. If no value is set then the default timeout value (set in 'reaction-engine-application.yml / reaction.commands.using-ssh.default-execution-timeout' will be used. The '-1' value means that the command won't be interrupted (even by the default-execution-timeout value!). "></span> </label>
+                <div class="col-md-5">
+                    <input type="text" id="i_execution_timeout" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_output_pattern">
@@ -922,9 +942,7 @@
                 </label>&nbsp;
                 <input id="b_copy" type="button" value="Copy" onclick="copyTask();" class="btn btn-primary pull-right" style="display:inline;"/> <br>
             </div>
-
         </div>
-
     </div>
 
 
@@ -957,9 +975,15 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_host">
-                <label class="control-label col-md-3">Host: <span class="glyphicon glyphicon-asterisk"></span> <span id="stp_new_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If nothing is set then port 22 will be used."></span> </label>
+                <label class="control-label col-md-3">Host: <span class="glyphicon glyphicon-asterisk"></span> <span id="stp_new_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If no port is set then port 22 will be used."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_host" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_execution_timeout">
+                <label class="control-label col-md-3">Execution timeout: <span id="stp_new_execution_timeout" class="glyphicon glyphicon-question-sign hide" title="After the execution timeout value the command execution will be interrupted. If no value is set then the default timeout value (set in 'reaction-engine-application.yml / reaction.commands.using-ssh.default-execution-timeout' will be used. The '-1' value means that the command won't be interrupted (even by the default-execution-timeout value!). "></span> </label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_execution_timeout" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_output_pattern">

@@ -14,6 +14,7 @@ public class CommandUsingSSHTask extends SuperTask {
 	private String osUser;
 	private String osPassword;
 	private String host;
+	private Integer executionTimeout;
 	private String outputPattern;
 	
 }

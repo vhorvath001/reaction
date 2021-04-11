@@ -24,3 +24,7 @@ _install/worker/SPECS/reaction_worker.spec
 management_app/_build/
 management_app/build/
 
+/_install/management_app/generate_self_contained_executable/build/reaction_management_app_installation_v1_1.bsx
+/_docker/demo/___.sql
+/_install/management_app/generate_self_contained_executable/payload/files.tar
+/_install/worker/SOURCES/reaction-worker-1.2_SNAPSHOT.zip

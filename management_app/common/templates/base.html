@@ -21,8 +21,8 @@
     	$(document).ready(function () {
 			$("#d_error").dialog({
                 autoOpen: false,
-                height: 240,
-                width: 600,
+                height: 300,
+                width: 700,
                 modal: true,
                 position: { my: 'top', at: 'top+100' },
                 buttons: {
@@ -52,11 +52,24 @@
                     }
                 } catch(e) { }
             }
-            $("#l_error_message").html(error + ' - ' + errorMessage);
+            $("#l_error_message").html(error + '<br><br>' + buildErrorMessage(errorMessage));
             $("#d_error").removeClass("hide");
             $("#d_error").dialog( "open" )
         }
 
+		function buildErrorMessage(errorMessage) {
+			try {
+				let errorMap = JSON.parse(errorMessage);
+				let errorDisplay = "";
+				for (let key in errorMap) {
+					errorDisplay += "<tr><td style='padding-right: 20px; padding-left: 10px;font-weight: bold;'>" + key + "</td><td>" + errorMap[key] + "</td></tr>";
+				}
+				return "<table>" + errorDisplay + "</table>";
+			} catch(err) {
+				console.log(err);
+				return errorMessage;
+			}
+		}
 
         function csrfSafeMethod(method) {
             // these HTTP methods do not require CSRF protection
@@ -173,7 +186,7 @@
 			{% endif %}
 			{% if perms.auth.can_use_worker_status %}
 			<div class="menu-item">
-				<!--a href="{% url 'worker_status' %}"><span class="glyphicon glyphicon-th"></span>Worker status</a-->
+				<a href="{% url 'worker_status' %}"><span class="glyphicon glyphicon-globe"></span>Worker status</a>
 			</div>
 			{% endif %}
 			{% if perms.auth.can_use_statistics %}
@@ -215,11 +228,11 @@
 <div id="d_error" title="Error occured!" class="hide">
 	<p>
 		<span class="glyphicon glyphicon-warning-sign" style="float:left; margin:0 7px 50px 0;"></span>
-		<label style="color:red;">Warning! Error occured when trying to execute the operation!</label>
+		<label style="color:red;">Warning! Error occurred when trying to execute the operation!</label>
 	</p>
 	<p>
-	  The error message is as follows: <br>
 	  <label id="l_error_message"/>
+	  <div id="d_error_message"/>
 	</p>
 </div>
 

@@ -4,6 +4,7 @@ from . import models
 class TaskSerializer(serializers.ModelSerializer):
     output_pattern = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
     command = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+    execution_timeout = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
     os_password = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
     if_expression = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
     mail_recipients = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
@@ -12,8 +13,9 @@ class TaskSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = models.Task
-        fields = ('id', 'name', 'command', 'os_user', 'os_password', 'host', 'internal_task', 'if_expression', 'execution_flow',
-                  'primary_task', 'secondary_task', 'output_pattern', 'mail_recipients', 'mail_subject', 'mail_content')
+        fields = ('id', 'name', 'command', 'os_user', 'os_password', 'host', 'execution_timeout', 'internal_task',
+                  'if_expression', 'execution_flow', 'primary_task', 'secondary_task', 'output_pattern',
+                  'mail_recipients', 'mail_subject', 'mail_content')
 
     def __init__(self, *args, **kwargs):
         # initialize fields
@@ -34,6 +36,18 @@ class TaskSerializer(serializers.ModelSerializer):
                 self.fields['os_password'] = serializers.CharField(allow_blank=False, allow_null=False)
             elif self.instance.internal_task == 'IF_ELSE':
                 self.fields['if_expression'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
+
+    def validate_execution_timeout(self, val):
+        if val:
+            try:
+                int_val = int(val)
+                if int_val == 0 or int_val < -1:
+                    raise serializers.ValidationError("This field must be higher than zero or equal to -1.")
+            except ValueError:
+                raise serializers.ValidationError("This field has to contain an integer value.")
+            return val
+        else:
+            return None
 
 
 class ExecutionFlowSerializer(serializers.ModelSerializer):

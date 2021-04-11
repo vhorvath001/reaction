@@ -150,3 +150,6 @@ reaction:
                 max-pool-size: 200
                 # th threadPoolExecutor's core pool size
                 core-pool-size: 10
+            # in the specific execution flow individual value can be set for each command-using-ssh task; if none is set than this timeout value will be used (unless
+            #     -1 is set there as in this case the command will be never interrupted
+            default-execution-timeout: 3600

@@ -42,6 +42,7 @@ import static org.mockito.Mockito.*;
 })
 @TestPropertySource(properties = {
         "reaction.security.password_encryption.key_file=src/test/resources/password_encryption_key_file",
+        "reaction.commands.using-ssh.default-execution-timeout=100"
 })
 public class CommandUsingSSHTaskCommandTest {
 

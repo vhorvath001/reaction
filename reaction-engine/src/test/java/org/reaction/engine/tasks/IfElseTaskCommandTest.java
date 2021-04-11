@@ -334,7 +334,7 @@ public class IfElseTaskCommandTest {
 			instance._execute(eventLife);
 			fail("A ReactionExecutionFlowException should have been thrown!");
 		} catch(ReactionExecutionFlowException e) {
-			assertEquals("The eventLife ("+eventLife.getId()+") contains an if-else task but an COMMAND_BY_WORKER command doesn't precede it!", e.getMessage());
+			assertEquals("The eventLife ("+eventLife.getId()+") contains an if-else task but an COMMAND_BY_WORKER or COMMAND_USING_SSH command doesn't precede it!", e.getMessage());
 		}
 		
 		// check & verify

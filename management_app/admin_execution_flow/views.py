@@ -301,6 +301,7 @@ def insert_or_move_task(request, pk):
                            internal_task = request.data.get('newTask').get('internal_task'),
                            if_expression=request.data.get('newTask').get('if_expression'),
                            host=request.data.get('newTask').get('host'),
+                           execution_timeout=request.data.get('newTask').get('execution_timeout'),
                            command=request.data.get('newTask').get('command'),
                            os_user=request.data.get('newTask').get('os_user'),
                            os_password=encrypt_password(request.data.get('newTask').get('os_password')),
@@ -445,6 +446,10 @@ def check_incoming_data(new_task):
         if not new_task.get('os_password'):
             ok = False
             errors['os_password'] = 'This field may not be blank.'
+        if new_task.get('execution_timeout'):
+            if not is_num(new_task.get('execution_timeout')) or int(new_task.get('execution_timeout')) == 0 or int(new_task.get('execution_timeout')) < -1:
+                ok = False
+                errors['execution_timeout'] = 'This field must be integer and higher than zero or equal to -1.'
     elif new_task.get('internal_task') == 'IF_ELSE':
         if not new_task.get('if_expression'):
             ok = False
@@ -579,3 +584,11 @@ def encrypt_password(clean_text_pwd):
         return encrypt(key, clean_text_pwd)
     else:
         return clean_text_pwd
+
+
+def is_num(data):
+    try:
+        int(data)
+        return True
+    except ValueError:
+        return False

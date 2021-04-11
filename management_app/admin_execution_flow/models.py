@@ -36,6 +36,7 @@ class Task(ParentModel):
 	mail_recipients = models.CharField(max_length=2000, blank=True, null=True)
 	mail_subject = models.CharField(max_length=300, blank = True, null = True)
 	mail_content = models.CharField(max_length=2000, blank=True, null=True)
+	execution_timeout = models.IntegerField(blank = True, null = True)
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE, blank = True, null = True)
 	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task', blank = True, null = True)
 	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task', blank = True, null = True)
