@@ -1,20 +1,18 @@
 package org.reaction.common.domain;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.Builder;
+import lombok.Data;
 import org.reaction.common.Utils;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.exception.ReactionRuntimeException;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import lombok.Builder;
-import lombok.Data;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
 
 @Data
 @Builder
@@ -30,6 +28,7 @@ public class EventLife {
 	private String history;
 	private String errorMessage;
 	private String byWhom;
+	private Integer loopIndex;
 	private Event event;
 	private SuperCommand task;
 
@@ -37,11 +36,9 @@ public class EventLife {
 		ObjectMapper mapper = new ObjectMapper();
 		mapper.setDateFormat(Constants.getDateFormat());
 		try {
-			List<EventLifeHistory> historyList = 
-					history == null ? 
+			return  history == null ?
 					new ArrayList<>() : 
 					mapper.readValue(history, new TypeReference<List<EventLifeHistory>>() {});
-			return historyList;
 		} catch (IOException e) {
 			throw new ReactionRuntimeException("Error during converting the EventLife.history from String to JSON!", e);
 		}
@@ -68,7 +65,9 @@ public class EventLife {
 	
 	@Override
 	public String toString() {
-		return String.format("EventLife(id=%d, date=%s, order=%d, output=%s, extractedValue=%s, extCommandSuccesful=%s, eventStatus=%s, history=%s, errorMessage=%s, byWhom=%s, task=%s, event=%s)", 
-				id, Utils.format(eventDate), order, output, extractedValue, extCommandSuccesful, eventStatus, history, errorMessage, byWhom, event, task);
+		return String.format("EventLife(id=%d, date=%s, order=%d, output=%s, extractedValue=%s, extCommandSuccessful=%s, eventStatus=%s, history=%s, errorMessage=%s, byWhom=%s, " +
+						"loopIndex=%d, event=%s, task=%s)",
+				id, Utils.format(eventDate), order, output, extractedValue, extCommandSuccesful, eventStatus, history, errorMessage, byWhom,
+				loopIndex, event, task);
 	}
 }

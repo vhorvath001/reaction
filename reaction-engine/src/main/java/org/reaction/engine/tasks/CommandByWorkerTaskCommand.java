@@ -40,8 +40,9 @@ public class CommandByWorkerTaskCommand extends SuperNextCommand {
 	// the COMMAND_BY_WORKER commands are executed asynchronously => only save the CommandsToBeExecuted to DB here and the worker will poll the WorkerController.checkCommand(...)
 	protected void _execute(EventLife eventLife) {
 		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
-		             "\n  COMMAND EXECUTION: Executing an COMMAND_BY_WORKER command, i.e. storing the record to database. \n{}"+
-		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
+		             "\n  COMMAND EXECUTION - executing an COMMAND_BY_WORKER command: {}"+
+		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife.getTask().getSuperTask().getName());
+		LOGGER.debug("{}", eventLife);
 		checkCommandProperties();
 		// storing the COMMAND_BY_WORKER task in the COMMANDS_TO_BE_EXECUTED table -> the record will be read in WorkerController.checkCommand(...)
 		CommandsToBeExecuted d = CommandsToBeExecuted.builder()

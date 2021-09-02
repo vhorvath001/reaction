@@ -9,6 +9,7 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,9 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	private EventLifeService eventLifeService;
 	@Autowired
 	private ExpressionInterpreter expressionInterpreter;
-	
+	@Autowired
+	private PlaceholderVariableService placeholderVariableService;
+
 	public IfElseTaskCommand(InternalIfElseTask internalIfElseTask) {
 		this.internalIfElseTask = internalIfElseTask;
 	}
@@ -37,21 +40,23 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	@Override
 	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
 		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
-		             "\n  COMMAND EXECUTION: Executing an if-else command. eventLife: {}"+
-		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
+		             "\n  COMMAND EXECUTION - executing an if-else command: {}"+
+		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife.getTask().getSuperTask().getName());
+		LOGGER.debug("{}", eventLife);
 		checkCommandProperties();
-		// if the task is an if-else and its condition contains $COMMAND_OUTPUT then the previous task has to provide a value that can be used to evaluate the condition in if-else 
+		String ifExpression = placeholderVariableService.replace(internalIfElseTask.getIfExpression(), eventLife.getId());
+		// if the task is an if-else and its condition contains $COMMAND_OUTPUT then the previous task has to provide a value that can be used to evaluate the condition in if-else
 		//      => at this moment the value has to be ready to evaluate the condition in 'if'
 		// the 'value' has to be retrieved from the previous EventLife
 		EventLife prevEventLife = eventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
-		if (internalIfElseTask.getIfExpression().contains(ExpressionInterpreter.VARIABLE) && 
+		if (ifExpression.contains(ExpressionInterpreter.VARIABLE) &&
 				(prevEventLife == null || (!(prevEventLife.getTask() instanceof CommandByWorkerTaskCommand) &&
 						                   !(prevEventLife.getTask() instanceof CommandUsingSSHTaskCommand)))) {
 			throw new ReactionExecutionFlowException("The eventLife ("+eventLife.getId()+") contains an if-else task but an COMMAND_BY_WORKER or COMMAND_USING_SSH command doesn't precede it!");
 		}
 		String value = prevEventLife.getExtractedValue();
 		// evaluating the IF-ELSE condition expression
-		boolean inIf = expressionInterpreter.evaluate(value, internalIfElseTask.getIfExpression());
+		boolean inIf = expressionInterpreter.evaluate(value, ifExpression);
 		// updating the EventLife with FINISHED
 		eventLife.setEventDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
@@ -59,7 +64,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		eventLifeService.save(eventLife);
 				
 		if (inIf) {
-			LOGGER.debug("It is TRUE - {}: {}   expression: {}", ExpressionInterpreter.VARIABLE, value, internalIfElseTask.getIfExpression());
+			LOGGER.info("It is TRUE - the {} is [{}], the expression is [{}]", ExpressionInterpreter.VARIABLE, value, ifExpression);
 			if (internalIfElseTask.getFirstCommandInIf() != null) {
 				next(internalIfElseTask.getFirstCommandInIf().getSuperTask().getId());
 			} else {
@@ -67,7 +72,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 			}
 		} 
 		else {
-			LOGGER.debug("It is false - {}: {}   expression: {}", ExpressionInterpreter.VARIABLE, value, internalIfElseTask.getIfExpression());
+			LOGGER.info("It is FALSE - the {} is [{}], the expression is [{}]", ExpressionInterpreter.VARIABLE, value, ifExpression);
 			if (internalIfElseTask.getFirstCommandInElse() != null) {
 				next(internalIfElseTask.getFirstCommandInElse().getSuperTask().getId());
 			} else {

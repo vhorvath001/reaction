@@ -1,12 +1,5 @@
 package org.reaction.engine.controller;
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Map;
-import java.util.UUID;
-
-import javax.transaction.Transactional;
-
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
@@ -29,11 +22,13 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.support.CronSequenceGenerator;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import javax.transaction.Transactional;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping(value = "/executionflow", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -71,7 +66,7 @@ public class ExecutionFlowManagerController extends ParentController {
 		Long executionFlowId = get("executionFlowId", request, Long.class);
 		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(executionFlowId);
 		// getting the reason (why to execute the flow ) from the request
-		String reason = request.get("reason").toString();
+		String reason = request.get("reason");
 		
 		// starting the execution flow now
 		if (request.get("date") == null) {

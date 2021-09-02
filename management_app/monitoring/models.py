@@ -47,6 +47,7 @@ class EventLife(ParentModel):
 	history = models.TextField(blank = True, null = True)
 	error_message = models.TextField(blank = True, null = True)
 	by_whom = models.CharField(max_length=200, blank = True, null = True)
+	loop_index = models.IntegerField(blank = True, null = True)
 	event = models.ForeignKey(Event, on_delete = models.CASCADE)
 	task = models.ForeignKey(Task, on_delete = models.DO_NOTHING, blank = True, null = True)
 

@@ -31,6 +31,8 @@ public class TaskEntity {
 	private String osUser;
 	@Column(name = "OS_PASSWORD")
 	private String osPassword;
+	@Column(name = "IS_PWD_SET_MANUALLY")
+	private Boolean isPwdSetManually;
 	@Column(name = "HOST")
 	private String host;
 	@Column(name = "EXECUTION_TIMEOUT")
@@ -48,6 +50,38 @@ public class TaskEntity {
 	private String mailSubject;
 	@Column(name = "MAIL_CONTENT")
 	private String mailContent;
+	@Column(name = "LOOP_VALUE_LIST_1")
+	private String loopValueList1;
+	@Column(name = "LOOP_SEPARATOR_1")
+	private String loopSeparator1;
+	@Column(name = "LOOP_REQUIRES_ENCRYPTION_1")
+	private String loopRequiresEncryption1;
+	@Column(name = "LOOP_PLACEHOLDER_VAR_1")
+	private String loopPlaceholderVar1;
+	@Column(name = "LOOP_VALUE_LIST_2")
+	private String loopValueList2;
+	@Column(name = "LOOP_SEPARATOR_2")
+	private String loopSeparator2;
+	@Column(name = "LOOP_REQUIRES_ENCRYPTION_2")
+	private String loopRequiresEncryption2;
+	@Column(name = "LOOP_PLACEHOLDER_VAR_2")
+	private String loopPlaceholderVar2;
+	@Column(name = "LOOP_VALUE_LIST_3")
+	private String loopValueList3;
+	@Column(name = "LOOP_SEPARATOR_3")
+	private String loopSeparator3;
+	@Column(name = "LOOP_REQUIRES_ENCRYPTION_3")
+	private String loopRequiresEncryption3;
+	@Column(name = "LOOP_PLACEHOLDER_VAR_3")
+	private String loopPlaceholderVar3;
+	@Column(name = "LOOP_VALUE_LIST_4")
+	private String loopValueList4;
+	@Column(name = "LOOP_SEPARATOR_4")
+	private String loopSeparator4;
+	@Column(name = "LOOP_REQUIRES_ENCRYPTION_4")
+	private String loopRequiresEncryption4;
+	@Column(name = "LOOP_PLACEHOLDER_VAR_4")
+	private String loopPlaceholderVar4;
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EXECUTION_FLOW_ID")
 	private ExecutionFlowEntity executionFlowEntity;

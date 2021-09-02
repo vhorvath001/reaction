@@ -10,26 +10,29 @@
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
     <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
+    <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/fontawesome.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/solid.min.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
-
 
 	<script>
    		// ---------------------- mermaid initialization ----------------------
         var config = {
             startOnLoad: true,
+            theme: 'forest',
+            logLevel: 5,
+            securityLevel: 'loose',
             flowchart: {
-                useMaxWidth:false,
-                htmlLabels:true
+                useMaxWidth: false,
+                htmlLabels: true
             }
         };
 
-        $(document).ready(function () {
-            // building the mermaid flow
-            mermaid.initialize(config);
-            mermaid.init();
+        // building the mermaid flow
+        mermaid.initialize(config);
 
+        $(document).ready(function () {
             // the mermaid flow uses sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
             $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
 
@@ -65,10 +68,9 @@
 
             // highlighting the tasks in the mermaid flow that were executed
             var eventLifeIds = {{event_life_ids}};
-            $('[id^=execution_flow_node_').css('opacity', '0.4');
+            $('[id^=flowchart-execution_flow_node_').css('opacity', '0.4');
             for (i = 0; i < eventLifeIds.length; i++) {
-                //$('[id=execution_flow_node_'+eventLifeIds[i]+'] > .label').css('color', 'red');
-                $('[id=execution_flow_node_'+eventLifeIds[i]+']').css('opacity', '1');
+                $('[id^=flowchart-execution_flow_node_'+eventLifeIds[i]+']').css('opacity', '1');
             }
 
             // displaying an error dialog if error occurred during the REST call
@@ -409,6 +411,7 @@
                 <th class="data_table_header">Executed task name</th>
                 <th class="data_table_header">Command output</th>
                 <th class="data_table_header">Extracted output value</th>
+                <th class="data_table_header">Loop index</th>
                 <th class="data_table_header">Command successful</th>
                 <th class="data_table_header">Status</th>
                 <th class="data_table_header">By whom</th>
@@ -430,6 +433,13 @@
                     {{ event_life.extracted_value|default_if_none:""|truncatechars:30 }}
                     {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
+
+
+                <td title="{{ event_life|get_current_values_in_loop_list }}">
+                    {{ event_life.loop_index }} / {{ event_life.task.loop_value_list_1|get_nr_of_values_in_loop_list }}
+                </td>
+
+
                 <td {% if event_life.ext_command_successful == True %}style="color:green"{% else %}style="color:red"{% endif %}>{{ event_life.ext_command_successful|default_if_none:"" }}</td>
                 <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' or event_life.status == 'FAILED_AND_SKIPPED' %}style="color:red"{% elif event_life.status == 'FINISHED' %}style="color:green"{% endif %}>
                     {{ event_life.status }}

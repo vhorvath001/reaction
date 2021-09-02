@@ -1,12 +1,9 @@
 package org.reaction.engine.persistence.service.impl;
 
-import java.util.List;
-
-import javax.transaction.Transactional;
-
 import org.reaction.common.domain.Command;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.domain.SuperCommand;
+import org.reaction.common.domain.task.LoopTask;
 import org.reaction.common.domain.task.SuperTask;
 import org.reaction.engine.persistence.converter.ExecutionFlowToEntityConverter;
 import org.reaction.engine.persistence.converter.TaskToDomainConverter;
@@ -16,6 +13,9 @@ import org.reaction.engine.persistence.repository.TaskEntityRepository;
 import org.reaction.engine.persistence.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import javax.transaction.Transactional;
+import java.util.List;
 
 @Service
 public class RepositoryTaskService implements TaskService {
@@ -63,6 +63,10 @@ public class RepositoryTaskService implements TaskService {
 				// else going up one level
 				else {
 					task = getCommandById(task.getPrimaryTaskId() == null ? task.getSecondaryTaskId() : task.getPrimaryTaskId()).getSuperTask();
+					// if the parent task is a loop then it has to be retrieved as a new cycle might have to be started
+					if (task instanceof LoopTask) {
+						return taskToDomainConverter.apply(taskEntityRepository.getOne(task.getId()));
+					}
 				}
 			}
 		}

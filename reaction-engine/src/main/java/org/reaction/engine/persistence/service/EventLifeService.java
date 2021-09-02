@@ -6,12 +6,14 @@ import org.reaction.common.domain.EventLife;
 
 public interface EventLifeService {
 
-	public EventLife getEventLife(Long eventLifeId);
+	EventLife getEventLife(Long eventLifeId);
 	
-	public EventLife save(EventLife eventLife);
+	EventLife save(EventLife eventLife);
 
-	public EventLife getEventLifeByOrderAndEvent(Integer order, Event event);
+	EventLife getEventLifeByOrderAndEvent(Integer order, Event event);
 
-	public int getCountByEventAndEventStatus(Event latestEvent, EventStatusEnum eventStatus);
-	
+	int getCountByEventAndEventStatus(Event latestEvent, EventStatusEnum eventStatus);
+
+	Integer getMaximumLoopIndexByEventEntityAndTaskEntity_overflow(Long eventId, Long taskId);
+
 }

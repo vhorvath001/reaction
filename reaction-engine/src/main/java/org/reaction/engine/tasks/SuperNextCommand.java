@@ -29,7 +29,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 	@Autowired
 	private ErrorHandler errorHandler;
 	
-	// if the taskId is not null it means that the next is called from if-else task and the next task is determined there
+	// if the taskId is not null it means that the next is called from if-else or loop task and the next task is determined there
 	// the taskId is null at any other case
 	public void next(final Long taskId) throws ReactionExecutionFlowException {
 		SuperCommand command = null;
@@ -48,14 +48,13 @@ public abstract class SuperNextCommand extends SuperCommand {
 		
 		if (command != null) {
 			// storing an EventLife record for the next task
-			EventLife newEventLife = EventLife.builder()
-					   					   .eventDate(Calendar.getInstance())
-					   					   .event(eventLife.getEvent())
-					   					   .task(command)
-					   					   .eventStatus(EventStatusEnum.STARTED)
-					   					   .order(eventLife.getOrder() + 1).build();
+			EventLife newEventLife = EventLife.builder().eventDate(Calendar.getInstance())
+														.event(eventLife.getEvent())
+														.task(command)
+														.eventStatus(command instanceof LoopTaskCommand ? EventStatusEnum.CYCLE_STARTED : EventStatusEnum.STARTED)
+														.order(eventLife.getOrder() + 1).build();
 			newEventLife.addToHistory();
-			EventLife savedNewEventLife = eventLifeService.save( newEventLife );
+			EventLife savedNewEventLife = eventLifeService.save(newEventLife);
 			// executing the execute() method of the next task
 			command.execute( savedNewEventLife );
 		} else {

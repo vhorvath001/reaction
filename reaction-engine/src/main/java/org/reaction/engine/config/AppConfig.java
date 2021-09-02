@@ -5,12 +5,15 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.task.TaskDecorator;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.Map;
+import java.util.concurrent.Executor;
 
 @Configuration
+@Profile("!singleThreadPool")
 public class  AppConfig {
 
 
@@ -35,7 +38,7 @@ public class  AppConfig {
 
 
 	@Bean(name = "executorCommandUsingSSH")
-	public ThreadPoolTaskExecutor executorCommandUsingSSH() {
+	public Executor executorCommandUsingSSH() {
 		ThreadPoolTaskExecutor threadPoolTaskExecutor = new ThreadPoolTaskExecutor();
 		threadPoolTaskExecutor.setThreadPriority(Thread.MAX_PRIORITY);
 		threadPoolTaskExecutor.setCorePoolSize(threadCorePoolSize);

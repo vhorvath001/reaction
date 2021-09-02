@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css?family=Work+Sans');
+/*@import url('https://fonts.googleapis.com/css?family=Work+Sans');*/
 /* Sticky footer styles
 -------------------------------------------------- */
 html {
@@ -9,7 +9,9 @@ html {
 body {
     /* Margin bottom by footer height */
     margin-bottom: 80px;
-    font-family: Work Sans;
+    /*font-family: Work Sans;*/
+    font-family: Bookman;
+    font-size: 160%;
 }
 
 a {
@@ -81,7 +83,7 @@ body > .container {
 }
 
 .brand_name {
-    font-size: 18px;
+    font-size: 200%
     font-weight: bolder;
     padding: 5px 5px 5px 40px;
     display: inline-block;
@@ -329,16 +331,16 @@ body > .container {
 }
 
 .menu-item a {
-    font-size: 18px;
+    font-size: 100%;
     padding: 5px 0px 0px 10px;
 }
 .menu-item a > span {
-    font-size: 18px;
+    font-size: 100%;
     padding-right: 7px;
 }
 
 .menu_h1 {
-    font-size: 18px;
+    font-size: 100%;
     color: white;
     padding: 10px 0px 0px 10px;
 }
@@ -445,7 +447,7 @@ body > .container {
 .dashboard_p2_flowname {
     color: #e6e6e6;
     font-size: 14px;
-    font-size: calc(5px + 0.68vw);
+    font-size: calc(7px + 0.68vw);
     padding: 8px 8px 0px 8px;
     text-overflow: ellipsis;
     /* the following 3 lines make the 'text-overflow: ellipsis;' work after the 3rd line but only in Chrome at the moment */
@@ -471,13 +473,13 @@ body > .container {
 
 .dashboard_p1_label {
     font-size: 14px;
-    font-size: calc(5px + 0.5vw);
+    font-size: calc(7px + 0.5vw);
     color: gray;
 }
 
 .dashboard_p1_value {
     font-size: 14px;
-    font-size: calc(5px + 0.5vw);
+    font-size: calc(7px + 0.5vw);
 }
 
 .dashboard_p1_data {
@@ -487,7 +489,7 @@ body > .container {
 .dashboard_p2_total_inc_label {
     color:#e6e6e6;
     font-size: 10px;
-    font-size: calc(5px + 0.4vw);
+    font-size: calc(7px + 0.4vw);
     padding: 0px;
 }
 
@@ -615,4 +617,37 @@ body > .container {
 
 .make_it_disappear {
     display: none !important;
+}
+
+.loop_separator_textfield {
+    width: 8% !important;
+}
+
+.loop_separator_label {
+    width: 95px !important;
+}
+
+.loop_separator_placeholder_var_label {
+    width: 227px !important;
+}
+
+.loop_separator_placeholder_var_textfield {
+    width: 20% !important;
+}
+
+.loop_req_encryption_label {
+    width: 190px !important;
+}
+
+.loop_req_encryption_checkbox {
+    width: 20px !important;
+}
+
+.hr-loop-value-list {
+    margin: 7px 20px 7px 20px;
+}
+
+.nodelabel i:not(.fa-sync){
+    display: block;
+    margin-bottom: 5px;
 }

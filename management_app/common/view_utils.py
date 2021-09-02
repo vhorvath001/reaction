@@ -39,8 +39,8 @@ def custom_500(request):
     logger.error(sys.exc_info())
     t = loader.get_template('500.html')
     type, value, tb = sys.exc_info()
-    return HttpResponseServerError(t.render(Context({
+    return HttpResponseServerError(t.render({
         'exception_value': value,
         'value': type,
         'traceback': traceback.format_exception(type, value, tb)
-    }, RequestContext(request))))
+    }))

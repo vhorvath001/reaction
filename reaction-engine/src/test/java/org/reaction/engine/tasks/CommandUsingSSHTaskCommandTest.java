@@ -17,6 +17,7 @@ import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.ApplicationContext;
@@ -24,7 +25,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Scope;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -32,6 +32,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
@@ -41,7 +42,7 @@ import static org.mockito.Mockito.*;
         CommandUsingSSHTaskCommandTest.TestConfig.class
 })
 @TestPropertySource(properties = {
-        "reaction.security.password_encryption.key_file=src/test/resources/password_encryption_key_file",
+        "reaction.security.password_encryption.key_file=classpath:password_encryption.key",
         "reaction.commands.using-ssh.default-execution-timeout=100"
 })
 public class CommandUsingSSHTaskCommandTest {
@@ -66,12 +67,15 @@ public class CommandUsingSSHTaskCommandTest {
     @MockBean
     private CommandsToBeExecutedService mockedCommandsToBeExecutedService;
     @MockBean
-    private ThreadPoolTaskExecutor mockedThreadPoolTaskExecutor;
+    private ExecutorService mockedThreadPoolTaskExecutor;
+    @MockBean
+    private PlaceholderVariableService placeholderVariableService;
 
 
     @Test
     public void successful() throws JSchException, IOException {
-        EventLife eventLife = EventLife.builder().build();
+        long eventLifeId = 123;
+        EventLife eventLife = EventLife.builder().id(eventLifeId).build();
         String command = "ls -l";
         String commandOutput =
                 "drwxrwxr-x. 6 vikhor vikhor      120 Oct 15 15:17 utils\n" +
@@ -83,6 +87,7 @@ public class CommandUsingSSHTaskCommandTest {
                                                                                .host("localhost:23")
                                                                                .osUser("centos")
                                                                                .osPassword("L1hkOSalusX/VR5Zr36/M789Ch4pGUWbWH7SgHunAF8=")
+                                                                               .isPwdSetManually(true)
                                                                                .outputPattern(".*  (?<VALUETOBEEXTRACTED>[0-9]+) [a-zA-Z]+")
                                                                                .build();
         instance = (CommandUsingSSHTaskCommand) context.getBean("commandUsingSSHTaskCommand", commandUsingSSHTask);
@@ -92,6 +97,11 @@ public class CommandUsingSSHTaskCommandTest {
         when(mockedChannelExec.getInputStream()).thenReturn(new ByteArrayInputStream(commandOutput.getBytes()));
         when(mockedChannelExec.getErrStream()).thenReturn(new ByteArrayInputStream("".getBytes()));
         when(mockedChannelExec.isClosed()).thenReturn(true);
+
+        when(placeholderVariableService.replace(commandUsingSSHTask.getHost(), eventLifeId)).thenReturn(commandUsingSSHTask.getHost());
+        when(placeholderVariableService.replace(commandUsingSSHTask.getOsUser(), eventLifeId)).thenReturn(commandUsingSSHTask.getOsUser());
+        when(placeholderVariableService.replace(commandUsingSSHTask.getCommand(), eventLifeId)).thenReturn(commandUsingSSHTask.getCommand());
+        when(placeholderVariableService.replace(commandUsingSSHTask.getOutputPattern(), eventLifeId)).thenReturn(commandUsingSSHTask.getOutputPattern());
 
         doAnswer(new Answer() {
             private int count = 0;
@@ -113,6 +123,7 @@ public class CommandUsingSSHTaskCommandTest {
             }
         }).when(mockedEventLifeService).save(eventLife);
 
+        instance.setEventLife(eventLife);
         instance.internalExecute(eventLife);
 
         verify(mockedSession).setPassword("centos".getBytes(StandardCharsets.UTF_8));

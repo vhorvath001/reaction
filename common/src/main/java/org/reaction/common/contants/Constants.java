@@ -15,10 +15,7 @@ public class Constants {
 	public static final String KEY_GENERATION_TRANSFORMATION = "AES/CBC/PKCS5Padding";
 	public static final String HTTP_HEADER_SECURITY_IV = "Reaction-Security-Encryption-IV";
 	public static final String HTTP_HEADER_SECURITY_KEY_SIZE = "Reaction-Security-Encryption-KeySize";
-	public static final byte[] SECURITY_SALT = {
-		    (byte)0xc7, (byte)0x73, (byte)0x21, (byte)0x8c,
-		    (byte)0x7e, (byte)0xc8, (byte)0xee, (byte)0x99 };
-	
+
 	
 	private static final ThreadLocal<DateFormat> localDateFormat = new ThreadLocal<DateFormat>() {
 		@Override

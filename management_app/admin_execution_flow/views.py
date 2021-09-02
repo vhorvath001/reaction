@@ -12,6 +12,7 @@ from .serializers import TaskSerializer, ExecutionFlowSerializer
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from django.db.models import F
+from django.db.utils import IntegrityError
 from rest_framework.decorators import api_view
 from django.db import transaction
 import uuid
@@ -86,7 +87,9 @@ class ExecutionFlowUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin)
 class ExecutionFlowUpdate(ExecutionFlowUpdateCreateView, UpdateView):
     def build_mermaid_flow(self):
         # build the text of the mermaid diagram
-        return FlowBuilder.build(self.kwargs['pk'])
+        mermaid_flow = FlowBuilder.build(self.kwargs['pk'])
+        logger.info('mermaid_flow: {}'.format(mermaid_flow))
+        return mermaid_flow
 
     def get_context_data(self, **kwargs):
         # setting the parent combo box
@@ -97,7 +100,7 @@ class ExecutionFlowUpdate(ExecutionFlowUpdateCreateView, UpdateView):
         context['object'] = ExecutionFlow.objects.get(pk=self.object.id)
         # deactivate error detectors if necessary
         if context['validation_error'] is not None:
-            logger.warn('There was validation error in the flow so the activated error detectors will be deactivated. validation_error={}'.format(context['validation_error']))
+            logger.warn('There was a validation error in the flow so the activated error detectors will be deactivated. validation_error={}'.format(context['validation_error']))
             context['deactivated_error_detectors'] = deactivate_error_detectors(context['object'])
         return context
 
@@ -114,8 +117,18 @@ def delete_execution_flow(request, pk):
     for task in Task.objects.filter(execution_flow=get_object_or_404(ExecutionFlow, pk=pk)):
         recursive_delete(task)
     # delete the flow
-    ExecutionFlow.objects.filter(id=pk).delete()
-    return HttpResponseRedirect(reverse_lazy('admin_execution_flow_list'))
+    try:
+        ExecutionFlow.objects.filter(id=pk).delete()
+        return HttpResponseRedirect(reverse_lazy('admin_execution_flow_list'))
+    except IntegrityError as e:
+        from django.template import loader
+        from django.http import HttpResponseServerError
+        template = loader.get_template('500.html')
+        return HttpResponseServerError(template.render({
+            'exception_value': e,
+            'message': 'The execution flow cannot be deleted as it is still used!'
+        }))
+
 
 def recursive_delete(task):
     for t in Task.objects.filter(primary_task=task):
@@ -184,12 +197,14 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
     def put(self, request, pk, format=None):
         logger.info('Updating (PUT) a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
-        encrypt_os_password(request, task)
+        if request.data.get('is_pwd_set_manually'):
+            encrypt_os_password(request, task)
+        encrypt_value_list_if_needed(request, task)
         serializer = TaskSerializer(task, data=request.data, many=False)
         if serializer.is_valid():
             serializer.save()
             # updating the hosts of the execution flow
-            update_hosts( get_execution_flow(task) )
+            update_hosts(get_execution_flow(task))
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -294,26 +309,39 @@ def insert_or_move_task(request, pk):
         task_source = get_object_or_404(Task, pk=pk)
     elif request.data['operation'] == 'INSERT':
         # check if at INSERT the mandatory fields exist in the new task
-        ok, errors = check_incoming_data(request.data.get('newTask'))
+        ok, errors = check_incoming_data(request.data.get('newTask'), pk, request.data['task_destination'])
         if not ok:
             return Response(status=status.HTTP_400_BAD_REQUEST, data=errors), None
         task_source = Task(name=request.data.get('newTask').get('name') if request.data.get('newTask').get('name') else uuid.uuid4(),
                            internal_task = request.data.get('newTask').get('internal_task'),
                            if_expression=request.data.get('newTask').get('if_expression'),
                            host=request.data.get('newTask').get('host'),
-                           execution_timeout=request.data.get('newTask').get('execution_timeout'),
+                           execution_timeout=int(request.data.get('newTask').get('execution_timeout')) if request.data.get('newTask').get('execution_timeout') else None,
                            command=request.data.get('newTask').get('command'),
                            os_user=request.data.get('newTask').get('os_user'),
                            os_password=encrypt_password(request.data.get('newTask').get('os_password')),
+                           is_pwd_set_manually=request.data.get('newTask').get('is_pwd_set_manually'),
                            output_pattern=request.data.get('newTask').get('output_pattern'),
                            mail_recipients=request.data.get('newTask').get('mail_recipients'),
                            mail_subject=request.data.get('newTask').get('mail_subject'),
-                           mail_content=request.data.get('newTask').get('mail_content'))
+                           mail_content=request.data.get('newTask').get('mail_content'),
+                           loop_value_list_1=request.data.get('newTask').get('loop_value_list_1'),
+                           loop_separator_1=request.data.get('newTask').get('loop_separator_1'),
+                           loop_value_list_2=request.data.get('newTask').get('loop_value_list_2'),
+                           loop_separator_2=request.data.get('newTask').get('loop_separator_2'),
+                           loop_value_list_3=request.data.get('newTask').get('loop_value_list_3'),
+                           loop_separator_3=request.data.get('newTask').get('loop_separator_3'),
+                           loop_value_list_4=request.data.get('newTask').get('loop_value_list_4'),
+                           loop_separator_4=request.data.get('newTask').get('loop_separator_4'),
+                           loop_placeholder_var_1=request.data.get('newTask').get('loop_placeholder_var_1'),
+                           loop_placeholder_var_2=request.data.get('newTask').get('loop_placeholder_var_2'),
+                           loop_placeholder_var_3=request.data.get('newTask').get('loop_placeholder_var_3'),
+                           loop_placeholder_var_4=request.data.get('newTask').get('loop_placeholder_var_4'))
     elif request.data['operation'] == 'COPY':
         _task = get_object_or_404(Task, pk=pk)
         # the IF_ELSE cannot be copied
-        if _task.internal_task == 'IF_ELSE':
-            raise NotAcceptable('IF-ELSE task cannot be copied!')
+        if _task.internal_task == 'IF_ELSE' or _task.internal_task == 'LOOP':
+            raise NotAcceptable('IF-ELSE or LOOP task cannot be copied!')
         task_source = copy.deepcopy(_task)
         task_source.id = None
         task_source.name = 'Copy of ' + task_source.name
@@ -328,6 +356,8 @@ def insert_or_move_task(request, pk):
     #
     if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] and task_destination.internal_task != 'IF_ELSE':
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the TRUE or FALSE branch the destination task has to be an IF-ELSE!'), None
+    if request.data['where'] == 'INTO_LOOP' and task_destination.internal_task != 'LOOP':
+        return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='In order to move the task to the beginning of the LOOP the destination task has to be an LOOP!'), None
     # ###################### 2. taking out the task from where it is at the moment (ie. the orders of all the tasks that are after it have to be decreased)
     #    only if : - the operation is MOVE
     if request.data['operation'] == 'MOVE':
@@ -345,19 +375,22 @@ def insert_or_move_task(request, pk):
     #    only if : - the internal_task is not 'if_else' and the operation is not INSERT or COPY and if_else_type is not in ('ADD_TO_TRUE','ADD_TO_FALSE')
     if not (request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE'
             and request.data['operation'] in ['INSERT','COPY'] and request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']):
-        field_name = 'primary_task' if request.data['where'] == 'TO_TRUE' else 'secondary_task' if request.data['where'] == 'TO_FALSE' else \
-                            'execution_flow' if task_destination.execution_flow is not None else 'primary_task' if task_destination.primary_task is not None else \
+        field_name = 'primary_task' if request.data['where'] == 'TO_TRUE' else \
+                            'secondary_task' if request.data['where'] == 'TO_FALSE' else \
+                            'primary_task' if request.data['where'] == 'INTO_LOOP' else \
+                            'execution_flow' if task_destination.execution_flow is not None else \
+                            'primary_task' if task_destination.primary_task is not None else \
                             'secondary_task'
-        field_value = task_destination.id if request.data['where'] in ['TO_TRUE','TO_FALSE'] else \
+        field_value = task_destination.id if request.data['where'] in ['TO_TRUE', 'TO_FALSE', 'INTO_LOOP'] else \
                             task_destination.execution_flow if task_destination.execution_flow is not None else \
                             task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
         filter_text = {
             '{0}__{1}'.format(field_name, 'exact'): field_value,
-            '{0}__{1}'.format('ordr', 'gt'): 0 if request.data['where'] in ['TO_TRUE','TO_FALSE'] else task_destination.ordr,
+            '{0}__{1}'.format('ordr', 'gt'): 0 if request.data['where'] in ['TO_TRUE', 'TO_FALSE', 'INTO_LOOP'] else task_destination.ordr,
         }
         Task.objects.filter(**filter_text).update(ordr=F('ordr') + 1)
     # 4. modifying the properties of the task that has to be moved
-    task_source.ordr = 1 if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.ordr + 1
+    task_source.ordr = 1 if request.data['where'] in ['TO_TRUE', 'TO_FALSE', 'INTO_LOOP'] else task_destination.ordr + 1
     if request.data['where'] == 'AFTER':
         task_source.primary_task = task_destination.primary_task
         task_source.secondary_task = task_destination.secondary_task
@@ -367,11 +400,14 @@ def insert_or_move_task(request, pk):
     elif request.data['where'] == 'TO_FALSE':
         task_source.primary_task = None
         task_source.secondary_task = task_destination
-    task_source.execution_flow = None if request.data['where'] in ['TO_TRUE', 'TO_FALSE'] else task_destination.execution_flow
+    elif request.data['where'] == 'INTO_LOOP':
+        task_source.primary_task = task_destination
+        task_source.secondary_task = None
+    task_source.execution_flow = None if request.data['where'] in ['TO_TRUE', 'TO_FALSE', 'INTO_LOOP'] else task_destination.execution_flow
     task_source.save()
     # 5. if the operation is INSERT or COPY and the internal_task is IF_ELSE ...
     if request.data.get('newTask') is not None and request.data.get('newTask').get('internal_task') == 'IF_ELSE' and \
-                    request.data['operation'] in ['INSERT','COPY']:
+                    request.data['operation'] in ['INSERT', 'COPY']:
         # if the subsequent tasks have to be added to the TRUE or FALSE branch of the new IF-ELSE task then
         #    set the primary / secondary task values of these tasks to the new IF_ELSE task
         if request.data['if_else_type'] in ['ADD_TO_TRUE','ADD_TO_FALSE']:
@@ -383,7 +419,7 @@ def insert_or_move_task(request, pk):
                                    task_destination.primary_task if task_destination.primary_task is not None else task_destination.secondary_task
                 ordr += 1
             else:
-                field_name = 'primary_task' if request.data['where'] == 'ADD_TO_TRUE' else 'secondary_task'
+                field_name = 'primary_task' if request.data['where'] == 'INTO_LOOP' else 'primary_task' if request.data['where'] == 'ADD_TO_TRUE' else 'secondary_task'
                 field_value = task_destination
             kwargs = {
                 '{0}__{1}'.format(field_name, 'exact'): field_value,
@@ -410,7 +446,7 @@ def insert_or_move_task(request, pk):
     return Response(status=status.HTTP_200_OK), task_source
 
 
-def check_incoming_data(new_task):
+def check_incoming_data(new_task, id, preceding_task_id):
     ok = True
     errors = {}
     if not new_task.get('name'):
@@ -450,11 +486,127 @@ def check_incoming_data(new_task):
             if not is_num(new_task.get('execution_timeout')) or int(new_task.get('execution_timeout')) == 0 or int(new_task.get('execution_timeout')) < -1:
                 ok = False
                 errors['execution_timeout'] = 'This field must be integer and higher than zero or equal to -1.'
+        if not new_task.get('is_pwd_set_manually'):
+            if id:
+                current_task = Task.objects.get(pk=id)
+                found = False
+                while not found:
+                    parent_task = current_task.primary_task if current_task.primary_task else current_task.secondary_task
+                    if not parent_task:
+                        break
+                    elif parent_task.internal_task == 'LOOP':
+                        found = new_task.get('os_password') == parent_task.loop_placeholder_var_1 or new_task.get('os_password') == parent_task.loop_placeholder_var_2 or \
+                                new_task.get('os_password') == parent_task.loop_placeholder_var_3 or new_task.get('os_password') == parent_task.loop_placeholder_var_4
+                    current_task = parent_task
+                if not found:
+                    ok = False
+                    errors['os_password'] = 'The password should come from a placeholder variable but the specified variable does not exist in any loop above the SSH command.'
+    elif new_task.get('internal_task') == 'LOOP':
+        if not new_task.get('loop_value_list_1'):
+            ok = False
+            errors['loop_value_list_1'] = 'This field may not be blank.'
+        else:
+            if not new_task.get('loop_placeholder_var_1'):
+                ok = False
+                errors['loop_placeholder_var_1'] = 'This field may not be blank if value list 1 has value.'
+        ok = check_value_list(errors, ok, new_task.get('loop_value_list_1'), new_task.get('loop_separator_1'), new_task.get('loop_value_list_2'), new_task.get('loop_separator_2'), new_task.get('loop_placeholder_var_2'), 2)
+        ok = check_value_list(errors, ok, new_task.get('loop_value_list_1'), new_task.get('loop_separator_1'), new_task.get('loop_value_list_3'), new_task.get('loop_separator_3'), new_task.get('loop_placeholder_var_3'), 3)
+        ok = check_value_list(errors, ok, new_task.get('loop_value_list_1'), new_task.get('loop_separator_1'), new_task.get('loop_value_list_4'), new_task.get('loop_separator_4'), new_task.get('loop_placeholder_var_4'), 4)
+        ok = check_placeholder_vars(errors, ok, new_task, id, preceding_task_id)
+        ok = check_req_encryption_value(errors, ok, new_task, 2)
+        ok = check_req_encryption_value(errors, ok, new_task, 3)
+        ok = check_req_encryption_value(errors, ok, new_task, 4)
     elif new_task.get('internal_task') == 'IF_ELSE':
         if not new_task.get('if_expression'):
             ok = False
             errors['if_expression'] = 'This field may not be blank.'
     return ok, errors
+
+
+def check_req_encryption_value(errors, ok, new_task, ind):
+    if not new_task.get('loop_value_list_'+str(ind)) and new_task.get('loop_requires_encryption_'+str(ind)):
+        ok = False
+        errors['loop_requires_encryption_'+str(ind)] = 'This field must not be checked if the value list '+str(ind)+' is empty.'
+    return ok
+
+
+def check_placeholder_vars(errors, ok, new_task, id, preceding_task_id):
+    ok = check_placeholder_var(errors, ok, new_task, 1, 2)
+    ok = check_placeholder_var(errors, ok, new_task, 1, 3)
+    ok = check_placeholder_var(errors, ok, new_task, 1, 4)
+    ok = check_placeholder_var(errors, ok, new_task, 2, 3)
+    ok = check_placeholder_var(errors, ok, new_task, 2, 4)
+    ok = check_placeholder_var(errors, ok, new_task, 3, 4)
+    # check if a parent loop has the same placeholder var name
+    if not id:
+        if preceding_task_id.startswith('START'):
+            return ok
+        else:
+            current_task = Task.objects.get(pk=preceding_task_id)
+    else:
+        current_task = Task.objects.get(pk=id)
+    while 1==1:
+        parent_task = current_task.primary_task if current_task.primary_task else current_task.secondary_task
+        if not parent_task:
+            break
+        elif parent_task.internal_task == 'LOOP':
+            ok = compare_placeholder_var_with(parent_task, new_task, ok, errors)
+        current_task = parent_task
+    # check if the children has the same placeholder variable name
+    if id:
+        ok = check_placeholder_vars_in_children(id, new_task, ok, errors)
+    return ok
+
+
+def check_placeholder_vars_in_children(id, task_to_compare, ok, errors):
+    if id:
+        child_tasks = Task.objects.filter(Q(primary_task=id) | Q(secondary_task=id))
+        for child_task in child_tasks:
+            if child_task.internal_task == 'IF_ELSE':
+                ok = check_placeholder_vars_in_children(child_task.id, task_to_compare, ok, errors)
+            elif child_task.internal_task == 'LOOP':
+                ok = compare_placeholder_var_with(child_task, task_to_compare, ok, errors)
+                ok = check_placeholder_vars_in_children(child_task.id, task_to_compare, ok, errors)
+    return ok
+
+
+def compare_placeholder_var_with(parent_task, new_task, ok, errors):
+    for ind in range(1, 5):
+        if new_task.get('loop_placeholder_var_' + str(ind)) and \
+                new_task.get('loop_placeholder_var_' + str(ind)) in {parent_task.loop_placeholder_var_1, parent_task.loop_placeholder_var_2,
+                                                                     parent_task.loop_placeholder_var_3, parent_task.loop_placeholder_var_4}:
+            ok = False
+            errors['loop_placeholder_var_' + str(ind)] = 'The variable name is already used in the LOOP "'+parent_task.name+'".'
+    return ok
+
+
+def check_placeholder_var(errors, ok, new_task, i, j):
+    if new_task.get('loop_value_list_' + str(i)) and new_task.get('loop_value_list_' + str(j)) and \
+            new_task.get('loop_placeholder_var_' + str(i)) == new_task.get('loop_placeholder_var_' + str(j)):
+        ok = False
+        errors['loop_placeholder_var_' + str(j)] = 'It must not have the same variable name as placeholder variable ' + str(i)+'.'
+    return ok
+
+
+def check_value_list(errors, ok, value_list_1, separator_1, value_list_x, separator_x, placeholder_var_x, ind):
+    if not value_list_x and separator_x:
+        ok = False
+        errors['loop_separator_' + str(ind)] = 'It must not have value if the corresponding value list is empty.'
+    if value_list_x:
+        if bool(separator_1) ^ bool(separator_x):  # it is a XOR => should both separator_1 and separator_2 have values or being empty
+            ok = False
+            errors['loop_separator_' + str(ind)] = 'It must / mustn''t have the value if the Separator 1 has / doesn''t have.'
+        if separator_1:
+            if separator_1 and separator_x and len(value_list_1.split(separator_1)) != len(value_list_x.split(separator_x)):
+                ok = False
+                errors['loop_value_list_' + str(ind)] = 'The number of the element in the value list (' + \
+                                                        str(len(value_list_x.split(separator_x))) + \
+                                                        ') must be equal to the Value List 1 (' + \
+                                                        str(len(value_list_1.split(separator_1))) + ').'
+        if not placeholder_var_x:
+            ok = False
+            errors['loop_placeholder_var_' + str(ind)] = 'This field may not be blank if value list ' + str(ind)+ ' has value.'
+    return ok
 
 
 def validate_execution_flow(request, pk):
@@ -464,7 +616,7 @@ def validate_execution_flow(request, pk):
     error = validate_one_floor(pk, ParentType.execution_flow)
     # alter the valid field of the execution flow
     obj = ExecutionFlow.objects.get(pk=pk)
-    # if error was found then set the flow to INDALID
+    # if error was found then set the flow to INVALID
     if obj.status != 'FROZEN':
         status = 'VALID'
         if error is not None:
@@ -475,14 +627,15 @@ def validate_execution_flow(request, pk):
         obj.save()
     return error
 
+
 def validate_one_floor(parent_id, parent_type):
-    ifelse_list = []
+    ifelseloop_list = []
     # get the tasks for this branch only
     tasks_for_one_floor = FlowBuilder.get_tasks_on_one_floor(parent_id, parent_type)
     for task_for_one_floor in tasks_for_one_floor:
         # check the 1st rule (if more rules have to be added then consider using Rule classes or similar !!!!)
         if task_for_one_floor.internal_task == 'IF_ELSE':
-            ifelse_list.append(task_for_one_floor.id)
+            ifelseloop_list.append(task_for_one_floor.id)
             # minus 1 is needed as the ordr starts from 1 but the index from 0
             ordr = task_for_one_floor.ordr-1
             # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an COMMAND_BY_WORKER or COMMAND_USING_SSH and $COMMAND_OUTPUT is in the condition then ERROR!
@@ -490,8 +643,16 @@ def validate_one_floor(parent_id, parent_type):
                     (ordr == 0 or
                      tasks_for_one_floor[ordr-1].internal_task not in ['COMMAND_BY_WORKER', 'COMMAND_USING_SSH']):
                 return 'The task ({}) is an IF-ELSE (and its condition contains $COMMAND_OUTPUT) but it is not preceded by an COMMAND_BY_WORKER or COMMAND_USING_SSH command!'.format(task_for_one_floor.name)
+        elif task_for_one_floor.internal_task == 'LOOP':
+            if len(Task.objects.filter(primary_task=task_for_one_floor.pk)) == 0:
+                return 'The task ({}) is an LOOP but it is empty!'.format(task_for_one_floor.name)
+            else:
+                ifelseloop_list.append(task_for_one_floor.id)
+        elif task_for_one_floor.internal_task == 'FAILURE':
+            if len(tasks_for_one_floor) > task_for_one_floor.ordr:
+                return 'No task can be after a FAILURE [{}] command!'.format(task_for_one_floor.name)
     # if the specific task is an IF-ELSE then put it in a list and jump into them here, at the end -> to make it recursive
-    for id in ifelse_list:
+    for id in ifelseloop_list:
         error = validate_one_floor(id, ParentType.primary_task)
         if error is not None:
             return error
@@ -503,9 +664,10 @@ def validate_one_floor(parent_id, parent_type):
 
 def _get_tasks_of_execution_flow(task):
     tasks = [task]
-    if task['internal_task'] == 'IF_ELSE':
+    if task['internal_task'] == 'IF_ELSE' or task['internal_task'] == 'LOOP':
         # looping through the IF and ELSE branches
-        tasks_entities = Task.objects.filter(Q(primary_task=task['id']) | Q(secondary_task=task['id'])).order_by('ordr')
+        tasks_entities = Task.objects.filter(Q(primary_task=task['id']) | Q(secondary_task=task['id'])).order_by('ordr') \
+                if task['internal_task'] == 'IF_ELSE' else Task.objects.filter(primary_task=task['id']).order_by('ordr')
         serializer = TaskSerializer(tasks_entities, many=True)
         for task in serializer.data:
             tasks.extend(_get_tasks_of_execution_flow(task))
@@ -513,7 +675,7 @@ def _get_tasks_of_execution_flow(task):
 
 
 def copy_tasks(parent_id, new_parent_obj, parent_type):
-    ifelse_list = []
+    ifelseloop_list = []
     # get the tasks for this branch only
     tasks_for_one_floor = FlowBuilder.get_tasks_on_one_floor(parent_id, parent_type)
     for task_for_one_floor in tasks_for_one_floor:
@@ -526,11 +688,11 @@ def copy_tasks(parent_id, new_parent_obj, parent_type):
         logger.debug('                  task_for_one_floor={}'.format(task_for_one_floor.name + '  ,  ' + str(task_for_one_floor.execution_flow) + '  ,  ' + str(task_for_one_floor.primary_task) + '  ,  ' + str(task_for_one_floor.secondary_task)))
         task_for_one_floor.save()
         # at IF-ELSE recursion is needed
-        if task_for_one_floor.internal_task == 'IF_ELSE':
-            ifelse_list.append({"parent_id":orig_id,
-                                "new_parent_obj": task_for_one_floor})
+        if task_for_one_floor.internal_task in {'IF_ELSE', 'LOOP}'}:
+            ifelseloop_list.append({"parent_id":orig_id,
+                                    "new_parent_obj": task_for_one_floor})
     # recursive call
-    for rec in ifelse_list:
+    for rec in ifelseloop_list:
         copy_tasks(rec['parent_id'], rec['new_parent_obj'], ParentType.primary_task)
         copy_tasks(rec['parent_id'], rec['new_parent_obj'], ParentType.secondary_task)
 
@@ -543,6 +705,7 @@ def update_hosts(execution_flow):
     execution_flow.hosts = ', '.join(hosts)
     execution_flow.save()
 
+
 def get_execution_flow(task):
     if task.execution_flow is not None:
         return task.execution_flow
@@ -551,6 +714,7 @@ def get_execution_flow(task):
             return get_execution_flow( get_object_or_404(Task, pk=task.primary_task.id) )
         else:
             return get_execution_flow(get_object_or_404(Task, pk=task.secondary_task.id))
+
 
 def get_all_tasks(parent_id, parent_type, tasks):
     if parent_type == 'EXECUTION_FLOW':
@@ -584,6 +748,23 @@ def encrypt_password(clean_text_pwd):
         return encrypt(key, clean_text_pwd)
     else:
         return clean_text_pwd
+
+
+def encrypt_value_list_if_needed(request, task):
+    for i in range(1, 5):
+        encrypted_value_list = []
+        if request.data['loop_requires_encryption_'+str(i)]:
+            if request.data['is_reset_encr_value_list_'+str(i)]:
+                if request.data['loop_separator_' + str(i)]:
+                    for value in request.data['loop_value_list_'+str(i)].split(request.data['loop_separator_'+str(i)]):
+                        encrypted_value_list.append(encrypt_password(value))
+                    request.data['loop_value_list_'+str(i)] = ",".join(encrypted_value_list)
+                    request.data['loop_separator_' + str(i)] = ","
+                else:
+                    request.data['loop_value_list_' + str(i)] = encrypt_password(request.data['loop_value_list_'+str(i)])
+            else:
+                request.data['loop_value_list_' + str(i)] = getattr(task, 'loop_value_list_'+str(i))
+                request.data['loop_separator_' + str(i)] = getattr(task, 'loop_separator_'+str(i))
 
 
 def is_num(data):

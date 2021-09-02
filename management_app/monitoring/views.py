@@ -272,15 +272,15 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
     def get_queryset(self):
         event_id = self.kwargs.get('pk')
         logger.info('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
-        return EventLife.objects.filter(event__id=event_id).order_by('-event_date', '-ordr')
+        event_life_list = EventLife.objects.filter(event__id=event_id).order_by('-event_date', '-ordr')
+        return event_life_list
 
     def get_context_data(self, **kwargs):
         context = super(MonitoringDetailsView, self).get_context_data(**kwargs)
         event = Event.objects.get(id=self.kwargs['pk'])
         context['event'] = event
         # building the text for mermaid flow
-        mermaid_flow = FlowBuilder.build(event.execution_flow.id)
-        context['mermaid_flow'] = mermaid_flow
+        context['mermaid_flow'] = FlowBuilder.build(event.execution_flow.id)
         # adding the task ids to highlight the executed tasks in the mermaid flow
         event_life_ids = set( EventLife.objects.filter(event=event).exclude(task__isnull=True).values_list('task__id', flat=True) )
         context['event_life_ids'] = '[' + ','.join(str(v) for v in event_life_ids) + ']'

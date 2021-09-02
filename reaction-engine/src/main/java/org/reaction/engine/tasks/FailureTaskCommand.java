@@ -1,7 +1,6 @@
 package org.reaction.engine.tasks;
 
-import java.util.Calendar;
-
+import lombok.ToString;
 import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.common.domain.EventLife;
@@ -14,7 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import lombok.ToString;
+import java.util.Calendar;
 
 @ToString(exclude = {"eventLifeService"})
 public class FailureTaskCommand extends SuperNextCommand {
@@ -37,8 +36,9 @@ public class FailureTaskCommand extends SuperNextCommand {
 	@Override
 	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
 		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
-		             "\n  COMMAND EXECUTION: Failing the flow. eventLife: {}"+
-		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
+		             "\n  COMMAND EXECUTION - failing the flow: {}"+
+		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife.getTask().getSuperTask().getName());
+		LOGGER.debug("{}", eventLife);
 		// updating the EventLife with FINISHED
 		eventLife.setEventDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);

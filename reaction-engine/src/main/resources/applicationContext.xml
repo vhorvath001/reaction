@@ -41,7 +41,10 @@
 	<bean id="failureTaskCommand" class="org.reaction.engine.tasks.FailureTaskCommand" scope="prototype">
 		<constructor-arg name="failureTask" value="" />
 	</bean>
-	
+	<bean id="loopTaskCommand" class="org.reaction.engine.tasks.LoopTaskCommand" scope="prototype">
+		<constructor-arg name="loopTask" value="" />
+	</bean>
+
 	<!-- ************** auth ************** -->
 	<bean id="djangoAuthQuery" class="org.reaction.engine.auth.DjangoAuthQuery" scope="singleton" />
 

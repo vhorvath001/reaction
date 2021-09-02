@@ -20,6 +20,7 @@ from functools import wraps
 logger = logging.getLogger('root')
 
 def custom_exception_handler(exception, context):
+	logger.exception(exception)
 	# Call REST framework's default exception handler first,
 	# to get the standard error response.
 	response = exception_handler(exception, context)

@@ -29,6 +29,7 @@ class Task(ParentModel):
 	command = models.CharField(max_length=2000, blank=True, null=True)
 	os_user = models.CharField(max_length=200, blank=True, null=True)
 	os_password = models.CharField(max_length=200, blank=True, null=True)
+	is_pwd_set_manually = models.NullBooleanField(blank=True, null=True)
 	host = models.CharField(max_length=100, blank = True, null = True)
 	internal_task = models.CharField(choices=ParentModel.INTERNAL_TASKS, max_length = 40)
 	if_expression = models.CharField(max_length = 2000, blank = True, null = True)
@@ -37,6 +38,22 @@ class Task(ParentModel):
 	mail_subject = models.CharField(max_length=300, blank = True, null = True)
 	mail_content = models.CharField(max_length=2000, blank=True, null=True)
 	execution_timeout = models.IntegerField(blank = True, null = True)
+	loop_value_list_1 = models.TextField(blank=True, null=True)
+	loop_separator_1 = models.CharField(max_length=20, blank=True, null=True)
+	loop_value_list_2 = models.TextField(blank=True, null=True)
+	loop_separator_2 = models.CharField(max_length=20, blank=True, null=True)
+	loop_value_list_3 = models.TextField(blank=True, null=True)
+	loop_separator_3 = models.CharField(max_length=20, blank=True, null=True)
+	loop_value_list_4 = models.TextField(blank=True, null=True)
+	loop_separator_4 = models.CharField(max_length=20, blank=True, null=True)
+	loop_placeholder_var_1 = models.CharField(max_length=100, blank=True, null=True)
+	loop_placeholder_var_2 = models.CharField(max_length=100, blank=True, null=True)
+	loop_placeholder_var_3 = models.CharField(max_length=100, blank=True, null=True)
+	loop_placeholder_var_4 = models.CharField(max_length=100, blank=True, null=True)
+	loop_requires_encryption_1 = models.BooleanField(default=False)
+	loop_requires_encryption_2 = models.BooleanField(default=False)
+	loop_requires_encryption_3 = models.BooleanField(default=False)
+	loop_requires_encryption_4 = models.BooleanField(default=False)
 	execution_flow = models.ForeignKey(ExecutionFlow, on_delete=models.CASCADE, blank = True, null = True)
 	primary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_primary_task', blank = True, null = True)
 	secondary_task = models.ForeignKey('self', on_delete=models.CASCADE, related_name='Task_secondary_task', blank = True, null = True)
@@ -56,4 +73,16 @@ class Task(ParentModel):
 		            ("" if self.if_expression is None else self.if_expression),
 		            ("" if self.mail_recipients is None else self.mail_recipients),
 		            ("" if self.mail_subject is None else self.mail_subject),
-		            ("" if self.mail_content is None else self.mail_content))
+		            ("" if self.mail_content is None else self.mail_content),
+					("" if self.loop_value_list_1 is None else self.loop_value_list_1),
+					("" if self.loop_separator_1 is None else self.loop_separator_1),
+					("" if self.loop_value_list_2 is None else self.loop_value_list_2),
+					("" if self.loop_separator_2 is None else self.loop_separator_2),
+					("" if self.loop_value_list_3 is None else self.loop_value_list_3),
+					("" if self.loop_separator_3 is None else self.loop_separator_3),
+					("" if self.loop_value_list_4 is None else self.loop_value_list_4),
+					("" if self.loop_separator_4 is None else self.loop_separator_4),
+					("" if self.loop_placeholder_var_1 is None else self.loop_placeholder_var_1),
+					("" if self.loop_placeholder_var_2 is None else self.loop_placeholder_var_2),
+					("" if self.loop_placeholder_var_3 is None else self.loop_placeholder_var_3),
+					("" if self.loop_placeholder_var_4 is None else self.loop_placeholder_var_4))

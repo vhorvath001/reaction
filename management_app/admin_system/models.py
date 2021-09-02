@@ -26,6 +26,7 @@ class ParentModel(models.Model):
 		('COMMAND_USING_SSH', 'Command executed using SSH task'),
 		('EMAIL_SENDING', 'Email sending task'),
         ('FAILURE', 'Failure task'),
+		('LOOP', 'Loop task'),
 	)
 	OPERATIONS = (
 		('GREATER_THAN', '>'),

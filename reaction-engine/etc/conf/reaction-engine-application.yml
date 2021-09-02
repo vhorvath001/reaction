@@ -95,7 +95,7 @@ reaction:
             limit: 10000
         password_encryption:
             # the file that contains the encryption key to encrypt the password of the OS user when executing command using SSH
-            key_file: /home/vikhor/work/reaction/src/reaction/management_app/management_app/password_encryption.key
+            key_file: file:/home/vikhor/work/reaction/src/reaction/management_app/management_app/password_encryption.key
         encryption:
             # the name of the transformation, e.g. AES
             # for more info please see: https://docs.oracle.com/javase/7/docs/technotes/guides/security/StandardNames.html#Cipher

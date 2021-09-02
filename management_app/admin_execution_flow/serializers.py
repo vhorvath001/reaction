@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from . import models
 
+
 class TaskSerializer(serializers.ModelSerializer):
     output_pattern = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
     command = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
@@ -10,12 +11,24 @@ class TaskSerializer(serializers.ModelSerializer):
     mail_recipients = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
     mail_subject = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
     mail_content = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
-    
+    loop_value_list_1 = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+    loop_separator_1 = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+    loop_value_list_2 = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+    loop_separator_2 = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+    loop_value_list_3 = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+    loop_separator_3 = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+    loop_value_list_4 = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+    loop_separator_4 = serializers.CharField(trim_whitespace=False, allow_blank=True, allow_null=True)
+
     class Meta:
         model = models.Task
-        fields = ('id', 'name', 'command', 'os_user', 'os_password', 'host', 'execution_timeout', 'internal_task',
+        fields = ('id', 'name', 'command', 'os_user', 'os_password', 'is_pwd_set_manually', 'host', 'execution_timeout', 'internal_task',
                   'if_expression', 'execution_flow', 'primary_task', 'secondary_task', 'output_pattern',
-                  'mail_recipients', 'mail_subject', 'mail_content')
+                  'mail_recipients', 'mail_subject', 'mail_content', 'loop_value_list_1', 'loop_separator_1',
+                  'loop_value_list_2', 'loop_separator_2',  'loop_value_list_3', 'loop_separator_3',
+                  'loop_value_list_4', 'loop_separator_4', 'loop_placeholder_var_1', 'loop_placeholder_var_2',
+                  'loop_placeholder_var_3', 'loop_placeholder_var_4', 'loop_requires_encryption_1',
+                  'loop_requires_encryption_2', 'loop_requires_encryption_3', 'loop_requires_encryption_4')
 
     def __init__(self, *args, **kwargs):
         # initialize fields
@@ -36,6 +49,8 @@ class TaskSerializer(serializers.ModelSerializer):
                 self.fields['os_password'] = serializers.CharField(allow_blank=False, allow_null=False)
             elif self.instance.internal_task == 'IF_ELSE':
                 self.fields['if_expression'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
+            elif self.instance.internal_task == 'LOOP':
+                self.fields['loop_value_list_1'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
 
     def validate_execution_timeout(self, val):
         if val:
@@ -48,6 +63,14 @@ class TaskSerializer(serializers.ModelSerializer):
             return val
         else:
             return None
+
+    def validate(self, data):
+        from admin_execution_flow.views import check_incoming_data
+        ok, errors = check_incoming_data(data, self.initial_data.get('id'), None)
+        if ok:
+            return data
+        else:
+            raise serializers.ValidationError(errors)
 
 
 class ExecutionFlowSerializer(serializers.ModelSerializer):

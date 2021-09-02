@@ -13,6 +13,7 @@ public class CommandUsingSSHTask extends SuperTask {
 	private String command;
 	private String osUser;
 	private String osPassword;
+	private Boolean isPwdSetManually;
 	private String host;
 	private Integer executionTimeout;
 	private String outputPattern;

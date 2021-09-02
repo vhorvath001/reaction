@@ -11,9 +11,12 @@
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
     <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
     <link rel="stylesheet" href="{% static 'select2/select2.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/fontawesome.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/solid.min.css' %}" />
 
-    <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
-    <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+    {% if form_operation == 'update' %}
+        <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
+    {% endif %}
     <script src="{% static 'select2/select2.full.min.js' %}"></script>
 
     <!-- only for hidden the div of the dialog -->
@@ -36,6 +39,10 @@
         .disabled_label {
             color:#ccc;
         }
+        .label {
+            font-size: 85%;
+            font-weight: 400;
+        }
     </style>
 
     <script>
@@ -44,44 +51,55 @@
         var expression;
         var isHoverActive = true;
         var isResetPassword = false;
+        var isResetEncrValueList1 = false;
+        var isResetEncrValueList2 = false;
+        var isResetEncrValueList3 = false;
+        var isResetEncrValueList4 = false;
 
         // ---------------------- mermaid initialization ----------------------
         var config = {
             startOnLoad: true,
+            theme: 'forest',
+            logLevel: 5,
+            securityLevel: 'loose',
             flowchart: {
-                useMaxWidth:false,
-                htmlLabels:true
+                useMaxWidth: false,
+                htmlLabels: true
             }
         };
 
+        {% if form_operation == 'update' %}
+            mermaid.initialize(config);
+        {% endif %}
 
         $(document).ready(function () {
-            mermaid.initialize(config);
-            mermaid.init();
-
             // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
-            $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
-
+            $("#flowDiv > svg").height( $("#flowDiv > svg > g").height() + 50 );
             // building the tooltip for the command
             buildTooltipForCommand();
-
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,
-                width: '75%',
+                width: '98%',
                 modal: true,
                 position: { my: 'top', at: 'top+50' },
                 open: function( event, ui ) {
                         isResetPassword = false;
+                        $("#b_pwd_reset").removeClass("hide");
                         $("#i_os_password").addClass("hide");
                         $("#i_os_password").val('');
-                        $("#b_pwd_reset").removeClass("hide");
+                        isResetEncrValueList1 = false;
+                        isResetEncrValueList2 = false;
+                        isResetEncrValueList3 = false;
+                        isResetEncrValueList4 = false;
+                        buildTooltipForCommand();
                 },
                 buttons: {
                     "Save": saveTask,
                     Cancel: function() {
                         isHoverActive = true;
-                        $("#execution_flow_node_" + task.id + "> .label" ).css('color', '');
+                        $('[id^=flowchart-execution_flow_node_'+task.id+']').css('color', '');
+                        $('[id^=execution_flow_node_'+task.id+']').css('color', '');
                         $("#execution_flow_task_details_dialog").dialog("close");
                     }
                 }
@@ -94,7 +112,7 @@
                 modal: true,
                 position: { my: 'top', at: 'top+70' },
                 buttons: {
-                    "Execute the insertion": saveNewTask,
+                    "Insert it!": saveNewTask,
                     Cancel: function() {
                         $("#execution_flow_task_insert_dialog").dialog("close");
                     }
@@ -153,9 +171,9 @@
             // ---------------------- handling the click events on the execution_flow nodes ----------------------
             // change the mouse to pointer when moving to the label
             if ("{{object.status}}" != "FROZEN") {
-                $('[id^=execution_flow_node_] > .label').css('cursor', 'pointer');
-                $('[id=execution_flow_start] > .label').css('cursor', 'pointer');
-                $('[id^=execution_flow_] > .label').hover(
+                $('[id^=flowchart-execution_flow_node] > .label, .cluster-label').css('cursor', 'pointer');
+                $('[id^=flowchart-execution_flow_start] > .label, .cluster-label').css('cursor', 'pointer');
+                $('[id^=flowchart-execution_flow] > .label, .cluster-label').hover(
                     function() {
                         if (isHoverActive)
                             $( this ).css('color', 'red');
@@ -165,16 +183,22 @@
                     }
                 );
                 // handling the left and right click
-                $('[id^=execution_flow_node_] > .label').mousedown(function(event) {
+                $('[id^=flowchart-execution_flow_node], [id^=execution_flow_node]').mousedown(function(event) {
                     switch (event.which) {
                         case 1:
                             $( event.currentTarget ).css('color', 'red');
                             isHoverActive = false;
-                            open_details_dialog(event.currentTarget.parentElement.id.substr(20));
+                            var pattern = /^flowchart\-execution\_flow\_node\_([0-9]+)\-[0-9]+$/;
+                            var result = event.currentTarget.id.match(pattern);
+                            if (result == null) {
+                                const pattern2 = /^execution\_flow\_node\_([0-9]+)$/;
+                                result = event.currentTarget.id.match(pattern2);
+                            }
+                            open_details_dialog(result[1]);
                             break;
                     }
                 });
-                $('[id=execution_flow_start] > .label').mousedown(function(event) {
+                $('[id^=flowchart-execution_flow_start]').mousedown(function(event) {
                     switch (event.which) {
                         case 1:
                             $( event.currentTarget ).css('color', 'red');
@@ -214,25 +238,44 @@
 
             // ---------------------- handling the change event on the 's_move_where' dropdown ----------------------
             $("#s_move_where").change(function() {
-                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val());
                 $("#s_move_after_task").empty();
                 $("#s_move_after_task").append(options);
             });
 
             // ---------------------- handling the change event on the 's_insert_where' dropdown ----------------------
             $("#s_insert_where").change(function() {
-                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val());
                 $("#s_insert_after_task").empty();
                 $("#s_insert_after_task").append(options);
             });
 
             // ---------------------- handling the change event on the 's_copy_where' dropdown ----------------------
             $("#s_copy_where").change(function() {
-                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val() == "AFTER");
+                var options = buildTaskDropDown(getExecutionFlowId(), $(this).val());
                 $("#s_copy_after_task").empty();
                 $("#s_copy_after_task").append(options);
             });
+
+            // ---------------------- handling the change event on the radio button of os_password ----------------------
+            $('input[type=radio][name=os-password-how-to-set]').change(function() {
+                if (this.value == 'os-password-set-manually') {
+                    set_os_pwd_fields(true);
+                } else if (this.value == 'os-password-set-from-placeholder-variable') {
+                    set_os_pwd_fields(false);
+                } else {
+                    alert("Ok, it is weird, I cannot recognise the '"+this.value+"' value...");
+                }
+            });
         });
+
+        function set_os_pwd_fields(isManually) {
+            $("#b_pwd_reset").prop('disabled', !isManually);
+            $("#i_os_password").prop('disabled', !isManually);
+            $("#i_os_password2").prop('disabled', isManually);
+            $("#os-password-set-manually").prop("checked", true);
+            $("#os-password-set-from-placeholder-variable").prop("checked", !isManually);
+        }
 
         function dummyFunc(nodeId) { }
 
@@ -246,6 +289,7 @@
             $("#s_insert_where").val($("#s_insert_where option:first").val());
             $("#s_insert_new_task_type").val($("#s_insert_new_task_type option:first").val());
             $("#s_insert_if_else_type").val($("#s_insert_if_else_type option:first").val());
+            $("#s_insert_if_else_type").addClass("hide");
             // calling the REST service to fill the textfields for the task
             var url = '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}';
             $.ajax({
@@ -272,6 +316,8 @@
                         $("#l_internal_task").html("Executing a command using SSH");
                     } else if (task.internal_task == 'FAILURE') {
                         $("#l_internal_task").html("Failing the flow");
+                    } else if (task.internal_task == 'LOOP') {
+                        $("#l_internal_task").html("Loop");
                     } else {
                         $("#l_internal_task").html("Evaluating an IF-ELSE condition");
                     }
@@ -286,10 +332,15 @@
                     $("#tr_mail_recipients").toggle(task.internal_task == "EMAIL_SENDING");
                     $("#tr_mail_subject").toggle(task.internal_task == "EMAIL_SENDING");
                     $("#tr_mail_content").toggle(task.internal_task == "EMAIL_SENDING");
+                    $("#tr_loop_value_list_1").toggle(task.internal_task == "LOOP");
+                    $("#tr_loop_value_list_2").toggle(task.internal_task == "LOOP");
+                    $("#tr_loop_value_list_3").toggle(task.internal_task == "LOOP");
+                    $("#tr_loop_value_list_4").toggle(task.internal_task == "LOOP");
                     // showing the copy task option
-                    $("#div_copy_task").toggle(task.internal_task != "IF_ELSE");
-                    $("#hr_copy_task").toggle(task.internal_task != "IF_ELSE");
+                    $("#div_copy_task").toggle(task.internal_task != "IF_ELSE" && task.internal_task != "LOOP");
+                    $("#hr_copy_task").toggle(task.internal_task != "IF_ELSE" && task.internal_task != "LOOP");
                     $("#stp_host").addClass("hide");
+                    $(".hr-loop-value-list").addClass("hide");
                     // setting the textfields
                     if (task.internal_task == "IF_ELSE") {
                         $("#i_if_expression").val(task.if_expression);
@@ -303,7 +354,13 @@
                     } else if (task.internal_task == "COMMAND_USING_SSH") {
                         $("#i_command").val(task.command);
                         $("#i_os_user").val(task.os_user);
-                        $("#i_os_password").val(task.os_password);
+                        if (task.is_pwd_set_manually) {
+                            $("#i_os_password").val(task.os_password);
+                        } else {
+                            $("#i_os_password2").val(task.os_password);
+                            isResetPassword = true;
+                        }
+                        set_os_pwd_fields(task.is_pwd_set_manually);
                         $("#i_host").val(task.host);
                         $("#i_execution_timeout").val(task.execution_timeout);
                         $("#i_output_pattern").val(task.output_pattern);
@@ -314,6 +371,36 @@
                         $("#i_mail_recipients").val(task.mail_recipients);
                         $("#i_mail_subject").val(task.mail_subject);
                         $("#i_mail_content").val(task.mail_content);
+                    } else if (task.internal_task == "LOOP") {
+                        $("#i_loop_value_list_1").val(task.loop_value_list_1);
+                        $("#i_loop_separator_1").val(task.loop_separator_1);
+                        $("#i_loop_value_list_2").val(task.loop_value_list_2);
+                        $("#i_loop_separator_2").val(task.loop_separator_2);
+                        $("#i_loop_value_list_3").val(task.loop_value_list_3);
+                        $("#i_loop_separator_3").val(task.loop_separator_3);
+                        $("#i_loop_value_list_4").val(task.loop_value_list_4);
+                        $("#i_loop_separator_4").val(task.loop_separator_4);
+                        $("#i_loop_placeholder_var_1").val(task.loop_placeholder_var_1);
+                        $("#i_loop_placeholder_var_2").val(task.loop_placeholder_var_2);
+                        $("#i_loop_placeholder_var_3").val(task.loop_placeholder_var_3);
+                        $("#i_loop_placeholder_var_4").val(task.loop_placeholder_var_4);
+                        $("#i_loop_requires_encryption_1").prop( "checked", task.loop_requires_encryption_1);
+                        $("#i_loop_requires_encryption_2").prop( "checked", task.loop_requires_encryption_2);
+                        $("#i_loop_requires_encryption_3").prop( "checked", task.loop_requires_encryption_3);
+                        $("#i_loop_requires_encryption_4").prop( "checked", task.loop_requires_encryption_4);
+                        for (let ind = 1; ind < 5; ind++) {
+                            if (task['loop_requires_encryption_'+ind]) {
+                                $("#b_loop_value_list_"+ind+"_reset").removeClass("hide");
+                                $("#i_loop_value_list_"+ind).css('visibility', 'hidden');
+                                $("#i_loop_value_list_"+ind).height(1);
+                                $("#i_loop_separator_"+ind).css('visibility', 'hidden');
+                                $("#l_loop_separator_"+ind).css('visibility', 'hidden');
+                                $("#i_loop_requires_encryption_"+ind).attr("disabled", true);
+                            } else {
+                                window['isResetEncrValueList'+ind] = true;
+                            }
+                        }
+                        $(".hr-loop-value-list").removeClass("hide");
                     }
                     // showing the warning message that belongs to IF-ELSE
                     $(".del_ifelse_warning").removeClass("hide");
@@ -329,7 +416,7 @@
                         },
                         success: function (_tasks, text) {
                             tasks = _tasks;
-                            var options = buildTaskDropDown(execution_flowId, true);
+                            var options = buildTaskDropDown(execution_flowId, "AFTER");
                             $("#s_move_after_task").empty();
                             $("#s_move_after_task").append(options);
                             $("#s_insert_after_task").empty();
@@ -348,15 +435,15 @@
             });
         }
 
-        function buildTaskDropDown(execution_flowId, all) {
-            if (all) {
+        function buildTaskDropDown(execution_flowId, where) {
+            if (where == "AFTER") {
                 var options = '<option value="START_'+execution_flowId+'">Start [START]</option>';
             }
-            //$.each(tasks, function(nr, _task) {
             var arrayLength = tasks.length;
             for (var i = 0; i < arrayLength; i++) {
                 var _task = tasks[i];
-                if (all || _task.internal_task == 'IF_ELSE') {
+                if (where == "AFTER" || ((where == "TO_TRUE" || where == "TO_FALSE") && _task.internal_task == 'IF_ELSE') ||
+                            (where == "INTO_LOOP" && _task.internal_task == 'LOOP')) {
                     options += '<option ' + (_task.id==task.id ? 'selected':'') +' value="'+ _task.id + '">' + _task.name+' ['+ _task.internal_task+']' + '</option>';
                 }
             }
@@ -390,13 +477,40 @@
                 task['execution_timeout'] = $("#i_execution_timeout").val();
                 task['command'] = $("#i_command").val();
                 task['os_user'] = $("#i_os_user").val();
-                task['os_password'] = $("#i_os_password").val();
+                if ($('#os-password-set-manually').is(':checked')) {
+                    task['os_password'] = $("#i_os_password").val();
+                    task['is_pwd_set_manually'] = true;
+                } else {
+                    task['os_password'] = $("#i_os_password2").val();
+                    task['is_pwd_set_manually'] = false;
+                }
                 task['output_pattern'] = $("#i_output_pattern").val();
                 task['is_reset_password'] = isResetPassword;
             } else if (task.internal_task == "EMAIL_SENDING") {
                 task['mail_recipients'] = $("#i_mail_recipients").val();
                 task['mail_subject'] = $("#i_mail_subject").val();
                 task['mail_content'] = $("#i_mail_content").val();
+            } else if (task.internal_task == "LOOP") {
+                task['loop_value_list_1'] = $("#i_loop_value_list_1").val();
+                task['loop_separator_1'] = $("#i_loop_separator_1").val();
+                task['loop_value_list_2'] = $("#i_loop_value_list_2").val();
+                task['loop_separator_2'] = $("#i_loop_separator_2").val();
+                task['loop_value_list_3'] = $("#i_loop_value_list_3").val();
+                task['loop_separator_3'] = $("#i_loop_separator_3").val();
+                task['loop_value_list_4'] = $("#i_loop_value_list_4").val();
+                task['loop_separator_4'] = $("#i_loop_separator_4").val();
+                task['loop_placeholder_var_1'] = $("#i_loop_placeholder_var_1").val();
+                task['loop_placeholder_var_2'] = $("#i_loop_placeholder_var_2").val();
+                task['loop_placeholder_var_3'] = $("#i_loop_placeholder_var_3").val();
+                task['loop_placeholder_var_4'] = $("#i_loop_placeholder_var_4").val();
+                task['loop_requires_encryption_1'] = $("#i_loop_requires_encryption_1").is(":checked");
+                task['loop_requires_encryption_2'] = $("#i_loop_requires_encryption_2").is(":checked");
+                task['loop_requires_encryption_3'] = $("#i_loop_requires_encryption_3").is(":checked");
+                task['loop_requires_encryption_4'] = $("#i_loop_requires_encryption_4").is(":checked");
+                task['is_reset_encr_value_list_1'] = isResetEncrValueList1;
+                task['is_reset_encr_value_list_2'] = isResetEncrValueList2;
+                task['is_reset_encr_value_list_3'] = isResetEncrValueList3;
+                task['is_reset_encr_value_list_4'] = isResetEncrValueList4;
             }
             doAnOperationAndRefreshPage('PUT', '{% url "admin_execution_flow_task" pk="972563956385638462754839" %}', task);
         }
@@ -414,10 +528,23 @@
                     command : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_command").val() : null,
                     os_user : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_os_user").val() : null,
                     os_password :taskType == "COMMAND_USING_SSH" ? $("#i_new_os_password").val() : null,
+                    is_pwd_set_manually : taskType == "COMMAND_USING_SSH" ? true : null,
                     output_pattern : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_output_pattern").val() : null,
                     mail_recipients : taskType == "EMAIL_SENDING" ? $("#i_new_mail_recipients").val() : null,
                     mail_subject : taskType == "EMAIL_SENDING" ? $("#i_new_mail_subject").val() : null,
                     mail_content : taskType == "EMAIL_SENDING" ? $("#i_new_mail_content").val() : null,
+                    loop_value_list_1 : taskType == "LOOP" ? $("#i_new_loop_value_list_1").val() : null,
+                    loop_separator_1 : taskType == "LOOP" ? $("#i_new_loop_separator_1").val() : null,
+                    loop_value_list_2 : taskType == "LOOP" ? $("#i_new_loop_value_list_2").val() : null,
+                    loop_separator_2 : taskType == "LOOP" ? $("#i_new_loop_separator_2").val() : null,
+                    loop_value_list_3 : taskType == "LOOP" ? $("#i_new_loop_value_list_3").val() : null,
+                    loop_separator_3 : taskType == "LOOP" ? $("#i_new_loop_separator_3").val() : null,
+                    loop_value_list_4 : taskType == "LOOP" ? $("#i_new_loop_value_list_4").val() : null,
+                    loop_separator_4 : taskType == "LOOP" ? $("#i_new_loop_separator_4").val() : null,
+                    loop_placeholder_var_1 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_1").val() : null,
+                    loop_placeholder_var_2 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_2").val() : null,
+                    loop_placeholder_var_3 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_3").val() : null,
+                    loop_placeholder_var_4 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_4").val() : null,
                 }
             };
             data.if_else_type = $("#s_insert_if_else_type").val();
@@ -485,6 +612,14 @@
             $("#tr_new_mail_recipients").toggle(taskType == "EMAIL_SENDING");
             $("#tr_new_mail_subject").toggle(taskType == "EMAIL_SENDING");
             $("#tr_new_mail_content").toggle(taskType == "EMAIL_SENDING");
+            $("#tr_new_loop_value_list_1").toggle(taskType == "LOOP");
+            $("#tr_new_loop_separator_1").toggle(taskType == "LOOP");
+            $("#tr_new_loop_value_list_2").toggle(taskType == "LOOP");
+            $("#tr_new_loop_separator_2").toggle(taskType == "LOOP");
+            $("#tr_new_loop_value_list_3").toggle(taskType == "LOOP");
+            $("#tr_new_loop_separator_3").toggle(taskType == "LOOP");
+            $("#tr_new_loop_value_list_4").toggle(taskType == "LOOP");
+            $("#tr_new_loop_separator_4").toggle(taskType == "LOOP");
             // cleaning the text fields
             $("#i_new_name").val("");
             $("#i_new_command").val("");
@@ -497,6 +632,18 @@
             $("#i_new_mail_recipients").val("");
             $("#i_new_mail_subject").val("");
             $("#i_new_mail_content").val("");
+            $("#i_new_loop_value_list_1").val("");
+            $("#i_new_loop_separator_1").val("");
+            $("#i_new_loop_value_list_2").val("");
+            $("#i_new_loop_separator_2").val("");
+            $("#i_new_loop_value_list_3").val("");
+            $("#i_new_loop_separator_3").val("");
+            $("#i_new_loop_value_list_4").val("");
+            $("#i_new_loop_separator_4").val("");
+            $("#i_new_loop_placeholder_var_1").val("");
+            $("#i_new_loop_placeholder_var_2").val("");
+            $("#i_new_loop_placeholder_var_3").val("");
+            $("#i_new_loop_placeholder_var_4").val("");
             // displaying star icon for mandatory fields
             $("#stp_new_host").addClass("hide");
             if (taskType == "COMMAND_USING_SSH") {
@@ -531,10 +678,6 @@
                     text: "application/json"
                 },
                 success: function (_task, text) {
-                    // closing the details dialog
-                    $("#execution_flow_task_details_dialog").dialog("close");
-                    // hiding the loading DIV
-                    $("#loadingDiv").hide();
                     // refreshing the execution_flow
                     location.reload();
                 },
@@ -624,22 +767,18 @@
         }
 
         function buildTooltipForCommand() {
-            let taskType = $("#s_insert_new_task_type").val();
-            let tooltip_id = taskType == "COMMAND_BY_WORKER" ? "#t_command_by_worker" : "#t_command_using_ssh";
-            $(function() {
-                $( '#icon_question_command' ).tooltip({
-                    content: $('#t_command').html(),
-                    open: function (event, ui) {
-                        ui.tooltip.css("max-width", "800px");
-                    }
-                });
-                $( '#icon_question_new_command' ).tooltip({
-                    content: $(tooltip_id).html(),
-                    open: function (event, ui) {
-                        ui.tooltip.css("max-width", "800px");
-                    }
-                });
-            });
+            let taskType = task == null || task.id == -1 ? $("#s_insert_new_task_type").val() : task.internal_task;
+            let tooltipText = taskType == "COMMAND_BY_WORKER" ?
+                "The command will be executed by the root user (or with the user that is started the executor -> see in reaction_executor.sh) by default.\n"+
+                "If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:\n"+
+                "sudo -u [user] bash -c \"[command]\"\n"+
+                "Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck...\n"+
+                "The recommendation is to use Windows service in this case.\n"+
+                "If Linux shell built-in command has to be used (like [ -d /tmp/reactionflow ] && echo ...) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command will be executed with bash -c so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like echo \"Current time:`date +%Y%m%d%H%M%S`\") then also recommended to use the bash -c (i.e. specifying the OS user).\n"
+                :
+                "The command will be executed by the OS user set below using SSH.";
+            $( '#icon_question_command' ).attr('title', tooltipText);
+            $( '#icon_question_new_command' ).attr('title', tooltipText);
         }
 
         function resetPassword() {
@@ -649,6 +788,17 @@
             isResetPassword = true;
         }
 
+        function resetEncrValueList(ind) {
+            window['isResetEncrValueList'+ind] = true;
+            $("#b_loop_value_list_"+ind+"_reset").addClass("hide");
+            $("#i_loop_value_list_"+ind).val('');
+            $("#i_loop_separator_"+ind).val('');
+            $("#i_loop_value_list_"+ind).css("visibility" , "");
+            $("#i_loop_separator_"+ind).css("visibility" , "");
+            $("#l_loop_separator_"+ind).css("visibility" , "");
+            $("#i_loop_value_list_"+ind).height(40);
+            $("#i_loop_requires_encryption_"+ind).removeAttr("disabled");
+        }
 
         new function ($) {
             $.fn.getCursorPosition = function () {
@@ -804,7 +954,7 @@
                 <label class="control-label col-md-2">
                     Command:
                     <span class="glyphicon glyphicon-asterisk"></span>
-                    <span id="icon_question_command" class="glyphicon glyphicon-question-sign" title=""></span>
+                    <span id="icon_question_command" class="glyphicon glyphicon-question-sign" style="white-space: pre-line;"></span>
                 </label>
                 <div class="col-md-10">
                     <input type="text" id="i_command" class="form-control" required="true">
@@ -817,10 +967,27 @@
                 </div>
             </div>
             <div class="form-group" id="tr_os_password">
-                <label class="control-label col-md-2">OS password:<span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The password of the operation system user that will execute the command using SSH."></span> </label>
+                <label class="control-label col-md-2">OS password:<span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The password of the operation system user that will execute the command using SSH.&#10;The password can be set manually or it can come from a placeholder variable set in a parent loop command (don't use the full placeholder variable name, e.g. NOT ##{XXX}### but XXX)."></span> </label>
                 <div class="col-md-10">
-                    <input id="b_pwd_reset" type="button" value="Reset" onclick="resetPassword();" class="btn btn-secondary" />
-                    <input id="i_os_password" type="text" class="form-control hide">
+                    <div class="row">
+                        <span class="col-md-3">
+                            <input type="radio" name="os-password-how-to-set" id="os-password-set-manually" value="os-password-set-manually" checked>
+                            <label for="os-password-set-manually">set manually</label>
+                        </span>
+                        <span class="col-md-9">
+                            <input id="b_pwd_reset" type="button" value="Reset" onclick="resetPassword();" class="btn btn-secondary" />
+                            <input id="i_os_password" type="text" class="form-control hide">
+                        </span>
+                    </div>
+                    <div class="row">
+                        <span class="col-md-3">
+                            <input type="radio" name="os-password-how-to-set" id="os-password-set-from-placeholder-variable" value="os-password-set-from-placeholder-variable">
+                            <label for="os-password-set-from-placeholder-variable">coming from placeholder variable</label>
+                        </span>
+                        <span class="col-md-9">
+                            <input id="i_os_password2" type="text" class="form-control" disabled>
+                        </span>
+                    </div>
                 </div>
             </div>
             <div class="form-group" id="tr_host">
@@ -859,7 +1026,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_mail_recipients">
-                <label class="control-label col-md-2">Recipients: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="More email adresses can be specified separated by comma."></span></label>
+                <label class="control-label col-md-2">Recipients: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="Multiple email addresses can be specified separated by comma."></span></label>
                 <div class="col-md-10">
                     <input type="text" id="i_mail_recipients" class="form-control">
                 </div>
@@ -874,6 +1041,78 @@
                 <label class="control-label col-md-2">Content: <span class="glyphicon glyphicon-asterisk"></span></label>
                 <div class="col-md-10">
                     <textarea type="text" id="i_mail_content" class="form-control"></textarea>
+                </div>
+            </div>
+            <hr class="hr-loop-value-list hide"/>
+            <div class="form-group" id="tr_loop_value_list_1">
+                <label class="control-label col-md-2">Value list 1: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The loop goes through this value list and processes the elements in the list one by one.&#10;The number of the cycles in the loop is determined by the number of the values separated by the separator.&#10;For example: 'ACME452,ACME650,ACME233' -> the number of the cycles is 3 and the separator is comma"></span></label>
+                <div class="col-md-5">
+                    <input id="b_loop_value_list_1_reset" type="button" value="Reset" onclick="resetEncrValueList(1);" class="btn btn-secondary hide" />
+                    <textarea type="text" id="i_loop_value_list_1" style="resize: vertical;" class="form-control"></textarea>
+                </div>
+                <div class="form-inline col-md-5">
+                    <div class="form-group">
+                        <label id="l_loop_separator_1" class="col-form-label d-inline loop_separator_label">Separator 1: </label>
+                        <input type="text" id="i_loop_separator_1" class="form-control d-inline loop_separator_textfield">
+                        <label class="col-form-label d-inline loop_separator_placeholder_var_label">Placeholder var. name 1: <span class="glyphicon glyphicon-asterisk"/><span class="glyphicon glyphicon-question-sign" title="The values in the value list can be used under this placeholder variable name in the different tasks in the loop.&#10;For example: if 2 files have to be downloaded from the same host then add the file paths to the value list, name the placeholder variable like 'FTP_PATH' and the command in the SSH command should be like 'WGET ftp://ftp.mydomain.com/##{FTP_PATH}##'."></span></label>
+                        <input type="text" id="i_loop_placeholder_var_1" class="form-control d-inline loop_separator_placeholder_var_textfield">
+                        <label class="col-form-label d-inline loop_req_encryption_label">Requires encryption?<span class="glyphicon glyphicon-question-sign" title="The values in the value list will be encrypted.&#10;Sensitive data (like password, etc.) can be stored in the list without exposing them. When the value list is encrypted then it cannot be edited but reset the whole list and define it again."></span></label>
+                        <input type="checkbox" id="i_loop_requires_encryption_1" class="form-control d-inline loop_req_encryption_checkbox">
+                    </div>
+                </div>
+            </div>
+            <hr class="hr-loop-value-list hide"/>
+            <div class="form-group" id="tr_loop_value_list_2">
+                <label class="control-label col-md-2">Value list 2: <span class="glyphicon glyphicon-question-sign" title="The loop goes through this value list and processes the elements in the list one by one.&#10;The number of the cycles in the loop is determined by the number of the values separated by the separator.&#10;For example: 'ACME452,ACME650,ACME233' -> the number of the cycles is 3 and the separator is comma"></span></label>
+                <div class="col-md-5">
+                    <input id="b_loop_value_list_2_reset" type="button" value="Reset" onclick="resetEncrValueList(2);" class="btn btn-secondary hide" />
+                    <textarea type="text" id="i_loop_value_list_2" style="resize: vertical;" class="form-control"></textarea>
+                </div>
+                <div class="form-inline col-md-5">
+                    <div class="form-group">
+                        <label id="l_loop_separator_2" class="col-form-label d-inline loop_separator_label">Separator 2: </label>
+                        <input type="text" id="i_loop_separator_2" class="form-control d-inline loop_separator_textfield">
+                        <label class="col-form-label d-inline loop_separator_placeholder_var_label">Placeholder var. name 2: <span class="glyphicon glyphicon-question-sign" title="The values in the value list can be used under this placeholder variable name in the different tasks in the loop.&#10;For example: if 2 files have to be downloaded from the same host then add the file paths to the value list, name the placeholder variable like 'FTP_PATH' and the command in the SSH command should be like 'WGET ftp://ftp.mydomain.com/##{FTP_PATH}##'."></span></label>
+                        <input type="text" id="i_loop_placeholder_var_2" class="form-control d-inline loop_separator_placeholder_var_textfield">
+                        <label class="col-form-label d-inline loop_req_encryption_label">Requires encryption?<span class="glyphicon glyphicon-question-sign" title="The values in the value list will be encrypted.&#10;Sensitive data (like password, etc.) can be stored in the list without exposing them. When the value list is encrypted then it cannot be edited but reset the whole list and define it again."></span></label>
+                        <input type="checkbox" id="i_loop_requires_encryption_2" class="form-control d-inline loop_req_encryption_checkbox">
+                    </div>
+                </div>
+            </div>
+            <hr class="hr-loop-value-list hide"/>
+            <div class="form-group" id="tr_loop_value_list_3">
+                <label class="control-label col-md-2">Value list 3: <span class="glyphicon glyphicon-question-sign" title="The loop goes through this value list and processes the elements in the list one by one.&#10;The number of the cycles in the loop is determined by the number of the values separated by the separator.&#10;For example: 'ACME452,ACME650,ACME233' -> the number of the cycles is 3 and the separator is comma"></span></label>
+                <div class="col-md-5">
+                    <input id="b_loop_value_list_3_reset" type="button" value="Reset" onclick="resetEncrValueList(3);" class="btn btn-secondary hide" />
+                    <textarea type="text" id="i_loop_value_list_3" style="resize: vertical;" class="form-control"></textarea>
+                </div>
+                <div class="form-inline col-md-5">
+                    <div class="form-group">
+                        <label id="l_loop_separator_3" class="col-form-label d-inline loop_separator_label">Separator 3: </label>
+                        <input type="text" id="i_loop_separator_3" class="form-control d-inline loop_separator_textfield">
+                        <label class="col-form-label d-inline loop_separator_placeholder_var_label">Placeholder var. name 3: <span class="glyphicon glyphicon-question-sign" title="The values in the value list can be used under this placeholder variable name in the different tasks in the loop.&#10;For example: if 2 files have to be downloaded from the same host then add the file paths to the value list, name the placeholder variable like 'FTP_PATH' and the command in the SSH command should be like 'WGET ftp://ftp.mydomain.com/##{FTP_PATH}##'."></span></label>
+                        <input type="text" id="i_loop_placeholder_var_3" class="form-control d-inline loop_separator_placeholder_var_textfield">
+                        <label class="col-form-label d-inline loop_req_encryption_label">Requires encryption?<span class="glyphicon glyphicon-question-sign" title="The values in the value list will be encrypted.&#10;Sensitive data (like password, etc.) can be stored in the list without exposing them. When the value list is encrypted then it cannot be edited but reset the whole list and define it again."></span></label>
+                        <input type="checkbox" id="i_loop_requires_encryption_3" class="form-control d-inline loop_req_encryption_checkbox">
+                    </div>
+                </div>
+            </div>
+            <hr class="hr-loop-value-list hide"/>
+            <div class="form-group" id="tr_loop_value_list_4">
+                <label class="control-label col-md-2">Value list 4: <span class="glyphicon glyphicon-question-sign" title="The loop goes through this value list and processes the elements in the list one by one.&#10;The number of the cycles in the loop is determined by the number of the values separated by the separator.&#10;For example: 'ACME452,ACME650,ACME233' -> the number of the cycles is 3 and the separator is comma"></span></label>
+                <div class="col-md-5">
+                    <input id="b_loop_value_list_4_reset" type="button" value="Reset" onclick="resetEncrValueList(4);" class="btn btn-secondary hide" />
+                    <textarea type="text" id="i_loop_value_list_4" style="resize: vertical;" class="form-control"></textarea>
+                </div>
+                <div class="form-inline col-md-5">
+                    <div class="form-group">
+                        <label id="l_loop_separator_4" class="col-form-label d-inline loop_separator_label">Separator 4: </label>
+                        <input type="text" id="i_loop_separator_4" class="form-control d-inline loop_separator_textfield">
+                        <label class="col-form-label d-inline loop_separator_placeholder_var_label">Placeholder var. name 4: <span class="glyphicon glyphicon-question-sign" title="The values in the value list can be used under this placeholder variable name in the different tasks in the loop.&#10;For example: if 2 files have to be downloaded from the same host then add the file paths to the value list, name the placeholder variable like 'FTP_PATH' and the command in the SSH command should be like 'WGET ftp://ftp.mydomain.com/##{FTP_PATH}##'."></span></label>
+                        <input type="text" id="i_loop_placeholder_var_4" class="form-control d-inline loop_separator_placeholder_var_textfield">
+                        <label class="col-form-label d-inline loop_req_encryption_label">Requires encryption?<span class="glyphicon glyphicon-question-sign" title="The values in the value list will be encrypted.&#10;Sensitive data (like password, etc.) can be stored in the list without exposing them. When the value list is encrypted then it cannot be edited but reset the whole list and define it again."></span></label>
+                        <input type="checkbox" id="i_loop_requires_encryption_4" class="form-control d-inline loop_req_encryption_checkbox">
+                    </div>
                 </div>
             </div>
             <div class="form-group">
@@ -895,6 +1134,7 @@
                         <option value="AFTER">after</option>
                         <option value="TO_TRUE">to TRUE branch of</option>
                         <option value="TO_FALSE">to FALSE branch of</option>
+                        <option value="INTO_LOOP">to the beginning of</option>
                     </select> the following task
                     <select id="s_move_after_task" class="form-control-static" style="width: 310px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;
@@ -909,6 +1149,7 @@
                     <select id="s_insert_new_task_type" class="form-control-static">
                         <option value="COMMAND_BY_WORKER">Command executed by the the Reaction Worker</option>
                         <option value="COMMAND_USING_SSH">Command executed using SSH</option>
+                        <option value="LOOP">Loop</option>
                         <option value="IF_ELSE">If-Else</option>
                         <option value="EMAIL_SENDING">Email sending</option>
                         <option value="FAILURE">Failure</option>
@@ -922,6 +1163,7 @@
                         <option value="AFTER">after</option>
                         <option value="TO_TRUE">to the beginning of the TRUE branch of</option>
                         <option value="TO_FALSE">to the beginning of the FALSE branch of</option>
+                        <option value="INTO_LOOP">to the beginning of</option>
                     </select> the following task
                     <select id="s_insert_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;
@@ -937,6 +1179,7 @@
                         <option value="AFTER">after</option>
                         <option value="TO_TRUE">to the beginning of the TRUE branch of</option>
                         <option value="TO_FALSE">to the beginning of the FALSE branch of</option>
+                        <option value="INTO_LOOP">to the beginning of</option>
                     </select> the following task
                     <select id="s_copy_after_task" class="form-control-static" style="width: 310px; margin-top: 5px; margin-left: 15px;"></select>&nbsp;:&nbsp;
                 </label>&nbsp;
@@ -957,7 +1200,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_command">
-                <label class="control-label col-md-3">Command:<span class="glyphicon glyphicon-asterisk"></span><span id="icon_question_new_command" class="glyphicon glyphicon-question-sign" title=""></span></label>
+                <label class="control-label col-md-3">Command:<span class="glyphicon glyphicon-asterisk"></span><span id="icon_question_new_command" class="glyphicon glyphicon-question-sign" style="white-space: pre-line;" title=""></span></label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_command" class="form-control">
                 </div>
@@ -1028,6 +1271,70 @@
                     <textarea type="text" id="i_new_mail_content" class="form-control"></textarea>
                 </div>
             </div>
+            <div class="form-group" id="tr_new_loop_value_list_1">
+                <label class="control-label col-md-3">Value list 1: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The loop goes through this value list and processes the elements in the list one by one.&#10;The number of the cycles in the loop is determined by the number of the values separated by the separator.&#10;For example: 'ACME452,ACME650,ACME233' -> the number of the cycles is 3 and the separator is comma"></span></label>
+                <div class="col-md-9">
+                    <textarea type="text" id="i_new_loop_value_list_1" class="form-control"></textarea>
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_loop_separator_1">
+                <label class="control-label col-md-3">Separator 1: </label>
+                <div class="col-md-1">
+                    <input type="text" id="i_new_loop_separator_1" class="form-control">
+                </div>
+                <label class="control-label col-md-3">Placeholder var. name 1: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <div class="col-md-2">
+                    <input type="text" id="i_new_loop_placeholder_var_1" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_loop_value_list_2">
+                <label class="control-label col-md-3">Value list 2: <span class="glyphicon glyphicon-question-sign" title="The loop goes through this value list and processes the elements in the list one by one.&#10;The number of the cycles in the loop is determined by the number of the values separated by the separator.&#10;For example: 'ACME452,ACME650,ACME233' -> the number of the cycles is 3 and the separator is comma"></span></label>
+                <div class="col-md-9">
+                    <textarea type="text" id="i_new_loop_value_list_2" class="form-control"></textarea>
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_loop_separator_2">
+                <label class="control-label col-md-3">Separator 2: </label>
+                <div class="col-md-1">
+                    <input type="text" id="i_new_loop_separator_2" class="form-control">
+                </div>
+                <label class="control-label col-md-3">Placeholder var. name 2: </label>
+                <div class="col-md-2">
+                    <input type="text" id="i_new_loop_placeholder_var_2" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_loop_value_list_3">
+                <label class="control-label col-md-3">Value list 3: <span class="glyphicon glyphicon-question-sign" title="The loop goes through this value list and processes the elements in the list one by one.&#10;The number of the cycles in the loop is determined by the number of the values separated by the separator.&#10;For example: 'ACME452,ACME650,ACME233' -> the number of the cycles is 3 and the separator is comma"></span></label>
+                <div class="col-md-9">
+                    <textarea type="text" id="i_new_loop_value_list_3" class="form-control"></textarea>
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_loop_separator_3">
+                <label class="control-label col-md-3">Separator 3: </label>
+                <div class="col-md-1">
+                    <input type="text" id="i_new_loop_separator_3" class="form-control">
+                </div>
+                <label class="control-label col-md-3">Placeholder var. name 3: </span></label>
+                <div class="col-md-2">
+                    <input type="text" id="i_new_loop_placeholder_var_3" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_loop_value_list_4">
+                <label class="control-label col-md-3">Value list 4: <span class="glyphicon glyphicon-question-sign" title="The loop goes through this value list and processes the elements in the list one by one.&#10;The number of the cycles in the loop is determined by the number of the values separated by the separator.&#10;For example: 'ACME452,ACME650,ACME233' -> the number of the cycles is 3 and the separator is comma"></span></label>
+                <div class="col-md-9">
+                    <textarea type="text" id="i_new_loop_value_list_4" class="form-control"></textarea>
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_loop_separator_4">
+                <label class="control-label col-md-3">Separator 4: </label>
+                <div class="col-md-1">
+                    <input type="text" id="i_new_loop_separator_4" class="form-control">
+                </div>
+                <label class="control-label col-md-3">Placeholder var. name 4: </span></label>
+                <div class="col-md-2">
+                    <input type="text" id="i_new_loop_placeholder_var_4" class="form-control">
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1061,28 +1368,12 @@
                 <select id="s_insert_1st_task" class="form-control-static">
                     <option value="COMMAND_BY_WORKER">Command executed by Worker</option>
                     <option value="COMMAND_USING_SSH">Command executed using SSH</option>
+                    <option value="LOOP">Loop</option>
                     <option value="EMAIL_SENDING">Email sending</option>
                     <option value="FAILURE">Failure</option>
                 </select> task.
             </div>
         </div>
     </div>
-
-<!-- TOOLTIP for date pattern: the table is for displaying when defining the log header pattern -->
-<div id="t_command_by_worker"  style="width: 800px;display:none">
-    The command will be executed by the root user (or with the user that is started the executer -> see in reaction_executor.sh) by default.<br>
-    If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:
-    <br><br>
-    <b>sudo -u [user] bash -c "[command]"</b>
-    <br><br>
-    Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck...<br>
-    The recommendation is to use Windows service in this case.
-    <br><br>
-    If Linux shell built-in command has to be used (like <b>[ -d /tmp/reactionflow ] && echo ...</b>) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command
-    will be executed with <b>bash -c</b> so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like <b>echo "Current time:`date +%Y%m%d%H%M%S`"</b>) then also recommended to use the <b>bash -c</b> (i.e. specifying the OS user).
-</div>
-<div id="t_command_using_ssh"  style="width: 800px;display:none">
-    The command will be executed by the OS user set below using SSH.
-</div>
 
 {% endblock %}

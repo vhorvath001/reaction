@@ -1,36 +1,12 @@
 package org.reaction.engine.service;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-
-import javax.transaction.Transactional;
-
-import org.reaction.common.contants.Constants;
-import org.reaction.common.contants.EventInitiatorEnum;
-import org.reaction.common.contants.EventStatusEnum;
-import org.reaction.common.contants.ExecutionFlowStatusEnum;
-import org.reaction.common.contants.PermissionEnum;
-import org.reaction.common.domain.ErrorDetector;
-import org.reaction.common.domain.Event;
-import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.SuperCommand;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.contants.*;
+import org.reaction.common.domain.*;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
-import org.reaction.engine.persistence.service.ErrorDetectorService;
-import org.reaction.engine.persistence.service.EventLifeService;
-import org.reaction.engine.persistence.service.EventService;
-import org.reaction.engine.persistence.service.ExecutionFlowService;
-import org.reaction.engine.persistence.service.SystmService;
-import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.persistence.service.*;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.tasks.IfElseTaskCommand;
 import org.slf4j.Logger;
@@ -39,6 +15,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
+
+import javax.transaction.Transactional;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.*;
 
 @Service
 public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineService {
@@ -66,7 +47,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	private ReactionMailSender reactionMailSender;
 	@Autowired
 	private EventMachineService eventMachineService;
-	
+
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
 	@Value("#{new Boolean('${reaction.mail.enabled.when_starting_a_flow}'.trim())}")
@@ -263,8 +244,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	public void skipEventLife(EventLife eventLife, String user, String value) throws ReactionExecutionFlowException {
 		// search for the next task after the one belongs to the current eventLife
 		SuperCommand nextCommand = taskService.getNextTaskRecursively( eventLife.getTask().getSuperTask() );
-		
-		
+
 		// if there is then ...
 		if (nextCommand != null) {
 			// set & save the event 

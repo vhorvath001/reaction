@@ -16,18 +16,16 @@ import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.persistence.service.CommandsToBeExecutedService;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.util.ResourceUtils;
 import org.springframework.util.StreamUtils;
 import org.springframework.util.StringUtils;
 
-import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.FileInputStream;
@@ -35,15 +33,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidAlgorithmParameterException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Calendar;
 import java.util.Optional;
+import java.util.concurrent.Executor;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -66,11 +62,13 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 	@Autowired
 	private EventService eventService;
 	@Autowired
-    private ThreadPoolTaskExecutor executorCommandUsingSSH;
+    private Executor executorCommandUsingSSH;
 	@Autowired
 	private ErrorHandler errorHandler;
 	@Autowired
 	private JSch jsch;
+	@Autowired
+	private PlaceholderVariableService placeholderVariableService;
 	@Value("${reaction.security.password_encryption.key_file}")
 	private String encryptionKeyFile;
     @Value("${reaction.commands.using-ssh.default-execution-timeout}")
@@ -82,8 +80,8 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 	
 	
 	@Override
-	protected void _execute(EventLife eventLife) throws ReactionExecutionFlowException {
-		LOGGER.info("Executing the command using SSH in a separate thread...");
+	protected void _execute(EventLife eventLife) {
+		LOGGER.debug("Executing the command using SSH in a separate thread...");
 		try {
 			executorCommandUsingSSH.execute(() -> this.internalExecute(eventLife));
 		} catch(Exception e) {
@@ -94,8 +92,9 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 
 	void internalExecute(EventLife eventLife) {
 		LOGGER.info ("\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"+
-		             "\n  COMMAND EXECUTION: Executing an COMMAND_USING_SSH command\n{}"+
-		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife);
+		             "\n  COMMAND EXECUTION - Executing an COMMAND_USING_SSH command: {}"+
+		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventLife.getTask().getSuperTask().getName());
+		LOGGER.debug("{}", eventLife);
 		try {
 			checkCommandProperties();
 
@@ -117,16 +116,25 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 
 
 	private Object[] executeCommandUsingSSH() throws Exception {
-		String host = getHost(commandUsingSSHTask.getHost());
-		int port = getPort(commandUsingSSHTask.getHost());
-		String username = commandUsingSSHTask.getOsUser();
-		String password = decrypt(commandUsingSSHTask.getOsPassword());
-		String command = commandUsingSSHTask.getCommand();
-		String outputPattern = commandUsingSSHTask.getOutputPattern();
+		String commandUsingSSHTaskHost = placeholderVariableService.replace(commandUsingSSHTask.getHost(), eventLife.getId());
+		String host = getHost(commandUsingSSHTaskHost);
+		int port = getPort(commandUsingSSHTaskHost);
+		String username = placeholderVariableService.replace(commandUsingSSHTask.getOsUser(), eventLife.getId());
+		String password = decrypt(getPassword());
+		String command = placeholderVariableService.replace(commandUsingSSHTask.getCommand(), eventLife.getId());
+		String outputPattern = placeholderVariableService.replace(commandUsingSSHTask.getOutputPattern(), eventLife.getId());
 		try {
 			return viaSSH(host, port, username, password, command, outputPattern);
 		} catch (JSchException | IOException e) {
 			throw new ReactionExecutionFlowException("Exception occurred when trying to execute a command using SSH! - " + e.getLocalizedMessage(), e);
+		}
+	}
+
+	private String getPassword() {
+		if (commandUsingSSHTask.getIsPwdSetManually()) {
+			return commandUsingSSHTask.getOsPassword();
+		} else {
+			return placeholderVariableService.replace("##{" + commandUsingSSHTask.getOsPassword() + "}##", eventLife.getId());
 		}
 	}
 
@@ -146,7 +154,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 			byte[] byte_array = cipher.doFinal(messagebytes);
 
 			return new String(byte_array, StandardCharsets.UTF_8);
-		} catch(NoSuchPaddingException | NoSuchAlgorithmException | InvalidAlgorithmParameterException | InvalidKeyException | BadPaddingException | IllegalBlockSizeException | IOException e) {
+		} catch(Exception e) {
 			throw new ReactionExecutionFlowException("Exception occurred when trying to decrypt the password of the OS user to execute a command using SSH!", e);
 		}
 	}
@@ -179,7 +187,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 			session.setConfig("StrictHostKeyChecking", "no");
 			session.connect();
 
-			channel = (ChannelExec) session.openChannel("exec");  // session.openChannel("shell");
+			channel = (ChannelExec) session.openChannel("exec");
 			// adding ;echo $? at the end of the command to retrieve the exit status
 			channel.setCommand((command + "; echo $?").getBytes(StandardCharsets.UTF_8));
 			channel.setInputStream(null);
@@ -268,7 +276,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
                 break;
             }
             if (executionTimeout != -1 && Duration.between(then, Instant.now()).toMillis() > duration.toMillis()) {
-                LOGGER.warn("The command execution is interrupted as it took too long! execution timeout={}", executionTimeout);
+                LOGGER.warn("The command execution is interrupted as it took too long! execution duration ({} ms) > execution timeout ({} ms)", Duration.between(then, Instant.now()).toMillis(), duration.toMillis());
 				channel.sendSignal("INT");
 				return Optional.empty();
 			}
@@ -276,6 +284,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
         }
         return Optional.of(output.toString());
     }
+
 
     private void updateStatusFinished(EventLife eventLife, String extractedValue, String fullOutput, boolean successful) {
 		eventLife.setEventDate(Calendar.getInstance());
@@ -288,9 +297,10 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 		LOGGER.debug("The EvenLife is updated: {}", savedEventLife);
 	}
 
+
 	private void saveOutput(EventLife eventLife, String fullOutput) {
 		eventLife.setOutput(fullOutput);
-		EventLife savedEventLife = eventLifeService.save(eventLife);
+		eventLifeService.save(eventLife);
 	}
 
 
@@ -319,7 +329,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 	}
 
 	public String getKeyForPasswordEncryption() throws IOException {
-		return StreamUtils.copyToString(new FileInputStream(encryptionKeyFile), Charset.defaultCharset());
+		return StreamUtils.copyToString(new FileInputStream(ResourceUtils.getFile(encryptionKeyFile)), Charset.defaultCharset());
 	}
 
 	@Override
@@ -327,5 +337,4 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 		return commandUsingSSHTask;
 	}
 
-		
 }

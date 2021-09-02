@@ -14,6 +14,7 @@ import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.*;
 import org.reaction.engine.service.EventMachineService;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.reaction.engine.tasks.CommandByWorkerTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,7 +61,9 @@ public class WorkerController extends ParentController {
 	private AuthQuery authQuery;
 	@Autowired
 	private WorkerStatusService workerStatusService;
-    
+	@Autowired
+	private PlaceholderVariableService placeholderVariableService;
+
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
 	@Value("#{new Boolean('${reaction.mail.enabled.error_when_executing_task_on_host}'.trim())}")
@@ -134,9 +137,9 @@ public class WorkerController extends ParentController {
 			Map<String,String> m = new HashMap<>();
 			m.put("eventLifeId", Long.toString(c.getEventLife().getId()));
 			CommandByWorkerTaskCommand commandByWorkerTaskCommand = (CommandByWorkerTaskCommand) c.getEventLife().getTask();
-			m.put("command", ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getCommand() );
-			m.put("osUser", ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getOsUser() );
-			m.put("outputPattern", ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getOutputPattern() );
+			m.put("command", placeholderVariableService.replace( ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getCommand(), eventLife.getId() ) );
+			m.put("osUser", placeholderVariableService.replace( ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getOsUser(), eventLife.getId() ) );
+			m.put("outputPattern", placeholderVariableService.replace( ((CommandByWorkerTask)commandByWorkerTaskCommand.getSuperTask()).getOutputPattern(), eventLife.getId() ) );
 			return m;
 		}).collect(Collectors.toList());
 		LOGGER.debug("The commands to send back are: \n{}", result.stream().map(Map::toString).collect(Collectors.joining(", ")));

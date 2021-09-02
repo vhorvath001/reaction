@@ -6,7 +6,8 @@ public enum TaskEnum {
 	COMMAND_BY_WORKER("Command executed by the Reaction Worker task"),
 	COMMAND_USING_SSH("Command using SSH"),
 	EMAIL_SENDING("Email sending task"),
-	FAILURE("Failing the flow task");
+	FAILURE("Failing the flow task"),
+	LOOP("Loop");
 	
 	private String desc;
 	

@@ -39,7 +39,8 @@ import static org.mockito.Mockito.*;
 
 
 @RunWith(SpringRunner.class)
-public class DefaultExecutionFlowMachineServiceTest_startIt {
+public class
+DefaultExecutionFlowMachineServiceTest_startIt {
 
 	
 	@Autowired
