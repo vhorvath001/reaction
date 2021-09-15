@@ -51,7 +51,7 @@ public abstract class SuperNextCommand extends SuperCommand {
 			EventLife newEventLife = EventLife.builder().eventDate(Calendar.getInstance())
 														.event(eventLife.getEvent())
 														.task(command)
-														.eventStatus(command instanceof LoopTaskCommand ? EventStatusEnum.CYCLE_STARTED : EventStatusEnum.STARTED)
+														.eventStatus(command instanceof LoopTaskCommand ? EventStatusEnum.LOOP_COMPLETED : EventStatusEnum.STARTED)
 														.order(eventLife.getOrder() + 1).build();
 			newEventLife.addToHistory();
 			EventLife savedNewEventLife = eventLifeService.save(newEventLife);

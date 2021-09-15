@@ -10,8 +10,9 @@ import org.reaction.engine.persistence.model.EventLifeEntity;
 import org.reaction.engine.persistence.model.TaskEntity;
 import org.reaction.engine.persistence.repository.CommandsToBeExecutedEntityRepository;
 import org.reaction.engine.persistence.repository.EventLifeEntityRepository;
+import org.reaction.engine.persistence.repository.TaskEntityRepository;
 import org.reaction.engine.persistence.service.TaskService;
-import org.reaction.engine.service.PlaceholderVariableServiceImpl;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,7 +35,7 @@ public class RepositoryCommandsToBeExecutedServiceTest {
     @Autowired
     private CommandsToBeExecutedEntityRepository commandsToBeExecutedEntityRepository;
     @Autowired
-    private PlaceholderVariableServiceImpl placeholderVariableService;
+    private PlaceholderVariableService placeholderVariableService;
     @Autowired
     private CommandsToBeExecutedToDomainConverter commandsToBeExecutedToDomainConverter;
 
@@ -131,8 +132,8 @@ public class RepositoryCommandsToBeExecutedServiceTest {
         }
 
         @Bean
-        public PlaceholderVariableServiceImpl placeholderVariableServiceImpl() {
-            return mock(PlaceholderVariableServiceImpl.class);
+        public PlaceholderVariableService placeholderVariableService() {
+            return mock(PlaceholderVariableService.class);
         }
 
         @Bean
@@ -173,6 +174,11 @@ public class RepositoryCommandsToBeExecutedServiceTest {
         @Bean
         public RepositoryCommandsToBeExecutedService repositoryCommandsToBeExecutedService() {
             return new RepositoryCommandsToBeExecutedService();
+        }
+
+        @Bean
+        public TaskEntityRepository taskEntityRepository() {
+            return mock(TaskEntityRepository.class);
         }
     }
 }

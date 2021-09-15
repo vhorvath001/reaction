@@ -41,13 +41,14 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_if_else(id, expression, order):
-        return '  click execution_flow_node_{} dummyFunc "<div><b>If-else task</b></div> <table> <tr><td>Expression:</td><td>{}</td></tr> </table>"' \
+        return '  click execution_flow_node_{} dummyFunc "<div><h4>If-else task</h4></div> <table> <tr><td><b>Expression:</b></td><td>{}</td></tr> </table>"' \
             .format(id,
                     html.escape(html.escape(expression)).replace('&#x27;','&apos;'))
 
     @staticmethod
     def clickandtooltip_command_by_worker(id, command, host, order, os_user, output_pattern):
-        return '  click execution_flow_node_{} dummyFunc "<div><b>Command executed by the Reaction Worker</b></div> <table> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"'\
+        return '  click execution_flow_node_{} dummyFunc "<div><h4>Command executed by the Reaction Worker</h4></div> <table> <tr><td><b>Host:</b></td><td>{}</td></tr> ' \
+               '<tr><td><b>Command:</b></td><td>{}</td></tr> <tr><td><b>OS user:</b></td><td>{}</td></tr> <tr><td><b>Output pattern:</b></td><td>{}</td></tr> </table>"'\
             .format(id,
                     html.escape(html.escape(host).replace('&#x27;','&apos;')),
                     html.escape(html.escape(command).replace('&#x27;','&apos;')), # the apostrophe was displayed in tooltip like &&x27; -> replace the hex code to HTML entity
@@ -56,7 +57,8 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_command_using_ssh(id, command, host, order, os_user, output_pattern):
-        return '  click execution_flow_node_{} dummyFunc "<div><b>Command executed using SSH</b></div> <table> <tr><td>Host:</td><td>{}</td></tr> <tr><td>Command:</td><td>{}</td></tr> <tr><td>OS user:</td><td>{}</td></tr> <tr><td>Output pattern:</td><td>{}</td></tr> </table>"' \
+        return '  click execution_flow_node_{} dummyFunc "<div><h4>Command executed using SSH</h4></div> <table> <tr><td><b>Host:</b></td><td>{}</td></tr> ' \
+               '<tr><td><b>Command:</b></td><td>{}</td></tr> <tr><td><b>OS user:</b></td><td>{}</td></tr> <tr><td><b>Output pattern:</b></td><td>{}</td></tr> </table>"' \
             .format(id,
                     html.escape(html.escape(host).replace('&#x27;','&apos;')),
                     html.escape(html.escape(command).replace('&#x27;','&apos;')), # the apostrophe was displayed in tooltip like &&x27; -> replace the hex code to HTML entity
@@ -85,7 +87,8 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_sending_mail(id, recipients, subject, content):
-        return '  click execution_flow_node_{} dummyFunc "<div><b>Sending e-mail</b></div> <table> <tr><td>Recipients:</td><td>{}</td></tr> <tr><td>Subject:</td><td>{}</td></tr> <tr><td>Content:</td><td>{}</td></tr> </table>"' \
+        return '  click execution_flow_node_{} dummyFunc "<div><h4>Sending e-mail</h4></div> <table> <tr><td><b>Recipients:</b></td><td>{}</td></tr> ' \
+               '<tr><td><b>Subject:</b></td><td>{}</td></tr> <tr><td><b>Content:</b></td><td>{}</td></tr> </table>"' \
             .format(id,
                     recipients,
                     subject,
@@ -93,7 +96,7 @@ class FlowNodes:
 
     @staticmethod
     def clickandtooltip_failure(id):
-        return '  click execution_flow_node_{} dummyFunc "<div><b>Fail the flow task</b></div>"'.format(id)
+        return '  click execution_flow_node_{} dummyFunc "<div><h4>Fail the flow task</h4></div>"'.format(id)
 
     @staticmethod
     def style_command_using_ssh(id):

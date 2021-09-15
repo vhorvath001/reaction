@@ -1,5 +1,6 @@
 package integration.reactionWorker;
 
+import com.jcraft.jsch.JSch;
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -10,14 +11,29 @@ import org.mockito.stubbing.Answer;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.engine.WebInitializer;
+import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.persistence.service.impl.RepositoryEventLifeService;
+import org.reaction.engine.persistence.service.impl.RepositoryTaskService;
 import org.reaction.engine.scheduling.ScheduledRunnable;
+import org.reaction.engine.scheduling.Scheduler;
+import org.reaction.engine.scheduling.impl.ThreadPoolScheduler;
+import org.reaction.engine.service.DefaultEventMachineService;
+import org.reaction.engine.service.EventMachineService;
+import org.reaction.engine.service.PlaceholderVariableService;
+import org.reaction.engine.service.PlaceholderVariableServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
@@ -43,6 +59,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @RunWith(SpringRunner.class)
+@ContextConfiguration(classes = {
+		Scheduled_dueToMaintenanceWindow.TestConfig.class
+})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
 @AutoConfigureMockMvc
 @TestPropertySource(locations = "classpath:application-integrationtests.properties")
@@ -50,7 +69,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     @Sql(executionPhase = ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/before-test-admin.sql", "classpath:sql/before-test-data.sql"}),
     @Sql(executionPhase = ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/after-test.sql")
 })
-@ContextConfiguration("classpath:applicationContext-int-test.xml")
 public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 
 	
@@ -127,12 +145,12 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 		verify(mockedJavaMailSender, times(3)).createMimeMessage();
 		ArgumentCaptor<MimeMessage> captorMimeMessages = ArgumentCaptor.forClass(MimeMessage.class);
 		verify(mockedJavaMailSender, times(3)).send(captorMimeMessages.capture());
-		
-    	// sending a mail to administrators that confirmation is needed
+
+		// sending a mail to administrators that confirmation is needed
 		assertEquals("Reaction Engine - Confirmation needed for the flow 'stop Hermes DB and app servers'", captorMimeMessages.getAllValues().get(0).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(0).getFrom()[0]).toString());
 		assertEquals("ric.flair.wcw@gmail.com", captorMimeMessages.getAllValues().get(0).getRecipients(Message.RecipientType.TO)[0].toString());
-		// sending mail at the beginning of the flow 
+		// sending mail at the beginning of the flow
 		assertEquals("Hermes PROD will be stopped", captorMimeMessages.getAllValues().get(1).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(1).getFrom()[0]).toString());
 		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(1).getRecipients(Message.RecipientType.TO)[0].toString());
@@ -140,11 +158,11 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 		assertEquals("Reaction Engine - The execution flow 'stop Hermes DB and app servers' has just started!", captorMimeMessages.getAllValues().get(2).getSubject());
 		assertEquals(Constants.MAIL_FROM, (captorMimeMessages.getAllValues().get(2).getFrom()[0]).toString());
 		assertEquals("reaction.engine.sup@gmail.com", captorMimeMessages.getAllValues().get(2).getRecipients(Message.RecipientType.TO)[0].toString());
-		
+
 		verify(mockedThreadPoolTaskScheduler, times(1)).schedule(any(ScheduledRunnable.class), any(Date.class));
 		verify(mockedThreadPoolTaskScheduler, times(1)).setBeanName(any());
 		//verify(mockedThreadPoolTaskScheduler, times(1)).setBeanName(any());
-		
+
     	verifyNoMoreInteractions(mockedJavaMailSender);
     	
     	//                                 the database
@@ -226,6 +244,64 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 	@After
 	public void clearMocks() {
 		Mockito.reset(mockedJavaMailSender);
+	}
+
+
+	@Configuration
+	@ComponentScan(basePackages = {
+			"org.reaction.engine.persistence.repository",
+			"org.reaction.engine.persistence.service.impl",
+			"org.reaction.engine.controller",
+			"org.reaction.engine.persistence.service",
+			"org.reaction.engine.persistence.converter",
+			"org.reaction.engine.service",
+			"org.reaction.engine.errors",
+			"org.reaction.engine.notification",
+			"org.reaction.engine.notification.message.converter",
+			"org.reaction.engine.scheduling.utils"
+	})
+	public static class TestConfig {
+
+		@Primary
+		@Bean
+		public EventMachineService eventMachineService() {
+			return new DefaultEventMachineService();
+		}
+
+		@Primary
+		@Bean
+		public JSch jSch() {
+			return mock(JSch.class);
+		}
+
+		@Bean
+		public TaskService taskService() {
+			return new RepositoryTaskService();
+		}
+
+		@Bean
+		public Scheduler scheduler() {
+			return new ThreadPoolScheduler();
+		}
+		@Bean
+		public ThreadPoolTaskScheduler mockedThreadPoolTaskScheduler() {
+			return mock(ThreadPoolTaskScheduler.class);
+		}
+
+		@Bean
+		public PlaceholderVariableService placeholderVariableService() {
+			return new PlaceholderVariableServiceImpl();
+		}
+
+		@Bean
+		public JavaMailSender javaMailSender() {
+			return mock(JavaMailSender.class);
+		}
+
+		@Bean
+		public EventLifeService eventLifeService() {
+			return new RepositoryEventLifeService();
+		}
 	}
 
 }

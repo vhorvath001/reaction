@@ -1,5 +1,6 @@
 package integration.reactionWorker;
 
+import com.jcraft.jsch.JSch;
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -10,14 +11,29 @@ import org.mockito.stubbing.Answer;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.MaintenanceWindow;
 import org.reaction.engine.WebInitializer;
+import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.persistence.service.impl.RepositoryEventLifeService;
+import org.reaction.engine.persistence.service.impl.RepositoryTaskService;
 import org.reaction.engine.scheduling.ScheduledRunnable;
+import org.reaction.engine.scheduling.Scheduler;
+import org.reaction.engine.scheduling.impl.ThreadPoolScheduler;
+import org.reaction.engine.service.DefaultEventMachineService;
+import org.reaction.engine.service.EventMachineService;
+import org.reaction.engine.service.PlaceholderVariableService;
+import org.reaction.engine.service.PlaceholderVariableServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
@@ -44,21 +60,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
+@ContextConfiguration(classes = {
+		Scheduled_butForcedStarted.TestConfig.class
+})
 @AutoConfigureMockMvc
 @TestPropertySource(locations = "classpath:application-integrationtests.properties")
 @SqlGroup({
     @Sql(executionPhase = ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/before-test-admin.sql", "classpath:sql/before-test-data.sql"}),
     @Sql(executionPhase = ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/after-test.sql")
 })
-@ContextConfiguration("classpath:applicationContext-int-test.xml")
 public class Scheduled_butForcedStarted extends ParentIntegrationTest {
 
 	
 	@Autowired
 	@Qualifier("mockedThreadPoolTaskScheduler")
 	private ThreadPoolTaskScheduler mockedThreadPoolTaskScheduler;
-	
-	
+
+
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
     //    - without maintenance window (I emptied it) => no scheduling
     //    - no error
@@ -217,6 +235,63 @@ public class Scheduled_butForcedStarted extends ParentIntegrationTest {
 	@After
 	public void clearMocks() {
 		Mockito.reset(mockedJavaMailSender);
+	}
+
+	@Configuration
+	@ComponentScan(basePackages = {
+			"org.reaction.engine.persistence.repository",
+			"org.reaction.engine.persistence.service.impl",
+			"org.reaction.engine.controller",
+			"org.reaction.engine.persistence.service",
+			"org.reaction.engine.persistence.converter",
+			"org.reaction.engine.service",
+			"org.reaction.engine.errors",
+			"org.reaction.engine.notification",
+			"org.reaction.engine.notification.message.converter",
+			"org.reaction.engine.scheduling.utils"
+	})
+	public static class TestConfig {
+
+		@Primary
+		@Bean
+		public EventMachineService eventMachineService() {
+			return new DefaultEventMachineService();
+		}
+
+		@Primary
+		@Bean
+		public JSch jSch() {
+			return mock(JSch.class);
+		}
+
+		@Bean
+		public TaskService taskService() {
+			return new RepositoryTaskService();
+		}
+
+		@Bean
+		public Scheduler scheduler() {
+			return new ThreadPoolScheduler();
+		}
+		@Bean
+		public ThreadPoolTaskScheduler mockedThreadPoolTaskScheduler() {
+			return mock(ThreadPoolTaskScheduler.class);
+		}
+
+		@Bean
+		public PlaceholderVariableService placeholderVariableService() {
+			return new PlaceholderVariableServiceImpl();
+		}
+
+		@Bean
+		public JavaMailSender javaMailSender() {
+			return mock(JavaMailSender.class);
+		}
+
+		@Bean
+		public EventLifeService eventLifeService() {
+			return new RepositoryEventLifeService();
+		}
 	}
 
 }

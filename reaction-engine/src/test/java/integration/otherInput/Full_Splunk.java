@@ -1,5 +1,6 @@
 package integration.otherInput;
 
+import com.jcraft.jsch.JSch;
 import integration.reactionWorker.ParentIntegrationTest;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -8,14 +9,23 @@ import org.mockito.Mockito;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.Event;
 import org.reaction.engine.WebInitializer;
+import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.persistence.service.impl.RepositoryTaskService;
+import org.reaction.engine.scheduling.Scheduler;
+import org.reaction.engine.scheduling.impl.ThreadPoolScheduler;
 import org.reaction.engine.service.EventMachineService;
+import org.reaction.engine.service.PlaceholderVariableService;
+import org.reaction.engine.service.PlaceholderVariableServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.jdbc.Sql;
@@ -25,15 +35,14 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @RunWith(SpringRunner.class)
 @TestPropertySource(locations = "classpath:application-integrationtests.properties")
-@ContextConfiguration(locations = "classpath:applicationContext-int-test.xml", classes = {
+@ContextConfiguration(classes = {
 		Full_Splunk.TestConfig.class
 })
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
@@ -130,14 +139,57 @@ public class Full_Splunk extends ParentIntegrationTest {
 				.andExpect(status().isUnauthorized());
 	}
 
-
 	@Configuration
-	static class TestConfig {
-		
+	@ComponentScan(basePackages = {
+			"org.reaction.engine.persistence.repository",
+			"org.reaction.engine.persistence.service.impl",
+			"org.reaction.engine.controller",
+			"org.reaction.engine.persistence.service",
+			"org.reaction.engine.persistence.converter",
+			"org.reaction.engine.service",
+			"org.reaction.engine.errors",
+			"org.reaction.engine.notification",
+			"org.reaction.engine.notification.message.converter",
+			"org.reaction.engine.scheduling.utils"
+	})
+	public static class TestConfig {
+
 		@Primary
 		@Bean
 		public EventMachineService eventMachineService() {
 			return Mockito.mock(EventMachineService.class);
 		}
+
+		@Primary
+		@Bean
+		public JSch jSch() {
+			return mock(JSch.class);
+		}
+
+		@Bean
+		public TaskService taskService() {
+			return new RepositoryTaskService();
+		}
+
+		@Bean
+		public Scheduler scheduler() {
+			return new ThreadPoolScheduler();
+		}
+		@Bean
+		public ThreadPoolTaskScheduler threadPoolTaskScheduler() {
+			return new ThreadPoolTaskScheduler();
+		}
+
+		@Bean
+		public PlaceholderVariableService placeholderVariableService() {
+			return new PlaceholderVariableServiceImpl();
+		}
+
+		@Bean
+		public JavaMailSender javaMailSender() {
+			return mock(JavaMailSender.class);
+		}
+
 	}
+
 }

@@ -1,5 +1,6 @@
 package integration.utils;
 
+import integration.TestConfig;
 import integration.reactionWorker.ParentIntegrationTest;
 import org.hamcrest.Matchers;
 import org.junit.Test;
@@ -24,7 +25,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @RunWith(SpringRunner.class)
 @TestPropertySource(locations = "classpath:application-integrationtests.properties")
-@ContextConfiguration(locations = "classpath:applicationContext-int-test.xml")
+@ContextConfiguration(classes = {
+		TestConfig.class
+})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
 @AutoConfigureMockMvc
 public class CheckIdentifiers extends ParentIntegrationTest {

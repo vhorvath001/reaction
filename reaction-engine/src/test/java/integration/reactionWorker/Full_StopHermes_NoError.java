@@ -1,5 +1,6 @@
 package integration.reactionWorker;
 
+import integration.TestConfig;
 import org.hamcrest.Matchers;
 import org.junit.After;
 import org.junit.Test;
@@ -38,7 +39,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @RunWith(SpringRunner.class)
 @TestPropertySource(locations = "classpath:application-integrationtests.properties")
-@ContextConfiguration("classpath:applicationContext-int-test.xml")
+@ContextConfiguration(classes = {
+		TestConfig.class
+})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
 @AutoConfigureMockMvc
 @SqlGroup({
@@ -361,5 +364,6 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
 	public void clearMocks() {
 		Mockito.reset(mockedJavaMailSender);
 	}
+
 
 }

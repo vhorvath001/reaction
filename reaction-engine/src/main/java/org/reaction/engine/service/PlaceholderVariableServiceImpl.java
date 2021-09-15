@@ -1,7 +1,6 @@
 package org.reaction.engine.service;
 
 import org.reaction.common.contants.TaskEnum;
-import org.reaction.engine.persistence.converter.EventLifeToDomainConverter;
 import org.reaction.engine.persistence.model.EventLifeEntity;
 import org.reaction.engine.persistence.model.TaskEntity;
 import org.reaction.engine.persistence.repository.EventLifeEntityRepository;
@@ -30,8 +29,6 @@ public class PlaceholderVariableServiceImpl implements PlaceholderVariableServic
     private TaskEntityRepository taskEntityRepository;
     @Autowired
     private EventLifeService eventLifeService;
-    @Autowired
-    private EventLifeToDomainConverter eventLifeToDomainConverter;
 
 
     @Transactional
@@ -50,9 +47,7 @@ public class PlaceholderVariableServiceImpl implements PlaceholderVariableServic
         Matcher matcher = pattern.matcher(fieldValue);
         if (matcher.find()) {
             if (TaskEnum.LOOP.equals(taskEntity.getInternalTask())) {
-//                Integer loopIndex = eventLifeService.getMaximumLoopIndexByEventEntityAndTaskEntity(eventLifeEntity.getEventEntity().getId(), taskEntity.getId());
                 Integer loopIndex = eventLifeService.getMaximumLoopIndexByEventEntityAndTaskEntity_overflow(eventLifeEntity.getEventEntity().getId(), taskEntity.getId());
-//LOGGER.info("loopIndex: {}", loopIndex);
                 loopIndex = loopIndex == null ? 0 : loopIndex;
 
                 if (loopIndex != null) {
@@ -63,7 +58,7 @@ public class PlaceholderVariableServiceImpl implements PlaceholderVariableServic
                 }
             }
             if (taskEntity.getExecutionFlowEntity() != null) {
-                return fieldValue.replace("##\\{.+\\}##", PLACEHOLDER_NOT_FOUND);
+                return fieldValue.replaceAll("##\\{.+\\}##", PLACEHOLDER_NOT_FOUND);
             } else {
                 return _replace(fieldValue, taskEntity.getPrimaryTaskEntity() != null ? taskEntity.getPrimaryTaskEntity() : taskEntity.getSecondaryTaskEntity(), eventLifeEntity);
             }

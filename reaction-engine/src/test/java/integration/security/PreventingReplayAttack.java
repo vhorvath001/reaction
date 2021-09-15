@@ -1,5 +1,6 @@
 package integration.security;
 
+import integration.TestConfig;
 import integration.reactionWorker.ParentIntegrationTest;
 import org.junit.After;
 import org.junit.Test;
@@ -29,13 +30,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
+@ContextConfiguration(classes = {
+		TestConfig.class
+})
 @AutoConfigureMockMvc
 @TestPropertySource(locations = "classpath:application-integrationtests.properties")
 @SqlGroup({
     @Sql(executionPhase = ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/before-test-admin.sql", "classpath:sql/before-test-data.sql"}),
     @Sql(executionPhase = ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/after-test.sql")
 })
-@ContextConfiguration("classpath:applicationContext-int-test.xml")
 public class PreventingReplayAttack extends ParentIntegrationTest {
 
 

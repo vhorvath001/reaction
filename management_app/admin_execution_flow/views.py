@@ -687,9 +687,9 @@ def copy_tasks(parent_id, new_parent_obj, parent_type):
         task_for_one_floor.secondary_task = new_parent_obj if parent_type == ParentType.secondary_task else None
         logger.debug('                  task_for_one_floor={}'.format(task_for_one_floor.name + '  ,  ' + str(task_for_one_floor.execution_flow) + '  ,  ' + str(task_for_one_floor.primary_task) + '  ,  ' + str(task_for_one_floor.secondary_task)))
         task_for_one_floor.save()
-        # at IF-ELSE recursion is needed
-        if task_for_one_floor.internal_task in {'IF_ELSE', 'LOOP}'}:
-            ifelseloop_list.append({"parent_id":orig_id,
+        # at IF-ELSE / LOOP recursion is needed
+        if task_for_one_floor.internal_task in {'IF_ELSE', 'LOOP'}:
+            ifelseloop_list.append({"parent_id": orig_id,
                                     "new_parent_obj": task_for_one_floor})
     # recursive call
     for rec in ifelseloop_list:

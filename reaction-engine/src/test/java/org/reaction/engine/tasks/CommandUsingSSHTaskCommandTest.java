@@ -75,7 +75,6 @@ public class CommandUsingSSHTaskCommandTest {
     @Test
     public void successful() throws JSchException, IOException {
         long eventLifeId = 123;
-        EventLife eventLife = EventLife.builder().id(eventLifeId).build();
         String command = "ls -l";
         String commandOutput =
                 "drwxrwxr-x. 6 vikhor vikhor      120 Oct 15 15:17 utils\n" +
@@ -91,6 +90,8 @@ public class CommandUsingSSHTaskCommandTest {
                                                                                .outputPattern(".*  (?<VALUETOBEEXTRACTED>[0-9]+) [a-zA-Z]+")
                                                                                .build();
         instance = (CommandUsingSSHTaskCommand) context.getBean("commandUsingSSHTaskCommand", commandUsingSSHTask);
+        EventLife eventLife = EventLife.builder().id(eventLifeId)
+                                                 .task(instance).build();
 
         when(mockedJsch.getSession("centos", "localhost", 23)).thenReturn(mockedSession);
         when(mockedSession.openChannel("exec")).thenReturn(mockedChannelExec);
@@ -134,20 +135,27 @@ public class CommandUsingSSHTaskCommandTest {
 
     @Test
     public void ssh_auth_failed() throws JSchException, IOException {
-        EventLife eventLife = EventLife.builder().build();
         String command = "ls -l";
-        String commandOutput ="-";
+        long eventLifeId = 123;
 
         CommandUsingSSHTask commandUsingSSHTask = CommandUsingSSHTask.builder().command(command)
-                .host("localhost:23")
-                .osUser("centos")
-                .osPassword("L1hkOSalusX/VR5Zr36/M789Ch4pGUWbWH7SgHunAF8=")
-                .outputPattern(".*  (?<VALUETOBEEXTRACTED>[0-9]+) [a-zA-Z]+")
-                .build();
+                                                                               .host("localhost:23")
+                                                                               .osUser("centos")
+                                                                               .osPassword("L1hkOSalusX/VR5Zr36/M789Ch4pGUWbWH7SgHunAF8=")
+                                                                               .outputPattern(".*  (?<VALUETOBEEXTRACTED>[0-9]+) [a-zA-Z]+")
+                                                                               .isPwdSetManually(true)
+                                                                               .build();
         instance = (CommandUsingSSHTaskCommand) context.getBean("commandUsingSSHTaskCommand", commandUsingSSHTask);
+        EventLife eventLife = EventLife.builder().id(eventLifeId)
+                                                 .task(instance).build();
 
         when(mockedJsch.getSession("centos", "localhost", 23)).thenReturn(mockedSession);
         doThrow(new JSchException("Auth fail")).when(mockedSession).connect();
+
+        when(placeholderVariableService.replace(commandUsingSSHTask.getHost(), eventLifeId)).thenReturn(commandUsingSSHTask.getHost());
+        when(placeholderVariableService.replace(commandUsingSSHTask.getOsUser(), eventLifeId)).thenReturn(commandUsingSSHTask.getOsUser());
+        when(placeholderVariableService.replace(commandUsingSSHTask.getCommand(), eventLifeId)).thenReturn(commandUsingSSHTask.getCommand());
+        when(placeholderVariableService.replace(commandUsingSSHTask.getOutputPattern(), eventLifeId)).thenReturn(commandUsingSSHTask.getOutputPattern());
 
         doAnswer(new Answer() {
             private int count = 0;
@@ -163,6 +171,7 @@ public class CommandUsingSSHTaskCommandTest {
             }
         }).when(mockedEventLifeService).save(eventLife);
 
+        instance.setEventLife(eventLife);
         instance.internalExecute(eventLife);
 
         verify(mockedSession).setPassword("centos".getBytes(StandardCharsets.UTF_8));

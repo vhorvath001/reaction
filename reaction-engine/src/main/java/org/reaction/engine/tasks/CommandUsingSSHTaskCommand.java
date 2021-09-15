@@ -105,7 +105,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 				updateStatusFinished(eventLife, (String) result[0], (String) result[1], (boolean) result[3]);
 			} else {
 				saveOutput(eventLife, (String) result[1]);
-				throw new ReactionExecutionFlowException((String) result[2]);
+				throw new ReactionExecutionFlowException("The SSH command failed! " + result[2]);
 			}
 
 			next(null);
@@ -195,11 +195,11 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 
 			return extractOutputValue(channel, channel.getInputStream(), channel.getErrStream(), outputPattern);
 		} finally {
-			if (session != null) {
-				session.disconnect();
-			}
 			if (channel != null) {
 				channel.disconnect();
+			}
+			if (session != null) {
+				session.disconnect();
 			}
 		}
 	}

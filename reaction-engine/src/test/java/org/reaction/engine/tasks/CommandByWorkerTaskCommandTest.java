@@ -50,6 +50,7 @@ public class CommandByWorkerTaskCommandTest {
 	@Test
 	public void test_execute_successful() {
 		EventLife eventLife = EventLife.builder().eventDate(Calendar.getInstance())
+				                                 .task(instance)
 				                                 .eventStatus(EventStatusEnum.STARTED).build();
 
 		// creating the expectations in mocks

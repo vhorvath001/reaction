@@ -14,6 +14,7 @@ import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.*;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
@@ -55,6 +56,8 @@ public class IfElseTaskCommandTest {
 	private AuthQuery mockedAuthQuery;
 	@MockBean
 	private ErrorHandler errorHandler;
+	@MockBean
+	private PlaceholderVariableService mockedPlaceholderVariableService;
 
 	
 	// successful test
@@ -68,13 +71,16 @@ public class IfElseTaskCommandTest {
 				                                 .event(event)
 				                                 .eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED)
+												 .task(instance)
 				                                 .id(0l).build();
 		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
 		CommandByWorkerTaskCommand firstCommandInIf = new CommandByWorkerTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 100");
+		String ifExpression = "Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 100";
+		instance.getInternalIfElseTask().setIfExpression(ifExpression);
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
+		instance.getInternalIfElseTask().setName("if-else");
 		instance.setEventLife(eventLife);
 		
 		// creating the expectations in mocks
@@ -96,9 +102,10 @@ public class IfElseTaskCommandTest {
 		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
 		//    for mockedTaskService
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
-		//    for 
+		//    for mockedEventService
 		when(mockedEventService.getEvent(event.getId())).thenReturn(event);
-		
+		//    for mockedPlaceholderVariableService
+		when(mockedPlaceholderVariableService.replace(ifExpression, 0l)).thenReturn(ifExpression);
 		
 		// call the method to be tested
 		instance._execute(eventLife);
@@ -139,13 +146,16 @@ public class IfElseTaskCommandTest {
 		                            .event(event)
 		                            .eventDate(Calendar.getInstance())
 		                            .eventStatus(EventStatusEnum.STARTED)
+									.task(instance)
 		                            .id(0l).build();
 		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
 		CommandByWorkerTaskCommand firstCommandInElse = new CommandByWorkerTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfExpression("Float.parseFloat("+ExpressionInterpreter.VARIABLE+") > 99.654");
+		String ifExpression = "Float.parseFloat("+ExpressionInterpreter.VARIABLE+") > 99.654";
+		instance.getInternalIfElseTask().setIfExpression(ifExpression);
 		instance.getInternalIfElseTask().setFirstCommandInIf(null);
 		instance.getInternalIfElseTask().setFirstCommandInElse(firstCommandInElse);
+		instance.getInternalIfElseTask().setName("if-else");
 		instance.setEventLife(eventLife);
 		
 		// creating the expectations in mocks
@@ -167,8 +177,10 @@ public class IfElseTaskCommandTest {
 		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
 		//    for mockedTaskService
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
-		//    for 
+		//    for mockedEventService
 		when(mockedEventService.getEvent(event.getId())).thenReturn(event);
+		//    for mockedPlaceholderVariableService
+		when(mockedPlaceholderVariableService.replace(ifExpression, 0l)).thenReturn(ifExpression);
 
 		// call the method to be tested
 		instance._execute(eventLife);
@@ -209,13 +221,16 @@ public class IfElseTaskCommandTest {
 		                            .event(event)
 		                            .eventDate(Calendar.getInstance())
 		                            .eventStatus(EventStatusEnum.STARTED)
-		                            .id(0l).build();
+									.task(instance)
+									.id(0l).build();
 		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
 		CommandByWorkerTaskCommand firstCommandInIf = new CommandByWorkerTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfExpression(ExpressionInterpreter.VARIABLE+" == \"kanya2\" || "+ExpressionInterpreter.VARIABLE+" == \"RicFlair\"");
+		String ifExpression = ExpressionInterpreter.VARIABLE+" == \"kanya2\" || "+ExpressionInterpreter.VARIABLE+" == \"RicFlair\"";
+		instance.getInternalIfElseTask().setIfExpression(ifExpression);
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
+		instance.getInternalIfElseTask().setName("if-else");
 		instance.setEventLife(eventLife);
 		
 		// creating the expectations in mocks
@@ -237,8 +252,10 @@ public class IfElseTaskCommandTest {
 		doNothing().when(mockedNextCommand).execute(savedNewEventLife);
 		//    for mockedTaskService
 		when(mockedTaskService.getCommandById(1123l)).thenReturn(mockedNextCommand);
-		//    for 
+		//    for mockedEventService
 		when(mockedEventService.getEvent(event.getId())).thenReturn(event);
+		//    for mockedPlaceholderVariableService
+		when(mockedPlaceholderVariableService.replace(ifExpression, 0l)).thenReturn(ifExpression);
 
 		// call the method to be tested
 		instance._execute(eventLife);
@@ -277,13 +294,16 @@ public class IfElseTaskCommandTest {
 				                                 .event(event)
 				                                 .eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED)
-				                                 .id(0l).build();
+												.task(instance)
+												.id(0l).build();
 		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
 		CommandByWorkerTaskCommand firstCommandInIf = new CommandByWorkerTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 99.654");
+		String ifExpression = "Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 99.654";
+		instance.getInternalIfElseTask().setIfExpression(ifExpression);
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
+		instance.getInternalIfElseTask().setName("if-else");
 		instance.setEventLife(eventLife);
 		
 		// creating the expectations in mocks
@@ -292,7 +312,9 @@ public class IfElseTaskCommandTest {
                                                      .extractedValue("RicFlair")
                                                      .task(new CommandByWorkerTaskCommand(null)).build();
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(prevEventLife);
-		
+		//    for mockedPlaceholderVariableService
+		when(mockedPlaceholderVariableService.replace(ifExpression, 0l)).thenReturn(ifExpression);
+
 		// call the method to be tested
 		try {
 			instance._execute(eventLife);
@@ -316,19 +338,22 @@ public class IfElseTaskCommandTest {
 				                                 .event(event)
 				                                 .eventDate(Calendar.getInstance())
 				                                 .eventStatus(EventStatusEnum.STARTED)
-				                                 .id(0l).build();
+								 				 .task(instance)
+												 .id(0l).build();
 		CommandByWorkerTask firstCommand = CommandByWorkerTask.builder().build();
 		firstCommand.setId(1123l);
 		CommandByWorkerTaskCommand firstCommandInIf = new CommandByWorkerTaskCommand(firstCommand);
-		instance.getInternalIfElseTask().setIfExpression("Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 99.654");
+		String ifExpression = "Integer.parseInt("+ExpressionInterpreter.VARIABLE+") > 99.654";
+		instance.getInternalIfElseTask().setIfExpression(ifExpression);
 		instance.getInternalIfElseTask().setFirstCommandInIf(firstCommandInIf);
 		instance.getInternalIfElseTask().setFirstCommandInElse(null);
+		instance.getInternalIfElseTask().setName("if-else");
 		instance.setEventLife(eventLife);
 		
 		// creating the expectations in mocks
-		//    for mockedEventLifeService
 		when(mockedEventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent())).thenReturn(null);
-		
+		when(mockedPlaceholderVariableService.replace(ifExpression, 0l)).thenReturn(ifExpression);
+
 		// call the method to be tested
 		try {
 			instance._execute(eventLife);

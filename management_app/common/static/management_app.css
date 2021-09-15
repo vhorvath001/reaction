@@ -220,12 +220,9 @@ body > .container {
 -------------------------------------------------- */
 .mermaid-container {
     background-color: #f7f7f7;
+    width: 100%;
+    overflow-x: auto;
 }
-
-.mermaid-container {
-    background-color: #f7f7f7;
-}
-
 
 /* menu
 -------------------------------------------------- */

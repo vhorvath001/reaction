@@ -1,16 +1,15 @@
 package integration.reactionWorker;
 
+import integration.TestConfig;
 import org.hamcrest.Matchers;
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.reaction.engine.WebInitializer;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.test.context.ContextConfiguration;
@@ -37,13 +36,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, classes = WebInitializer.class)
+@ContextConfiguration(classes = {
+		TestConfig.class
+})
 @AutoConfigureMockMvc
 @TestPropertySource(locations = "classpath:application-integrationtests.properties")
 @SqlGroup({
     @Sql(executionPhase = ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/before-test-admin.sql", "classpath:sql/before-test-data.sql"}),
     @Sql(executionPhase = ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/after-test.sql")
 })
-@ContextConfiguration("classpath:applicationContext-int-test.xml")
 public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest {
 
 	
@@ -159,11 +160,6 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
     	//                                 the database
     	checkDbAtEnd(identifier.toString(), message);
     }
-
-
-	// for H2 management console UI -> debug - expressions : org.h2.tools.Server.startWebServer(((javax.sql.DataSource)context.getBean("dataSource")).getConnection())
-	@Autowired
-	private ApplicationContext context;
 
 	private void checkDbAtEnd(String identifier, String message) throws IOException {
 		// check the EVENT table
