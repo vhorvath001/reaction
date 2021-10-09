@@ -127,10 +127,11 @@ def details(request, pk):
         analyse_response(context, rest_response, 'next_in_maintenance_window')
         rest_response = call_is_in_maintenance_window(system, event.execution_flow.id)
         analyse_response(context, rest_response, 'is_in_maintenance_window')
+    else:
+        context['is_in_maintenance_window'] = 'true'
     # building the text for mermaid flow
     execution_flow_id = event.error_detector.execution_flow.id if event.error_detector is not None else event.execution_flow.id
-    mermaid_flow = FlowBuilder.build(execution_flow_id)
-    context['mermaid_flow'] = mermaid_flow
+    context['mermaid_flow'], context['tooltip_loop'] = FlowBuilder.build(execution_flow_id)
     # if error occurred during the REST call then a modal dialog has to be displayed with message
     if request.session.has_key('successful'):
         context['successful'] = request.session['successful']
@@ -145,8 +146,7 @@ def analyse_response(context, rest_response, session_key):
         if rest_response.successful:
             context[session_key] = rest_response.message
         else:
-            context[session_key] = 'Error occurred during the call! HTTP error code: ' + str(
-                rest_response.error_code) + ' - Error message: ' + rest_response.message
+            context[session_key] = 'Error occurred during the call! HTTP error code: ' + str(rest_response.error_code) + ' - Error message: ' + rest_response.message
     except Exception as e:
         err = sys.exc_info()[0]
         context[session_key] = 'The Reaction Engine cannot be called! ' + str(err)

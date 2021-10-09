@@ -34,7 +34,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
     # the dispatch is used to handle to click on the Export button (and on the Filter button of course)
     def dispatch(self, request, *args, **kwargs):
          if self.request.GET.get('submit') == 'Filter!':
-             return super(MonitoringList, self).dispatch(request,*args, **kwargs)
+             return super(MonitoringList, self).dispatch(request, *args, **kwargs)
          elif self.request.GET.get('submit') == 'Export to CVS':
              # Create the HttpResponse object with the appropriate CSV header.
              response = HttpResponse(content_type='text/csv')
@@ -271,19 +271,25 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
 
     def get_queryset(self):
         event_id = self.kwargs.get('pk')
+        filter_loop_task = self.get_filter_loop_task(self.request.GET, self.request.GET.get('submit'), Event.objects.get(id=self.kwargs['pk']).execution_flow)
         logger.info('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
-        event_life_list = EventLife.objects.filter(event__id=event_id).order_by('-event_date', '-ordr')
-        return event_life_list
+        event_life_list = EventLife.objects.filter(event__id=event_id).order_by('event_date', 'ordr')
+        return event_life_list if self.request.GET.get('submit') == 'Display all!' else self.remove_other_loops(event_life_list, filter_loop_task)
 
     def get_context_data(self, **kwargs):
         context = super(MonitoringDetailsView, self).get_context_data(**kwargs)
         event = Event.objects.get(id=self.kwargs['pk'])
         context['event'] = event
         # building the text for mermaid flow
-        context['mermaid_flow'] = FlowBuilder.build(event.execution_flow.id)
+        context['mermaid_flow'], context['tooltip_loop'] = FlowBuilder.build(event.execution_flow.id)
         # adding the task ids to highlight the executed tasks in the mermaid flow
-        event_life_ids = set( EventLife.objects.filter(event=event).exclude(task__isnull=True).values_list('task__id', flat=True) )
-        context['event_life_ids'] = '[' + ','.join(str(v) for v in event_life_ids) + ']'
+        filter_loop_task = self.get_filter_loop_task(self.request.GET, self.request.GET.get('submit'), event.execution_flow)
+        event_life_list = EventLife.objects.filter(event=event).exclude(task__isnull=True)
+        reduced_event_life = event_life_list if self.request.GET.get('submit') == 'Display all!' else set(self.remove_other_loops(event_life_list, filter_loop_task))
+        context['executed_task_ids'] = '[' + ','.join(str(v.task.id) for v in reduced_event_life) + ']'
+        loop_value_dict = {}
+        self.get_loop_value_dict('execution_flow', event.execution_flow, loop_value_dict)
+        context['loop_value_dict'] = loop_value_dict
         # if error occurred during the REST call then a modal dialog has to be displayed with message
         if self.request.session.has_key('successful'):
             context['successful'] = self.request.session['successful']
@@ -291,6 +297,65 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
             context['errorMessage'] = self.request.session['errorMessage']
             del self.request.session['errorMessage']
         return context
+
+    def get_filter_loop_task(self, get, submit_value, execution_flow):
+        filter_loop_task = {}
+        for k, v in get.items():
+            if k.startswith('loop_task_'):
+                filter_loop_task[k.replace('loop_task_', '')] = v
+        if not (filter_loop_task and submit_value != 'Display all!'):
+            self.get_default_filter_loop_task('execution_flow', execution_flow, filter_loop_task)
+        return filter_loop_task
+
+    def get_default_filter_loop_task(self, type, task, default_filter_loop_task):
+        filter_text = {
+            '{0}__{1}'.format(type, 'exact'): task
+        }
+        for task in Task.objects.filter(**filter_text):
+            if task.internal_task == 'LOOP':
+                default_filter_loop_task[task.pk] = 0
+                self.get_default_filter_loop_task('primary_task', task, default_filter_loop_task)
+            elif task.internal_task == 'IF_ELSE':
+                self.get_default_filter_loop_task('primary_task', task, default_filter_loop_task)
+                self.get_default_filter_loop_task('secondary_task', task, default_filter_loop_task)
+
+    def get_loop_value_dict(self, type, task, loop_value_dict):
+        filter_text = {
+            '{0}__{1}'.format(type, 'exact'): task
+        }
+        for task in Task.objects.filter(**filter_text):
+            if task.internal_task == 'LOOP':
+                loop_value_dict[(task.pk, task.name)] = self.get_loop_value_dict_values(task)
+                self.get_loop_value_dict('primary_task', task, loop_value_dict)
+            elif task.internal_task == 'IF_ELSE':
+                self.get_loop_value_dict('primary_task', task, loop_value_dict)
+                self.get_loop_value_dict('secondary_task', task, loop_value_dict)
+
+    def get_loop_value_dict_values(self, task):
+        ind = 0
+        result = []
+        for rec in task.loop_value_list_1.split(task.loop_separator_1):
+            result.append(str(ind) + " - " + task.loop_placeholder_var_1 + ": " + rec + self.get_loop_value(task, 2, ind) + self.get_loop_value(task, 3, ind) + self.get_loop_value(task, 4, ind))
+            ind += 1
+        return result
+
+    def get_loop_value(self, task, task_ind, ind):
+        return ", " + getattr(task, 'loop_placeholder_var_'+str(task_ind)) + ": " + getattr(task, 'loop_value_list_' + str(task_ind)).split(getattr(task, 'loop_separator_'+str(task_ind)))[ind] \
+            if getattr(task, 'loop_placeholder_var_'+str(task_ind)) \
+            else ""
+
+    def remove_other_loops(self, event_life_list, filter_loop_tasks):
+        new_event_life_list = list(event_life_list)
+        for loop_task_id, loop_index in filter_loop_tasks.items():
+            is_to_be_removed = False
+            for event_life in new_event_life_list[:]:
+                if event_life.task.id == int(loop_task_id):
+                    is_to_be_removed = False
+                    if event_life.status != 'LOOP_COMPLETED' and  event_life.loop_index != int(loop_index):
+                        is_to_be_removed = True
+                if is_to_be_removed:
+                    new_event_life_list.remove(event_life)
+        return new_event_life_list[::-1]
 
 
 @login_required

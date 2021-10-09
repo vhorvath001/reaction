@@ -8,7 +8,8 @@
     {% load custom_tags %}
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
-    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
+    <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/fontawesome.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/solid.min.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
     <script src="{% static 'mermaid/mermaid.min.js' %}"></script>
@@ -33,14 +34,9 @@
             </a>
         {% else %}
             <span class="pull-right" style="border: 1px solid red; padding: 10px;">
-                <label>{{is_in_maintenance_window|default_if_none:""}}</label>
+                <label>{{is_in_maintenance_window|default_if_none:"Cannot call the 'is_in_maintenance_window' backend service!"}}</label>
             </span>
         {% endif %}
-
-
-
-
-
 
         <table class="table table-condensed table-striped">
             <tr>
@@ -120,26 +116,30 @@
             {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
         </div>
 
-    </span>
+    </div>
 
 
     <script>
    		// ---------------------- mermaid initialization ----------------------
         var config = {
             startOnLoad: true,
+            theme: 'forest',
+            logLevel: 4,
+            securityLevel: 'loose',
             flowchart: {
-                useMaxWidth:false,
-                htmlLabels:true
+                useMaxWidth: false,
+                curve: 'basis',
+                htmlLabels: true
             }
         };
 
-        $(document).ready(function () {
-            // building the mermaid flow
-            mermaid.initialize(config);
-            mermaid.init();
+        mermaid.initialize(config);
 
+        $(document).ready(function () {
             // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
-            $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+            $("#flowDiv > svg").height( $("#flowDiv > svg > g").height() + 50 );
+
+            buildTooltipForFlowNodes();
 
             // ---------------------- jQuery for configuring the operation (approve / reject) dialog ----------------------
             $("#operation_dialog").dialog({

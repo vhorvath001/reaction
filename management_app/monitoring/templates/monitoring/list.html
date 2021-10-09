@@ -165,7 +165,7 @@
                 <td title="{{ event.error_detector|default_if_none:"" }}">{{ event.error_detector.name|truncatechars:50 }}</td>
                 <td title="{{ event.systm|default_if_none:"" }}">{{ event.systm.name|truncatechars:40 }}</td>
                 <td>{% if event.execution_flow %} {{ event.execution_flow.hosts|default_if_none:"" }} {% else %} {{ event.error_detector.execution_flow.hosts|default_if_none:"" }} {% endif %}</td>
-                <td><a href="{% url 'monitoring_details' pk=event.id %}">Details</a></td>
+                <td><a href="{% url 'monitoring_details' pk=event.id %}" onclick='$("#loadingDiv").show(); return true;'>Details</a></td>
             </tr>
         {% endfor %}
             <tr>

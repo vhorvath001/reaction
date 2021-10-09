@@ -75,21 +75,22 @@ class ExecutionFlowUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin)
     def get_context_data(self, **kwargs):
         # setting the parent combo box
         context = super(ExecutionFlowUpdateCreateView, self).get_context_data(**kwargs)
-        context['mermaid_flow'] = self.build_mermaid_flow()
+        context['mermaid_flow'], context['tooltip_loop'] = self.build_mermaid_flow()
         context['form_operation'] = 'update' if self.__class__.__name__ == 'ExecutionFlowUpdate' else 'create'
         context['access_groups'] = '[' + ','.join("{id:'"+str(v)+"',text:'"+str(v)+"'}" for v in settings.ACCESS_GROUPS) + ']';
         return context
 
     def build_mermaid_flow(self):
-        return FlowNodes.definition() + "\n" + FlowNodes.node_start()
+        return FlowNodes.definition() + "\n" + FlowNodes.node_start(), ''
 
 
 class ExecutionFlowUpdate(ExecutionFlowUpdateCreateView, UpdateView):
     def build_mermaid_flow(self):
         # build the text of the mermaid diagram
-        mermaid_flow = FlowBuilder.build(self.kwargs['pk'])
+        mermaid_flow, tooltip_loop_text = FlowBuilder.build(self.kwargs['pk'])
         logger.info('mermaid_flow: {}'.format(mermaid_flow))
-        return mermaid_flow
+        logger.info('tooltip_loop_text: {}'.format(tooltip_loop_text))
+        return mermaid_flow, tooltip_loop_text
 
     def get_context_data(self, **kwargs):
         # setting the parent combo box

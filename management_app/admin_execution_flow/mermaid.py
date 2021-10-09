@@ -66,18 +66,22 @@ class FlowNodes:
                     '' if output_pattern is None else html.escape(html.escape(output_pattern)).replace('&#x27;','&apos;'))
 
     @staticmethod
-    def clickandtooltip_loop(id, value_list_1, separator_1,  value_list_2, separator_2, value_list_3, separator_3, value_list_4, separator_4):
-        tooltip = '  click execution_flow_node_{} dummyFunc "<div><b>Loop</b></div> <table> ' +\
+    def click_loop(id):
+        return '  click execution_flow_node_{} dummyFunc'.format(id)
+
+    @staticmethod
+    def tooltip_loop(value_list_1, separator_1,  value_list_2, separator_2, value_list_3, separator_3, value_list_4, separator_4):
+        tooltip = '<div><h4>Loop</h4></div> <table> ' +\
                   FlowNodes.fill_loop_tooltip(value_list_1, separator_1, 1) +\
                   FlowNodes.fill_loop_tooltip(value_list_2, separator_2, 2) +\
                   FlowNodes.fill_loop_tooltip(value_list_3, separator_3, 3) +\
                   FlowNodes.fill_loop_tooltip(value_list_4, separator_4, 4)
-        return (tooltip + '</table>"').format(id)
+        return tooltip + '</table>'
 
     @staticmethod
     def fill_loop_tooltip(value_list, separator, ind):
         if value_list:
-            return '<tr><td>Value list {}:</td><td>{}</td> <tr><td>Separator {}:</td><td>{}</td> </tr>' \
+            return '<tr><td><b>Value list {}:</b></td><td>{}</td> <tr><td><b>Separator {}:</b></td><td>{}</td> </tr>' \
                 .format(ind,
                         html.escape(html.escape(value_list[:100]).replace('&#x27;','&apos;')) if value_list else '',
                         ind,
@@ -108,7 +112,7 @@ class FlowNodes:
 
     @staticmethod
     def style_loop(id):
-        return '  style execution_flow_node_{} fill:#cdffb2,stroke:#6eaa49,stroke-width:1px'.format(id)
+        return '  style execution_flow_node_{} fill:#cdffb2,stroke:black,stroke-width:1px,stroke-dasharray: 5 2'.format(id)
 
     @staticmethod
     def style_if_else(id):
@@ -137,7 +141,8 @@ class FlowBuilder:
         return FlowNodes.definition() + '\n' + \
                (diagram['diagramText'] if diagram['diagramText'] != '' else FlowNodes.node_start()) + \
                 diagram['clickAndTooltipText'] + \
-               (diagram['styleText'] if diagram['styleText'] != '' else '')
+               (diagram['styleText'] if diagram['styleText'] != '' else ''),\
+               diagram['tooltip_loop']
 
     @staticmethod
     # parent_type can be 'execution_flow', 'primary_task', 'secondary_task'
@@ -148,6 +153,7 @@ class FlowBuilder:
         prev_node = FlowNodes.node_start() if parent_type == ParentType.execution_flow else 'execution_flow_node_'+str(parent_id)
         diagram_text = ''
         click_and_tooltip_text = ''
+        tooltip_loop = {}
         style_text = ''
         prev_task_type = ''
         last_nodes = []
@@ -167,11 +173,11 @@ class FlowBuilder:
                 style_text += '\n' + FlowNodes.style_command_using_ssh(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'LOOP':
                 current_node = FlowNodes.node_loop(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_loop(task_for_one_floor.id,
-                                                                                task_for_one_floor.loop_value_list_1, task_for_one_floor.loop_separator_1,
-                                                                                task_for_one_floor.loop_value_list_2, task_for_one_floor.loop_separator_2,
-                                                                                task_for_one_floor.loop_value_list_3, task_for_one_floor.loop_separator_3,
-                                                                                task_for_one_floor.loop_value_list_4, task_for_one_floor.loop_separator_4)
+                click_and_tooltip_text += '\n' + FlowNodes.click_loop(task_for_one_floor.id)
+                tooltip_loop[task_for_one_floor.id] = FlowNodes.tooltip_loop(task_for_one_floor.loop_value_list_1, task_for_one_floor.loop_separator_1,
+                                                                        task_for_one_floor.loop_value_list_2, task_for_one_floor.loop_separator_2,
+                                                                        task_for_one_floor.loop_value_list_3, task_for_one_floor.loop_separator_3,
+                                                                        task_for_one_floor.loop_value_list_4, task_for_one_floor.loop_separator_4)
                 style_text += '\n' + FlowNodes.style_loop(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'IF_ELSE':
                 current_node = FlowNodes.node_if_else(task_for_one_floor.id, task_for_one_floor.name)
@@ -187,7 +193,7 @@ class FlowBuilder:
                 style_text += '\n' + FlowNodes.style_failure(task_for_one_floor.id)
             # adding the prev node + arrow + current node
             if prev_task_type == 'IF_ELSE' or prev_task_type == 'LOOP':
-                # if the previous task an IF-ELSE was then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node
+                # if the previous task was an IF-ELSE then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node
                 for last_node in last_nodes:
                     diagram_text += '\n' + last_node + current_node + '\n'
                     last_nodes_to_be_removed.append(last_node)
@@ -196,6 +202,8 @@ class FlowBuilder:
                     last_nodes = [x for x in last_nodes if x not in last_nodes_to_be_removed]
                 except ValueError:
                     pass
+                if prev_node not in diagram_text:
+                    diagram_text = prev_node + '\n' + diagram_text
             else:
                 if task_for_one_floor.primary_task and task_for_one_floor.primary_task.internal_task == 'LOOP' and len(tasks_for_one_floor) == 1:
                     diagram_text += current_node + '\n'
@@ -206,11 +214,11 @@ class FlowBuilder:
             # at IF-ELSE we have to go to the branches
             if task_for_one_floor.internal_task == 'IF_ELSE':
                 # dive into the if branch
-                click_and_tooltip_text, diagram_text, style_text = FlowBuilder.dive_into(click_and_tooltip_text, current_node, diagram_text, last_nodes, style_text, task_for_one_floor, ParentType.primary_task)
+                click_and_tooltip_text, tooltip_loop, diagram_text, style_text = FlowBuilder.dive_into(click_and_tooltip_text, tooltip_loop, current_node, diagram_text, last_nodes, style_text, task_for_one_floor, ParentType.primary_task)
                 # dive into the else branch
-                click_and_tooltip_text, diagram_text, style_text = FlowBuilder.dive_into(click_and_tooltip_text, current_node, diagram_text, last_nodes, style_text, task_for_one_floor, ParentType.secondary_task)
+                click_and_tooltip_text, tooltip_loop, diagram_text, style_text = FlowBuilder.dive_into(click_and_tooltip_text, tooltip_loop, current_node, diagram_text, last_nodes, style_text, task_for_one_floor, ParentType.secondary_task)
             elif task_for_one_floor.internal_task == 'LOOP':
-                click_and_tooltip_text, diagram_text, style_text = FlowBuilder.dive_into(click_and_tooltip_text, 'execution_flow_node_{0}'.format(task_for_one_floor.id), diagram_text, last_nodes, style_text, task_for_one_floor, ParentType.primary_task)
+                click_and_tooltip_text, tooltip_loop, diagram_text, style_text = FlowBuilder.dive_into(click_and_tooltip_text, tooltip_loop, 'execution_flow_node_{0}'.format(task_for_one_floor.id), diagram_text, last_nodes, style_text, task_for_one_floor, ParentType.primary_task)
                 diagram_text += 'end\n'
             prev_node = current_node
             prev_task_type = task_for_one_floor.internal_task
@@ -223,20 +231,22 @@ class FlowBuilder:
                 last_nodes.append(prev_node + " " + FlowBuilder.get_arrow(ParentType.execution_flow, None))
         return {'diagramText': diagram_text,
                 'clickAndTooltipText': click_and_tooltip_text,
+                'tooltip_loop': tooltip_loop,
                 'styleText': style_text,
                 'lastNodes': last_nodes}
 
     @staticmethod
-    def dive_into(click_and_tooltip_text, current_node, diagram_text, last_nodes, style_text, task_for_one_floor, parent_type):
+    def dive_into(click_and_tooltip_text, tooltip_loop, current_node, diagram_text, last_nodes, style_text, task_for_one_floor, parent_type):
         diagram_part = FlowBuilder.build_one_floor(task_for_one_floor.id, parent_type)
         diagram_text += diagram_part['diagramText']
         click_and_tooltip_text += diagram_part['clickAndTooltipText']
+        tooltip_loop.update(diagram_part['tooltip_loop'])
         style_text += diagram_part['styleText']
         if not diagram_part['diagramText']:
             last_nodes.append(current_node + FlowBuilder.get_arrow(parent_type, task_for_one_floor.internal_task));
         else:
             last_nodes.extend(diagram_part['lastNodes'])
-        return click_and_tooltip_text, diagram_text, style_text
+        return click_and_tooltip_text, tooltip_loop, diagram_text, style_text
 
     @staticmethod
     def get_tasks_on_one_floor(parent_id, parent_type):
@@ -258,6 +268,7 @@ class FlowBuilder:
             return "-- True -->"
         elif parent_type == ParentType.secondary_task:
             return "-- False -->"
+
 
 class ParentType(Enum):
     execution_flow = 0

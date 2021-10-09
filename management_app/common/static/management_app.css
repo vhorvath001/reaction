@@ -648,3 +648,20 @@ body > .container {
     display: block;
     margin-bottom: 5px;
 }
+
+.table-hover tbody tr:hover td {
+    background: #d6e0f5;
+}
+
+.monitoring-loop-filter {
+    padding-bottom: 15px;
+    padding-top: 10px;
+}
+.monitoring-loop-filter select {
+    margin-right: 15px;
+    max-width: 25vw;
+}
+
+div.ui-tooltip {
+    max-width: 900px;
+}

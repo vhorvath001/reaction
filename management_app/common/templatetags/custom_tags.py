@@ -61,13 +61,13 @@ def dashboard_dateperiod_combobox(id, on_change_func):
            '</select>'
 
 
+@register.simple_tag()
+def get_loop_value(value_list, separator, ind):
+    return value_list.split(separator)[ind]
+
+
 @register.simple_tag(takes_context=True)
 def systm_set_in_parent(context, map):
-    # if context.request.GET.get('set_in_parent') and context.request.GET.get('set_in_parent').get(field):
-    #     data = context.request.GET.get('set_in_parent').get(field)
-    #     return '<p>It is already set in ' + data.parent + ' parent! The value to be set is ' + data.value + '.</p>'
-    # else:
-    #     return ''
     if map:
         return '<p>It is already set in the parent system <b>' + map['parent'] + '</b>! The value to be set is <b>' + map['value'].name + '</b>.</p>'
     else:
@@ -86,3 +86,44 @@ def dashboard_square(dashboard_square_id, background_color, resource_name):
     return {'dashboard_square_id': dashboard_square_id,
             'background_color': background_color,
             'resource_name': resource_name}
+
+
+@register.simple_tag()
+def monitoring_details_tooltip(task):
+    tooltip = 'Name: ' + task.name + '\n' + 'Type: ' + task.internal_task + '\n' + 'Order: ' + str(task.ordr)
+    if task.internal_task == 'LOOP':
+        tooltip += g('Value list 1:', task.loop_value_list_1) + g('Separator 1:', task.loop_separator_1) + g('Placeholder variable 1:', task.loop_placeholder_var_1) + g('Requires encryption 1:', task.loop_requires_encryption_1)
+        tooltip += g('Value list 2:', task.loop_value_list_2) + g('Separator 2:', task.loop_separator_2) + g('Placeholder variable 2:', task.loop_placeholder_var_2) + g('Requires encryption 2:', task.loop_requires_encryption_2)
+        tooltip += g('Value list 3:', task.loop_value_list_3) + g('Separator 3:', task.loop_separator_3) + g('Placeholder variable 3:', task.loop_placeholder_var_3) + g('Requires encryption 3:', task.loop_requires_encryption_3)
+        tooltip += g('Value list 4:', task.loop_value_list_4) + g('Separator 4:', task.loop_separator_4) + g('Placeholder variable 4:', task.loop_placeholder_var_4) + g('Requires encryption 4:', task.loop_requires_encryption_4)
+    elif task.internal_task == 'IF_ELSE':
+        tooltip += g('IF expression:', task.if_expression)
+    elif task.internal_task == 'COMMAND_BY_WORKER':
+        tooltip += g('Command:', task.command)
+        tooltip += g('OS user:', task.os_user)
+        tooltip += g('Host:', task.host)
+        tooltip += g('Output pattern:', task.output_pattern)
+        tooltip += g('Execution timeout:', task.execution_timeout)
+    elif task.internal_task == 'COMMAND_USING_SSH':
+        tooltip += g('Command:', task.command)
+        tooltip += g('OS user:', task.os_user)
+        tooltip += g('Host:', task.host)
+        tooltip += g('Output pattern:', task.output_pattern)
+        tooltip += g('Execution timeout:', task.execution_timeout)
+    elif task.internal_task == 'EMAIL_SENDING':
+        tooltip += g('Recipients:', task.mail_recipients)
+        tooltip += g('Subject:', task.mail_subject)
+        tooltip += g('Content:', task.mail_content)
+    return tooltip
+
+
+def g(label, value):
+    if value:
+        return '\n' + label + ' ' + (str(value) if len(str(value)) < 100 else str(value)[:99])
+    else:
+        return ''
+
+
+@register.simple_tag(takes_context=True)
+def monitoring_details_filter_selected(context, id, value):
+    return 'selected' if context.request.GET.get('loop_task_'+str(id)) == str(value) else ''

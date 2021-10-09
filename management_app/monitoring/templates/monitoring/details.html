@@ -8,7 +8,6 @@
     {% load custom_tags %}
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
-    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
     <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/fontawesome.min.css' %}" />
     <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/solid.min.css' %}" />
@@ -21,7 +20,7 @@
         var config = {
             startOnLoad: true,
             theme: 'forest',
-            logLevel: 5,
+            logLevel: 4,
             securityLevel: 'loose',
             flowchart: {
                 useMaxWidth: false,
@@ -35,6 +34,8 @@
         $(document).ready(function () {
             // the mermaid flow uses sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
             $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+
+            buildTooltipForFlowNodes();
 
             $("#full_text_dialog").dialog({
                 autoOpen: false,
@@ -67,10 +68,10 @@
             });
 
             // highlighting the tasks in the mermaid flow that were executed
-            var eventLifeIds = {{event_life_ids}};
-            $('[id^=flowchart-execution_flow_node_').css('opacity', '0.4');
-            for (i = 0; i < eventLifeIds.length; i++) {
-                $('[id^=flowchart-execution_flow_node_'+eventLifeIds[i]+']').css('opacity', '1');
+            var executedTaskIds = {{executed_task_ids}};
+            $('[id^=flowchart-execution_flow_node_]').css('opacity', '0.4');
+            for (i = 0; i < executedTaskIds.length; i++) {
+                $('[id^=flowchart-execution_flow_node_'+executedTaskIds[i]+'-]').css('opacity', '1');
             }
 
             // displaying an error dialog if error occurred during the REST call
@@ -393,8 +394,6 @@
      </div>
     </div>
 
-
-
     <div class="panel-group" style="padding-top: 5px;">
       <div class="panel panel-default">
         <div class="panel-heading">
@@ -405,7 +404,28 @@
         </div>
         <div class="panel-collapse">
       <div class="panel-body" id="div-event-life" style="overflow: auto;">
-        <table class="data_table" style="margin-top:0px;">
+
+        {% if loop_value_dict %}
+        <label>Filtering by loop values</label>
+        <form method="get" action="{% url 'monitoring_details' pk=event.id %}" id="form_monitoring_details_filter">
+        <div class="monitoring-loop-filter">
+           {% for key, values in loop_value_dict.items %}
+            <span style="float:left;">
+              <label title="{{key.1}}">{{key.1|truncatechars:25}}:</label>
+              <select name="loop_task_{{key.0}}" id="loop_task_{{key.0}}">
+              {% for value in values %}
+                 <option value="{{forloop.counter0}}" {% monitoring_details_filter_selected key.0 forloop.counter0 %}>{{value}}</option>
+              {% endfor %}
+              </select>
+            </span>
+            {% endfor %}
+            <input type="submit" name="submit" value="Filter!" class="btn btn-info" onclick="$('#loadingDiv').show(); document.forms['form_monitoring_details_filter'].submit();"/>
+            or
+            <input type="submit" name="submit" value="Display all!" class="btn btn-info" onclick="$('#loadingDiv').show(); document.forms['form_monitoring_details_filter'].submit();"/>
+        </div>
+        {% endif %}
+
+        <table class="data_table table-hover" style="margin-top:0px;">
             <tr>
                 <th class="data_table_header">Event life date</th>
                 <th class="data_table_header">Executed task name</th>
@@ -422,7 +442,7 @@
             {% for event_life in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ event_life.event_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
-                <td title="{{ event_life.task|default_if_none:'' }}">
+                <td title="{% autoescape off %}{% monitoring_details_tooltip event_life.task %}{% endautoescape %}">
                     {{ event_life.task.name|default_if_none:""|truncatechars:30 }} {% if event_life.task %}[{% endif %}{{event_life.task.internal_task}}{% if event_life.task %}]{% endif %}
                 </td>
                 <td >
@@ -433,13 +453,13 @@
                     {{ event_life.extracted_value|default_if_none:""|truncatechars:30 }}
                     {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
                 </td>
-
-
-                <td title="{{ event_life|get_current_values_in_loop_list }}">
-                    {{ event_life.loop_index }} / {{ event_life.task.loop_value_list_1|get_nr_of_values_in_loop_list }}
+                <td {% if event_life.loop_index != None %} title="
+{{event_life.task.loop_placeholder_var_1}}: {% get_loop_value event_life.task.loop_value_list_1 event_life.task.loop_separator_1 event_life.loop_index %}
+{% if event_life.task.loop_placeholder_var_2 %}{{event_life.task.loop_placeholder_var_2}}: {% get_loop_value event_life.task.loop_value_list_2 event_life.task.loop_separator_2 event_life.loop_index %}{%endif%}
+{% if event_life.task.loop_placeholder_var_3 %}{{event_life.task.loop_placeholder_var_3}}: {% get_loop_value event_life.task.loop_value_list_3 event_life.task.loop_separator_3 event_life.loop_index %}{%endif%}
+{% if event_life.task.loop_placeholder_var_4 %}{{event_life.task.loop_placeholder_var_4}}: {% get_loop_value event_life.task.loop_value_list_4 event_life.task.loop_separator_4 event_life.loop_index %}{%endif%}" {% endif %}>
+                    {{ event_life.loop_index|default_if_none:"" }}
                 </td>
-
-
                 <td {% if event_life.ext_command_successful == True %}style="color:green"{% else %}style="color:red"{% endif %}>{{ event_life.ext_command_successful|default_if_none:"" }}</td>
                 <td {% if event_life.status == 'FAILED_AND_RESTARTED' or event_life.status == 'FAILED' or event_life.status == 'FAILED_AND_SKIPPED' %}style="color:red"{% elif event_life.status == 'FINISHED' %}style="color:green"{% endif %}>
                     {{ event_life.status }}

@@ -26,12 +26,11 @@ def index(request):
         operation = request.POST.get('operation')
         execution_flow_id = request.POST.get('execution_flow_id')
         logger.debug('operation={}, execution flow id={}'.format(operation, execution_flow_id))
-        context['selected_execution_flow_id'] = execution_flow_id;
+        context['selected_execution_flow_id'] = execution_flow_id
         # building the text for mermaid flow
         mermaid_flow = ''
         if execution_flow_id != '':
-            mermaid_flow = FlowBuilder.build(execution_flow_id)
-        context['mermaid_flow'] = mermaid_flow
+            context['mermaid_flow'], context['tooltip_loop'] = FlowBuilder.build(execution_flow_id)
         # putting back the date in order to display it after the POST call
         date = None if request.POST.get('when') == 'NOW' else request.POST.get('date')
         context['date'] = request.POST.get('date')

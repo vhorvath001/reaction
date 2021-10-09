@@ -9,7 +9,6 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
-    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
     <link rel="stylesheet" href="{% static 'select2/select2.min.css' %}" />
     <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/fontawesome.min.css' %}" />
     <link rel="stylesheet" href="{% static 'fontawesome-free-5.15.3-web/css/solid.min.css' %}" />
@@ -60,7 +59,7 @@
         var config = {
             startOnLoad: true,
             theme: 'forest',
-            logLevel: 5,
+            logLevel: 4,
             securityLevel: 'loose',
             flowchart: {
                 useMaxWidth: false,
@@ -76,8 +75,10 @@
         $(document).ready(function () {
             // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
             $("#flowDiv > svg").height( $("#flowDiv > svg > g").height() + 50 );
-            // building the tooltip for the command
+
             buildTooltipForCommand();
+            buildTooltipForFlowNodes();
+
             // ---------------------- jQuery for configuring the task details dialog ----------------------
             $("#execution_flow_task_details_dialog").dialog({
                 autoOpen: false,

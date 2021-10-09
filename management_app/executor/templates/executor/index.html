@@ -9,7 +9,6 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
     <link rel="stylesheet" href="{% static 'datetimepicker/jquery.datetimepicker.css' %}" />
-    <link rel="stylesheet" href="{% static 'mermaid/mermaid.forest.css' %}" />
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
 	<script src="{% static 'mermaid/mermaid.min.js' %}"></script>
@@ -64,9 +63,11 @@
     <div class="container-fluid">
 
         <b>The tasks of the selected execution flow</b>
+        {% if selected_execution_flow_id %}
         <div class="mermaid mermaid-container" id="flowDiv">
             {% autoescape off %} {{ mermaid_flow }} {% endautoescape %}
         </div>
+        {% endif %}
 
     </div>
 
@@ -84,19 +85,23 @@
    		// ---------------------- mermaid initialization ----------------------
         var config = {
             startOnLoad: true,
+            theme: 'forest',
+            logLevel: 4,
+            securityLevel: 'loose',
             flowchart: {
-                useMaxWidth:false,
-                htmlLabels:true
+                useMaxWidth: false,
+                htmlLabels: true
             }
         };
 
-        $(document).ready(function () {
-            // building the mermaid flow
-            mermaid.initialize(config);
-            mermaid.init();
+        // building the mermaid flow
+        mermaid.initialize(config);
 
+        $(document).ready(function () {
             // the mermaid flow used sometimes too much space (the height was much bigger than was needed) -> set the height of flow to the DIV container
             $("#mermaidChart0").height( $("#mermaidChart0 > g").height() + 150 );
+
+            buildTooltipForFlowNodes();
 
             // ---------------------- handling the change event on the 's_when' dropdown ----------------------
             $("#s_when").change(function() {
