@@ -314,7 +314,7 @@ def insert_or_move_task(request, pk):
         if not ok:
             return Response(status=status.HTTP_400_BAD_REQUEST, data=errors), None
         task_source = Task(name=request.data.get('newTask').get('name') if request.data.get('newTask').get('name') else uuid.uuid4(),
-                           internal_task = request.data.get('newTask').get('internal_task'),
+                           internal_task=request.data.get('newTask').get('internal_task'),
                            if_expression=request.data.get('newTask').get('if_expression'),
                            host=request.data.get('newTask').get('host'),
                            execution_timeout=int(request.data.get('newTask').get('execution_timeout')) if request.data.get('newTask').get('execution_timeout') else None,
@@ -438,12 +438,6 @@ def insert_or_move_task(request, pk):
                 subsequent_task.ordr = new_ordr
                 subsequent_task.save()
                 new_ordr += 1
-        # adding 2 empty tasks to the TRUE and FALSE branches
-        elif request.data['if_else_type'] == 'WITH_TRUE_AND_FALSE':
-            empty_task_true = Task(name=uuid.uuid4(), internal_task='COMMAND_USING_SSH', host=uuid.uuid4(), command=uuid.uuid4(), primary_task = task_source)
-            empty_task_true.save()
-            empty_task_false = Task(name=uuid.uuid4(), internal_task='COMMAND_USING_SSH', host=uuid.uuid4(), command=uuid.uuid4(), secondary_task=task_source)
-            empty_task_false.save()
     return Response(status=status.HTTP_200_OK), task_source
 
 

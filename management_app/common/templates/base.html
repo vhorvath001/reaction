@@ -44,9 +44,9 @@
             }
             // error occurred
             else if (request.status >= 400) {
-                errorMessage = request.responseText;
+                errorMessage = request.responseJSON;
                 try {
-                    ttemp = JSON.parse(request.responseText).errorMessage;
+                    ttemp = JSON.parse(request.responseJSON).errorMessage;
                     if (ttemp) {
                     	errorMessage = ttemp;
                     }
