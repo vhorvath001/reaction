@@ -111,6 +111,7 @@
                         <label for="{{ form.host.id_for_label }}">Host:</label>
                         {{ form.host }}
                         {{ form.host.errors }}
+                        {% autoescape off %}{% systm_set_in_parent set_in_parent.host %}{% endautoescape %}
                     </div>
                 </div>
             </div>
@@ -139,6 +140,7 @@
                 <label for="{{ form.log_path.id_for_label }}">Log file path: <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="The OS (e.g. UNIX) user that runs the reader worker (usually it is the 'root' user) must be able to read the file and the parent folders of the file must have read+execute permission!"></span></label>
                 {{ form.log_path }}
                 {{ form.log_path.errors }}
+                {% autoescape off %}{% systm_set_in_parent set_in_parent.log_path %}{% endautoescape %}
             </div>
             <div class="form-group">
                 <label for="{{ form.description.id_for_label }}">Description:</label>
@@ -229,6 +231,7 @@
                             <label for="{{ form.log_level.id_for_label }}">Log level:</label><span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="With the log header pattern (see above) the level (INFO,ERROR,etc.) of the log entry in the log file can be extracted. The minimum log level can be defined here that will be taken into account when the reader worker examines the log (i.e. if WARN is defined here then no TRACE, DEBUG, INFO will be examined even if the pattern in the error detector would match)."></span>
                             {{ form.log_level }}
                             {{ form.log_level.errors }}
+                            {% autoescape off %}{% systm_set_in_parent set_in_parent.log_level %}{% endautoescape %}
                         </div>
                     </div>
                 </div>

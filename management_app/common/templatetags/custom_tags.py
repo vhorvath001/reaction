@@ -66,10 +66,10 @@ def get_loop_value(value_list, separator, ind):
     return value_list.split(separator)[ind]
 
 
-@register.simple_tag(takes_context=True)
-def systm_set_in_parent(context, map):
+@register.simple_tag()
+def systm_set_in_parent(map):
     if map:
-        return '<p>It is already set in the parent system <b>' + map['parent'] + '</b>! The value to be set is <b>' + map['value'].name + '</b>.</p>'
+        return '<p>It is already set in the parent system <b>' + map['parent'] + '</b>! The value to be set is <b>' + map['value'] + '</b>.</p>'
     else:
         return ''
 

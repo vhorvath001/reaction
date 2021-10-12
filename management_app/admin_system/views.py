@@ -108,10 +108,13 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
         if context['form_operation'] == 'create':
             if 'parent' in context['form'].initial:
                 parent = context['form'].initial['parent']
-                context['set_in_parent'] = { 'input_source_type': self.get_set_in_parent(parent, 'input_source_type') }
+                context['set_in_parent'] = {'input_source_type': self.get_set_in_parent(parent, 'input_source_type.name')}
         else:
             if self.object.parent:
-                context['set_in_parent'] = {'input_source_type': self.get_set_in_parent(self.object.parent, 'input_source_type')}
+                context['set_in_parent'] = {'input_source_type': self.get_set_in_parent(self.object.parent, 'input_source_type.name'),
+                                            'host': self.get_set_in_parent(self.object.parent, 'host'),
+                                            'log_path': self.get_set_in_parent(self.object.parent, 'log_path'),
+                                            'log_level': self.get_set_in_parent(self.object.parent, 'log_level')}
         # setting the system id and name to the dropdown
         choices = [(None, '---------')]
         complemented_systems = build_complemented_system_names()
@@ -139,14 +142,22 @@ class SystemUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
                 context['maint_w_sunday'] = ', '.join(maintenance_window.get('Sun'))
 
     def get_set_in_parent(self, parent, field):
-        if getattr(parent, field):
+        if self.get_field(parent, field):
             return {'parent': parent.name,
-                    'value': getattr(parent, field)}
+                    'value': self.get_field(parent, field)}
         else:
             if parent.parent:
-                return self.get_set_in_parent(systm.parent, field)
+                return self.get_set_in_parent(parent.parent, field)
             else:
                 return None
+
+    def get_field(self, entity, fields):
+        for field in fields.split('.'):
+            if entity :
+                entity = getattr(entity, field)
+            else:
+                return None
+        return entity
 
 
 class SystemUpdate(SystemUpdateCreateView, UpdateView):
