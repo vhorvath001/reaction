@@ -20,9 +20,6 @@ from django.views.generic import TemplateView
 from django.conf import settings
 
 
-# for custom error handling
-handler500 = 'common.view_utils.custom_500'
-
 urlpatterns = [
     url(r'^',      include('admin_system.urls')),
     url(r'^',      include('admin_input_source_type.urls')),
@@ -46,8 +43,11 @@ urlpatterns = [
     
     # it is for displaying the worker status page as the home page
     url(r'^$', dashboard.views.index),
-    
 ]
+
+# for custom error handling
+handler500 = 'common.view_utils.custom_500'
+handler404 = 'common.view_utils.custom_404'
 
 if settings.DEBUG:
    import debug_toolbar

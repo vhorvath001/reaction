@@ -1,10 +1,11 @@
-from django.views.generic import ListView
-import sys,traceback
-from django.template import loader
-from django.template import RequestContext, Context
-from django.http import HttpResponseServerError
 import logging
-
+import sys
+import traceback
+from django.http import HttpResponseServerError
+from django.shortcuts import render
+from django.template import RequestContext, Context
+from django.template import loader
+from django.views.generic import ListView
 
 logger = logging.getLogger('root')
 
@@ -35,12 +36,16 @@ class FilteredListView(ListView):
         return context
 
 
-def custom_500(request):
-    logger.error(sys.exc_info())
-    t = loader.get_template('500.html')
-    type, value, tb = sys.exc_info()
-    return HttpResponseServerError(t.render({
-        'exception_value': value,
-        'value': type,
-        'traceback': traceback.format_exception(type, value, tb)
-    }))
+def custom_500(request, *args, **argv):
+    type, exception_message, tb = sys.exc_info()
+    logger.exception("Unexpected error occurred!")
+    response = render(request, '500.html', {'exception_message': exception_message})
+    response.status_code = 500
+    return response
+
+
+def custom_404(request, *args, **argv):
+    logger.error("404 - Not Found: {}".format(request.path))
+    response = render(request, '404.html', {'path': request.path})
+    response.status_code = 404
+    return response

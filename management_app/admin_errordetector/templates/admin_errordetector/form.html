@@ -24,10 +24,10 @@
 			{{ form.non_field_errors }}
 
             <div class="row" style="padding-bottom: 10px;">
-                <div class="col-md-1">
+                <div class="col-md-2">
                     <label for="{{ form.name.id_for_label }}" style="padding-top: 8px;">Name :</label> <span class="glyphicon glyphicon-asterisk"></span>
                 </div>
-                <div class="col-md-11">
+                <div class="col-md-10">
                     {{ form.name }}
                     {{ form.name.errors }}
                 </div>
@@ -42,7 +42,7 @@
                     <div class="ed_step_header">Please specify WHERE to investigate (select a system to be observed)!</div>
                     <div class="row">
                         <div class="col-md-2">
-                            <label for="{{ form.systm.id_for_label }}" style="padding-top: 8px;">System:</label> <span class="glyphicon glyphicon-asterisk"></span>
+                            <label for="{{ form.systm.id_for_label }}" style="padding-top: 8px;">System:</label> <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Those APPLICATION or GROUP systems that don't have at least one LOG_FILE child system will be ignored in this list!"></span>
                         </div>
                         <div class="col-md-10">
                             {{ form.systm }}

@@ -99,7 +99,7 @@ class Systm(ParentModel):
 		                ("" if self.log_header_pattern is None else self.log_header_pattern),
 		                self.type,
 		                ("" if self.log_level is None else self.log_level),
-		                self.format_window(json.loads(self.maintenance_window)),
+		                self.format_window(json.loads(self.maintenance_window)) if self.maintenance_window else "",
 						("NONE" if self.input_source_type is None else self.input_source_type))
 	
 	def format_window(selfself, mw):

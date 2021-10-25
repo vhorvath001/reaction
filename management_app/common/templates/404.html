@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Server error (500){% endblock %}
+
+{% block content %}
+
+    {% load staticfiles %}
+
+
+    <div class="heading1"><b>The page cannot be found!</b></div>
+
+    <div style="padding: 30px;">
+        <h4>Not Found Error <em>(404)</em></h4>
+        <p>I am sorry but the page ({{path}}) cannot bo found.</p>
+        <p>Please report to the administrators. Thanks for your patience!</p>
+        <br>
+        <input type=button value="Back" onClick="javascript:history.go(-1);" class="btn btn-info">
+    </div>
+
+
+{% endblock %}

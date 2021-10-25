@@ -51,12 +51,25 @@ class ErrorDetectorUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin)
             context['form'].fields['execution_flow'].choices = choices
         # setting the system id and name to the dropdown
         choices = []
-        complemented_systems = build_complemented_system_names()
-        for ef in complemented_systems:
-            choices.append((ef['id'], ef['name']))
-            context['form'].fields['systm'].choices = choices
+        systems = self.filter_by_type(build_complemented_system_names(), [])
+        for s in sorted(systems, key=lambda d: d['name']):
+            choices.append((s['id'], s['name']))
+        context['form'].fields['systm'].choices = choices
         context['form_operation'] = 'update' if self.__class__.__name__ == 'ErrorDetectorUpdate' else 'create'
         return context
+
+    # retrieves all the LOG_FILE systems and only those GROUP / APPLICATIONS ones which (or one of its groups) have LOG_FILE system(s)
+    def filter_by_type(self, systms, filtered_systms):
+        for _s in systms[:]:
+            for s in systms[:]:
+                if s['type'] == 'LOG_FILE':
+                    filtered_systms.append(s)
+                    systms.remove(s)
+                else:
+                    if len([filtered_s for filtered_s in filtered_systms if filtered_s['parent_id'] == s['id']]) > 0:
+                        filtered_systms.append(s)
+                        systms.remove(s)
+        return filtered_systms
 
 
 class ErrorDetectorUpdate(ErrorDetectorUpdateCreateView, UpdateView):

@@ -5,14 +5,18 @@
 {% block content %}
 
     {% load staticfiles %}
-    {% load custom_tags %}
 
 
-    <div class="heading1">Oooops.....</div>
-    <h3>Server Error <em>(500)</em></h3>
-    <p>There's been an error. Please report to the site administrators. Thanks for your patience.</p>
-    <br>
-    <b>{{message}}</b><br>
-    <b>The exception is as follows:</b>{{exception_value}}
+    <div class="heading1"><b>Error occurred!</b></div>
+
+    <div style="padding: 30px;">
+        <h4>Server Error <em>(500)</em></h4>
+        <p>Please report to the administrators. Thanks for your patience!</p>
+        <br>
+        <div><b>The exception is as follows: </b>{{exception_message}}</div>
+        <br>
+        <input type=button value="Back" onClick="javascript:history.go(-1);" class="btn btn-info">
+    </div>
+
 
 {% endblock %}

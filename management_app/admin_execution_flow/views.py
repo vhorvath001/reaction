@@ -1,34 +1,33 @@
-from django.views.generic import UpdateView, CreateView
+import copy, logging, uuid
+from django.conf import settings
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.urlresolvers import reverse_lazy
+from django.db import transaction
+from django.db.models import F
+from django.db.utils import IntegrityError
 from django.http import HttpResponseRedirect
-from admin_errordetector.models import ErrorDetector
-from monitoring.models import Event
-from rest_framework.views import APIView
+from django.shortcuts import get_object_or_404, render
+from django.template import RequestContext
+from django.views.decorators.http import require_http_methods
+from django.views.generic import UpdateView, CreateView
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import NotAcceptable
 from rest_framework.response import Response
-import logging
+from rest_framework.views import APIView
+
+from admin_errordetector.models import ErrorDetector
+from admin_execution_flow.service_clients import *
+from common.rest_utils import LoginRequiredForRestMixin
+from common.rest_utils import login_required_for_rest
+from common.utils import *
+from common.view_utils import FilteredListView
+from monitoring.models import Event
+from .forms import ExecutionFlowForm
 from .mermaid import FlowNodes, FlowBuilder, ParentType
 from .models import ExecutionFlow, Task
 from .serializers import TaskSerializer, ExecutionFlowSerializer
-from rest_framework import status
-from django.shortcuts import get_object_or_404
-from django.db.models import F
-from django.db.utils import IntegrityError
-from rest_framework.decorators import api_view
-from django.db import transaction
-import uuid
-from .forms import ExecutionFlowForm
-from common.view_utils import FilteredListView
-from django.views.decorators.http import require_http_methods
-from django.contrib.auth.decorators import login_required, permission_required
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from common.rest_utils import LoginRequiredForRestMixin
-from django.conf import settings
-from rest_framework.exceptions import NotAcceptable
-import copy
-from common.rest_utils import login_required_for_rest
-from common.utils import *
-from admin_execution_flow.service_clients import *
-from django.conf import settings
 
 logger = logging.getLogger('root')
 
@@ -122,13 +121,9 @@ def delete_execution_flow(request, pk):
         ExecutionFlow.objects.filter(id=pk).delete()
         return HttpResponseRedirect(reverse_lazy('admin_execution_flow_list'))
     except IntegrityError as e:
-        from django.template import loader
-        from django.http import HttpResponseServerError
-        template = loader.get_template('500.html')
-        return HttpResponseServerError(template.render({
-            'exception_value': e,
-            'message': 'The execution flow cannot be deleted as it is still used!'
-        }))
+        message = 'The execution flow cannot be deleted as it is currently being used in an error detector!'
+        logger.exception(message)
+        return render(request, 'business_error.html', {'message': message})
 
 
 def recursive_delete(task):

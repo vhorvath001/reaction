@@ -1,27 +1,29 @@
-from django.views.generic import ListView, UpdateView, CreateView
-from django.core.urlresolvers import reverse_lazy
-from django.http import HttpResponseRedirect
-from .models import Systm
-from .serializers import SystemSerializer, InputSourceTypeSerializer
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from .forms import SystemForm
-import logging
 import json
-from rest_framework.decorators import api_view
-from admin_system.service_clients import *
-from rest_framework import status
+import logging
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from common.rest_utils import login_required_for_rest
+from django.core.urlresolvers import reverse_lazy
 from django.db import transaction
-from admin_input_source_type.models import InputSourceType
 from django.db.models import Q
-from django.shortcuts import get_object_or_404
-
+from django.db.utils import IntegrityError
+from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404, render
+from django.views.generic import ListView, UpdateView, CreateView
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from admin_input_source_type.models import InputSourceType
+from admin_errordetector.models import ErrorDetector
+from admin_system.service_clients import *
+from common.rest_utils import login_required_for_rest
+from .forms import SystemForm
+from .models import Systm
+from .serializers import SystemSerializer, InputSourceTypeSerializer
 
 # Create your views here.
 logger = logging.getLogger('root')
+
 
 class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     paginate_by = 10
@@ -179,9 +181,61 @@ class SystemCreate(SystemUpdateCreateView, CreateView):
 @permission_required('auth.can_use_admin_system')
 def delete_system(request, pk):
     logger.info('delete_system is called - %s' % __name__)
-    Systm.objects.filter(id = pk).delete()
-    return HttpResponseRedirect(reverse_lazy('admin_system_list'))
+    return delete_system_if_possible(request, pk)
 
+def delete_system_if_possible(request, pk):
+    try:
+        is_removable, parent_system = is_system_removable(pk)
+        logger.debug('is_removable: {}, parent_system: {}'.format(is_removable, parent_system.name if parent_system else '---'))
+        if is_removable:
+            Systm.objects.filter(id = pk).delete()
+            return HttpResponseRedirect(reverse_lazy('admin_system_list'))
+        else:
+            message = 'The system cannot be deleted as one of its parent ("{}]") is in an error detector and all the LOG_FILE child system of this parent are in the current system ' \
+                      'that is under deletion (the parent system that is in error detector would not have any LOG_FILE system left after deletion => a GROUP or APPLICATION system ' \
+                      'without any LOG_FILE child system cannot be in an error detector).'.format(parent_system.name)
+            logger.error(message)
+            return render(request, 'business_error.html', {'message': message})
+    except IntegrityError as e:
+        message = 'The system cannot be deleted as it is currently being used in an error detector!'
+        logger.exception(message)
+        return render(request, 'business_error.html', {'message': message})
+
+def is_system_removable(pk):
+    # count the LOG_FILE children of this system (if the current system is LOG_FILE then the count will be 1)
+    cnt_current_system = count_system_children(pk)
+    logger.debug('cnt_current_system: {}'.format(cnt_current_system))
+    if get_object_or_404(Systm, pk=pk).type == 'LOG_FILE':
+        cnt_current_system = 1
+    # if the count is bigger then zero then check if one of its parents is in an error detector
+    if cnt_current_system > 0:
+        parent_in_error_detector = get_parent_in_error_detector(pk)
+        logger.debug('parent_in_error_detector: {}'.format(parent_in_error_detector.name if parent_in_error_detector else '---'))
+        # if it is then count the LOG_FILE children of parent system then if the 2 counts are equal then the system mustn't be deleted
+        if parent_in_error_detector:
+            cnt_parent_system = count_system_children(parent_in_error_detector.pk)
+            logger.debug('cnt_parent_system: {}'.format(cnt_parent_system))
+            if cnt_current_system == cnt_parent_system:
+                return False, parent_in_error_detector
+    return True, None
+
+def count_system_children(id):
+    cnt = 0
+    for system in Systm.objects.filter(parent=id):
+        if system.type == 'LOG_FILE':
+            cnt += 1
+        else:
+            cnt += count_system_children(system.id)
+    return cnt
+
+def get_parent_in_error_detector(id):
+    system = get_object_or_404(Systm, id=id)
+    while system.parent:
+        if ErrorDetector.objects.filter(systm=system.parent).count() > 0:
+            return system.parent
+        else:
+            system = system.parent
+    return None
 
 class SystemTreeList(LoginRequiredMixin, PermissionRequiredMixin, APIView):
     permission_required = 'auth.can_use_admin_system'
@@ -213,9 +267,7 @@ def check_header_pattern(request, pk, logentry):
 @transaction.atomic
 def get_systems(request):
     logger.info('Getting the system list. request={}'.format(request))
-
     systm_list = build_complemented_system_names()
-
     return Response(systm_list, status=status.HTTP_200_OK)
 
 
@@ -232,7 +284,7 @@ def get_input_source_type(request, pk):
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-# -------------------------------------------------- utility functions --------------------------------------------------
+# -------------------------------------------------- utility functions ------------------------------------------------
 
 def build_complemented_system_names():
     systm_list = []
@@ -242,7 +294,9 @@ def build_complemented_system_names():
     for systm_entity in systm_entites:
         if systm_entity.parent is None:
             systm_list.append({'name': systm_entity.name + ' [' + systm_entity.type + ']',
-                               'id': systm_entity.id})
+                               'id': systm_entity.id,
+                               'parent_id': None,
+                               'type': systm_entity.type})
             complement_system(systm_list, systm_entites, systm_entity, systm_entity.name)
     return systm_list
 
@@ -261,7 +315,9 @@ def complement_system(systm_list, systm_entites, current_systm_entity, complemen
         if systm_entity.parent == current_systm_entity:
             already_found = True
             systm_list.append({'name': complemented_system_name + ' / ' + systm_entity.name + ' [' + systm_entity.type + ']',
-                               'id': systm_entity.id})
+                               'id': systm_entity.id,
+                               'parent_id': systm_entity.parent.id,
+                               'type': systm_entity.type})
             complement_system(systm_list, systm_entites, systm_entity, complemented_system_name + ' / ' + systm_entity.name)
         elif already_found:
             break

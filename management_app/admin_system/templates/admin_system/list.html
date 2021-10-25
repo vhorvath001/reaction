@@ -32,15 +32,26 @@
             // ---------------------- jQuery for configuring the system tree dialog ----------------------
             $("#tree_dialog").dialog({
                 autoOpen: false,
-                height: 600,
-                width: 1000,
+                height: $(window).height()*0.9,
+                width: $(window).width()*0.5,
                 modal: true,
-                position: { my: 'top', at: 'top+100' },
-                buttons: {
-                    Cancel: function() {
+                position: { my: 'top', at: 'top+60' },
+                buttons: [{
+                    id: 'b_expand_all',
+                    text: 'Expand all',
+                    click: function() {
+                        $( '.tree li' ).each( function() {
+                            $( this ).addClass( 'active' );
+                            $( this ).children( 'ul' ).slideDown( 'fast' );
+                        });
+                    }
+                },
+                {
+                    text: 'Close',
+                    click: function() {
                         $("#tree_dialog").dialog("close");
                     }
-                }
+                }]
             });
 
             // ---------------------- jQuery for opening the system tree dialog ----------------------
@@ -57,7 +68,7 @@
                     },
                     success: function (systems, text) {
                         // building the HTML for the system tree
-                        html = "<button id='b_expand_all' class='btn btn-info' style='margin-bottom: 20px;'>Expand All</button>";
+                        html = "";
                         html += buildTreeContent(systems);
                         $("#tree_dialog").html( html );
                         buildTree();
@@ -124,7 +135,7 @@
 
         function buildTree() {
             $( '.tree li' ).each( function() {
-                if( $( this ).children( 'ul' ).length > 0 ) {
+                if ( $( this ).children( 'ul' ).length > 0 ) {
                     $( this ).addClass( 'parent' );
                 }
             });
@@ -132,13 +143,6 @@
             $( '.tree li.parent > a' ).click( function( ) {
                 $( this ).parent().toggleClass( 'active' );
                 $( this ).parent().children( 'ul' ).slideToggle( 'fast' );
-            });
-
-            $( '#b_expand_all' ).click( function() {
-                $( '.tree li' ).each( function() {
-                    $( this ).addClass( 'active' );
-                    $( this ).children( 'ul' ).slideDown( 'fast' );
-                });
             });
         }
 
