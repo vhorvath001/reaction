@@ -11,9 +11,8 @@ class ParentModel(models.Model):
 		('FATAL', 'FATAL'),
 	)
 	SYSTM_TYPES = (
-		('APPLICATION', 'Application'),
 		('GROUP', 'Group'),
-		('LOG_FILE', 'Log file'),
+		('ITEM', 'Item'),
 	)
 	INITIATORS = (
 		('BY_LOG', 'BY_LOG'),

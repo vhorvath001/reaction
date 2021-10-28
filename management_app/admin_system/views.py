@@ -1,10 +1,10 @@
 import json
 import logging
+
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.urlresolvers import reverse_lazy
 from django.db import transaction
-from django.db.models import Q
 from django.db.utils import IntegrityError
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
@@ -13,8 +13,9 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from admin_input_source_type.models import InputSourceType
+
 from admin_errordetector.models import ErrorDetector
+from admin_input_source_type.models import InputSourceType
 from admin_system.service_clients import *
 from common.rest_utils import login_required_for_rest
 from .forms import SystemForm
@@ -74,7 +75,7 @@ class SystemList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         context['path'] = self.build_path()
         # adding the filters, order and parent_id back to the context (in order to be visible for the next request -> they shouldn't disappear if I typed them and click on the Filter! button)
         for param in self.request.GET:
-            if (param.startswith('filter_')):
+            if param.startswith('filter_'):
                 context[param] = self.request.GET.get(param, '')
         if 'order' in self.request.GET:
             context['order'] = self.request.GET.get('order')
@@ -191,9 +192,9 @@ def delete_system_if_possible(request, pk):
             Systm.objects.filter(id = pk).delete()
             return HttpResponseRedirect(reverse_lazy('admin_system_list'))
         else:
-            message = 'The system cannot be deleted as one of its parent ("{}]") is in an error detector and all the LOG_FILE child system of this parent are in the current system ' \
-                      'that is under deletion (the parent system that is in error detector would not have any LOG_FILE system left after deletion => a GROUP or APPLICATION system ' \
-                      'without any LOG_FILE child system cannot be in an error detector).'.format(parent_system.name)
+            message = 'The system cannot be deleted as one of its parent ("{}]") is in an error detector and all the ITEM child system of this parent are in the current system ' \
+                      'that is under deletion (the parent system that is in error detector would not have any ITEM system left after deletion => a GROUP system ' \
+                      'without any ITEM child system cannot be in an error detector).'.format(parent_system.name)
             logger.error(message)
             return render(request, 'business_error.html', {'message': message})
     except IntegrityError as e:
@@ -202,16 +203,16 @@ def delete_system_if_possible(request, pk):
         return render(request, 'business_error.html', {'message': message})
 
 def is_system_removable(pk):
-    # count the LOG_FILE children of this system (if the current system is LOG_FILE then the count will be 1)
+    # count the ITEM children of this system (if the current system is ITEM then the count will be 1)
     cnt_current_system = count_system_children(pk)
     logger.debug('cnt_current_system: {}'.format(cnt_current_system))
-    if get_object_or_404(Systm, pk=pk).type == 'LOG_FILE':
+    if get_object_or_404(Systm, pk=pk).type == 'ITEM':
         cnt_current_system = 1
     # if the count is bigger then zero then check if one of its parents is in an error detector
     if cnt_current_system > 0:
         parent_in_error_detector = get_parent_in_error_detector(pk)
         logger.debug('parent_in_error_detector: {}'.format(parent_in_error_detector.name if parent_in_error_detector else '---'))
-        # if it is then count the LOG_FILE children of parent system then if the 2 counts are equal then the system mustn't be deleted
+        # if it is then count the ITEM children of parent system then if the 2 counts are equal then the system mustn't be deleted
         if parent_in_error_detector:
             cnt_parent_system = count_system_children(parent_in_error_detector.pk)
             logger.debug('cnt_parent_system: {}'.format(cnt_parent_system))
@@ -222,7 +223,7 @@ def is_system_removable(pk):
 def count_system_children(id):
     cnt = 0
     for system in Systm.objects.filter(parent=id):
-        if system.type == 'LOG_FILE':
+        if system.type == 'ITEM':
             cnt += 1
         else:
             cnt += count_system_children(system.id)
@@ -285,12 +286,11 @@ def get_input_source_type(request, pk):
 
 
 # -------------------------------------------------- utility functions ------------------------------------------------
-
 def build_complemented_system_names():
     systm_list = []
     # querying the database only once and work with the system list
     systm_entites = Systm.objects.order_by('-parent', 'id')
-    # looping through the system on the highest level (APPLICATION)
+    # looping through the system on the highest level
     for systm_entity in systm_entites:
         if systm_entity.parent is None:
             systm_list.append({'name': systm_entity.name + ' [' + systm_entity.type + ']',

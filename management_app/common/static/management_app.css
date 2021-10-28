@@ -193,14 +193,11 @@ body > .container {
     width: 15px;
 }
 
-.tree_node_application {
+.tree_node_group {
     font-weight: bold;
 }
-.tree_node_group {
-    font-weight: normal;
-}
-.tree_node_log_file {
-    font-style: italic;
+.tree_node_item {
+    font-style: normal;
 }
 
 .system-tree-element-tooltip {

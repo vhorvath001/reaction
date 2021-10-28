@@ -58,11 +58,11 @@ class ErrorDetectorUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin)
         context['form_operation'] = 'update' if self.__class__.__name__ == 'ErrorDetectorUpdate' else 'create'
         return context
 
-    # retrieves all the LOG_FILE systems and only those GROUP / APPLICATIONS ones which (or one of its groups) have LOG_FILE system(s)
+    # retrieves all the ITEM systems and only those GROUP ones which (or one of its groups) have ITEM system(s)
     def filter_by_type(self, systms, filtered_systms):
         for _s in systms[:]:
             for s in systms[:]:
-                if s['type'] == 'LOG_FILE':
+                if s['type'] == 'ITEM':
                     filtered_systms.append(s)
                     systms.remove(s)
                 else:

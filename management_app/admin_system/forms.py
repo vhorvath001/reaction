@@ -58,13 +58,15 @@ class SystemForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super(SystemForm, self).clean()
-        if cleaned_data.get('type') == 'LOG_FILE':
+        if not self.is_valid_parent(cleaned_data['parent'], self.instance.id):
+            self.add_error('parent', 'The selected system cannot be the parent as there would be circular reference!')
+        if cleaned_data.get('type') == 'ITEM':
             fields = ['host', 'log_path', 'log_level', 'log_header_pattern', 'log_header_pattern_enabled', 'input_source_type_id']
-            if not cleaned_data['log_header_pattern_enabled']:
+            if not cleaned_data.get('log_header_pattern_enabled'):
                 fields.remove('log_level')
-            if cleaned_data['parent']:
+            if cleaned_data.get('parent'):
                 cleaned_data['parent_id'] = cleaned_data['parent'].id
-            if cleaned_data['input_source_type']:
+            if cleaned_data.get('input_source_type'):
                 cleaned_data['input_source_type_id'] = cleaned_data['input_source_type'].id
             values = self.check_hier(cleaned_data, fields, {})
             if not values.get('input_source_type_id'):
@@ -95,6 +97,18 @@ class SystemForm(forms.ModelForm):
                 return self.check_hier(get_object_or_404(Systm, pk=system.get('parent_id')).__dict__, fields, values)
             else:
                 return values
+
+    def is_valid_parent(self, parent, current_system_id):
+        parents = [current_system_id] if current_system_id else []
+        if not parent:
+            return True
+        while True:
+            if parent.id in parents:
+                return False
+            if not parent.parent:
+                return True
+            parents.append(parent.id)
+            parent = parent.parent
 
     @staticmethod
     def label_from_instance(obj):

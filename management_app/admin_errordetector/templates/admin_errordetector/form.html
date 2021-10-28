@@ -42,7 +42,7 @@
                     <div class="ed_step_header">Please specify WHERE to investigate (select a system to be observed)!</div>
                     <div class="row">
                         <div class="col-md-2">
-                            <label for="{{ form.systm.id_for_label }}" style="padding-top: 8px;">System:</label> <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Those APPLICATION or GROUP systems that don't have at least one LOG_FILE child system will be ignored in this list!"></span>
+                            <label for="{{ form.systm.id_for_label }}" style="padding-top: 8px;">System:</label> <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Those GROUP systems that don't have at least one ITEM child system will be ignored in this list!"></span>
                         </div>
                         <div class="col-md-10">
                             {{ form.systm }}
