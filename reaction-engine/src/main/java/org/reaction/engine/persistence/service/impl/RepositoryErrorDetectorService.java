@@ -42,12 +42,12 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	public ErrorDetector search(Event event) throws ReactionExecutionFlowException {
 		// loading the error detector records from the database
 		//    the error detector might be attached to a higher level systm (why? see RepositorySystmService.getSystmByHost)
-		//    so get all the systms starting from LOG_FILE (what exists in event.systmId) to APPLICATION
+		//    so get all the systms starting from ITEM (what exists in event.systmId) to top-level GROUP
 		List<Long> systmIds = getSystmsFromLowToTop(event.getSystmId());
 		LOGGER.trace("The systmIds after calling the method 'getSystmsFromLowToTop': {}\nThe event is {}", 
 				systmIds.stream().map(id -> id.toString()).collect(Collectors.joining(", ")), event);
 		List<ErrorDetector> errorDetectors = errorDetectorToDomainConverter.convertToList( errorDetectorEntityRepository.findBySystmIds(systmIds) );
-		// first that error detector has to be used that belongs to the deepest system (e.g. there is an APPLICATION and LOG_LEVEL system and 2 error detectors specified for them 
+		// first that error detector has to be used that belongs to the deepest system (e.g. there is an top level GROUP and LOG_LEVEL system and 2 error detectors specified for them
 		//  		-> first check the error detector that belongs to the LOG_LEVEL then...)
 		Comparator<ErrorDetector> comparator = (ed1,ed2) -> (  (Integer)systmIds.indexOf(ed1.getSystem().getId())  ).compareTo(  (Integer)systmIds.indexOf( ed2.getSystem().getId())  );
 		errorDetectors.sort(comparator);
@@ -55,9 +55,9 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 		errorDetectors = errorDetectors.stream()
 								   .filter(errorDetector -> Pattern.compile(errorDetector.getMessagePattern()).matcher(event.getMessage()).find() )
 								   .collect(Collectors.toList());
-		// it is a problem if more matching error detectors exist for the same LOG_FILE system (the logic is not sure which one to start) so check it
-		//    however it is not a problem if there are more matching error detectors but for different systems (one for LOGFILE and there is another on for APPLICATION)
-		//    other scenario : 1 error detector for APPLICATION, 2 for GROUP and 0 for LOG_FILE => throw exception
+		// it is a problem if more matching error detectors exist for the same ITEM system (the logic is not sure which one to start) so check it
+		//    however it is not a problem if there are more matching error detectors but for different systems (one for LOGFILE and there is another on for top level GROUP)
+		//    other scenario : 1 error detector for top level GROUP, 2 for GROUP and 0 for ITEM => throw exception
 		long cnt = 0;
 		if (errorDetectors.size() > 1) {
 			final ErrorDetector first = errorDetectors.get(0);
@@ -92,8 +92,8 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
 	}
 
 	
-	// the worker sends back a low level Systm (LOG_FILE) but we need all the all the Systms that belong to this specific systm
-	// so query all the systms from LOG_FILE (what exists in event.systmId) to APPLICATION
+	// the worker sends back a low level Systm (ITEM) but we need all the all the Systms that belong to this specific systm
+	// so query all the systms from ITEM (what exists in event.systmId) to top level GROUP
 	private List<Long> getSystmsFromLowToTop(Long systmId) {
 		List<Long> systmIds = new ArrayList<>();
 		systmIds.add(systmId);

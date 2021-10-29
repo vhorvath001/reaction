@@ -2,9 +2,8 @@ package org.reaction.common.contants;
 
 public enum SystemTypeEnum {
 
-	APPLICATION("Application"),
 	GROUP("Group"),
-	LOG_FILE("Log file");
+	ITEM("Item");
 	
 	private String desc;
 	

@@ -32,11 +32,11 @@ Insert into auth_user_user_permissions (ID,USER_ID,PERMISSION_ID)
 
 ----------------------- adding Hermes restart flow ---------------------------
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) 
-	values (27,'Hermes CRM',null,'/home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/servers/managed/logs/managed.out',null,0,'APPLICATION',null,'{"Mon": ["19:45-05:00"], "Tue": ["19:00-05:00"], "Wed": ["14:00-05:00"], "Thu": ["19:00-05:00"], "Fri": ["19:00-05:00"], "Sat": ["19:00-05:00"], "Sun": ["19:00-05:00"]}',null);
+	values (27,'Hermes CRM',null,'/home/vikhor/Downloads/wls-12/wls12213/user_projects/domains/base_domain/servers/managed/logs/managed.out',null,0,'GROUP',null,'{"Mon": ["19:45-05:00"], "Tue": ["19:00-05:00"], "Wed": ["14:00-05:00"], "Thu": ["19:00-05:00"], "Fri": ["19:00-05:00"], "Sat": ["19:00-05:00"], "Sun": ["19:00-05:00"]}',null);
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) 
-	values (29,'Hermes - ACME654','ACME654',null,null,0,'LOG_FILE',null,'{}',27);
+	values (29,'Hermes - ACME654','ACME654',null,null,0,'ITEM',null,'{}',27);
 Insert into SYSTM (ID,NAME,HOST,LOG_PATH,LOG_HEADER_PATTERN,LOG_HEADER_PATTERN_ENABLED,TYPE,LOG_LEVEL,MAINTENANCE_WINDOW,PARENT_ID) 
-	values (28,'Hermes - ACME653','ACME653',null,null,0,'LOG_FILE',null,'{}',27);
+	values (28,'Hermes - ACME653','ACME653',null,null,0,'ITEM',null,'{}',27);
 
 
 Insert into EXECUTION_FLOW (ID,NAME,TIME_BETWEEN_EXEC,EXECUTION_TIME,STATUS,ACCESS_GROUP,HOSTS) 
@@ -176,7 +176,7 @@ UPDATE `TASK` SET `mail_recipients`='reaction.engine.sup@gmail.com', `mail_conte
 
 
 ----------------------------- adding the 'when record worker status is used' flow ----------------------------------
-INSERT INTO `systm` VALUES (30,'local Reaction Management App log','ACME01','/tmp/reaction_debug.log','',0,'','LOG_FILE',NULL,'{\"Mon\": [\"22:00-05:00\"], \"Tue\": [\"22:00-05:00\"], \"Wed\": [\"22:00-05:00\"], \"Thu\": [\"22:00-05:00\"], \"Fri\": [\"22:00-05:00\"], \"Sat\": [\"22:00-05:00\"], \"Sun\": [\"22:00-05:00\"]}',NULL);
+INSERT INTO `systm` VALUES (30,'local Reaction Management App log','ACME01','/tmp/reaction_debug.log','',0,'','ITEM',NULL,'{\"Mon\": [\"22:00-05:00\"], \"Tue\": [\"22:00-05:00\"], \"Wed\": [\"22:00-05:00\"], \"Thu\": [\"22:00-05:00\"], \"Fri\": [\"22:00-05:00\"], \"Sat\": [\"22:00-05:00\"], \"Sun\": [\"22:00-05:00\"]}',NULL);
 
 INSERT INTO `execution_flow` VALUES (44,'Record current time',600,NULL,'VALID',NULL,'','','ACME01');
 

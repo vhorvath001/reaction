@@ -44,17 +44,17 @@ public class RepositorySystmService implements SystmService {
 		// searching for the systm records in the DB by host
 		List<Systm> systms = systmToDomainConverter.convertToList( systmEntityRepository.findByHost(host) );
 		LOGGER.trace("The following systms were found: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
-		// there is a hierarchy in Systm => the LOG_FILE SystemTypeEnum Systm DOs have to be sent back but it is possible that 2 or more LOG_FILE Systms inherit 
-		//      the host (or other properties) value from a GROUP or APPLICATION Systm
-		// 'Melius (APPLICATION)'  ->  'Melius / soa_server1 (GROUP)'  ->  'Melius / soa_server1 / out file (LOG_FILE)'
-		//                                                             ->  'Melius / soa_server1 / log file (LOG_FILE)'
+		// there is a hierarchy in Systm => the ITEM SystemTypeEnum Systm DOs have to be sent back but it is possible that 2 or more ITEM Systms inherit
+		//      the host (or other properties) value from a GROUP or top level GROUP Systm
+		// 'Melius (GROUP)'  ->  'Melius / soa_server1 (GROUP)'  ->  'Melius / soa_server1 / out file (ITEM)'
+		//                                                             ->  'Melius / soa_server1 / log file (ITEM)'
 		// the host is set on 'Melius / soa_server1 (GROUP)'
-		List<Systm> logFiles = systms.stream().filter(s -> s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList());
+		List<Systm> logFiles = systms.stream().filter(s -> s.getType().equals(SystemTypeEnum.ITEM)).collect(Collectors.toList());
 		// fill the null values from the parent (or from the parent of their parent, etc.)
 		fillIfNull(logFiles);
-		LOGGER.trace("The following systm are LOG_FILEs: \n{}", logFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+		LOGGER.trace("The following systm are ITEMs: \n{}", logFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		logFiles.addAll(
-				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
+				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.ITEM)).collect(Collectors.toList()) )
 		);
 		return logFiles;
 	}
@@ -68,12 +68,12 @@ public class RepositorySystmService implements SystmService {
 		List<Systm> systms = systmToDomainConverter.convertToList( systmEntityRepository.findByInputSourceTypeEntity(inputSourceTypeToEntityConverter.convert(inputSourceType)) );
 		LOGGER.trace("The following systms were found: \n{}", systms.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		// extraction the lowest level systems
-		List<Systm> logFiles = systms.stream().filter(s -> s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList());
+		List<Systm> logFiles = systms.stream().filter(s -> s.getType().equals(SystemTypeEnum.ITEM)).collect(Collectors.toList());
 		// fill the null values from the parent (or from the parent of their parent, etc.)
 		fillIfNull(logFiles);
-		LOGGER.trace("The following systms are LOG_FILEs: \n{}", logFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
+		LOGGER.trace("The following systms are ITEMs: \n{}", logFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		logFiles.addAll(
-				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
+				dig( systms.stream().filter(s -> !s.getType().equals(SystemTypeEnum.ITEM)).collect(Collectors.toList()) )
 		);
 		LOGGER.trace("The log file systems before filtering are {}.", logFiles);
 		LOGGER.trace("The filter inputSourceType is {}.", inputSourceType);
@@ -114,21 +114,21 @@ public class RepositorySystmService implements SystmService {
 		LOGGER.trace("The method 'dig' is called for the following NOT log file systms: \n{}", notLogFiles.stream().map(Systm::toString).collect(Collectors.joining("\n")));
 		List<Systm> children = new ArrayList<>();
 		if (notLogFiles != null && notLogFiles.size() > 0) {
-			// the notLogFiles list contains not LOG_FILE Systems only so find all their children and put them in the children list
+			// the notLogFiles list contains not ITEM Systems only so find all their children and put them in the children list
 			// the children have to inherit properties from their parent if the property is null
 			for (Systm s : notLogFiles) {
 				List<Systm> childrenSystms = systmToDomainConverter.convertToList(systmEntityRepository.findByParent( SystmEntity.builder().id(s.getId()).build() ));
 				children.addAll(childrenSystms);
 			}
-			LOGGER.trace("The systm list contains not LOG_FILE Systems only so find all their children and put them in the children list, the children are\n{}", 
+			LOGGER.trace("The systm list contains not ITEM Systems only so find all their children and put them in the children list, the children are\n{}",
 					children.stream().map(Systm::toString).collect(Collectors.joining("\n")));
-			// if a child is a LOG_FILE then the dig(...) method doesn't have to be be called for it but only put them to the logFiles list to be retrieved
-			List<Systm> logFiles = children.stream().filter(s -> s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList());
+			// if a child is a ITEM then the dig(...) method doesn't have to be be called for it but only put them to the logFiles list to be retrieved
+			List<Systm> logFiles = children.stream().filter(s -> s.getType().equals(SystemTypeEnum.ITEM)).collect(Collectors.toList());
 			// fill the null values from the parent (or from the parent of their parent, etc.)
 			fillIfNull(logFiles);
-			// call the dig(...) method for the not LOG_FILE Systms and and the result to the logFiles list
+			// call the dig(...) method for the not ITEM Systms and and the result to the logFiles list
 			logFiles.addAll(
-					dig( children.stream().filter(s -> !s.getType().equals(SystemTypeEnum.LOG_FILE)).collect(Collectors.toList()) )
+					dig( children.stream().filter(s -> !s.getType().equals(SystemTypeEnum.ITEM)).collect(Collectors.toList()) )
 			);
 			LOGGER.trace("The method 'dig' returns the following list:\n{}", logFiles.stream().map(Systm::toString).collect(Collectors.joining(", ")));
 			return logFiles;

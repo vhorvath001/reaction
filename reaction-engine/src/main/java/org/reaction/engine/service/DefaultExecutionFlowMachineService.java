@@ -67,8 +67,8 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		//          or if the status is SCHEDULED (avoiding the following scenario: CONFIRMATION_NEEDED -> SCHEDULED -> CONFIRMATION_NEEDED -> ...)
 		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) || event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) || event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
 				( !(isConfirmationNeeded(event.getErrorDetector()) && event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) ) {
-			// ok, when the worker reports an event then it will send the id of a LOG_FILE and this system (LOG_FILE) has to be used
-			// the event.getErrorDetector().getSystem() can be an APPLICATION => not all the properties of the APPLCATION system can be determined (as there are some that are specified on the deeper level)
+			// ok, when the worker reports an event then it will send the id of a ITEM and this system (ITEM) has to be used
+			// the event.getErrorDetector().getSystem() can be an top level GROUP => not all the properties of the APPLCATION system can be determined (as there are some that are specified on the deeper level)
 			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
 			LOGGER.trace("system: {}", system);
 			// if status is CONFIRMED_AND_FORCED_START then start it

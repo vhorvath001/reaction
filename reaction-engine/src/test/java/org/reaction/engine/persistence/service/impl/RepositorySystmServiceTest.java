@@ -77,8 +77,8 @@ public class RepositorySystmServiceTest {
 		assertEquals(2, systms.size());
 		assertEquals(host, systms.get(0).getHost());
 		assertEquals(host, systms.get(1).getHost());
-		assertEquals(SystemTypeEnum.LOG_FILE, systms.get(0).getType());
-		assertEquals(SystemTypeEnum.LOG_FILE, systms.get(1).getType());
+		assertEquals(SystemTypeEnum.ITEM, systms.get(0).getType());
+		assertEquals(SystemTypeEnum.ITEM, systms.get(1).getType());
 		assertEquals(LogLevelEnum.ERROR, systms.get(0).getLogLevel());
 		assertEquals(LogLevelEnum.ERROR, systms.get(1).getLogLevel());
 		assertEquals("/usr/weblogic/soa_server1/logs/soa1.log", systms.get(0).getLogPath());
@@ -119,8 +119,8 @@ public class RepositorySystmServiceTest {
 		assertEquals(2, systms.size());
 		assertEquals("ADNLT653", systms.get(0).getHost());
 		assertEquals("ADNLT654", systms.get(1).getHost());
-		assertEquals(SystemTypeEnum.LOG_FILE, systms.get(0).getType());
-		assertEquals(SystemTypeEnum.LOG_FILE, systms.get(1).getType());
+		assertEquals(SystemTypeEnum.ITEM, systms.get(0).getType());
+		assertEquals(SystemTypeEnum.ITEM, systms.get(1).getType());
 		assertEquals(LogLevelEnum.ERROR, systms.get(0).getLogLevel());
 		assertEquals(LogLevelEnum.ERROR, systms.get(1).getLogLevel());
 		assertEquals("/usr/weblogic/soa_server/logs/soa.log", systms.get(0).getLogPath());
@@ -152,7 +152,7 @@ public class RepositorySystmServiceTest {
 		// check & verify
 		assertEquals(1, systms.size());
 		assertEquals(host, systms.get(0).getHost());
-		assertEquals(SystemTypeEnum.LOG_FILE, systms.get(0).getType());
+		assertEquals(SystemTypeEnum.ITEM, systms.get(0).getType());
 		assertEquals(LogLevelEnum.ERROR, systms.get(0).getLogLevel());
 		assertEquals("/usr/weblogic/soa_server1/logs/soa1.log", systms.get(0).getLogPath());
 		assertEquals("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~COMPONENT]] ([~UNKNOWN])", systms.get(0).getLogHeaderPattern());
@@ -188,7 +188,7 @@ public class RepositorySystmServiceTest {
 											.name("Melius")
 											.logLevel(LogLevelEnum.ERROR)
 											.inputSourceTypeEntity(reactionInputSourceTypeEntity)
-											.type(SystemTypeEnum.APPLICATION).build();
+											.type(SystemTypeEnum.GROUP).build();
 		soaServersSystem = SystmEntity.builder().id(1l)
 												.name("SOA servers")
 												.type(SystemTypeEnum.GROUP)
@@ -199,12 +199,12 @@ public class RepositorySystmServiceTest {
 												.parent(meliusSystem).build();
 		soaServer1System = SystmEntity.builder().id(2l)
 												.name("SOA server1")
-												.type(SystemTypeEnum.LOG_FILE)
+												.type(SystemTypeEnum.ITEM)
 												.logPath("/usr/weblogic/soa_server1/logs/soa1.log")
 												.parent(soaServersSystem).build();
 		soaServer2System = SystmEntity.builder().id(3l)
 												.name("SOA server2")
-												.type(SystemTypeEnum.LOG_FILE)
+												.type(SystemTypeEnum.ITEM)
 												.logPath("/usr/weblogic/soa_server1/logs/soa2.log")
 												.parent(soaServersSystem).build();
 		return meliusSystem;
@@ -219,7 +219,7 @@ public class RepositorySystmServiceTest {
 											.maintenanceWindow("{ \"Sun\": [\"00:00-24:00\"] }")
 											.logPath("/usr/weblogic/soa_server/logs/soa.log")
 											.logLevel(LogLevelEnum.ERROR)
-											.type(SystemTypeEnum.APPLICATION).build();
+											.type(SystemTypeEnum.GROUP).build();
 		soaServersSystem = SystmEntity.builder().id(1l)
 												.name("SOA servers")
 												.inputSourceTypeEntity(reactionInputSourceTypeEntity)
@@ -228,13 +228,13 @@ public class RepositorySystmServiceTest {
 		soaServer1System = SystmEntity.builder().id(2l)
 												.name("SOA server1")
 												.host("ADNLT653")
-												.type(SystemTypeEnum.LOG_FILE)
+												.type(SystemTypeEnum.ITEM)
 												.parent(soaServersSystem).build();
 		soaServer2System = SystmEntity.builder().id(3l)
 												.name("SOA server2")
 												.logHeaderPatternEnabled(false)
 												.host("ADNLT654")
-												.type(SystemTypeEnum.LOG_FILE)
+												.type(SystemTypeEnum.ITEM)
 												.parent(soaServersSystem).build();
 		return meliusSystem;
 	}
@@ -243,7 +243,7 @@ public class RepositorySystmServiceTest {
 		meliusSystem = SystmEntity.builder().id(0l)
 				.name("Melius")
 				.maintenanceWindow("{ \"Sun\": [\"00:00-24:00\"] }")
-				.type(SystemTypeEnum.APPLICATION).build();
+				.type(SystemTypeEnum.GROUP).build();
 		soaServersSystem = SystmEntity.builder().id(1l)
 				.name("SOA servers")
 				.inputSourceTypeEntity(splunkInputSourceTypeEntity)
@@ -253,14 +253,14 @@ public class RepositorySystmServiceTest {
 		soaServer1System = SystmEntity.builder().id(2l)
 				.name("SOA server1")
 				.inputSourceTypeEntity(reactionInputSourceTypeEntity)
-				.type(SystemTypeEnum.LOG_FILE)
+				.type(SystemTypeEnum.ITEM)
 				.host("a")
 				.logPath("b")
 				.logHeaderPatternEnabled(false)
 				.parent(soaServersSystem).build();
 		soaServer2System = SystmEntity.builder().id(3l)
 				.name("SOA server2")
-				.type(SystemTypeEnum.LOG_FILE)
+				.type(SystemTypeEnum.ITEM)
 				.identifiers("[]")
 				.parent(soaServersSystem).build();
 		return meliusSystem;

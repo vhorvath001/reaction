@@ -79,7 +79,7 @@
                 
                 <h5>creating the systems</h5>
                 <label>The 2 running instances of Hermes application are almost the same so it is recommended to create a common parent (the management web application can handle hierarchy of systems) where the matching properties can be specified.</label>
-<code>Hermes [APPLICATION] - specify the log file location, maintenance window<br>
+<code>Hermes [GROUP] - specify the log file location, maintenance window<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Hermes Host 0 [LOG FILE] - specify the host name (ACME00)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Hermes Host 1 [LOG FILE] - specify the host name (ACME01)</code>
                 
@@ -91,7 +91,7 @@
                 
                 <h5>creating the error detector</h5>
                 <label>The error detector binds the system reference data with the execution flow and the message pattern (it is a regular expression, like <i>.*java\.lang\.OutOfMemoryError: Java heap space.*</i>).</label>
-                <label>A hierarchy of systems is created in the first step of the reference data creation so only the parent system (<i>Hermes [APPLICATION]</i>) has to be assigned to the detector. It means that all its children systems will be observed too (the log files of host ACME00 and ACME01 will be monitored).</label>
+                <label>A hierarchy of systems is created in the first step of the reference data creation so only the parent system (<i>Hermes [GROUP]</i>) has to be assigned to the detector. It means that all its children systems will be observed too (the log files of host ACME00 and ACME01 will be monitored).</label>
                 </label>So when the text java.lang.OutOfMemoryError: Java heap space appears in the log file on either host then the flow will be executed.</label>
             </div>
         </div>
