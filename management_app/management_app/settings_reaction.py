@@ -1,10 +1,9 @@
 import pymysql
 pymysql.install_as_MySQLdb()
 
-import sys
+import sys, os
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
-
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -13,11 +12,9 @@ DEBUG_TOOLBAR_CONFIG = {'INSERT_BEFORE': '</head>'}
 import http.client as http_client
 http_client.HTTPConnection.debuglevel = 1
 
-
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
 ALLOWED_HOSTS = ['*']
 INTERNAL_IPS = '127.0.0.1'
-
 
 # Database
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
@@ -68,7 +65,6 @@ LOGGING = {
     }
 }
 
-
 # Mail settings
 # It is used by the default Django user administration to send the 'forgotten-password' mail
 EMAIL_HOST = ''
@@ -79,10 +75,8 @@ EMAIL_USE_TLS = False
 DEFAULT_FROM_EMAIL = 'Reaction-admin@NOREPLY'
 SERVER_EMAIL = 'Reaction-admin@NOREPLY'
 
-
 # Endpoint URL of the reaction engine REST
 REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine'
-
 
 # The list of the access groups
 # The name of the group MUSTN'T contain comma (,) and don't use space in front of or at the end of the group name!!!
@@ -93,14 +87,11 @@ ACCESS_GROUPS = [
     'Microsoft Technologies',
 ]
 
-
 # set the timezone (e.g. Europe/London)
 TIME_ZONE = 'Europe/London'
 
-
 # The age of session cookies, in seconds.
 SESSION_COOKIE_AGE = 2 * 24 * 60 * 60
-
 
 # public/private key for authenticating the request that is sent to the Reaction Engine REST
 REACTION_REST_AUTH_PUBLIC_KEY = 'reaction-management-web-app'

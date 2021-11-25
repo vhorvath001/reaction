@@ -133,4 +133,7 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 # Loading the environment specific variables
 from .settings_reaction import *
 
-from .settings_test import *
+try:
+    from .settings_test import *
+except ModuleNotFoundError:
+    pass

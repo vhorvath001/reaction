@@ -1,11 +1,26 @@
 version: "3"
+
 services:
   mariadb:
-    image: reactionengine/mariadb:1.1
+    container_name: reaction_db
+    image: reactionengine/mariadb:1.2
     networks:
       - reaction_net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    volumes:
+      - 'db:/var/lib/mysql/data'
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: reaction123
+
   engine:
-    image: reactionengine/engine:1.1
+    container_name: reaction_engine
+    image: reactionengine/engine:1.2
     expose:
       - "8080"
       - "8443"
@@ -16,8 +31,22 @@ services:
       - mariadb
     networks:
       - reaction_net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    restart: always
+    volumes:
+      - '/home/vikhor/work/reaction/tmp/docker_engine/reaction-engine-application.yml:/local/reaction/engine/reaction-engine-application.yml'
+      - '/home/vikhor/work/reaction/tmp/docker_engine/logback-include.xml:/local/reaction/engine/logback-include.xml'
+      - '/home/vikhor/work/reaction/tmp/docker_engine/credentials:/local/reaction/engine/credentials'
+      - '/home/vikhor/work/reaction/tmp/docker_engine/embedded-tomcat-conf.yml:/local/reaction/engine/embedded-tomcat-conf.yml'
+      - '/home/vikhor/work/reaction/tmp/docker_engine/password_encryption.key:/local/reaction/engine/password_encryption.key'
+
   management_app:
-    image: reactionengine/management_app:1.1
+    container_name: reaction_management_app
+    image: reactionengine/management_app:1.2
     expose:
       - "80"
     ports:
@@ -27,6 +56,20 @@ services:
       - engine
     networks:
       - reaction_net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    restart: always
+    volumes:
+      - '/home/vikhor/work/reaction/tmp/docker_management_app/settings_reaction.py:/local/reaction/management_app/management_app/settings_reaction.py'
+      - '/home/vikhor/work/reaction/tmp/docker_management_app/settings.py:/local/reaction/management_app/management_app/settings.py'
+      - '/home/vikhor/work/reaction/tmp/docker_management_app/password_encryption.key:/local/reaction/management_app/management_app/password_encryption.key'
+
+volumes:
+  db:
+
 networks:
   reaction_net:
   

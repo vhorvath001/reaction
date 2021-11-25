@@ -1,5 +1,5 @@
-FROM docker.io/ubuntu:18.10
-MAINTAINER Viktor Horvath <support@reaction-engine.org>
+FROM docker.io/ubuntu:18.04
+MAINTAINER Viktor Horvath <reaction.engine.sup@gmail.com>
 
 # create folder for the reaction components
 RUN mkdir /local && mkdir /local/reaction
@@ -16,7 +16,6 @@ RUN apt-get install -y sudo && echo root:root | chpasswd
 #############################################################################
 #                    1. install management app GUI
 #############################################################################
-
 # install mariadb
 RUN apt-get install -y mariadb-server
 # executing the content of 'mysql_secure_installation' script
@@ -43,18 +42,18 @@ RUN /usr/bin/python3.6 -m venv /local/reaction/environments/reaction-venv
 
 # install Apache2 with mod_wsgi
 RUN apt-get install -y apache2 apache2-dev
-RUN apt-get install build-essential && /bin/bash -c "source /local/reaction/environments/reaction-venv/bin/activate && pip install -I mod_wsgi==4.6.4"
+RUN apt-get install build-essential && /bin/bash -c "source /local/reaction/environments/reaction-venv/bin/activate && pip install --upgrade pip && pip install -I mod_wsgi==4.6.4"
 
 # download & unzip the management app install ZIP
-RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/reaction_management_app_v1_1.zip -P /local/reaction/install/management_app
-RUN unzip /local/reaction/install/management_app/reaction_management_app_v1_1.zip -d /local/reaction/install/management_app && rm -f /local/reaction/install/management_app/reaction_management_app_v1_1.zip
+RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_2/downloads/reaction_management_app_v1_2.zip -P /local/reaction/install/management_app
+RUN unzip /local/reaction/install/management_app/reaction_management_app_v1_2.zip -d /local/reaction/install/management_app && rm -f /local/reaction/install/management_app/reaction_management_app_v1_2.zip
 
 # install python's dependencies
 RUN apt-get install -y libssl-dev libffi-dev && apt-get install -y language-pack-en
 RUN /bin/bash -c "source /local/reaction/environments/reaction-venv/bin/activate && export LC_ALL=en_US.UTF-8 && export LC_CTYPE=en_US.UTF-8 && pip install wheel && pip install -r /local/reaction/install/management_app/requirements.txt"
 
 # unzip the management app source ZIP
-RUN unzip /local/reaction/install/management_app/management_app-1.1.zip -d /local/reaction/management_app
+RUN unzip /local/reaction/install/management_app/management_app-1.2.zip -d /local/reaction/management_app
 
 # configure settings_reaction.py: altering the database type from Oracle to mysql, the port number and the path of the log file
 RUN sed -i "s|'filename' : 'reaction_debug.log'|'filename' : '/tmp/reaction_debug.log'|g" /local/reaction/management_app/management_app/settings_reaction.py
@@ -111,12 +110,12 @@ RUN cd /opt/tomcat && chgrp -R tomcat /opt/tomcat && chmod -R g+r conf && chmod 
 
 # downloading the WAR, config file, log config file
 RUN mkdir /local/reaction/reaction-engine &&\
- wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/reaction-engine-tomcat-1.1.war -P /local/reaction/install/reaction-engine &&\ 
- wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/reaction-engine-config-1.1.zip -P /local/reaction/install/reaction-engine &&\
- unzip /local/reaction/install/reaction-engine/reaction-engine-config-1.1.zip -d /local/reaction/reaction-engine
+ wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_2/downloads/reaction-engine-tomcat-1.2.war -P /local/reaction/install/reaction-engine &&\
+ wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_2/downloads/reaction-engine-config-1.2.zip -P /local/reaction/install/reaction-engine &&\
+ unzip /local/reaction/install/reaction-engine/reaction-engine-config-1.2.zip -d /local/reaction/reaction-engine
 
 # copying the WAR file to tomcat/webapps
-RUN mv /local/reaction/install/reaction-engine/reaction-engine-tomcat-1.1.war /local/reaction/install/reaction-engine/reaction-engine.war &&\
+RUN mv /local/reaction/install/reaction-engine/reaction-engine-tomcat-1.2.war /local/reaction/install/reaction-engine/reaction-engine.war &&\
  chmod a+w /local/reaction/install/reaction-engine/reaction-engine.war &&\
  cp /local/reaction/install/reaction-engine/reaction-engine.war /opt/tomcat/webapps
 # setting the starting parameter of reaction engine to tomcat (altering /opt/tomcat/bin/setenv.sh)
@@ -135,21 +134,21 @@ RUN touch /local/reaction/reaction-engine/credentials &&\
 #                           3. install worker
 #############################################################################
 # downloading the worker
-RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_1/downloads/reaction-worker-1.1-1.el7.noarch.rpm -P /local/reaction/install/worker
+RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_2/downloads/reaction-worker-1.2-1.el7.noarch.rpm -P /local/reaction/install/worker
 
 # intalling jsvc
 RUN apt-get install -y jsvc
 # installing the worker
 RUN apt-get -y install alien
-RUN alien -i /local/reaction/install/worker/reaction-worker-1.1-1.el7.noarch.rpm
-RUN chmod a+x /local/reaction/worker-1.1/reaction_*.sh
+RUN alien -i /local/reaction/install/worker/reaction-worker-1.2-1.el7.noarch.rpm
+RUN chmod a+x /local/reaction/worker-1.2/reaction_*.sh
 # configuring the worker: setting the JAVA_HOME in manager_*.sh
-RUN sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /local/reaction/worker-1.1/reaction_reader.sh && sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /local/reaction/worker-1.1/reaction_executor.sh
+RUN sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /local/reaction/worker-1.2/reaction_reader.sh && sed -i 's|J_HOME=$JAVA_HOME|J_HOME=/usr/lib/jvm/java-8-openjdk-amd64|g' /local/reaction/worker-1.2/reaction_executor.sh
 
 ################### OTHERS #####################
 # creating script to start the reaction services
 ################################################
-RUN echo "echo reaction | sudo --stdin service mysql start && sudo service apache2 start && sudo /opt/tomcat/bin/startup.sh && echo Sleeping for 45 sec in order to give time Reaction Engine to start && sleep 45 && sudo /local/reaction/worker-1.1/reaction_reader.sh start && sudo /local/reaction/worker-1.1/reaction_executor.sh start" >> /local/reaction/start_reaction_services.sh && chmod a+rx /local/reaction/start_reaction_services.sh
+RUN echo "echo reaction | sudo --stdin service mysql start && sudo service apache2 start && sudo /opt/tomcat/bin/startup.sh && echo Sleeping for 45 sec in order to give time Reaction Engine to start && sleep 45 && sudo /local/reaction/worker-1.2/reaction_reader.sh start && sudo /local/reaction/worker-1.2/reaction_executor.sh start" >> /local/reaction/start_reaction_services.sh && chmod a+rx /local/reaction/start_reaction_services.sh
 
 RUN mv /usr/lib/python3.6/statistics.py /usr/lib/python3.6/_statistics.py_
 

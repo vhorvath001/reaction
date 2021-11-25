@@ -1,0 +1,8 @@
+docker images | awk '{print $1":"$2}' | egrep -E 'reactionengine' | xargs -n1 docker rmi
+docker container prune
+docker volume prune
+docker exec -it 41c13aa1b90e bash
+
+docker run --interactive --tty --entrypoint /bin/sh reactionengine/mariadb:1.2      -> sh into a freshly started container of an image and bypass its entrypoint
+
+docker rmi -f $(docker images | grep "<none>" | awk "{print \$3}")

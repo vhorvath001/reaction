@@ -1,7 +1,11 @@
 Building
-    docker build --build-arg http_proxy=http://proxy.adnovum.hu:3128 --build-arg  https_proxy=http://proxy.adnovum.hu:3128 -t reactionengine/management_app:1.1 -t reactionengine/management_app:latest .
+    docker build -t reactionengine/management_app:1.1 -t reactionengine/management_app:latest .
 Running
-    docker run -u reaction -e http_proxy=http://proxy.adnovum.hu:3128 -e  https_proxy=http://proxy.adnovum.hu:3128 -it reactionengine/management_app:1.1 /bin/bash
+    docker run -d
+                -v /home/vikhor/work/reaction/tmp/docker_management_app/settings_reaction.py:/local/reaction/management_app/management_app/settings_reaction.py
+                -v /home/vikhor/work/reaction/tmp/docker_management_app/settings.py:/local/reaction/management_app/management_app/settings.py
+                -v /home/vikhor/work/reaction/tmp/docker_management_app/password_encryption.key:/local/reaction/management_app/management_app/password_encryption.key
+                reactionengine/management_app:1.1
     
 the Docker image
 --------------------
