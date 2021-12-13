@@ -4,6 +4,10 @@ services:
   mariadb:
     container_name: reaction_db
     image: reactionengine/mariadb:1.2
+    expose:
+      - "3306"
+    ports:
+      - "2306:3306"
     networks:
       - reaction_net
     logging:

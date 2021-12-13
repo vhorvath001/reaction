@@ -1,9 +1,9 @@
 from django.db.models import Q
 from functools import reduce
 from operator import or_
-from Crypto.Cipher import AES
 import base64
 import os
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 
 # #####################################################################
@@ -46,8 +46,11 @@ def encrypt(key, message):
 
     # generate a random iv and prepend that to the encrypted result.
     # The recipient then needs to unpack the iv and use it.
-    iv = os.urandom(AES.block_size)
-    cipher = AES.new(key32.encode("UTF-8"), AES.MODE_CBC, iv)
-    encrypted = cipher.encrypt(padded)
+    iv = os.urandom(16)
+
+    cipher = Cipher(algorithms.AES(bytes(key32,"UTF-8")), modes.CBC(iv))
+    encryptor = cipher.encryptor()
+    encrypted = encryptor.update(padded) + encryptor.finalize()
+
     # Note we PREPEND the unencrypted iv to the encrypted message
     return base64.b64encode(iv+encrypted).decode("UTF-8")

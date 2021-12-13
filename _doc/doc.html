@@ -2010,7 +2010,22 @@ If the engine runs then it will display HTML page that can confirm that.</p>
 <h3 id="2_3_2_How_to_install">2.3.2. How to install?</h3>
 <p>The web GUI is a Python-Django web application which is recommended to use with Apache.</p>
 <p>An installation package is provided for Ubuntu and CentOS (Red Hat) that contains the installation files of the management web application and the installation script: <em>reaction_management_app_installation_v1_1.bsx</em></p>
-<p>The installation package is tested on Ubuntu 16.04, Ubuntu 18.10, CentOS7 and Red Hat 7.</p>
+<p>The installation package is tested on .
+
+
+ubuntu
+   16.04			WORKING
+   18.04			WORKING
+   20.04			WORKING
+CentOS
+   7
+Red hat
+   7.9				WORKING
+   8.5				WORKING
+OpenSUSE
+   15.3			WORKING
+
+</p>
 <p>All has to be done is to execute the installation package which will extract the installation files and it will help to install all the dependencies of the management web application and configure it properly.</p>
 <p>Please see below a sample how it starts:</p>
 <pre><code>reaction@3e51e0c6858e:/$ /local/reaction/generate_self_contained_executable/build/reaction_management_app_installation_v1_1.bsx 

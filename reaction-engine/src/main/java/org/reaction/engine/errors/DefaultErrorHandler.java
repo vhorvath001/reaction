@@ -52,7 +52,7 @@ public class DefaultErrorHandler implements ErrorHandler {
 	
 	
 	@Override
-	@Transactional
+	@Transactional(Transactional.TxType.REQUIRES_NEW)
 	public void handleError(Event _event, Throwable t) {
 		// setting the values for the mail template
         final Context context = new Context(Locale.UK);

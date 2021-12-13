@@ -19,3 +19,5 @@ RUN wget https://bitbucket.org/ric_flair_wcw/reaction-storage-v1_2/downloads/cre
 RUN touch /tmp/healthy
 
 HEALTHCHECK --interval=10s --retries=30 CMD cat /tmp/healthy
+
+EXPOSE 3306

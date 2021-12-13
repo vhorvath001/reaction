@@ -76,7 +76,7 @@ DEFAULT_FROM_EMAIL = 'Reaction-admin@NOREPLY'
 SERVER_EMAIL = 'Reaction-admin@NOREPLY'
 
 # Endpoint URL of the reaction engine REST
-REACTION_ENGINE_REST_URL = 'http://localhost:8080/reaction-engine'
+REACTION_ENGINE_REST_URL = 'http://172.17.0.3:8080/reaction-engine'
 
 # The list of the access groups
 # The name of the group MUSTN'T contain comma (,) and don't use space in front of or at the end of the group name!!!
