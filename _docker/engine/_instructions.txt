@@ -6,7 +6,6 @@ Running
 	           -v /home/vikhor/work/reaction/tmp/docker_engine/reaction-engine-application.yml:/local/reaction/engine/reaction-engine-application.yml \
 	           -v /home/vikhor/work/reaction/tmp/docker_engine/logback-include.xml:/local/reaction/engine/logback-include.xml \
 	           -v /home/vikhor/work/reaction/tmp/docker_engine/credentials:/local/reaction/engine/credentials \
-	           -v /home/vikhor/work/reaction/tmp/docker_engine/embedded-tomcat-conf.yml:/local/reaction/engine/embedded-tomcat-conf.yml \
 	           -v /home/vikhor/work/reaction/tmp/docker_engine/password_encryption.key:/local/reaction/engine/password_encryption.key reactionengine/engine:1.1
     
 the Docker image

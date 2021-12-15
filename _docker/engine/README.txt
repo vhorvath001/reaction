@@ -12,7 +12,6 @@ The image can be started with the following command:
             -v <path-to-config-on-host>/logback-include.xml:/local/reaction/engine/logback-include.xml
             -v <path-to-config-on-host>/credentials:/local/reaction/engine/credentials
             -v <path-to-config-on-host>/password_encryption.key:/local/reaction/engine/password_encryption.key
-            -v <path-to-config-on-host>/embedded-tomcat-conf.yml:/local/reaction/engine/embedded-tomcat-conf.yml
             reactionengine/engine:1.2`
 
 The folder on `<path-to-config-on-host>` must contain the config files enlisted above.

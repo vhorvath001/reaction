@@ -320,12 +320,13 @@ pre {
                <li><a href="#A_2">2. Database access configuration of management web GUI</a></li>
                <li>
                   <a href="#A_3">3. Docker image</a>
-                     <ul>
-                        <li><a href="#A_3_1">For engine</a></li>
-                        <li><a href="#A_3_2">For management app</a></li>
-                        <li><a href="#A_3_3">For demo</a></li>
-                        <li><a href="#A_3_4">For database</a></li>
-                     </ul>
+                  <ul>
+                     <li><a href="#A_3_1">For engine</a></li>
+                     <li><a href="#A_3_2">For management app</a></li>
+                     <li><a href="#A_3_3">For demo</a></li>
+                     <li><a href="#A_3_4">For database</a></li>
+                  </ul>
+                  <a href="#A_4">4. Setting up SSL between Management App and Engine</a>
                </li>
             </ul>
          </li>
@@ -2907,6 +2908,27 @@ the details of the <em>local Reaction Management App log</em> system entry).</p>
 <p>The database name is <i>reactionstore</i>. The password of the mariaDB root user is <i>root</i>.</p>
 <p>A database user exists to be used to connect to the database from the engine or from the management app: <i>reaction / reactionengine</i></p>
 <p>The superuser of the Reaction management app that can be only used to create users is: <i>admin / reactionengine</i>. It can be logged in on <i>http://&lt;container IP&gt;/reaction-management/admin</i>.</p>
+
+<h2 id="A_4">4. Setting up SSL between Management App and Engine</h2>
+reaction-engine-application
+   ssl:
+      enabled: true # Enable SSL support.
+      #enabled-protocols:  # Enabled SSL protocols.
+      #ciphers:  # Supported SSL ciphers.
+      #client-auth:  # Whether client authentication is wanted ("want") or needed ("need"). Requires a trust store.
+      key-alias: embedded_tomcat_ssl # Alias that identifies the key in the key store.
+      key-password: Marcius29 # Password used to access the key in the key store.
+      key-store: file:security/embedded_tomcat_ssl.jks # Path to the key store that holds the SSL certificate (typically a jks file).
+      key-store-password: Marcius29 # Password used to access the key store.
+      #key-store-provider:  # Provider for the key store.
+
+settings_reaction.py
+   # Endpoint URL of the reaction engine REST
+   REACTION_ENGINE_REST_URL = 'https://localhost:8443/reaction-engine'
+   # only if HTTPS is used in the URL;  if it is set to False, requests will accept any TLS certificate presented by the server, and will ignore hostname mismatches and/or expired certificates, which will make your application vulnerable to man-in-the-middle (MitM) attacks
+   #REACTION_ENGINE_REST_SSL_VERIFY = False
+   # only if HTTPS is used in the URL; set the server certificate file; if it isn't a self-signed certificate (i.e. signed by CA) then it doesn't need to be set
+   REACTION_ENGINE_REST_SSL_SERVER_CERT = '/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.2/security/embedded_tomcat_ssl.cert'
 
 </div>
 

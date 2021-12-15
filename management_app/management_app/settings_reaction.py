@@ -76,7 +76,11 @@ DEFAULT_FROM_EMAIL = 'Reaction-admin@NOREPLY'
 SERVER_EMAIL = 'Reaction-admin@NOREPLY'
 
 # Endpoint URL of the reaction engine REST
-REACTION_ENGINE_REST_URL = 'http://172.17.0.3:8080/reaction-engine'
+REACTION_ENGINE_REST_URL = 'https://localhost:8443/reaction-engine'
+# only if HTTPS is used in the URL;  if it is set to False, requests will accept any TLS certificate presented by the server, and will ignore hostname mismatches and/or expired certificates, which will make your application vulnerable to man-in-the-middle (MitM) attacks
+#REACTION_ENGINE_REST_SSL_VERIFY = False
+# only if HTTPS is used in the URL; set the server certificate file; if it isn't a self-signed certificate (i.e. signed by CA) then it doesn't need to be set
+REACTION_ENGINE_REST_SSL_SERVER_CERT = '/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.2/security/embedded_tomcat_ssl.cert'
 
 # The list of the access groups
 # The name of the group MUSTN'T contain comma (,) and don't use space in front of or at the end of the group name!!!

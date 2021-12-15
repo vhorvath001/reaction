@@ -45,7 +45,6 @@ services:
       - '/home/vikhor/work/reaction/tmp/docker_engine/reaction-engine-application.yml:/local/reaction/engine/reaction-engine-application.yml'
       - '/home/vikhor/work/reaction/tmp/docker_engine/logback-include.xml:/local/reaction/engine/logback-include.xml'
       - '/home/vikhor/work/reaction/tmp/docker_engine/credentials:/local/reaction/engine/credentials'
-      - '/home/vikhor/work/reaction/tmp/docker_engine/embedded-tomcat-conf.yml:/local/reaction/engine/embedded-tomcat-conf.yml'
       - '/home/vikhor/work/reaction/tmp/docker_engine/password_encryption.key:/local/reaction/engine/password_encryption.key'
 
   management_app:

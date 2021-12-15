@@ -32,8 +32,24 @@ def custom_exception_handler(exception, context):
 	return response
 
 
+def exists(s):
+	try:
+		s.REACTION_ENGINE_REST_SSL_VERIFY
+		return True
+	except AttributeError:
+		return False
+
+
+def get_ssl_settings():
+	ssl_settings = {}
+	if exists(settings) and not settings.REACTION_ENGINE_REST_SSL_VERIFY:
+		ssl_settings['verify'] = False
+	elif settings.REACTION_ENGINE_REST_SSL_SERVER_CERT:
+		ssl_settings['verify'] = settings.REACTION_ENGINE_REST_SSL_SERVER_CERT
+	return ssl_settings
+
+
 def call_rest(payload, url, verb):
-	# TODO load balancing ???
 	# TODO put the URL to config file
 	url = settings.REACTION_ENGINE_REST_URL + url
 
@@ -48,15 +64,16 @@ def call_rest(payload, url, verb):
 	# calling the REST service
 	header = {'Authorization': token, 'Date': date}
 	if payload:
-		logger.info('Sending a {} request to {},\nthe payload is {}\nthe header is {}'.format(verb, url, payload, header))
+		logger.debug('Sending a {} request to {},\nthe payload is {}\nthe header is {}'.format(verb, url, payload, header))
 	else:
-		logger.info('Sending a {} request to {}\nthe header is {}'.format(verb, url, header))
+		logger.debug('Sending a {} request to {}\nthe header is {}'.format(verb, url, header))
 
+	ssl_settings = get_ssl_settings()
 	try:
 		if verb == 'POST':
-			resp = requests.post(url, json=payload, timeout=30, headers=header)
+			resp = requests.post(url, json=payload, timeout=30, headers=header, **ssl_settings)
 		elif verb == 'GET':
-			resp = requests.get(url, json=payload, timeout=30, headers=header)
+			resp = requests.get(url, json=payload, timeout=30, headers=header, **ssl_settings)
 		else:
 			raise Exception('Unknown verb!')
 		logger.debug('The response is {}'.format(resp))
@@ -72,6 +89,9 @@ def call_rest(payload, url, verb):
 		except Exception:
 			error_message = errh.response.text
 		return RestResponse(False, error_message, error_code=resp.status_code)
+	except requests.exceptions.SSLError as errssl:
+		logger.error('SSLError : {}'.format(str(errssl)))
+		return RestResponse(False, 'SSL error! {}!'.format(errssl), error_code=495)
 	except requests.exceptions.ConnectionError as errc:
 		logger.error('ConnectionError : {}'.format(str(errc)))
 		return RestResponse(False, 'The server on {}:{} is down!'.format(errc.args[0].pool.host, errc.args[0].pool.port), error_code=503)
