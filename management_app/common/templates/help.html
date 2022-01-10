@@ -250,7 +250,7 @@ pre {
                   <li>
                      <a href="#2_2_3_Reference_data">2.2.3. Reference data</a>
                      <ul>
-                        <li><a href="#2_2_3_1_System">2.2.3.1 System</a></li>
+                        <li><a href="#2_2_3_1_Event_source">2.2.3.1 Event source</a></li>
                         <li><a href="#2_2_3_2_Execution_flow">2.2.3.2. Execution flow</a></li>
                         <li><a href="#2_2_3_3_Execution_flow_task">2.2.3.3. Execution flow task</a></li>
                         <li><a href="#2_2_3_4_Error_detector">2.2.3.4. Error detector</a></li>
@@ -934,7 +934,7 @@ individual tasks -&gt; event life</li>
 <li>scheduled execution flow: the execution flows that are scheduled by the Scheduler</li>
 </ul>
 
-<h4 id="2_2_3_1_System"><strong>2.2.3.1 System </strong></h4>
+<h4 id="2_2_3_1_Event_source"><strong>2.2.3.1 Event source </strong></h4>
 <p>Here the log file locations and the related information are stored.<br>
 It is important that the reader worker won't get the log file location 
 until there is an active error detector specified which is assigned to 
@@ -1708,7 +1708,7 @@ for example:
 <pre><code>cd /local/reaction/management-app</code></pre></li>
 <li>make migrations<br>
 before doing so the virtual environment has to be activated (e.g. <em>source /local/reaction/environments/venv/bin/activate</em>) and execute the following command in the <em>management_app</em> folder
-<pre><code>python manage.py makemigrations admin_system admin_execution_flow admin_errordetector monitoring scheduler common worker_status</code></pre></em><br>
+<pre><code>python manage.py makemigrations admin_event_source admin_execution_flow admin_errordetector monitoring scheduler common worker_status</code></pre></em><br>
 (only for Oracle: before making the migrations I had to set the LD_LIBRARY system variable to the Oracle client like: 
 <em>export LD_LIBRARY_PATH=/usr/lib/oracle/12.2/client64/lib:$LD_LIBRARY_PATH</em>)
 </li>
@@ -1858,7 +1858,7 @@ contain other value too that contains number, space, etc. Please examine
  there is one space between the text '[DEBUG]' and 'root:' now but can 
 it be more?) then please select that one space and defined it as UNKNOWN
  field with a ' ' pattern. It means that field can have 1 or more space.</p>
-<p>The created pattern can be checked if it can be used to extract the values from a real log entry. <br>You have to define a real log entry (like <em>2017-11-24 08:49:24,166 [DEBUG] root: get_queryset - admin_system.views| filter :{'parent': '2'}, order: ['name', 'id']</em>) and by clicking on the <em>Check</em> button the extracted values will be displayed if the pattern is good (the output will be here: <em>The following values were found: DATE: 2017-11-24T08:49:24.166&nbsp;&nbsp; LOG LEVEL: DEBUG&nbsp;&nbsp; UNKNOWN: root</em>).</p>
+<p>The created pattern can be checked if it can be used to extract the values from a real log entry. <br>You have to define a real log entry (like <em>2017-11-24 08:49:24,166 [DEBUG] root: get_queryset - admin_event_source.views| filter :{'parent': '2'}, order: ['name', 'id']</em>) and by clicking on the <em>Check</em> button the extracted values will be displayed if the pattern is good (the output will be here: <em>The following values were found: DATE: 2017-11-24T08:49:24.166&nbsp;&nbsp; LOG LEVEL: DEBUG&nbsp;&nbsp; UNKNOWN: root</em>).</p>
 <h4 id="2_3_4_5_Administration_executionflow">2.3.4.5. Administration - execution flow</h4>
 <p><strong>List</strong></p>
 <p>In the execution flow list page the existing execution flows can be viewed.</p>
@@ -2020,7 +2020,7 @@ that the following permissions have to exist (these permissions were
 inserted during 2.3.3. Database - step 5):</p>
 <ul>
 <li><strong>Can use Monitoring</strong> - the monitoring page is visible in the menu and the user can open it</li>
-<li><strong>Can use System administration</strong> - the system administration page is visible in the menu and the user can open it</li>
+<li><strong>Can use Event Source administration</strong> - the event source administration page is visible in the menu and the user can open it</li>
 <li><strong>Can use Execution Flow administration</strong> - the execution Flow administration page is visible in the menu and the user can open it</li>
 <li><strong>Can use Errordetector administration</strong> - the errordetector administration page is visible in the menu and the user can open it</li>
 <li><strong>Can use Scheduler</strong> - the scheduler page is visible in the menu and the user can open it</li>
@@ -2470,7 +2470,7 @@ flow is not started if an existing one is already running.</p>
 <p>The other one (<em>Record current time</em>) is a sample flow that creates a folder if it doesn't exist yet and record the current time to <em>afternoon.txt</em> file if it's in the afternoon and to the <em>morning.txt</em> file otherwise.<br>
 The flow can be executed by the Executor or by the Scheduler.</p>
 <p>The automatic incident resolving can be tried out too: in order to do that a
- log file entry is already created as a system (please see in Administration / System / <em>local Reaction Management App log</em>) and an error detector is bound the execution flow with the system (<em>Recording when the user clicked on the worker status in management app</em>).<br>The log file points to the log file of the Reaction management web app itself. The 
+ log file entry is already created as a system (please see in Administration / Event source / <em>local Reaction Management App log</em>) and an error detector is bound the execution flow with the system (<em>Recording when the user clicked on the worker status in management app</em>).<br>The log file points to the log file of the Reaction management web app itself. The
 error detector checks if the following pattern occurs in the log file: <em>.+Getting the status of the workers.+GET.+</em>.
  You'll get similar texts in the log file if you click on the Worker 
 status menu in the management app GUI i.e. any time when you open the 

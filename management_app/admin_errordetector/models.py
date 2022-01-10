@@ -1,5 +1,5 @@
 from django.db import models
-from admin_system.models import ParentModel, Systm
+from admin_event_source.models import ParentModel, EventSource
 
 # ################################## ErrorDetector ##################################
 class ErrorDetector(ParentModel):
@@ -10,7 +10,7 @@ class ErrorDetector(ParentModel):
     multiple_events_cnt = models.IntegerField(blank=True, null=True)
     multiple_events_timefr = models.IntegerField(blank=True, null=True)
     execution_flow = models.ForeignKey("admin_execution_flow.ExecutionFlow", on_delete=models.DO_NOTHING)
-    systm = models.ForeignKey(Systm, on_delete=models.DO_NOTHING)
+    event_source = models.ForeignKey(EventSource, on_delete=models.DO_NOTHING)
 
     class Meta:
         db_table = 'ERROR_DETECTOR'

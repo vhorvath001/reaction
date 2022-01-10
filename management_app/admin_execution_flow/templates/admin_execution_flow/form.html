@@ -772,7 +772,7 @@
             let taskType = task == null || task.id == -1 ? $("#s_insert_new_task_type").val() : task.internal_task;
             let tooltipText = taskType == "COMMAND_BY_WORKER" ?
                 "The command will be executed by the root user (or with the user that is started the executor -> see in reaction_executor.sh) by default.\n"+
-                "If the command has to be executed by a different operating system user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:\n"+
+                "If the command has to be executed by a different operating event source user then please specify one in the OS user field. Be aware that the root user (or whatever is defined) must be able to log in to the specific user seamlessly (eg. root -> [other user]). If a user is set then the following OS command will be executed:\n"+
                 "sudo -u [user] bash -c \"[command]\"\n"+
                 "Please be aware that on Windows if the command to be executed doesn't give the control back after being executed (e.g. the command is to start an application server which keeps waiting for requests so it won't end) then the command won't finish i.e. the flow won't fail but won't finish either but it will be stuck...\n"+
                 "The recommendation is to use Windows service in this case.\n"+
@@ -886,7 +886,7 @@
 
             <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{% url 'admin_system_list' %}" class="btn btn-primary">Cancel</a>
+            <a href="{% url 'admin_event_source_list' %}" class="btn btn-primary">Cancel</a>
             {% if object.status == 'FROZEN' %}
                 <a href="#" class="btn btn-danger pull-right" onclick="unfreezeHistory()" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow).&#10;If the history is big (i.e. lots of events are created) then the operation can last long (it might be worth to remove the records in database shell).">Unfreeze it by deleting its history</a>
             {% endif %}
@@ -963,13 +963,13 @@
                 </div>
             </div>
             <div class="form-group" id="tr_os_user">
-                <label class="control-label col-md-2">OS user:<span class="glyphicon"></span><span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)"></span> </label>
+                <label class="control-label col-md-2">OS user:<span class="glyphicon"></span><span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation event source user that will execute the command (see more at the command)"></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_os_user" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_os_password">
-                <label class="control-label col-md-2">OS password:<span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The password of the operation system user that will execute the command using SSH.&#10;The password can be set manually or it can come from a placeholder variable set in a parent loop command (don't use the full placeholder variable name, e.g. NOT ##{XXX}### but XXX)."></span> </label>
+                <label class="control-label col-md-2">OS password:<span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The password of the operation event source user that will execute the command using SSH.&#10;The password can be set manually or it can come from a placeholder variable set in a parent loop command (don't use the full placeholder variable name, e.g. NOT ##{XXX}### but XXX)."></span> </label>
                 <div class="col-md-10">
                     <div class="row">
                         <span class="col-md-3">
@@ -1208,13 +1208,13 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_os_user">
-                <label class="control-label col-md-3">OS users:<span class="glyphicon"></span><span class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command)."></span> </label>
+                <label class="control-label col-md-3">OS users:<span class="glyphicon"></span><span class="glyphicon glyphicon-question-sign" title="The operation event source user that will execute the command (see more at the command)."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_os_user" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_os_password">
-                <label class="control-label col-md-3">OS password:<span class="glyphicon glyphicon-asterisk"><span class="glyphicon glyphicon-question-sign" title="The password of the operation system user that will execute the command using SSH."></span> </label>
+                <label class="control-label col-md-3">OS password:<span class="glyphicon glyphicon-asterisk"><span class="glyphicon glyphicon-question-sign" title="The password of the operation event source user that will execute the command using SSH."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_os_password" class="form-control">
                 </div>

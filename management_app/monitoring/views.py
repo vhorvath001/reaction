@@ -5,7 +5,7 @@ from common.view_utils import FilteredListView
 from .models import Event, EventLife, Task
 from monitoring.service_clients import *
 from monitoring.models import CommandsToBeExecuted
-from admin_input_source_type.models import InputSourceType
+from admin_event_source_type.models import EventSourceType
 from django.shortcuts import get_object_or_404, redirect
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -50,7 +50,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         # build the filter
         filter = self.build_filter()
         #      build log level & event type filters
-        self.build_multichoice_filter('input_source_type', filter)
+        self.build_multichoice_filter('event_source_type', filter)
         self.build_multichoice_filter('status', filter)
         self.build_multichoice_filter('initiated_by', filter)
         #      build the date filters
@@ -66,7 +66,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         filter_hosts = self.request.GET.get('filter_hosts')
         if filter_hosts:
             conditions.add(Q(**{'execution_flow__hosts__contains': filter_hosts}), Q.AND)
-        # execute the query result (to make the query fast I prefetch the models(systm, ...) ie. there won't be SELECTs like SELECT * FROM system WHERE id=... )
+        # execute the query result (to make the query fast I prefetch the models(event_source, ...) ie. there won't be SELECTs like SELECT * FROM event_source WHERE id=... )
         # only querying the past events (all the events where the start_date < current date)
         start_date_filter['start_date__lt'] = datetime.datetime.now()
         logger.info('get_queryset - {}   |   filter :{}   |   conditions: {}   |   start_date_filter:{}   |   order: {}'.format(__name__, filter, conditions, start_date_filter, order))
@@ -89,7 +89,7 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         past_events_conditions = copy.deepcopy(conditions)
         past_events_conditions.add(Q(**start_date_filter), Q.AND)
         events = Event.objects.select_related('execution_flow')\
-                              .select_related('systm') \
+                              .select_related('event_source') \
                               .filter(past_events_conditions, **filter) \
                               .order_by(*order)
         logger.debug('end ' + logger_text + ' SELECT , size: ' + str(events.count()))
@@ -117,15 +117,15 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
         context['filter_log_level'] = self.request.GET.getlist('filter_log_level')
         context['filter_status'] = self.request.GET.getlist('filter_status')
         context['filter_initiated_by'] = self.request.GET.getlist('filter_initiated_by')
-        context['filter_input_source_type'] = self.request.GET.getlist('filter_input_source_type')
-        input_source_types = InputSourceType.objects.order_by('name')
-        context['input_source_types'] = '[' + ','.join("{id:'" + str(input_source_type.pk) + "',text:'" + str(input_source_type.name) + "'}" for input_source_type in input_source_types) + ']';
+        context['filter_event_source_type'] = self.request.GET.getlist('filter_event_source_type')
+        event_source_types = EventSourceType.objects.order_by('name')
+        context['event_source_types'] = '[' + ','.join("{id:'" + str(event_source_type.pk) + "',text:'" + str(event_source_type.name) + "'}" for event_source_type in event_source_types) + ']';
         return context
     
     def build_cvs(self, writer, events, include):
         # build the header (1st row in CSV)
         event_header = ['Identifier', 'Start date', 'End_date', 'Log level', 'Status', 'Initiated by', 'First event arrived', 'Counter of multiple events', 'Execution flow - name',
-                        'Execution flow - conf. needed', 'Execution flow - status', 'Error detector - name', 'System - name', 'System - log path', 'System - type', 'System - log level', 'Hosts']
+                        'Execution flow - conf. needed', 'Execution flow - status', 'Error detector - name', 'Event source - name', 'Event source - log path', 'Event source - type', 'Event source - log level', 'Hosts']
         event_life_header = ['EL date', 'EL task - name', 'EL task - type', 'EL status', 'EL task - host', 'EL task - OS user', 'EL task - command', 'EL task - output pattern', 'EL task - IF operation',
                              'EL task - IF value', 'EL extracted value', 'EL command successful']
         if include :
@@ -137,12 +137,12 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             execution_flow = event.error_detector.execution_flow if event.error_detector is not None else event.execution_flow
             error_detector_name = '' if event.error_detector is None else event.error_detector.name
             error_detector_confirmation_needed = '' if event.error_detector is None else event.error_detector.confirmation_needed
-            systm_name = '' if event.systm is None else event.systm.name
-            systm_log_path = '' if event.systm is None else event.systm.log_path
-            systm_type = '' if event.systm is None else event.systm.type
-            systm_log_level = '' if event.systm is None else event.systm.log_level
+            event_source_name = '' if event.event_source is None else event.event_source.name
+            event_source_log_path = '' if event.event_source is None else event.event_source.log_path
+            event_source_type = '' if event.event_source is None else event.event_source.type
+            event_source_log_level = '' if event.event_source is None else event.event_source.log_level
             hosts = '' if execution_flow.hosts is None else execution_flow.hosts
-            event_row = [event.identifier, event.start_date, event.end_date, event.log_level, event.status, event.initiated_by, event.first_event_arrived, event.multiple_events_counter,  execution_flow.name, error_detector_confirmation_needed, execution_flow.status, error_detector_name, systm_name, systm_log_path, systm_type, systm_log_level, hosts]
+            event_row = [event.identifier, event.start_date, event.end_date, event.log_level, event.status, event.initiated_by, event.first_event_arrived, event.multiple_events_counter,  execution_flow.name, error_detector_confirmation_needed, execution_flow.status, error_detector_name, event_source_name, event_source_log_path, event_source_type, event_source_log_level, hosts]
             if include:
                 # query the event_life
                 event_life_records = EventLife.objects.filter(event=event).order_by('event_date')

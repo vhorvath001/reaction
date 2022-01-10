@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{% if form_operation == "update" %}Edit an existing system{% else %}Create a new system{% endif %}{% endblock %}
+{% block title %}{% if form_operation == "update" %}Edit an existing event source{% else %}Create a new event source{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -9,7 +9,7 @@
 
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
 
-    <script src="{% static 'js/system_form.js' %}"></script>
+    <script src="{% static 'js/event_source_form.js' %}"></script>
 
 
     <!-- only for hidden the div of the dialog -->
@@ -28,24 +28,24 @@
     </style>
 
     <script>
-        var systemId = {% if object.pk is None%}null{% else %}{{object.pk}}{% endif %};
+        var eventSourceId = {% if object.pk is None%}null{% else %}{{object.pk}}{% endif %};
         var accordion_active = {% if form.errors.log_header_pattern or form.errors.log_level %}true{% else %}false{% endif %};
-        var urlForRebuildIdentifiers = "{% url 'admin_system_input_source_type' pk='43957793052297457' %}";
+        var urlForRebuildIdentifiers = "{% url 'admin_event_source_event_source_type' pk='43957793052297457' %}";
 
         $(document).ready(function() {
             init();
-            loadIdentifierTable({% autoescape off %} {{object.identifiers|default_if_none:"[]"|default:"[]"}}, {{object.input_source_type.path_to_identifiers|default_if_none:"[]"|default:"[]"}} {% endautoescape %});
+            loadIdentifierTable({% autoescape off %} {{object.identifiers|default_if_none:"[]"|default:"[]"}}, {{object.event_source_type.path_to_identifiers|default_if_none:"[]"|default:"[]"}} {% endautoescape %});
         });
 
-        function call_check_header_pattern(systemId, logEntry) {
+        function call_check_header_pattern(eventSourceId, logEntry) {
             // displaying the loading DIV
             $("#loadingDiv").show();
 			// calling the REST service to fill the textfields for the task
 			// calling the REST service to fill the textfields for the task
-			var url = '{% url "admin_system_check_header_pattern" pk="972563956385638462754839" logentry="fjnd84hgghg34hg9384gh344j34sdf34l8bn85cx4h6h" %}';
+			var url = '{% url "admin_event_source_check_header_pattern" pk="972563956385638462754839" logentry="fjnd84hgghg34hg9384gh344j34sdf34l8bn85cx4h6h" %}';
 			$.ajax({
 			    type: 'GET',
-				url: url = url.replace('972563956385638462754839', systemId).replace('fjnd84hgghg34hg9384gh344j34sdf34l8bn85cx4h6h', logEntry),
+				url: url = url.replace('972563956385638462754839', eventSourceId).replace('fjnd84hgghg34hg9384gh344j34sdf34l8bn85cx4h6h', logEntry),
 				timeout: 20000,
 				accepts: {
 					text: "application/json"
@@ -69,10 +69,10 @@
         }
     </script>
 
-    <div class="heading1">System administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
+    <div class="heading1">Event source administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
     <div class="container" style="padding-top: 30px;">
-        <form method="post" id="f_system_update" onsubmit="return buildIdentifiers()">
+        <form method="post" id="f_event_source_update" onsubmit="return buildIdentifiers()">
             {% csrf_token %}
             {{ form.non_field_errors }}
 
@@ -84,14 +84,14 @@
             <div class="row">
                 <div class="col-md-3">
                     <div class="form-group">
-                        <label for="{{ form.type.id_for_label }}">Type :</label> <span class="glyphicon glyphicon-asterisk"></span>
+                        <label for="{{ form.type.id_for_label }}">Hierarchy type :</label> <span class="glyphicon glyphicon-asterisk"></span>
                         {{ form.type }}
                         {{ form.type.errors }}
                     </div>
                 </div>
                 <div class="col-md-9">
                     <div class="form-group">
-                        <label for="{{ form.parent.id_for_label }}">Parent system:</label>
+                        <label for="{{ form.parent.id_for_label }}">Parent event source:</label>
                         {{ form.parent }}
                         {{ form.parent.errors }}
                     </div>
@@ -100,18 +100,18 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="{{ form.input_source_type.id_for_label }}">Input source type:</label>
-                        {{ form.input_source_type }}
-                        {{ form.input_source_type.errors }}
-                        {% autoescape off %}{% systm_set_in_parent set_in_parent.input_source_type %}{% endautoescape %}
+                        <label for="{{ form.event_source_type.id_for_label }}">Event source type:</label>
+                        {{ form.event_source_type }}
+                        {{ form.event_source_type.errors }}
+                        {% autoescape off %}{% event_source_set_in_parent set_in_parent.event_source_type %}{% endautoescape %}
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div id="div_host" class="form-group{% if object.input_source_type.code != 'REACTION-WORKER' %} make_it_disappear{% endif %}">
+                    <div id="div_host" class="form-group{% if object.event_source_type.code != 'REACTION-WORKER' %} make_it_disappear{% endif %}">
                         <label for="{{ form.host.id_for_label }}">Host:</label>
                         {{ form.host }}
                         {{ form.host.errors }}
-                        {% autoescape off %}{% systm_set_in_parent set_in_parent.host %}{% endautoescape %}
+                        {% autoescape off %}{% event_source_set_in_parent set_in_parent.host %}{% endautoescape %}
                     </div>
                 </div>
             </div>
@@ -136,11 +136,11 @@
             </div>
 
 
-            <div id="div_log_path" class="form-group{% if object.input_source_type.code != 'REACTION-WORKER' %} make_it_disappear{% endif %}">
+            <div id="div_log_path" class="form-group{% if object.event_source_type.code != 'REACTION-WORKER' %} make_it_disappear{% endif %}">
                 <label for="{{ form.log_path.id_for_label }}">Log file path: <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="The OS (e.g. UNIX) user that runs the reader worker (usually it is the 'root' user) must be able to read the file and the parent folders of the file must have read+execute permission!"></span></label>
                 {{ form.log_path }}
                 {{ form.log_path.errors }}
-                {% autoescape off %}{% systm_set_in_parent set_in_parent.log_path %}{% endautoescape %}
+                {% autoescape off %}{% event_source_set_in_parent set_in_parent.log_path %}{% endautoescape %}
             </div>
             <div class="form-group">
                 <label for="{{ form.description.id_for_label }}">Description:</label>
@@ -202,7 +202,7 @@
                 <label id="l_maint_w_sunday_error" style="color: red;"/>
             </div>
 
-            <div id="d_advanced_settings" style="padding-bottom: 30px;" {% if object.input_source_type.code != 'REACTION-WORKER' %}class="make_it_disappear"{% endif %}>
+            <div id="d_advanced_settings" style="padding-bottom: 30px;" {% if object.event_source_type.code != 'REACTION-WORKER' %}class="make_it_disappear"{% endif %}>
                 <h3>Advanced settings</h3>
                 <div class="form-group">
                     <label for="{{ form.log_header_pattern.id_for_label }}">Log header pattern:</label> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Please DON'T use regular expression in the log header pattern as they won't be processed as regular expressions!&#10;You mustn't mix the '.' (matching almost any single character) and other regular expression as only the '.' will be taken into account (for example: [~UNKNOWN:.0-9]  ->  only the '.' will be used here)!&#10;If the length of a character (i.e. space) can vary then you can use the ~UNKNOWN there (e.g. [~UNKNOWN: ])."></span>
@@ -231,7 +231,7 @@
                             <label for="{{ form.log_level.id_for_label }}">Log level:</label><span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="With the log header pattern (see above) the level (INFO,ERROR,etc.) of the log entry in the log file can be extracted. The minimum log level can be defined here that will be taken into account when the reader worker examines the log (i.e. if WARN is defined here then no TRACE, DEBUG, INFO will be examined even if the pattern in the error detector would match)."></span>
                             {{ form.log_level }}
                             {{ form.log_level.errors }}
-                            {% autoescape off %}{% systm_set_in_parent set_in_parent.log_level %}{% endautoescape %}
+                            {% autoescape off %}{% event_source_set_in_parent set_in_parent.log_level %}{% endautoescape %}
                         </div>
                     </div>
                 </div>

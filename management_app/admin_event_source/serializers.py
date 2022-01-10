@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from . import models
-from admin_input_source_type.models import InputSourceType
+from admin_event_source_type.models import EventSourceType
 
 class RecursiveField(serializers.Serializer):
     def to_representation(self, value):
@@ -8,18 +8,18 @@ class RecursiveField(serializers.Serializer):
         return serializer.data
 
 
-class SystemSerializer(serializers.ModelSerializer):
+class EventSourceSerializer(serializers.ModelSerializer):
     children = RecursiveField(many = True, read_only = True)
     log_header_pattern = serializers.CharField(trim_whitespace=False)
 
     class Meta:
-        model = models.Systm
+        model = models.EventSource
         fields = ('id', 'name', 'type', 'host', 'log_path', 'log_header_pattern', 'description', 'log_level',
-                  'maintenance_window', 'children', 'input_source_type')
+                  'maintenance_window', 'children', 'event_source_type')
 
 
-class InputSourceTypeSerializer(serializers.ModelSerializer):
+class EventSourceTypeSerializer(serializers.ModelSerializer):
 
     class Meta:
-        model = InputSourceType
+        model = EventSourceType
         fields = ('name', 'code', 'data_type', 'namespaces', 'path_to_identifiers')

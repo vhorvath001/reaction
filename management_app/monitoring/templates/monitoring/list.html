@@ -73,7 +73,7 @@
                         <input type="text" value="{{filter_identifier}}" name="filter_identifier" class="form-control" style="width: 100%;"/>
                     </td>
                     <td>
-                        <select value="{{filter_input_source_type}}" name="filter_input_source_type" id="filter_input_source_type" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>
+                        <select value="{{filter_event_source_type}}" name="filter_event_source_type" id="filter_event_source_type" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>
                     </td>
                     <td>
                         <select value="{{filter_status}}" name="filter_status" id="filter_status" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>
@@ -91,7 +91,7 @@
                         <input type="text" value="{{filter_error_detector__name}}" name="filter_error_detector__name" class="form-control" style="width: 100%;"/>
                     </td>
                     <td>
-                        <input type="text" value="{{filter_systm__name}}" name="filter_systm__name" class="form-control" style="width: 100%;"/>
+                        <input type="text" value="{{filter_event_source__name}}" name="filter_event_source__name" class="form-control" style="width: 100%;"/>
                     </td>
                     <td>
                         <input type="text" value="{{filter_hosts}}" name="filter_hosts" class="form-control" style="width: 100%;"/>
@@ -104,44 +104,44 @@
             </form>
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='start_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Start date</a>
+                    <a href="?{% url_replace order='start_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Start date</a>
                     {% autoescape off %}{% table_header_sort_icon 'start_date' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='end_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">End date</a>
+                    <a href="?{% url_replace order='end_date' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">End date</a>
                     {% autoescape off %}{% table_header_sort_icon 'end_date' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='identifier' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Identifier</a>
+                    <a href="?{% url_replace order='identifier' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Identifier</a>
                     {% autoescape off %}{% table_header_sort_icon 'identifier' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='input_source_type' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Input source type</a>
-                    {% autoescape off %}{% table_header_sort_icon 'input_source_type' %}{% endautoescape %}
+                    <a href="?{% url_replace order='event_source_type' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Event source type</a>
+                    {% autoescape off %}{% table_header_sort_icon 'event_source_type' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='status' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Status</a>
+                    <a href="?{% url_replace order='status' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Status</a>
                     {% autoescape off %}{% table_header_sort_icon 'status' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='initiated_by' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Initiated by</a>
+                    <a href="?{% url_replace order='initiated_by' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Initiated by</a>
                     {% autoescape off %}{% table_header_sort_icon 'initiated_by' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='scheduled_execution_flow__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Scheduler</a>
+                    <a href="?{% url_replace order='scheduled_execution_flow__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Scheduler</a>
                     {% autoescape off %}{% table_header_sort_icon 'scheduled_execution_flow__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='execution_flow__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Execution Flow</a>
+                    <a href="?{% url_replace order='execution_flow__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Execution Flow</a>
                     {% autoescape off %}{% table_header_sort_icon 'execution_flowh class="data_table_header">__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='error_detector__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Error Detector</a>
+                    <a href="?{% url_replace order='error_detector__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Error Detector</a>
                     {% autoescape off %}{% table_header_sort_icon 'error_detector__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='systm__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_input_source_type=filter_input_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_systm__name=filter_systm__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">System</a>
-                    {% autoescape off %}{% table_header_sort_icon 'systm__name' %}{% endautoescape %}
+                    <a href="?{% url_replace order='event_source__name' filter_start_date=filter_start_date filter_end_date=filter_end_date filter_identifier=filter_identifier filter_event_source_type=filter_event_source_type filter_status=filter_status filter_execution_flow__name=filter_execution_flow__name filter_error_detector__name=filter_error_detector__name filter_event_source__name=filter_event_source__name filter_initiated_by=filter_initiated_by filter_scheduled_execution_flow__name=filter_scheduled_execution_flow__name filter_hosts=filter_hosts %}">Event source</a>
+                    {% autoescape off %}{% table_header_sort_icon 'event_source__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
                     Hosts
@@ -153,7 +153,7 @@
                 <td style="width: 165px;">{{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td style="width: 145px;">{{ event.end_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td>{{ event.identifier }}</td>
-                <td>{{ event.input_source_type.name|default_if_none:"" }}</td>
+                <td>{{ event.event_source_type.name|default_if_none:"" }}</td>
                 <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% elif event.status == 'CANCELLED' %}style="color:brown"{% elif event.status == 'STARTED' %}style="color:gray"{% elif event.status == 'REJECTED' %}style="color:brown"{% endif %}>
                     {{ event.status }}
                 </td>
@@ -163,7 +163,7 @@
                     {% if event.execution_flow %} {{ event.execution_flow.name|truncatechars:50 }} {% else %} {{ event.error_detector.execution_flow.name|truncatechars:50 }} {% endif %}
                 </td>
                 <td title="{{ event.error_detector|default_if_none:"" }}">{{ event.error_detector.name|truncatechars:50 }}</td>
-                <td title="{{ event.systm|default_if_none:"" }}">{{ event.systm.name|truncatechars:40 }}</td>
+                <td title="{{ event.event_source|default_if_none:"" }}">{{ event.event_source.name|truncatechars:40 }}</td>
                 <td>{% if event.execution_flow %} {{ event.execution_flow.hosts|default_if_none:"" }} {% else %} {{ event.error_detector.execution_flow.hosts|default_if_none:"" }} {% endif %}</td>
                 <td><a href="{% url 'monitoring_details' pk=event.id %}" onclick='$("#loadingDiv").show(); return true;'>Details</a></td>
             </tr>
@@ -220,12 +220,12 @@
                 }
             });
 
-            // ---------------------- adding the select2 to support input source type ----------------------
+            // ---------------------- adding the select2 to support event source type ----------------------
             // the filtered_initiated_by contains the previously chosen initiated_by entries
-            var filtered_input_source_types = [{% for f in filter_input_source_type %}'{{f}}',{% endfor %}];
-            var input_source_types = {% autoescape off %} {{input_source_types}} {% endautoescape %};
+            var filtered_event_source_types = [{% for f in filter_event_source_type %}'{{f}}',{% endfor %}];
+            var event_source_types = {% autoescape off %} {{event_source_types}} {% endautoescape %};
             // building the select2 drop down
-            buildSelect2(filtered_input_source_types, input_source_types, 'input_source_type');
+            buildSelect2(filtered_event_source_types, event_source_types, 'event_source_type');
 
             // ---------------------- adding the select2 to support status ----------------------
             // the filtered_statuses contains the previously chosen statuses

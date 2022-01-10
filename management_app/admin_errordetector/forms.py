@@ -7,7 +7,7 @@ class ErrorDetectorForm(forms.ModelForm):
 
 	class Meta:
 		model = ErrorDetector
-		fields = ['name', 'message_pattern', 'activated', 'confirmation_needed', 'multiple_events_cnt', 'multiple_events_timefr', 'execution_flow', 'systm']
+		fields = ['name', 'message_pattern', 'activated', 'confirmation_needed', 'multiple_events_cnt', 'multiple_events_timefr', 'execution_flow', 'event_source']
 
 	def __init__(self, *args, **kwargs):
 		super(ErrorDetectorForm, self).__init__(*args, **kwargs)
@@ -22,7 +22,7 @@ class ErrorDetectorForm(forms.ModelForm):
 		self.fields['multiple_events_timefr'].widget.attrs['class'] = 'form-control'
 		self.fields['multiple_events_timefr'].widget.attrs['style'] = 'width: 150px;'
 		self.fields['execution_flow'].widget.attrs['class'] = 'form-control'
-		self.fields['systm'].widget.attrs['class'] = 'form-control'
+		self.fields['event_source'].widget.attrs['class'] = 'form-control'
 
 
 	def clean(self):

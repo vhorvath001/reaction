@@ -7,7 +7,7 @@ from monitoring.models import Event
 from django.db.models import Count, DateTimeField
 from django.db.models.functions import Trunc
 from dateutil.relativedelta import relativedelta
-from admin_system.views import *
+from admin_event_source.views import *
 
 logger = logging.getLogger('root')
 
@@ -33,13 +33,13 @@ def index_by_flow(request):
 @login_required
 @permission_required('auth.can_use_statistics')
 @csrf_protect
-def index_by_system(request):
-    logger.info('Statistics - incidents by system is called')
+def index_by_event_source(request):
+    logger.info('Statistics - incidents by event source is called')
 
-    context = index(request, 'system')
-    # building the system list
-    systems = build_complemented_system_names()
-    context['resources'] = systems
+    context = index(request, 'event_source')
+    # building the event_source list
+    event_sources = build_complemented_event_source_names()
+    context['resources'] = event_sources
 
     return render(request, 'statistics/index.html', context)
 
@@ -67,7 +67,7 @@ def index(request, resource_name):
             if initiator != '**NOT SPECIFIED**':
                 filters['initiated_by'] = initiator
         else:
-            filters['systm_id'] = resource_id
+            filters['event_source_id'] = resource_id
         events = Event.objects.select_related('error_detector') \
                                  .filter(**filters) \
                                  .annotate(perc = Trunc('start_date', time_scale, output_field=DateTimeField())) \

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Input source type administration{% endblock %}
+{% block title %}Event source type administration{% endblock %}
 
 {% block content %}
 
@@ -24,7 +24,7 @@
 
 
     <!-------------------------------------- MAIN CONTENT -------------------------------------------->
-    <div class="heading1">Input source type administration</div>
+    <div class="heading1">Event source type administration</div>
 
     <div class="container" style="padding-top: 30px;">
 
@@ -49,7 +49,7 @@
                 <th colspan="2"/>
             </tr>
             <tr>
-                <form method="get" action="{% url 'admin_input_source_type_list' %}">
+                <form method="get" action="{% url 'admin_event_source_type_list' %}">
 
                 <td>
                     <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
@@ -68,15 +68,15 @@
                 </td>
                 </form>
             </tr>
-        {% for input_source_type in object_list %}
+        {% for event_source_type in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
-                <td>{{ input_source_type.name|truncatechars:55 }}</td>
-                <td>{{ input_source_type.code }}</td>
-                <td>{{ input_source_type.data_type|default_if_none:"" }}</td>
-                <td>{{ input_source_type.authentication_type|default_if_none:"" }}</td>
-                <td><a href="{% url 'admin_input_source_type_update' pk=input_source_type.id %}">Edit</a></td>
+                <td>{{ event_source_type.name|truncatechars:55 }}</td>
+                <td>{{ event_source_type.code }}</td>
+                <td>{{ event_source_type.data_type|default_if_none:"" }}</td>
+                <td>{{ event_source_type.authentication_type|default_if_none:"" }}</td>
+                <td><a href="{% url 'admin_event_source_type_update' pk=event_source_type.id %}">Edit</a></td>
                 <td colspan="">
-                    <a href="{% url 'admin_input_source_type_delete' pk=input_source_type.id %}" onclick="return confirm('Are you sure to delete the input source type?')">Delete</a>
+                    <a href="{% url 'admin_event_source_type_delete' pk=event_source_type.id %}" onclick="return confirm('Are you sure to delete the event source type?')">Delete</a>
                 </td>
             </tr>
         {% endfor %}
@@ -102,7 +102,7 @@
         {% endif %}
         </table>
         {# .... **the Create,... buttons** .... #}
-        <a href="{% url 'admin_input_source_type_create'%}" class="btn btn-primary">Create</a>
+        <a href="{% url 'admin_event_source_type_create'%}" class="btn btn-primary">Create</a>
     </div>
 
 

@@ -71,7 +71,7 @@ class ProfileInline(admin.StackedInline):
     can_delete = False
     verbose_name_plural = 'profile'
     exclude = ['dashboard_p1_dateperiod', 'dashboard_p2_dateperiod', 'dashboard_p3_dateperiod', 'dashboard_p4_dateperiod', 'dashboard_p2_flow0', 'dashboard_p2_flow1', 'dashboard_p2_flow2',
-               'dashboard_p2_flow3', 'dashboard_p2_system0', 'dashboard_p2_system1', 'dashboard_p2_system2', 'dashboard_p2_system3', 'dashboard_autorefresh']
+               'dashboard_p2_flow3', 'dashboard_p2_event_source0', 'dashboard_p2_event_source1', 'dashboard_p2_event_source2', 'dashboard_p2_event_source3', 'dashboard_autorefresh']
 
 
 class MyUserAdmin(UserAdmin):

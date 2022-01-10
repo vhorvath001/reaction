@@ -1,6 +1,6 @@
     {% extends "base.html" %}
 
-{% block title %}System administration{% endblock %}
+{% block title %}Event source administration{% endblock %}
 
 {% block content %}
 
@@ -29,7 +29,7 @@
 
     <script>
         $( function() {
-            // ---------------------- jQuery for configuring the system tree dialog ----------------------
+            // ---------------------- jQuery for configuring the event source tree dialog ----------------------
             $("#tree_dialog").dialog({
                 autoOpen: false,
                 height: $(window).height()*0.9,
@@ -54,22 +54,22 @@
                 }]
             });
 
-            // ---------------------- jQuery for opening the system tree dialog ----------------------
+            // ---------------------- jQuery for opening the event source tree dialog ----------------------
             $("#button_open_tree").on( "click", function(e) {
                 // displaying the loading DIV
                 $("#loadingDiv").show();
                 // calling the REST service to populate the tree
                 $.ajax({
                     type: 'GET',
-                    url: "{% url 'admin_system_tree' %}",
+                    url: "{% url 'admin_event_source_tree' %}",
                     timeout: 20000,
                     accepts: {
                         text: "application/json"
                     },
-                    success: function (systems, text) {
-                        // building the HTML for the system tree
+                    success: function (eventSources, text) {
+                        // building the HTML for the event source tree
                         html = "";
-                        html += buildTreeContent(systems);
+                        html += buildTreeContent(eventSources);
                         $("#tree_dialog").html( html );
                         buildTree();
                         // hiding the loading DIV
@@ -85,36 +85,36 @@
         } );
 
 
-        function buildTreeContent(systems) {
+        function buildTreeContent(eventSources) {
             var treeHtml = "<ul style='width:100%;padding-right:12px;'>";
-            systems.forEach(function(system) {
-                var liClass = system.children.length > 0 ? "" : "active";
-                treeHtml += "<li class='" + liClass  + "' style='padding-top: 5px;'><a title='" + getTooltip(system) + "' class='tree_node_" + system.type.toLowerCase()+ "' style='padding-top: 5px;'>" + system.name + " [" + system.type + "]</a>";
+            eventSources.forEach(function(eventSource) {
+                var liClass = eventSource.children.length > 0 ? "" : "active";
+                treeHtml += "<li class='" + liClass  + "' style='padding-top: 5px;'><a title='" + getTooltip(eventSource) + "' class='tree_node_" + eventSource.type.toLowerCase()+ "' style='padding-top: 5px;'>" + eventSource.name + " [" + eventSource.type + "]</a>";
                 // build the edit button
-                var edit_url = '{% url 'admin_system_update' pk="64938391150638675342432874674848" %}';
-                edit_url = edit_url.replace('64938391150638675342432874674848', system.id);
-                treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + edit_url + "&apos;;' class='btn btn-default btn-sm pull-right' style='margin-left: 20px; padding-top: 5px;' title='Edit the system'><span class='glyphicon glyphicon-edit'></span></button>";
+                var edit_url = '{% url 'admin_event_source_update' pk="64938391150638675342432874674848" %}';
+                edit_url = edit_url.replace('64938391150638675342432874674848', eventSource.id);
+                treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + edit_url + "&apos;;' class='btn btn-default btn-sm pull-right' style='margin-left: 20px; padding-top: 5px;' title='Edit the ["+eventSource.name+"] event source'><span class='glyphicon glyphicon-edit'></span></button>";
                 // build the jump button
-                if (system.type != 'ITEM') {
-                    var jump_url = '{% url 'admin_system_list' parent_id="972563956385638462754839" %}';
-                    jump_url = jump_url.replace('972563956385638462754839', system.id);
-                    treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + jump_url + "&apos;;' class='btn btn-default btn-sm pull-right' style='margin-left: 10px; padding-top: 5px;' title='Jump to the children of the system'><span class='glyphicon glyphicon-send'></span></button>";
+                if (eventSource.type != 'ITEM') {
+                    var jump_url = '{% url 'admin_event_source_list' parent_id="972563956385638462754839" %}';
+                    jump_url = jump_url.replace('972563956385638462754839', eventSource.id);
+                    treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + jump_url + "&apos;;' class='btn btn-default btn-sm pull-right' style='margin-left: 10px; padding-top: 5px;' title='Jump to the children of the ["+eventSource.name+"] event source'><span class='glyphicon glyphicon-send'></span></button>";
                 }
-                treeHtml += buildTreeContent(system.children);
+                treeHtml += buildTreeContent(eventSource.children);
             });
             treeHtml += "</ul>";
             return treeHtml;
         }
 
-        function getTooltip(system) {
-            tooltip = system.name ? "Name:  " + escapeHtml(system.name) + "&#10;" : "";
-            tooltip += system.type ? "Type:  " + escapeHtml(system.type) + "&#10;" : "";
-            tooltip += system.host ? "Host:  " + escapeHtml(system.host) + "&#10;" : "";
-            tooltip += system.log_path ? "Log file path:  " + escapeHtml(system.log_path) + "&#10;" : "";
-            tooltip += system.log_header_pattern ? "Log header pattern:  " + escapeHtml(system.log_header_pattern) + "&#10;" : "";
-            tooltip += system.description ? "Description:  " + escapeHtml(system.description) + "&#10;" : "";
-            tooltip += system.log_level ? "Log level:  " + escapeHtml(system.log_level) + "&#10;" : "";
-            tooltip += system.maintenance_window && system.maintenance_window != '{}' ? "Maintenance window:  " + escapeHtml(system.maintenance_window) + "&#10;" : "";
+        function getTooltip(eventSource) {
+            tooltip = eventSource.name ? "Name:  " + escapeHtml(eventSource.name) + "&#10;" : "";
+            tooltip += eventSource.type ? "Type:  " + escapeHtml(eventSource.type) + "&#10;" : "";
+            tooltip += eventSource.host ? "Host:  " + escapeHtml(eventSource.host) + "&#10;" : "";
+            tooltip += eventSource.log_path ? "Log file path:  " + escapeHtml(eventSource.log_path) + "&#10;" : "";
+            tooltip += eventSource.log_header_pattern ? "Log header pattern:  " + escapeHtml(eventSource.log_header_pattern) + "&#10;" : "";
+            tooltip += eventSource.description ? "Description:  " + escapeHtml(eventSource.description) + "&#10;" : "";
+            tooltip += eventSource.log_level ? "Log level:  " + escapeHtml(eventSource.log_level) + "&#10;" : "";
+            tooltip += eventSource.maintenance_window && eventSource.maintenance_window != '{}' ? "Maintenance window:  " + escapeHtml(eventSource.maintenance_window) + "&#10;" : "";
             return tooltip;
         }
 
@@ -150,13 +150,13 @@
 
 
     <!-------------------------------------- MAIN CONTENT -------------------------------------------->
-    <div class="heading1">System administration</div>
+    <div class="heading1">Event source administration</div>
 
     <div class="container" style="padding-top: 30px;">
-        <div class="path_at_system">
-            <strong>Path</strong>: <a href="{% url 'admin_system_list' %}"><span class="glyphicon glyphicon-home"></span></a> <b>/</b>
+        <div class="path_at_event_source">
+            <strong>Path</strong>: <a href="{% url 'admin_event_source_list' %}"><span class="glyphicon glyphicon-home"></span></a> <b>/</b>
             {% for station in path %}
-                <a href="{% url 'admin_system_list' parent_id=station.id %}">{{ station.name }}</a>
+                <a href="{% url 'admin_event_source_list' parent_id=station.id %}">{{ station.name }}</a>
                  <b>/</b>
             {% endfor %}
         </div>
@@ -164,27 +164,27 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_input_source_type__name=filter_input_source_type__name %}">Name</a>
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_event_source_type__name=filter_event_source_type__name %}">Name</a>
                     {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='type' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_input_source_type__name=filter_input_source_type__name %}">Type</a>
+                    <a href="?{% url_replace order='type' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_event_source_type__name=filter_event_source_type__name %}">Type</a>
                     {% autoescape off %}{% table_header_sort_icon 'type' %}{% endautoescape %}
                 </th>
 
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='input_source_type' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_input_source_type__name=filter_input_source_type__name %}">Input source</a>
-                    {% autoescape off %}{% table_header_sort_icon 'input_source_type' %}{% endautoescape %}
+                    <a href="?{% url_replace order='event_source_type' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_event_source_type__name=filter_event_source_type__name %}">Event source</a>
+                    {% autoescape off %}{% table_header_sort_icon 'event_source_type' %}{% endautoescape %}
                 </th>
 
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='host' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_input_source_type__name=filter_input_source_type__name %}">Host</a>
+                    <a href="?{% url_replace order='host' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_event_source_type__name=filter_event_source_type__name %}">Host</a>
                     {% autoescape off %}{% table_header_sort_icon 'host' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
             </tr>
             <tr>
-                <form method="get" action="{% url 'admin_system_list' parent_id=parent_id %}">
+                <form method="get" action="{% url 'admin_event_source_list' parent_id=parent_id %}">
 
                 <td>
                     <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
@@ -193,7 +193,7 @@
                     <input type="text" value="{{filter_type}}" name="filter_type" style="width: 100%;"/>
                 </td>
                 <td>
-                    <input type="text" value="{{filter_input_source_type__name}}" name="filter_input_source_type__name" style="width: 100%;"/>
+                    <input type="text" value="{{filter_event_source_type__name}}" name="filter_event_source_type__name" style="width: 100%;"/>
                 </td>
                 <td>
                     <input type="text" value="{{filter_host}}" name="filter_host" style="width: 100%;"/>
@@ -203,16 +203,16 @@
                 </td>
                 </form>
             </tr>
-        {% for system in object_list %}
+        {% for eventSource in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
-                <td>{{ system.name|truncatechars:55 }}</td>
-                <td>{{ system.type }}</td>
-                <td>{{ system.input_source_type.name|default_if_none:""|truncatechars:35 }}</td>
-                <td>{{ system.host|default_if_none:""|truncatechars:35 }}</td>
-                <td><a href="{% url 'admin_system_update' pk=system.id %}">Edit</a></td>
+                <td>{{ eventSource.name|truncatechars:55 }}</td>
+                <td>{{ eventSource.type }}</td>
+                <td>{{ eventSource.event_source_type.name|default_if_none:""|truncatechars:35 }}</td>
+                <td>{{ eventSource.host|default_if_none:""|truncatechars:35 }}</td>
+                <td><a href="{% url 'admin_event_source_update' pk=eventSource.id %}">Edit</a></td>
                 <td colspan="">
-                    <a href="{% url 'admin_system_delete' pk=system.id %}" onclick="return confirm('Are you sure to delete the system?')">Delete</a>
-                    {% if system.type != 'ITEM' %}&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'admin_system_list' parent_id=system.id %}" title="Jump to the children">...</a>{% endif %}
+                    <a href="{% url 'admin_event_source_delete' pk=eventSource.id %}" onclick="return confirm('Are you sure to delete the event source?')">Delete</a>
+                    {% if eventSource.type != 'ITEM' %}&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'admin_event_source_list' parent_id=eventSource.id %}" title="Jump to the children">...</a>{% endif %}
                 </td>
             </tr>
         {% endfor %}
@@ -239,16 +239,16 @@
         </table>
         {# .... **the Create,... buttons** .... #}
         {% if parent_id == None %}
-            <a href="{% url 'admin_system_create'%}" class="btn btn-primary">Create</a>
+            <a href="{% url 'admin_event_source_create'%}" class="btn btn-primary">Create</a>
         {% else %}
-            <a href="{% url 'admin_system_create' parent_id=parent_id %}" class="btn btn-primary">Create</a>
+            <a href="{% url 'admin_event_source_create' parent_id=parent_id %}" class="btn btn-primary">Create</a>
         {% endif %}
         <button id="button_open_tree" class="btn btn-primary">Tree</button>
     </div>
 
 
-    <!-- the div element for displaying the system tree dialog -->
-    <div id="tree_dialog" title="System tree dialog" class="tree">
+    <!-- the div element for displaying the event source tree dialog -->
+    <div id="tree_dialog" title="Event source tree dialog" class="tree">
     </div>
 
 {% endblock %}

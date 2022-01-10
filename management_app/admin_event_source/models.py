@@ -10,7 +10,7 @@ class ParentModel(models.Model):
 		('ERROR', 'ERROR'),
 		('FATAL', 'FATAL'),
 	)
-	SYSTM_TYPES = (
+	EVENT_SOURCE_HIERARCHY_TYPES = (
 		('GROUP', 'Group'),
 		('ITEM', 'Item'),
 	)
@@ -24,7 +24,7 @@ class ParentModel(models.Model):
 		('COMMAND_BY_WORKER', 'Command executed by Worker task'),
 		('COMMAND_USING_SSH', 'Command executed using SSH task'),
 		('EMAIL_SENDING', 'Email sending task'),
-        ('FAILURE', 'Failure task'),
+		('FAILURE', 'Failure task'),
 		('LOOP', 'Loop task'),
 	)
 	OPERATIONS = (
@@ -66,31 +66,31 @@ class ParentModel(models.Model):
 		abstract = True
 
 
-# ################################## Systm ##################################
-from admin_input_source_type.models import InputSourceType
+# ################################## EventSource ##################################
+# from admin_event_source_type.models import EventSourceType
 
-class Systm(ParentModel):
+class EventSource(ParentModel):
 	name = models.CharField(max_length=200, blank=False, unique=True)
 	host = models.CharField(max_length=200, blank=True, null=True)
 	log_path = models.CharField(max_length=2000, blank=True, null=True)
 	log_header_pattern = models.CharField(max_length=2000, blank=True, null=True)
 	log_header_pattern_enabled = models.BooleanField(default=False)
 	description = models.CharField(max_length=2000, blank=True, null=True)
-	type = models.CharField(choices=ParentModel.SYSTM_TYPES, max_length=40)
+	type = models.CharField(choices=ParentModel.EVENT_SOURCE_HIERARCHY_TYPES, max_length=40)
 	log_level = models.CharField(choices=ParentModel.LOG_LEVELS, max_length=40, blank=True, null=True)
 	maintenance_window = models.CharField(max_length=2000, blank=True, null=True)
 	parent = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True, related_name="children")
-	input_source_type = models.ForeignKey(InputSourceType, on_delete=models.DO_NOTHING, blank=True, null=True)
+	event_source_type = models.ForeignKey('admin_event_source_type.EventSourceType', on_delete=models.DO_NOTHING, blank=True, null=True)
 	identifiers = models.CharField(max_length=3000, blank=True, null=True)
 
 	class Meta:
-		db_table = 'SYSTM'
+		db_table = 'EVENT_SOURCE'
 		default_permissions = ()
 
 	def __str__(self):
 		return "Name: {}\nDescription: {}\nHost: {}\nLog path: {}\nLog header pattern: {}\nType: {}\nLog level: {}\n" \
-			   "Maintenance window: {}\nInpout source type: {}\n" \
-			   "WARNING! Displaying the values of the specific system only (i.e. not loading them from the parents)!" \
+			   "Maintenance window: {}\nEvent source type: {}\nIdentifiers: {}\n" \
+			   "WARNING! Displaying the values of the specific event source only (i.e. not loading them from the parents)!" \
 				.format(self.name,
 		                ("" if self.description is None else self.description),
 		                ("" if self.host is None else self.host),
@@ -99,7 +99,9 @@ class Systm(ParentModel):
 		                self.type,
 		                ("" if self.log_level is None else self.log_level),
 		                self.format_window(json.loads(self.maintenance_window)) if self.maintenance_window else "",
-						("NONE" if self.input_source_type is None else self.input_source_type))
+						("" if self.event_source_type is None else self.event_source_type),
+						("" if self.identifiers is None else self.identifiers)
+						)
 	
 	def format_window(selfself, mw):
 		f = ''

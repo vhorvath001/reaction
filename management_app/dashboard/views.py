@@ -1,20 +1,21 @@
+import calendar
 import logging
 from datetime import datetime, timedelta
+from functools import reduce
 
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Count, DateTimeField
-import calendar
 from django.db.models.functions import Trunc
+from django.shortcuts import get_object_or_404
 from django.shortcuts import render
-from common.rest_utils import login_required_for_rest
-from monitoring.models import Event, EventLife
+from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework import status
-from django.shortcuts import get_object_or_404
+
+from admin_event_source.models import EventSource
 from admin_execution_flow.models import ExecutionFlow
-from admin_system.models import Systm
-from functools import reduce
+from common.rest_utils import login_required_for_rest
+from monitoring.models import Event, EventLife
 
 logger = logging.getLogger('root')
 
@@ -137,31 +138,31 @@ def remove_flow_from_square(request, squareNr):
 @permission_required('auth.can_use_monitoring')
 @api_view(['GET'])
 def feed_p3(request):
-    logger.info('Feeding the panel3 (information about selected systms) of dashboard.')
+    logger.info('Feeding the panel3 (information about selected event sources) of dashboard.')
 
     # query the dateperiod of logged in user
     date_filter, detail, date_array, date_format = process_date_period(request.user.profile.dashboard_p3_dateperiod)
 
-    systms = [request.user.profile.dashboard_p2_system0, request.user.profile.dashboard_p2_system1,
-              request.user.profile.dashboard_p2_system2, request.user.profile.dashboard_p2_system3]
+    event_sources = [request.user.profile.dashboard_p2_event_source0, request.user.profile.dashboard_p2_event_source1,
+                     request.user.profile.dashboard_p2_event_source2, request.user.profile.dashboard_p2_event_source3]
 
-    result = build_data_for_feeding(date_array, date_filter, date_format, detail, systms, 'systm')
-    return Response(result, status = status.HTTP_200_OK)
+    result = build_data_for_feeding(date_array, date_filter, date_format, detail, event_sources, 'event_source')
+    return Response(result, status=status.HTTP_200_OK)
 
 
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 @api_view(['POST'])
-def manage_systm_in_square(request):
-    logger.info('Managing the selected systm on dashboard. method={}, data={}', request.method, request.data)
+def manage_event_source_in_square(request):
+    logger.info('Managing the selected event source on dashboard. method={}, data={}', request.method, request.data)
 
     profile = request.user.profile
     if request.method == 'POST':
-        if request.data['squareNumber'] and request.data['systmId']:
-            systm = get_object_or_404(Systm, id=int(request.data['systmId']))
-            return set_profile_dashboard_systm(profile, systm, request.data['squareNumber'])
+        if request.data['squareNumber'] and request.data['eventSourceId']:
+            event_source = get_object_or_404(EventSource, id=int(request.data['eventSourceId']))
+            return set_profile_dashboard_event_source(profile, event_source, request.data['squareNumber'])
         else:
-            return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The squareNumber and/or systmId attributes are missing!')
+            return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The squareNumber and/or eventSourceId attributes are missing!')
     else:
         return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
@@ -169,11 +170,11 @@ def manage_systm_in_square(request):
 @login_required_for_rest
 @permission_required('auth.can_use_monitoring')
 @api_view(['DELETE'])
-def remove_systm_from_square(request, squareNr):
-    logger.info('Removing the systm from dashboard. squareNumber={}', squareNr)
+def remove_event_source_from_square(request, squareNr):
+    logger.info('Removing the event source from dashboard. squareNumber={}', squareNr)
 
     profile = request.user.profile
-    return set_profile_dashboard_systm(profile, None, squareNr)
+    return set_profile_dashboard_event_source(profile, None, squareNr)
 
 
 @login_required_for_rest
@@ -226,7 +227,7 @@ def feed_p1(request):
 # -------------------------------------------------- others --------------------------------------------------
 
 def build_data_for_feeding(date_array, date_filter, date_format, detail, selected_resources, resource_name):
-    # loop through the systems and query the events
+    # loop through the event_sources and query the events
     # https://docs.djangoproject.com/en/2.0/ref/models/database-functions/
     if resource_name == 'execution_flow':
         events = Event.objects.filter(**{resource_name + '__in': selected_resources}, **date_filter) \
@@ -238,10 +239,10 @@ def build_data_for_feeding(date_array, date_filter, date_format, detail, selecte
     resource_data = []
     for selected_resource in selected_resources:
         if selected_resource:
-            if resource_name == 'systm':
-                system_ids = []
-                get_system_ids(get_object_or_404(Systm, id=selected_resource.id), system_ids)
-                events = Event.objects.filter(**{resource_name + '__in': system_ids}, **date_filter) \
+            if resource_name == 'event_source':
+                event_source_ids = []
+                get_event_source_ids(get_object_or_404(EventSource, id=selected_resource.id), event_source_ids)
+                events = Event.objects.filter(**{resource_name + '__in': event_source_ids}, **date_filter) \
                                       .annotate(date=Trunc('start_date', detail, output_field=DateTimeField())) \
                                       .values(resource_name, 'date') \
                                       .annotate(cnt=Count(resource_name)) \
@@ -251,22 +252,22 @@ def build_data_for_feeding(date_array, date_filter, date_format, detail, selecte
             graph_FAILED = [[d.timestamp() * 1000, get_cnt(events, d, selected_resource, 'FAILED', resource_name)] for d in date_array]
             graph_FINISHED = [[d.timestamp() * 1000, get_cnt(events, d, selected_resource, 'FINISHED', resource_name)] for d in date_array]
             # calculating the sum
-            cnt = reduce(lambda x, y: x + y['cnt'], filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id), events), 0)
+            cnt = reduce(lambda x, y: x + y['cnt'], filter(lambda y: (resource_name == 'event_source' or y[resource_name] == selected_resource.id), events), 0)
             # calculating the sum of IGNORED records
             cnt_IGNORED = reduce(lambda x, y: x + y['cnt'],
-                                 filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id) and y['status'] == 'IGNORED', events),
+                                 filter(lambda y: (resource_name == 'event_source' or y[resource_name] == selected_resource.id) and y['status'] == 'IGNORED', events),
                                  0)
             # calculating the sum of REJECTED records
             cnt_REJECTED = reduce(lambda x, y: x + y['cnt'],
-                                  filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id) and y['status'] == 'REJECTED', events),
+                                  filter(lambda y: (resource_name == 'event_source' or y[resource_name] == selected_resource.id) and y['status'] == 'REJECTED', events),
                                   0)
             # calculating the sum of FINISHED records
             cnt_FINISHED = reduce(lambda x, y: x + y['cnt'],
-                                  filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id) and y['status'] == 'FINISHED', events),
+                                  filter(lambda y: (resource_name == 'event_source' or y[resource_name] == selected_resource.id) and y['status'] == 'FINISHED', events),
                                   0)
             # calculating the sum of FAILED records
             cnt_FAILED = reduce(lambda x, y: x + y['cnt'],
-                                filter(lambda y: (resource_name == 'systm' or y[resource_name] == selected_resource.id) and y['status'] == 'FAILED', events),
+                                filter(lambda y: (resource_name == 'event_source' or y[resource_name] == selected_resource.id) and y['status'] == 'FAILED', events),
                                 0)
 
             resource_data.append({'name': selected_resource.name,
@@ -303,7 +304,7 @@ def get_panel1_data(date_filter, group_by):
 def get_cnt(events, d, resource, status, resource_name):
     for event in events:
         if event['date'].timestamp() == d.timestamp() and \
-           (resource_name == 'systm' or event[resource_name] == resource.id) and \
+           (resource_name == 'event_source' or event[resource_name] == resource.id) and \
            event['status'] == status:
             return event['cnt']
     return 0
@@ -404,22 +405,22 @@ def set_profile_dashboard_flow(profile, value, squareNumber):
     return Response(status=status.HTTP_200_OK)
 
 
-def set_profile_dashboard_systm(profile, value, squareNumber):
+def set_profile_dashboard_event_source(profile, value, squareNumber):
     if squareNumber == '0':
-        profile.dashboard_p2_system0 = value
+        profile.dashboard_p2_event_source0 = value
     elif squareNumber == '1':
-        profile.dashboard_p2_system1 = value
+        profile.dashboard_p2_event_source1 = value
     elif squareNumber == '2':
-        profile.dashboard_p2_system2 = value
+        profile.dashboard_p2_event_source2 = value
     elif squareNumber == '3':
-        profile.dashboard_p2_system3 = value
+        profile.dashboard_p2_event_source3 = value
     else:
         return Response(status=status.HTTP_422_UNPROCESSABLE_ENTITY, data='The squareNumber attribute has and invalid value!')
     profile.save()
     return Response(status=status.HTTP_200_OK)
 
 
-def get_system_ids(system, systems):
-    systems.append(system.id)
-    for child in Systm.objects.filter(parent_id = system.id):
-        get_system_ids(child, systems)
+def get_event_source_ids(event_source, event_sources):
+    event_sources.append(event_source.id)
+    for child in EventSource.objects.filter(parent_id=event_source.id):
+        get_event_source_ids(child, event_sources)

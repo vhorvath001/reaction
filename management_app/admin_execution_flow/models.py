@@ -1,5 +1,5 @@
 from django.db import models
-from admin_system.models import ParentModel
+from admin_event_source.models import ParentModel
 
 # ################################## ExecutionFlow ##################################
 class ExecutionFlow(ParentModel):

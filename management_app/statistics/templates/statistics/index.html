@@ -154,7 +154,8 @@
     <div class="heading1">Statistics - incidents by {{resource_name}}</div>
 
     <div class="container" style="padding-top: 30px;">
-        <form method="post" action="{% if resource_name == 'system'%} {% url 'stat_by_system' %} {% else %} {% url 'stat_by_flow' %} {% endif %}" id="form_stat">
+        <form method="post" action="{% if resource_name == 'event_source'%} {% url 'stat_by_event_source' %} {% else %} {% url 'stat_by_flow' %} {% endif %}" id="form_stat"
+              onsubmit="$('#loadingDiv').show()">
             {% csrf_token %}
             <div class="row" style="padding-bottom:13px;">
                 Show the statistics of the {{resource_name}}
@@ -167,11 +168,11 @@
             <div class="row" style="padding-bottom:13px;">
                 between
                 <span id="sp_date_period">
-                    <input id="dtp_start_date" name="start_date" value="{{start_date}}" type="text" required>
+                    <input id="dtp_start_date" name="start_date" value="{{start_date}}" type="text" required="required">
                     and
-                    <input id="dtp_end_date" name="end_date" value="{{end_date}}" type="text" required>
+                    <input id="dtp_end_date" name="end_date" value="{{end_date}}" type="text" required="required">
                 </span>
-                {% if resource_name != 'system'%}
+                {% if resource_name != 'event_source'%}
                 initiated
                 <select id="s_initiator" name="initiator" class="form-control" style="width: auto;display: inline;">
                     {% for i in initiators %}
@@ -186,13 +187,13 @@
                     <option value="day" {% if 'day' == selected_time_scale %}selected="selected"{% endif %}>day</option>
                     <option value="month" {% if 'month' == selected_time_scale %}selected="selected"{% endif %}>month</option>
                 </select>
+                <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="If 'minute' resolution is selected and the date period is wide then the report generation will be slow!"></span>
             </div>
             <div class="row" style="padding-bottom:13px;">
-                with the statuses <select value="{{selected_status}}" name="selected_status" id="selected_status" class="js-example-basic-multiple" multiple="multiple" style="width: 100%;"></select>
+                with the statuses <select value="{{selected_status}}" name="selected_status" id="selected_status" class="js-example-basic-multiple" multiple="multiple" required="required" style="width: 100%;"></select>
             </div>
             <div class="row" style="padding-bottom:13px;">
-                <input id="b_do_it" type="submit" name="operation" value="Do it!" class="btn btn-info"
-                       onclick="$('#loadingDiv').show(); document.forms['form_stat'].submit();">
+                <input id="b_do_it" type="submit" name="operation" value="Do it!" class="btn btn-info">
             </div>
         </form>
     </div>

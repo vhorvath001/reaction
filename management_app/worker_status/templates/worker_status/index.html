@@ -19,7 +19,7 @@
                 </tr>
                 <tr>
                     <th>Host</th>
-                    <th>Refreshing the system list</th>
+                    <th>Refreshing the event source list</th>
                     <th>Reporting an event</th>
                     <th>Checking the commands</th>
                     <th>Sending back a command result</th>
@@ -28,7 +28,7 @@
             {% for rec in result %}
                 <tr>
                     <td>{{rec.0}}</td>
-                    <td {% if rec.1.is_reader_old %}style="color:red"{% endif %}>{{rec.1.refresh_systems.0|date:'Y-m-d H:i:s'}}<br>{{rec.1.refresh_systems.1}}</td>
+                    <td {% if rec.1.is_reader_old %}style="color:red"{% endif %}>{{rec.1.refresh_event_sources.0|date:'Y-m-d H:i:s'}}<br>{{rec.1.refresh_event_sources.1}}</td>
                     <td>{{rec.1.report_event.0|date:'Y-m-d H:i:s'}}<br>{{rec.1.report_event.1}}</td>
                     <td {% if rec.1.is_executor_old %}style="color:red"{% endif %}>{{rec.1.check_commands.0|date:'Y-m-d H:i:s'}}<br>{{rec.1.check_commands.1}}</td>
                     <td>{{rec.1.send_command_result.0|date:'Y-m-d H:i:s'}}<br>{{rec.1.send_command_result.1}}</td>

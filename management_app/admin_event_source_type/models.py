@@ -1,9 +1,9 @@
 from django.db import models
-from admin_system.models import ParentModel
+from admin_event_source.models import ParentModel
 
-# ################################## InputSourceType ##################################
+# ################################## EventSourceType ##################################
 
-class InputSourceType(ParentModel):
+class EventSourceType(ParentModel):
     DATA_TYPES = (
         ('XML', 'XML'),
         ('JSON', 'JSON'),
@@ -27,7 +27,7 @@ class InputSourceType(ParentModel):
     user = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
-        db_table = 'INPUT_SOURCE_TYPE'
+        db_table = 'EVENT_SOURCE_TYPE'
         default_permissions = ()
 
     def __str__(self):

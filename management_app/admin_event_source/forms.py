@@ -1,26 +1,26 @@
 from django import forms
 import json
-from .models import Systm
+from .models import EventSource
 from common.utils import split_and_strip
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from admin_input_source_type.models import InputSourceType
+from admin_event_source_type.models import EventSourceType
 import re
 
 
-class SystemForm(forms.ModelForm):
+class EventSourceForm(forms.ModelForm):
     error_css_class = 'model_form_error'
     maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
     log_path = forms.CharField(widget=forms.TextInput, required=False)
     log_header_pattern = forms.CharField(widget=forms.Textarea(attrs = {"rows": 3}), required=False)
 
     class Meta:
-        model = Systm
+        model = EventSource
         fields = ['name', 'host', 'log_path', 'log_header_pattern', 'log_header_pattern_enabled', 'description', 'type', 'log_level', 'maintenance_window',
-                  'parent', 'input_source_type', 'identifiers']
+                  'parent', 'event_source_type', 'identifiers']
 
     def __init__(self, *args, **kwargs):
-        super(SystemForm, self).__init__(*args, **kwargs)
+        super(EventSourceForm, self).__init__(*args, **kwargs)
         self.data = self.data.copy()  # IMPORTANT, self.data is immutable
         self.fields['parent'].widget.attrs['class'] = 'form-control'
         self.fields['parent'].label_from_instance = self.label_from_instance
@@ -34,8 +34,8 @@ class SystemForm(forms.ModelForm):
         self.fields['log_level'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['style'] = 'height: 100px;'
-        self.fields['input_source_type'].widget.attrs['class'] = 'form-control'
-        self.fields['input_source_type'].widget.attrs['onchange'] = 'rebuildIdentifiers()'
+        self.fields['event_source_type'].widget.attrs['class'] = 'form-control'
+        self.fields['event_source_type'].widget.attrs['onchange'] = 'rebuildIdentifiers()'
 
 
     def clean_maintenance_window(self):
@@ -57,26 +57,26 @@ class SystemForm(forms.ModelForm):
         return json.dumps(maintenance_window)
 
     def clean(self):
-        cleaned_data = super(SystemForm, self).clean()
+        cleaned_data = super(EventSourceForm, self).clean()
         if not self.is_valid_parent(cleaned_data['parent'], self.instance.id):
-            self.add_error('parent', 'The selected system cannot be the parent as there would be circular reference!')
+            self.add_error('parent', 'The selected event source cannot be the parent as it would cause a circular reference!')
         if cleaned_data.get('type') == 'ITEM':
-            fields = ['host', 'log_path', 'log_level', 'log_header_pattern', 'log_header_pattern_enabled', 'input_source_type_id']
+            fields = ['host', 'log_path', 'log_level', 'log_header_pattern', 'log_header_pattern_enabled', 'event_source_type_id']
             if not cleaned_data.get('log_header_pattern_enabled'):
                 fields.remove('log_level')
             if cleaned_data.get('parent'):
                 cleaned_data['parent_id'] = cleaned_data['parent'].id
-            if cleaned_data.get('input_source_type'):
-                cleaned_data['input_source_type_id'] = cleaned_data['input_source_type'].id
+            if cleaned_data.get('event_source_type'):
+                cleaned_data['event_source_type_id'] = cleaned_data['event_source_type'].id
             values = self.check_hier(cleaned_data, fields, {})
-            if not values.get('input_source_type_id'):
-                self.add_error('input_source_type', 'Not having value on this record or on any of its parents!')
+            if not values.get('event_source_type_id'):
+                self.add_error('event_source_type', 'Not having value on this record or on any of its parents!')
             else:
-                input_source_type = get_object_or_404(InputSourceType, pk=values.get('input_source_type_id'))
-                if input_source_type.code == 'REACTION-WORKER':
+                event_source_type = get_object_or_404(EventSourceType, pk=values.get('event_source_type_id'))
+                if event_source_type.code == 'REACTION-WORKER':
                     # check if the log header pattern is enabled but no pattern is defined
                     if cleaned_data['log_header_pattern_enabled'] and not values.get('log_header_pattern'):
-                        self.add_error('log_header_pattern', 'The log header pattern is enabled but no pattern is defined on this system or on any its parents')
+                        self.add_error('log_header_pattern', 'The log header pattern is enabled but no pattern is defined on this event source or on any its parents')
                     for field in ['host', 'log_path', 'log_level']:
                         if not values.get(field):
                             # if the log_header_pattern_enabled is false then no need to check if the log_level is defined as it won't be used anyway
@@ -86,20 +86,20 @@ class SystemForm(forms.ModelForm):
                                 if cleaned_data['log_header_pattern_enabled']:
                                     self.add_error(field, 'Not having value on this record or on any of its parents!')
 
-    def check_hier(self, system, fields, values):
-        # first add the new dictionary (just mined from the current system) and add the 'values' parameter (mined previously) => the parent value won't overwrite its child
-        values = {**dict((x, system.get(x)) for x in fields if system.get(x) is not None and str(system.get(x))), **values}
+    def check_hier(self, event_source, fields, values):
+        # first add the new dictionary (just mined from the current event_source) and add the 'values' parameter (mined previously) => the parent value won't overwrite its child
+        values = {**dict((x, event_source.get(x)) for x in fields if event_source.get(x) is not None and str(event_source.get(x))), **values}
         # if the values of all the fields are found then return them
         if len(values) == len(fields):
             return values
         else:
-            if system.get('parent_id'):
-                return self.check_hier(get_object_or_404(Systm, pk=system.get('parent_id')).__dict__, fields, values)
+            if event_source.get('parent_id'):
+                return self.check_hier(get_object_or_404(EventSource, pk=event_source.get('parent_id')).__dict__, fields, values)
             else:
                 return values
 
-    def is_valid_parent(self, parent, current_system_id):
-        parents = [current_system_id] if current_system_id else []
+    def is_valid_parent(self, parent, current_event_source_id):
+        parents = [current_event_source_id] if current_event_source_id else []
         if not parent:
             return True
         while True:

@@ -21,7 +21,7 @@
     <script>
         var squareCharts = [];
         squareCharts['execution_flow'] = [];
-        squareCharts['systm'] = [];
+        squareCharts['event_source'] = [];
         var intervalForRefresh = null;
 
         $(document).ready(function() {
@@ -53,30 +53,30 @@
                 }
             });
 
-            $("#select_systm_p3_dialog").dialog({
+            $("#select_event_source_p3_dialog").dialog({
                 autoOpen: false,
                 height: 180,
                 width: 700,
                 modal: true,
                 position: { my: 'top', at: 'top+100' },
                 buttons: {
-                    "Select the system": selectSystm,
+                    "Select the event source": selectEventSource,
                     Cancel: function() {
-                        $("#select_systm_p3_dialog").dialog("close");
+                        $("#select_event_source_p3_dialog").dialog("close");
                     }
                 }
             });
 
-            $("#remove_systm_dialog").dialog({
+            $("#remove_event_source_dialog").dialog({
                 autoOpen: false,
                 height: 160,
                 width: 440,
                 modal: true,
                 position: { my: 'top', at: 'top+100' },
                 buttons: {
-                    "Yes": removeSystmFromSquare,
+                    "Yes": removeEventSourceFromSquare,
                     Cancel: function() {
-                        $("#remove_systm_dialog").dialog("close");
+                        $("#remove_event_source_dialog").dialog("close");
                     }
                 }
             });
@@ -171,16 +171,16 @@
 
 
         //  *****************************************************************************************************
-        //  ******************************************** specific systems *****************************************
+        //  ******************************************** specific event_sources *****************************************
         function buildBottomLeftPanel(response) {
             for (var i=0; i < 4; i++) {
-                // if the systm is not empty then show the name, cnt and the graph
-                if (!jQuery.isEmptyObject(response.systms[i])) {
-                    buildGraph(i, response.systms[i], 'systm', response.date_format);
+                // if the event source is not empty then show the name, cnt and the graph
+                if (!jQuery.isEmptyObject(response.event_sources[i])) {
+                    buildGraph(i, response.event_sources[i], 'event_source', response.date_format);
                 }
-                // if the systm is empty then show the systm selection component
+                // if the event source is empty then show the event source selection component
                 else {
-                    $("#d_panel3_" + i + "_systm_selection").show();
+                    $("#d_panel3_" + i + "_event_source_selection").show();
                 }
             }
         }
@@ -197,10 +197,10 @@
 
 
         function buildGraph(i, resource, resourceName, dateFormat) {
-            //  - displaying the flow/systm name and count
+            //  - displaying the flow/event_source name and count
             //  - building the chart
             var panelId = "d_panel2_" + i;
-            if (resourceName == 'systm') {
+            if (resourceName == 'event_source') {
                 panelId = "d_panel3_" + i;
             }
             // show the graph inside the square
@@ -433,16 +433,16 @@
         function clickOnEmptyDashboardSquare(squareDivId) {
             // displaying the loading DIV
             $("#loadingDiv").show();
-            // setting the resource-dependant (system or execution flow) variables
+            // setting the resource-dependant (event_source or execution flow) variables
             var url = '{% url "admin_execution_flow" %}';
             var selectDialogId = "select_flow_p2_dialog";
             var dropDownId = 's_p2_flows';
             var hiddenParamDivId = 'square_flow_div_id';
             if (squareDivId.startsWith('d_panel3')) {
-                url = '{% url "admin_system" %}';
-                selectDialogId = "select_systm_p3_dialog";
-                dropDownId = 's_p3_systms';
-                hiddenParamDivId = 'square_systm_div_id';
+                url = '{% url "admin_event_source" %}';
+                selectDialogId = "select_event_source_p3_dialog";
+                dropDownId = 's_p3_event_sources';
+                hiddenParamDivId = 'square_event_source_div_id';
             }
             // getting the resource
             $.ajax({
@@ -491,20 +491,20 @@
         }
 
 
-        function selectSystm() {
-            var squareDivId = $("#square_systm_div_id").val();
-            // save the selected system to panel3
+        function selectEventSource() {
+            var squareDivId = $("#square_event_source_div_id").val();
+            // save the selected event_source to panel3
             value = {'squareNumber': squareDivId.replace('d_panel3_',''),
-                     'systmId': $("#s_p3_systms").val()}
-            servicePOSTCall('{% url "dashboard_p3_select_systm" %}',
+                     'eventSourceId': $("#s_p3_event_sources").val()}
+            servicePOSTCall('{% url "dashboard_p3_select_event_source" %}',
                             value,
                             function() {
-                                $("#" + squareDivId + "_systm_selection").hide();
+                                $("#" + squareDivId + "_event_source_selection").hide();
                                 serviceCall("{% url 'dashboard_p3' %}", buildBottomLeftPanel, 'loadingDivP3', 'GET');
                             },
                             'loadingDivP3');
             // close the dialog
-            $("#select_systm_p3_dialog").dialog("close");
+            $("#select_event_source_p3_dialog").dialog("close");
         }
 
 
@@ -526,11 +526,11 @@
 
 
         function openRemoveDialog(squareDivId, resourceName) {
-            if (resourceName == 'systm') {
+            if (resourceName == 'event_source') {
                 // opening the dialog
-                $( "#remove_systm_dialog" ).dialog( "open" );
-                $( "#remove_systm_dialog" ).removeClass("hide");
-                $("#systm_to_be_removed_id").val(squareDivId);
+                $( "#remove_event_source_dialog" ).dialog( "open" );
+                $( "#remove_event_source_dialog" ).removeClass("hide");
+                $( "#event_source_to_be_removed_id").val(squareDivId);
             } else {
                 // opening the dialog
                 $( "#remove_flow_dialog" ).dialog( "open" );
@@ -557,15 +557,15 @@
         }
 
 
-        function removeSystmFromSquare() {
-            var squareDivId = $("#systm_to_be_removed_id").val();
+        function removeEventSourceFromSquare() {
+            var squareDivId = $("#event_source_to_be_removed_id").val();
             // building the url
-            var url = '{% url "dashboard_p3_remove_systm" squareNr="312785387994477545762387764387" %}';
+            var url = '{% url "dashboard_p3_remove_event_source" squareNr="312785387994477545762387764387" %}';
             url = url.replace('312785387994477545762387764387', squareDivId.replace('d_panel3_',''));
             // call the DELETE REST service
             serviceCall(url,
                         function() {
-                            $('#remove_systm_dialog').dialog("close");
+                            $('#remove_event_source_dialog').dialog("close");
                             $('#' + squareDivId).hide();
                             serviceCall("{% url 'dashboard_p3' %}", buildBottomLeftPanel, 'loadingDivP3', 'GET');
                         },
@@ -680,7 +680,7 @@
                     <div class="col-md-12" style="padding-right: 7px; padding-left: 7px;">
                         <!-- ----------------------- Panel 3 ----------------------- -->
                         <div class="panel panel-default">
-                            <div class="panel-heading">Panel 3 - Information about selected systems</div>
+                            <div class="panel-heading">Panel 3 - Information about selected event sources</div>
                             <div class="panel-body">
                                 <div class="row">
                                     <div class="pull-right" style="padding-bottom: 5px; padding-right: 10px;">
@@ -690,16 +690,16 @@
                                 <div class="row">
                                     <div style="position:relative; margin: 10px;">
                                         <div class="col-md-3 dashboard_square_parent">
-                                            {% dashboard_square 'd_panel3_0' '#1BC98E' 'systm' %}
+                                            {% dashboard_square 'd_panel3_0' '#1BC98E' 'event_source' %}
                                         </div>
                                         <div class="col-md-3 dashboard_square_parent">
-                                            {% dashboard_square 'd_panel3_1' '#E64759' 'systm' %}
+                                            {% dashboard_square 'd_panel3_1' '#E64759' 'event_source' %}
                                         </div>
                                         <div class="col-md-3 dashboard_square_parent">
-                                            {% dashboard_square 'd_panel3_2' '#9F86FF' 'systm' %}
+                                            {% dashboard_square 'd_panel3_2' '#9F86FF' 'event_source' %}
                                         </div>
                                         <div class="col-md-3 dashboard_square_parent">
-                                            {% dashboard_square 'd_panel3_3' '#cabe1c' 'systm' %}
+                                            {% dashboard_square 'd_panel3_3' '#cabe1c' 'event_source' %}
                                         </div>
                                     </div>
                                     <div id="loadingDivP3" class="loadingDivPanel" style="display:none; height: 97%; padding: 10px;">
@@ -763,18 +763,18 @@
         </div>
     </div>
 
-    <!-- the div element for displaying a dialog to select a systm -->
-    <div id="select_systm_p3_dialog" title="Select a system!" class="hide">
-        Systems: <select id="s_p3_systms" class="form-control-static" style="width: 100%;"></select>
-        <input type="hidden" id="square_systm_div_id" name="square_systm_div_id" value="" />
+    <!-- the div element for displaying a dialog to select a event_source -->
+    <div id="select_event_source_p3_dialog" title="Select a event source!" class="hide">
+        Event sources: <select id="s_p3_event_sources" class="form-control-static" style="width: 100%;"></select>
+        <input type="hidden" id="square_event_source_div_id" name="square_event_source_div_id" value="" />
     </div>
 
 
-    <!-- the div element for displaying a dialog to remove the system from square -->
-    <div id="remove_systm_dialog" title="Confirm to remove the system from the square!" class="hide">
-        <input type="hidden" id="systm_to_be_removed_id" name="systm_to_be_removed_id" value="" />
+    <!-- the div element for displaying a dialog to remove the event source from square -->
+    <div id="remove_event_source_dialog" title="Confirm to remove the event source from the square!" class="hide">
+        <input type="hidden" id="event_source_to_be_removed_id" name="event_source_to_be_removed_id" value="" />
         <div class="form-group">
-            <span>Are you sure you want to remove the system from the square?</span>
+            <span>Are you sure you want to remove the event source from the square?</span>
         </div>
     </div>
 

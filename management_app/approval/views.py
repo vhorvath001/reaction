@@ -47,7 +47,7 @@ class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredList
         # execute the query result and add it to kwargs for the build_host
         self.kwargs['events'] = Event.objects.select_related('error_detector__execution_flow')\
                                              .select_related('execution_flow') \
-                                             .select_related('systm') \
+                                             .select_related('event_source') \
                                              .filter(conditions, **filter)\
                                              .order_by(*order)
         return self.kwargs['events']
@@ -120,12 +120,12 @@ def details(request, pk):
     # adding the event details
     event = Event.objects.get(pk=pk)
     context = {'event': event}
-    # getting the date when the event will be executed if there is maintenance window on the system
-    system = get_maintenance_window_recursive(event.systm)
-    if system:
-        rest_response = call_get_next_in_maintenance_window(system, event.execution_flow.id)
+    # getting the date when the event will be executed if there is maintenance window on the event source
+    event_source = get_maintenance_window_recursive(event.event_source)
+    if event_source:
+        rest_response = call_get_next_in_maintenance_window(event_source, event.execution_flow.id)
         analyse_response(context, rest_response, 'next_in_maintenance_window')
-        rest_response = call_is_in_maintenance_window(system, event.execution_flow.id)
+        rest_response = call_is_in_maintenance_window(event_source, event.execution_flow.id)
         analyse_response(context, rest_response, 'is_in_maintenance_window')
     else:
         context['is_in_maintenance_window'] = 'true'

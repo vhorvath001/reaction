@@ -67,9 +67,9 @@ def get_loop_value(value_list, separator, ind):
 
 
 @register.simple_tag()
-def systm_set_in_parent(map):
+def event_source_set_in_parent(map):
     if map:
-        return '<p>It is already set in the parent system <b>' + map['parent'] + '</b>! The value to be set is <b>' + map['value'] + '</b>.</p>'
+        return '<p>It is already set in the parent event source <b>' + map['parent'] + '</b>! The value to be set is <b>' + map['value'] + '</b>.</p>'
     else:
         return ''
 
@@ -80,7 +80,7 @@ def hash(h, key):
     return h[key]
 
 
-# displaying the system and flow squares on panel 2 & 3 of dashboard
+# displaying the event_source and flow squares on panel 2 & 3 of dashboard
 @register.inclusion_tag('tags/dashboard_square.html')
 def dashboard_square(dashboard_square_id, background_color, resource_name):
     return {'dashboard_square_id': dashboard_square_id,
@@ -90,6 +90,8 @@ def dashboard_square(dashboard_square_id, background_color, resource_name):
 
 @register.simple_tag()
 def monitoring_details_tooltip(task):
+    if not task:
+        return ''
     tooltip = 'Name: ' + task.name + '\n' + 'Type: ' + task.internal_task + '\n' + 'Order: ' + str(task.ordr)
     if task.internal_task == 'LOOP':
         tooltip += g('Value list 1:', task.loop_value_list_1) + g('Separator 1:', task.loop_separator_1) + g('Placeholder variable 1:', task.loop_placeholder_var_1) + g('Requires encryption 1:', task.loop_requires_encryption_1)

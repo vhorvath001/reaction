@@ -334,8 +334,8 @@
                     {{ event.status }}
                 </td>
                 <td colspan="2">
-                    <label>Input source type:</label>
-                    {{ event.input_source_type.name|default_if_none:"" }}
+                    <label>Event source type:</label>
+                    {{ event.event_source_type.name|default_if_none:"" }}
                 </td>
                 <td colspan="2">
                     <label>Log level:</label>
@@ -383,9 +383,9 @@
                     <label>Error detector:</label>
                     {{ event.error_detector.name|default_if_none:"" }}
                 </td>
-                <td title="{{event.systm|default_if_none:''}}" colspan="3">
-                    <label>System:</label>
-                    {{ event.systm.name|default_if_none:"" }}
+                <td title="{{event.event_source|default_if_none:''}}" colspan="3">
+                    <label>Event source:</label>
+                    {{ event.event_source.name|default_if_none:"" }}
                 </td>
             </tr>
         </table>

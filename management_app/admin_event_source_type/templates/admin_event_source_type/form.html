@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{% if form_operation == "update" %}Edit an existing {% else %}Create a new {% endif %}input source type{% endblock %}
+{% block title %}{% if form_operation == "update" %}Edit an existing {% else %}Create a new {% endif %}event source type{% endblock %}
 
 {% block content %}
 
@@ -16,9 +16,9 @@
     </style>
 
     <script src="{% static 'jquery-ui-1.12.1/jquery-ui.js' %}"></script>
-    <script src="{% static 'js/input_source_type_form.js' %}"></script>
+    <script src="{% static 'js/event_source_type_form.js' %}"></script>
 
-    <div class="heading1">Input source type administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
+    <div class="heading1">Event source type administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
     <div class="container" style="padding-top: 30px;">
 		<form method="post" id="form_identifiers" onsubmit="return buildPathToIdentifiers()">
@@ -40,7 +40,7 @@
                         <label for="{{ form.code.id_for_label }}">
                             Code :
                             <span class="glyphicon glyphicon-asterisk"></span>
-                            <span class="glyphicon glyphicon-question-sign" title="I'd recommend to specify a value here that doesn't have to be URL encoded. This value will be the part of the external source's URL. For example if you set 'splunk8' here then the URL in Splunk will be something like 'https://acme.net.uk/reaction-engine/notification/event/splunk8'."></span>
+                            <span class="glyphicon glyphicon-question-sign" title="This value will be used in the URL of the external monitoring event source to call the Reaction Engine. For example if you set 'splunk8' here then the URL in Splunk (that will point back to Reaction Engine) will be something like 'https://acme.net.uk/reaction-engine/notification/event/splunk8'. I'd recommend to specify a value here that doesn't have to be URL encoded."></span>
                         </label>
                         {{ form.code }}
                         {{ form.code.errors }}
@@ -48,7 +48,11 @@
                 </div>
                 <div class="col-md-5">
                     <div class="form-group">
-                        <label for="{{ form.data_type.id_for_label }}">Data type: <span class="glyphicon glyphicon-asterisk"></span></label>
+                        <label for="{{ form.data_type.id_for_label }}">
+                            Request type:
+                            <span class="glyphicon glyphicon-asterisk"></span>
+                            <span class="glyphicon glyphicon-question-sign" title="The request type of the message that is sent from the monitoring event source when there is an event that might start an execution flown in Reaction Engine."></span>
+                        </label>
                         {{ form.data_type }}
                         {{ form.data_type.errors }}
                     </div>
@@ -56,7 +60,12 @@
             </div>
 
             <div class="form-group">
-                <label for="{{ form.path_to_error_message.id_for_label }}">Path to the error message : <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Use XPath for XML and JSONPath (https://github.com/json-path/JsonPath) for JSON."></span> </label>
+                <label for="{{ form.path_to_error_message.id_for_label }}">
+                    Path to the error message :
+                    <span class="glyphicon glyphicon-asterisk"></span>
+                    <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Define what path can be used to extract the error message from the request that the Engine can examine. Use XPath for XML and JSONPath (https://github.com/json-path/JsonPath) for JSON."></span>
+                    <a href="https://github.com/json-path/JsonPath" title="Jumping to https://github.com/json-path/JsonPath" class="glyphicon glyphicon-arrow-right" style="text-decoration: none;" target="_blank" ></a>
+                </label>
                 {{ form.path_to_error_message }}
                 {{ form.path_to_error_message.errors }}
             </div>

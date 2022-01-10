@@ -39,14 +39,14 @@
                     <div class="ed_step_nr">1</div>
                 </div>
                 <div class="col-md-11">
-                    <div class="ed_step_header">Please specify WHERE to investigate (select a system to be observed)!</div>
+                    <div class="ed_step_header">Please specify WHERE to investigate (select an event source to be observed)!</div>
                     <div class="row">
                         <div class="col-md-2">
-                            <label for="{{ form.systm.id_for_label }}" style="padding-top: 8px;">System:</label> <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Those GROUP systems that don't have at least one ITEM child system will be ignored in this list!"></span>
+                            <label for="{{ form.event_source.id_for_label }}" style="padding-top: 8px;">Event source:</label> <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Those GROUP event sources that don't have at least one ITEM child event source will be ignored in this list!"></span>
                         </div>
                         <div class="col-md-10">
-                            {{ form.systm }}
-                            {{ form.systm.errors }}
+                            {{ form.event_source }}
+                            {{ form.event_source.errors }}
                         </div>
                     </div>
                 </div>

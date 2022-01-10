@@ -2,7 +2,7 @@ from django.views.generic import UpdateView, CreateView
 from django.core.urlresolvers import reverse_lazy
 from django.http import HttpResponseRedirect
 from .models import ErrorDetector
-from admin_system.models import Systm
+from admin_event_source.models import EventSource
 from admin_execution_flow.models import ExecutionFlow
 from .forms import ErrorDetectorForm
 from common.view_utils import FilteredListView
@@ -10,7 +10,7 @@ import logging
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from admin_system.views import *
+from admin_event_source.views import *
 from common.utils import *
 
 
@@ -49,27 +49,27 @@ class ErrorDetectorUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin)
         for ef in ExecutionFlow.objects.filter(conditions_access_groups, ~Q(status='INVALID')).order_by('name'):
             choices.append((ef.id, ef.name))
             context['form'].fields['execution_flow'].choices = choices
-        # setting the system id and name to the dropdown
+        # setting the event source id and name to the dropdown
         choices = []
-        systems = self.filter_by_type(build_complemented_system_names(), [])
-        for s in sorted(systems, key=lambda d: d['name']):
+        event_sources = self.filter_by_type(build_complemented_event_source_names(), [])
+        for s in sorted(event_sources, key=lambda d: d['name']):
             choices.append((s['id'], s['name']))
-        context['form'].fields['systm'].choices = choices
+        context['form'].fields['event_source'].choices = choices
         context['form_operation'] = 'update' if self.__class__.__name__ == 'ErrorDetectorUpdate' else 'create'
         return context
 
-    # retrieves all the ITEM systems and only those GROUP ones which (or one of its groups) have ITEM system(s)
-    def filter_by_type(self, systms, filtered_systms):
-        for _s in systms[:]:
-            for s in systms[:]:
-                if s['type'] == 'ITEM':
-                    filtered_systms.append(s)
-                    systms.remove(s)
+    # retrieves all the ITEM event sources and only those GROUP ones which (or one of its groups) have ITEM event source(s)
+    def filter_by_type(self, event_sources, filtered_event_sources):
+        for _es in event_sources[:]:
+            for es in event_sources[:]:
+                if es['type'] == 'ITEM':
+                    filtered_event_sources.append(es)
+                    event_sources.remove(es)
                 else:
-                    if len([filtered_s for filtered_s in filtered_systms if filtered_s['parent_id'] == s['id']]) > 0:
-                        filtered_systms.append(s)
-                        systms.remove(s)
-        return filtered_systms
+                    if len([filtered_es for filtered_es in filtered_event_sources if filtered_es['parent_id'] == es['id']]) > 0:
+                        filtered_event_sources.append(es)
+                        event_sources.remove(es)
+        return filtered_event_sources
 
 
 class ErrorDetectorUpdate(ErrorDetectorUpdateCreateView, UpdateView):

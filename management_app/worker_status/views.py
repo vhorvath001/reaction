@@ -16,8 +16,8 @@ def index(request):
     result = []
     worker_status = WorkerStatus.objects.order_by('host')
     for ws in worker_status:
-        rec = {'refresh_systems': [ws.refresh_systems, get_date_diff_desc(ws.refresh_systems)]}
-        rec['is_reader_old'] = False if not ws.refresh_systems else ws.refresh_systems + timedelta(hours=9) < datetime.now()
+        rec = {'refresh_event_sources': [ws.refresh_event_sources, get_date_diff_desc(ws.refresh_event_sources)]}
+        rec['is_reader_old'] = False if not ws.refresh_event_sources else ws.refresh_event_sources + timedelta(hours=9) < datetime.now()
         rec['report_event'] = [ws.report_event, get_date_diff_desc(ws.report_event)]
         rec['check_commands'] = [ws.check_commands, get_date_diff_desc(ws.check_commands)]
         rec['is_executor_old'] = False if not ws.check_commands else ws.check_commands + timedelta(hours=2) < datetime.now()

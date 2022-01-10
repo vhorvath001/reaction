@@ -1,25 +1,25 @@
 from django import forms
-from .models import InputSourceType
+from .models import EventSourceType
 import base64
 import re
 import hashlib
 import hmac
 
 
-class InputSourceTypeForm(forms.ModelForm):
+class EventSourceTypeForm(forms.ModelForm):
     error_css_class = 'model_form_error'
     name = forms.CharField(max_length=120)
     code = forms.CharField(max_length=120)
     namespaces = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
-    authentication_type = forms.ChoiceField(choices=InputSourceType.AUTHENTICATION_TYPE, widget=forms.RadioSelect)
+    authentication_type = forms.ChoiceField(choices=EventSourceType.AUTHENTICATION_TYPE, widget=forms.RadioSelect)
 
     class Meta:
-        model = InputSourceType
+        model = EventSourceType
         fields = ['name', 'code', 'data_type', 'path_to_error_message', 'namespaces', 'path_to_identifiers',
                   'enforce_ssl', 'authentication_type', 'user', 'secret']
 
     def __init__(self, *args, **kwargs):
-        super(InputSourceTypeForm, self).__init__(*args, **kwargs)
+        super(EventSourceTypeForm, self).__init__(*args, **kwargs)
         self.data = self.data.copy()  # IMPORTANT, self.data is immutable
         self.fields['name'].widget.attrs['class'] = 'form-control'
         self.fields['code'].widget.attrs['class'] = 'form-control'
@@ -29,7 +29,7 @@ class InputSourceTypeForm(forms.ModelForm):
         self.fields['path_to_error_message'].widget.attrs['class'] = 'form-control'
 
     def clean(self):
-        cleaned_data = super(InputSourceTypeForm, self).clean()
+        cleaned_data = super(EventSourceTypeForm, self).clean()
         field = 'authentication_type'
         if cleaned_data.get(field) == 'SECRET' and not cleaned_data['secret'] and not self.initial['secret']:
             self.add_error(field, 'The authentication type is SECRET but no secret value is set!')

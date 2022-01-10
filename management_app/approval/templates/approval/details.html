@@ -25,7 +25,7 @@
         </a>
         {% if is_in_maintenance_window == 'true' or is_in_maintenance_window == 'false' %}
             {% if is_in_maintenance_window == 'false' %}
-            <a onclick="openOperationDialog('Approve and force to start')" class="pull-right" title="Approve and force start it!&#10;Warning! The flow will be started immediately regardless of the maintenance window! (i.e. if the current time is 10AM and the maintenance window is 20:00-23:30 then the flow will be executed now)&#10;This option appears only in that case if a system assigned to the event and it has maintenance window to be set! (or its parent has i.e. it will appear in that case too if the event's system doesn't have maintenance window but one of its parent has)" style="padding: 10px; color:red;">
+            <a onclick="openOperationDialog('Approve and force to start')" class="pull-right" title="Approve and force start it!&#10;Warning! The flow will be started immediately regardless of the maintenance window! (i.e. if the current time is 10AM and the maintenance window is 20:00-23:30 then the flow will be executed now)&#10;This option appears only in that case if a event source assigned to the event and it has maintenance window to be set! (or its parent has i.e. it will appear in that case too if the event's event source doesn't have maintenance window but one of its parent has)" style="padding: 10px; color:red;">
                 <span class="glyphicon glyphicon-ok-sign" style="font-size: 40px"/>
             </a>
             {% endif %}
@@ -98,9 +98,9 @@
                     <label>Error detector:</label>
                     {{ event.error_detector.name|default_if_none:"" }}
                 </td>
-                <td title="{{event.systm|default_if_none:''}}" colspan="3">
-                    <label>System:</label>
-                    {{ event.systm.name|default_if_none:"" }}
+                <td title="{{event.event_source|default_if_none:''}}" colspan="3">
+                    <label>Event source:</label>
+                    {{ event.event_source.name|default_if_none:"" }}
                 </td>
             </tr>
             <tr>

@@ -7,10 +7,10 @@ globals().update(vars(sys.modules[modname]))
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-DEBUG_TOOLBAR_CONFIG = {'INSERT_BEFORE': '</head>'}
+# DEBUG_TOOLBAR_CONFIG = {'INSERT_BEFORE': '</head>'}
 # enable requests debugging; turn it off in production
-import http.client as http_client
-http_client.HTTPConnection.debuglevel = 1
+# import http.client as http_client
+# http_client.HTTPConnection.debuglevel = 1
 
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
 ALLOWED_HOSTS = ['*']

@@ -21,6 +21,6 @@ urlpatterns = [
     url(r'^dashboard/p2/flow/(?P<squareNr>[0-9]+)$',    views.remove_flow_from_square,    name = 'dashboard_p2_remove_flow'),
 
     url(r'^dashboard/p3$',                              views.feed_p3,                    name = 'dashboard_p3'),
-    url(r'^dashboard/p3/system$',                       views.manage_systm_in_square,     name = 'dashboard_p3_select_systm'),
-    url(r'^dashboard/p3/system/(?P<squareNr>[0-9]+)$',  views.remove_systm_from_square,   name = 'dashboard_p3_remove_systm'),
+    url(r'^dashboard/p3/event_source$',                 views.manage_event_source_in_square,     name = 'dashboard_p3_select_event_source'),
+    url(r'^dashboard/p3/event_source/(?P<squareNr>[0-9]+)$',  views.remove_event_source_from_square,   name = 'dashboard_p3_remove_event_source'),
 ]

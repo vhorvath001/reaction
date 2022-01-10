@@ -41,9 +41,9 @@ function init() {
 
     }
 
-    // ---------------------- handling the change event on the input type source drop-down ----------------------
-    $("#id_input_source_type").change(function() {
-        if ($( "#id_input_source_type option:selected" ).text() != 'Reaction Worker') {
+    // ---------------------- handling the change event on the event type source drop-down ----------------------
+    $("#id_event_source_type").change(function() {
+        if ($( "#id_event_source_type option:selected" ).text() != 'Reaction Worker') {
             $("#div_log_path").addClass("make_it_disappear");
             $("#div_host").addClass("make_it_disappear");
             $("#d_advanced_settings").addClass("make_it_disappear");
@@ -86,16 +86,16 @@ $("#check_log_header_pattern_dialog").dialog({
 
 // ---------------------- click event on the 'Check' button ----------------------
 $("#b_check_pattern").on("click", function(e) {
-    if (systemId != null) {
-        call_check_header_pattern(systemId, $("#i_check_pattern").val());
+    if (eventSourceId != null) {
+        call_check_header_pattern(eventSourceId, $("#i_check_pattern").val());
     }
     else {
-        alert("Please save the system first!");
+        alert("Please save the event source first!");
     }
 });
 
 // ---------------------- checking the maintenance window fields before submit the form ----------------------
-$("#f_system_update").submit(function() {
+$("#f_event_source_update").submit(function() {
     return check_maintenance_window("monday") && check_maintenance_window("tuesday") && check_maintenance_window("wednesday")
         && check_maintenance_window("thursday") && check_maintenance_window("friday") && check_maintenance_window("saturday")
         && check_maintenance_window("sunday");
@@ -309,7 +309,7 @@ var replaceIfNotPrecededBy = function(notPrecededBy, replacement) {
 };
 
 function loadIdentifierTable(identifiers, path_to_identifiers) {
-    if ($("#id_input_source_type option:selected").text() == "Reaction Worker" || $("#id_input_source_type").val() === "") {
+    if ($("#id_event_source_type option:selected").text() == "Reaction Worker" || $("#id_event_source_type").val() === "") {
         $("#div_identifiers").hide();
     } else {
         $("#div_identifiers").show();
@@ -334,7 +334,7 @@ function addRowToIdentifiers(path_to_identifier, identifiers) {
 }
 
 function buildIdentifiers() {
-    let form = document.forms.f_system_update;
+    let form = document.forms.f_event_source_update;
     let formData = new FormData(form);
     let ids = {};
     for(let i=1; i <= numRows; i++) {
@@ -345,16 +345,16 @@ function buildIdentifiers() {
             ids[key] = val;
         }
     }
-    $('<input>').attr('type', 'hidden').attr('name', 'identifiers').attr('value', JSON.stringify(ids)).appendTo('#f_system_update');
+    $('<input>').attr('type', 'hidden').attr('name', 'identifiers').attr('value', JSON.stringify(ids)).appendTo('#f_event_source_update');
     return true;
 }
 
 function rebuildIdentifiers() {
-    if ($("#id_input_source_type option:selected").text() == "Reaction Worker" || $("#id_input_source_type").val() === "") {
+    if ($("#id_event_source_type option:selected").text() == "Reaction Worker" || $("#id_event_source_type").val() === "") {
         $("#div_identifiers").hide();
     } else {
         $("#div_identifiers").show();
-        let idInputSourceType = $("#id_input_source_type").val();
+        let idEventSourceType = $("#id_event_source_type").val();
         let loadingDiv = $("#loadingDiv");
 
         var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
@@ -365,9 +365,9 @@ function rebuildIdentifiers() {
                 }
             }
         });
-        // calling the server to get input source type
+        // calling the server to get event source type
         loadingDiv.show();
-        let url = urlForRebuildIdentifiers.replace("43957793052297457", idInputSourceType);
+        let url = urlForRebuildIdentifiers.replace("43957793052297457", idEventSourceType);
         $.ajax({
             type: 'GET',
             url: url = url,
