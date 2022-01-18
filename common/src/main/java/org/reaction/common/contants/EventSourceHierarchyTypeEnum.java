@@ -1,13 +1,13 @@
 package org.reaction.common.contants;
 
-public enum SystemTypeEnum {
+public enum EventSourceHierarchyTypeEnum {
 
 	GROUP("Group"),
 	ITEM("Item");
 	
 	private String desc;
 	
-	private SystemTypeEnum(String desc) {
+	private EventSourceHierarchyTypeEnum(String desc) {
 		this.desc = desc;
 	}
 	

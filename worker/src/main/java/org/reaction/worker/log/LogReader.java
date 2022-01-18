@@ -19,7 +19,7 @@ import org.apache.commons.io.monitor.FileAlterationListener;
 import org.apache.commons.io.monitor.FileAlterationMonitor;
 import org.apache.commons.io.monitor.FileAlterationObserver;
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.dto.SystmWithErrorDetectorPattern;
+import org.reaction.common.dto.EventSourceWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.common.log.LogAnalyzer;
 import org.reaction.worker.call.RetryRestClient;
@@ -34,7 +34,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LogReader.class);
 
 	private RetryRestClient retryRestClient = null;
-	private volatile SystmWithErrorDetectorPattern systm = null;
+	private volatile EventSourceWithErrorDetectorPattern systm = null;
 	private Long previousPos = null;
 
 	private FileAlterationMonitor monitor;
@@ -134,7 +134,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 		retryRestClient.stop();
 	}
 
-	public LogReader setSystm(SystmWithErrorDetectorPattern systm) {
+	public LogReader setSystm(EventSourceWithErrorDetectorPattern systm) {
 		this.systm = systm;
 		return this;
 	}
@@ -302,7 +302,7 @@ public class LogReader implements Runnable, FileAlterationListener {
 		}
 		// searching for the header in readLines, getting the log level and sending the log message if level >= systm.logLevel
 		LogLevelEnum logLevel = null;
-		logAnalyzer.setSystm(systm);
+		logAnalyzer.setEventSource(systm);
 		for(String line : lines) {
 			if (!systm.getLogHeaderPatternEnabled()) {
 				reportEventIfMatches(logLevel, line);

@@ -215,15 +215,20 @@
                         <div class="col-md-1">
                             {{ form.log_header_pattern_enabled }}
                         </div>
-                        <div class="col-md-8">
+                        <div class="col-md-10">
                             {{ form.log_header_pattern }}
                             {{ form.log_header_pattern.errors }}
                         </div>
-                        <div class="col-md-1">
+                    </div>
+                    <div class="row" style="padding-top: 5px; padding-bottom: 10px;">
+                        <div class="col-md-2">
                             <button id="b_open_build_pattern" type="button" class="btn btn-info" style="width:100%">Build</button>
                         </div>
-                        <div class="col-md-1">
+                        <div class="col-md-2">
                             <button id="b_open_check_pattern" type="button" class="btn btn-info" style="width:100%">Check</button>
+                        </div>
+                        <div class="col-md-1">
+                            <p class="glyphicon glyphicon-exclamation-sign" style="position:relative; top:12px;" data-toggle="tooltip" title="Before checking the log header pattern first save it please!"></p>
                         </div>
                     </div>
                     <div class="row">

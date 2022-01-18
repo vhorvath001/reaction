@@ -715,6 +715,7 @@
 
 
         function callCheckExpressionService(expression, commandOutput) {
+            $("#loadingDiv").show();
             // getting the CSRF token (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
             var csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
             $.ajaxSetup({
@@ -734,6 +735,7 @@
                     text: "application/json"
                 },
                 success: function (response) {
+                    $("#loadingDiv").hide();
                     $("#spec_command_output_dialog").dialog("close");
                     $( "#check_expression_result_dialog" ).dialog( "open" );
                     $( "#check_expression_result_dialog" ).removeClass("hide");
@@ -742,6 +744,7 @@
                     $( "#l_check_expr_valid" ).text(response);
                 },
                 error: function (response, status, error) {
+                    $("#loadingDiv").hide();
                     if (response.status == 500) {
                         $("#spec_command_output_dialog").dialog("close");
                         $( "#check_expression_result_dialog" ).dialog( "open" );

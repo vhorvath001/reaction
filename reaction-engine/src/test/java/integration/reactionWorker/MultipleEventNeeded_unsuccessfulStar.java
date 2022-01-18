@@ -62,7 +62,7 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
     	when(mockedJavaMailSender.createMimeMessage()).then(inv -> new MimeMessage(session));
     	
 		// maintenance window is not needed in this test
-    	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
+    	this.jdbcTemplate.update("UPDATE event_source SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
     	// but multiple event is needed
     	this.jdbcTemplate.update("UPDATE error_detector SET multiple_events_cnt=3, multiple_events_timefr=1 WHERE id = 2", new HashMap<>());
     	
@@ -180,7 +180,7 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
     	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
-    	assertEquals(3l, rec.get("SYSTM_ID"));
+    	assertEquals(3l, rec.get("EVENT_SOURCE_ID"));
 
     	rec = result.get(1);
     	assertNull(rec.get("END_DATE"));
@@ -196,7 +196,7 @@ public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest 
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
     	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
-    	assertEquals(3l, rec.get("SYSTM_ID"));
+    	assertEquals(3l, rec.get("EVENT_SOURCE_ID"));
 
 		// check the EVENT_LIFE table
     	result = jdbcTemplate.queryForList("SELECT * FROM event_life ORDER BY id", new MapSqlParameterSource());

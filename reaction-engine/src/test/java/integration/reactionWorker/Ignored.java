@@ -131,7 +131,7 @@ public class Ignored extends ParentIntegrationTest {
     	when(mockedJavaMailSender.createMimeMessage()).then(inv -> new MimeMessage(session));
 
     	// maintenance window is not needed in this test
-    	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
+    	this.jdbcTemplate.update("UPDATE event_source SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
 		// confirmation is not needed in this test and time_between_exec = 60sec
     	this.jdbcTemplate.update("UPDATE execution_flow SET time_between_exec = 600 WHERE id = 1", new HashMap<>());
     	this.jdbcTemplate.update("UPDATE error_detector SET confirmation_needed = 0 WHERE id = 2", new HashMap<>());
@@ -181,7 +181,7 @@ public class Ignored extends ParentIntegrationTest {
     	when(mockedJavaMailSender.createMimeMessage()).then(inv -> new MimeMessage(session));
 
     	// maintenance window is not needed in this test
-    	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
+    	this.jdbcTemplate.update("UPDATE event_source SET maintenance_window = '{}' WHERE id = 1", new HashMap<>());
 		// confirmation is not needed in this test and time_between_exec = 60sec
     	this.jdbcTemplate.update("UPDATE execution_flow SET time_between_exec = 1200 WHERE id = 1", new HashMap<>());
     	this.jdbcTemplate.update("UPDATE error_detector SET confirmation_needed = 0 WHERE id = 2", new HashMap<>());
@@ -233,7 +233,7 @@ public class Ignored extends ParentIntegrationTest {
     	when(mockedJavaMailSender.createMimeMessage()).then(inv -> new MimeMessage(session));
 
     	// maintenance window is not needed in this test
-    	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{\"Mon\": [\"02:50-02:51\"]}' WHERE id = 1", new HashMap<>());
+    	this.jdbcTemplate.update("UPDATE event_source SET maintenance_window = '{\"Mon\": [\"02:50-02:51\"]}' WHERE id = 1", new HashMap<>());
 		// confirmation is not needed in this test and time_between_exec = 60sec
     	this.jdbcTemplate.update("UPDATE execution_flow SET time_between_exec = 1200 WHERE id = 1", new HashMap<>());
     	this.jdbcTemplate.update("UPDATE error_detector SET confirmation_needed = 0 WHERE id = 2", new HashMap<>());
@@ -302,7 +302,7 @@ public class Ignored extends ParentIntegrationTest {
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
     	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
-    	assertEquals(3l, rec.get("SYSTM_ID"));
+    	assertEquals(3l, rec.get("EVENT_SOURCE_ID"));
 
     	// check the EVENT_LIFE table
     	result = jdbcTemplate.queryForList("SELECT * FROM event_life ORDER BY id", new MapSqlParameterSource());
@@ -332,7 +332,7 @@ public class Ignored extends ParentIntegrationTest {
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
     	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
-    	assertEquals(3l, rec.get("SYSTM_ID"));
+    	assertEquals(3l, rec.get("EVENT_SOURCE_ID"));
 
     	// check the EVENT_LIFE table
     	result = jdbcTemplate.queryForList("SELECT * FROM event_life ORDER BY id", new MapSqlParameterSource());

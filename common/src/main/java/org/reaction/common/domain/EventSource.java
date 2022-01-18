@@ -1,7 +1,7 @@
 package org.reaction.common.domain;
 
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.contants.SystemTypeEnum;
+import org.reaction.common.contants.EventSourceHierarchyTypeEnum;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @JsonIgnoreProperties({ "maintenanceWindow" })
-public class Systm {
+public class EventSource {
 
 
 	protected Long id;
@@ -26,11 +26,11 @@ public class Systm {
 	protected String logHeaderPattern;
 	protected Boolean logHeaderPatternEnabled;
 	private String description;
-	protected SystemTypeEnum type;
+	protected EventSourceHierarchyTypeEnum type;
 	protected LogLevelEnum logLevel;
 	private MaintenanceWindow maintenanceWindow;
-	private Systm parent;
-	private InputSourceType inputSourceType;
+	private EventSource parent;
+	private EventSourceType eventSourceType;
 	private String identifiers;
 	
 }

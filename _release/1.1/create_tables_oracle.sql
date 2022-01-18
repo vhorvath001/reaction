@@ -219,8 +219,8 @@
 --  DDL for Table SYSTM
 --------------------------------------------------------
 
-  CREATE TABLE "SYSTM" 
-   (	"ID" NUMBER(11,0), 
+  CREATE TABLE "SYSTM"
+   (	"ID" NUMBER(11,0),
 	"NAME" NVARCHAR2(200), 
 	"HOST" NVARCHAR2(200), 
 	"LOG_PATH" NVARCHAR2(2000), 

@@ -82,7 +82,7 @@ public class Scheduled_butForcedStarted extends ParentIntegrationTest {
     //    - no error
 	//    - no full test but only till the first command
 	//    ok, the issue is as follows: there is an infinite loop as isInMaintenanceWindow(...) will be always false in DefaultExecutionFlowMachineService and it schedules the event again and again
-	//      I tried to resolve the problem (MaintenanceWindow and SystmService cannot be mocked; cannot update the SYSTM table either as the update is in a different transaction and it doesn't have any 
+	//      I tried to resolve the problem (MaintenanceWindow and EventSourceService cannot be mocked; cannot update the EVENT_SOURCE table either as the update is in a different transaction and it doesn't have any
 	//         effect on the main one) but no success -> likely I won't be able to test the ScheduleRunnable => that's why I added the ugly workaround to MaintenanceWindow	
     @Test
     public void start() throws Exception {
@@ -187,7 +187,7 @@ public class Scheduled_butForcedStarted extends ParentIntegrationTest {
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
     	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
-    	assertEquals(3l, rec.get("SYSTM_ID"));
+    	assertEquals(3l, rec.get("EVENT_SOURCE_ID"));
     	
 		// check the EVENT_LIFE table
     	result = jdbcTemplate.queryForList("SELECT * FROM event_life ORDER BY id", new MapSqlParameterSource());

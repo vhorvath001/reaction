@@ -1,11 +1,11 @@
 package org.reaction.engine.persistence.service.impl;
 
 import org.reaction.common.domain.EventLife;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.domain.EventSource;
 import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.engine.persistence.model.WorkerStatusEntity;
 import org.reaction.engine.persistence.repository.WorkerStatusEntityRepository;
-import org.reaction.engine.persistence.service.SystmService;
+import org.reaction.engine.persistence.service.EventSourceService;
 import org.reaction.engine.persistence.service.WorkerStatusService;
 import org.reaction.engine.tasks.CommandByWorkerTaskCommand;
 import org.slf4j.Logger;
@@ -22,17 +22,17 @@ public class RepositoryWorkerStatusService implements WorkerStatusService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RepositoryWorkerStatusService.class);
 	
 	@Autowired
-	private SystmService systmService; 
+	private EventSourceService eventSourceService;
 	@Autowired
 	private WorkerStatusEntityRepository workerStatusEntityRepository; 
 
 	
 	@Transactional
 	@Override
-	public void refreshReaderReportEvent(Long systmId) {
+	public void refreshReaderReportEvent(Long eventSourceId) {
 		try {
 			// getting the host (recursive call is needed as the host name might be on its parent)
-			String hostName = getHostName(systmService.getSystm(systmId));
+			String hostName = getHostName(eventSourceService.getEventSource(eventSourceId));
 			// insert / update the WorkerStatusEntity
 			WorkerStatusEntity entity = workerStatusEntityRepository.findByHost(hostName);
 			if (entity == null) {
@@ -90,15 +90,15 @@ public class RepositoryWorkerStatusService implements WorkerStatusService {
 	
 	@Transactional
 	@Override
-	public void refreshReaderRefreshSystems(String host) {
+	public void refreshReaderRefreshEventSources(String host) {
 		try {
 			// insert / update the WorkerStatusEntity
 			WorkerStatusEntity entity = workerStatusEntityRepository.findByHost(host);
 			if (entity == null) {
-				entity = WorkerStatusEntity.builder().refreshSystems(Calendar.getInstance())
+				entity = WorkerStatusEntity.builder().refreshEventSource(Calendar.getInstance())
 						                             .host(host).build();
 			} else {
-				entity.setRefreshSystems(Calendar.getInstance());
+				entity.setRefreshEventSource(Calendar.getInstance());
 			}
 			workerStatusEntityRepository.save(entity);
 		} catch(Exception e) {
@@ -107,7 +107,7 @@ public class RepositoryWorkerStatusService implements WorkerStatusService {
 	}
 
 
-	private String getHostName(Systm systm) {
-		return systm.getHost() != null ? systm.getHost() : getHostName(systm.getParent());
+	private String getHostName(EventSource eventSource) {
+		return eventSource.getHost() != null ? eventSource.getHost() : getHostName(eventSource.getParent());
 	}
 }

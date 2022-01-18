@@ -10,16 +10,16 @@ import org.reaction.common.contants.DataTypeEnum;
 import javax.persistence.*;
 
 @Entity
-@Table(name = "INPUT_SOURCE_TYPE")
+@Table(name = "EVENT_SOURCE_TYPE")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-public class InputSourceTypeEntity {
+public class EventSourceTypeEntity {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_InputSourceTypeEntity")
-	@SequenceGenerator(name="id_generator_InputSourceTypeEntity", sequenceName = "INPUT_SOURCE_TYPE_SQ")
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_EventSourceTypeEntity")
+	@SequenceGenerator(name="id_generator_EventSourceTypeEntity", sequenceName = "EVENT_SOURCE_TYPE_SQ")
 	private Long id;
 
 	@Column(name = "NAME")

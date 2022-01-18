@@ -41,6 +41,49 @@ function init() {
 
     }
 
+    // ---------------------- jQuery for building the log header accordion ----------------------
+    var accordion_log_header_pattern = $("#accordion_log_header_pattern").accordion({
+        heightStyle: "content",
+        active: 0,
+        event: false
+    });
+    $( "#accordion-resizer" ).resizable({
+        minHeight: 400,
+        minWidth: 830,
+        resize: function() {
+            $( "#accordion_log_header_pattern" ).accordion( "refresh" );
+        }
+    });
+
+    // ---------------------- jQuery for configuring the dialog to build the log header pattern ----------------------
+    $("#build_log_header_pattern_dialog").dialog({
+        autoOpen: false,
+        height: 560,
+        width: 900,
+        modal: true,
+        buttons: {
+            "Ok": function() {
+                if ( $("#i_log_header").text().length > 0) {
+                    $("#id_log_header_pattern").val( $("#i_log_header").text() );
+                    $("#build_log_header_pattern_dialog").dialog("close");
+                } else {
+                    alert("The log header pattern input field cannot be empty!");
+                }
+            },
+            Cancel: function() {
+                $("#build_log_header_pattern_dialog").dialog("close");
+            }
+        }
+    });
+
+    // ---------------------- jQuery for configuring the dialog to check the log header pattern ----------------------
+    $("#check_log_header_pattern_dialog").dialog({
+        autoOpen: false,
+        height: 300,
+        width: 900,
+        modal: true
+    });
+
     // ---------------------- handling the change event on the event type source drop-down ----------------------
     $("#id_event_source_type").change(function() {
         if ($( "#id_event_source_type option:selected" ).text() != 'Reaction Worker') {
@@ -53,46 +96,67 @@ function init() {
             $("#d_advanced_settings").removeClass("make_it_disappear");
         }
     });
-}
 
-// ---------------------- jQuery for configuring the dialog to build the log header pattern ----------------------
-$("#build_log_header_pattern_dialog").dialog({
-    autoOpen: false,
-    height: 560,
-    width: 900,
-    modal: true,
-    buttons: {
-        "Ok": function() {
-            if ( $("#i_log_header").text().length > 0) {
-                $("#id_log_header_pattern").val( $("#i_log_header").text() );
-                $("#build_log_header_pattern_dialog").dialog("close");
-            } else {
-                alert("The log header pattern input field cannot be empty!");
-            }
-        },
-        Cancel: function() {
-            $("#build_log_header_pattern_dialog").dialog("close");
+    // ---------------------- click event on the 'Check' button ----------------------
+    $("#b_check_pattern").on("click", function(e) {
+        if (eventSourceId != null) {
+            call_check_header_pattern(eventSourceId, $("#i_check_pattern").val());
         }
-    }
-});
+        else {
+            alert("Please save the event source first!");
+        }
+    });
 
-// ---------------------- jQuery for configuring the dialog to check the log header pattern ----------------------
-$("#check_log_header_pattern_dialog").dialog({
-    autoOpen: false,
-    height: 300,
-    width: 900,
-    modal: true
-});
+    // ---------------------- jQuery for opening the dialog to build the log header pattern ----------------------
+    $("#b_open_build_pattern").click(function(e) {
+        $("#build_log_header_pattern_dialog").dialog("open");
+    });
 
-// ---------------------- click event on the 'Check' button ----------------------
-$("#b_check_pattern").on("click", function(e) {
-    if (eventSourceId != null) {
-        call_check_header_pattern(eventSourceId, $("#i_check_pattern").val());
-    }
-    else {
-        alert("Please save the event source first!");
-    }
-});
+    // ---------------------- jQuery for opening the dialog to check the log header pattern ----------------------
+    $("#b_open_check_pattern").click(function(e) {
+        $("#check_log_header_pattern_dialog").dialog("open");
+    });
+
+    $("#ta_log").click(function(e) {
+        var ta = document.getElementById("ta_log");
+        var endPos = getPositions(ta).end;
+        var startPos = getStartPosition(ta, endPos);
+        selectTextInTa(ta, startPos, endPos);
+    });
+
+    $("#b_p_date, #b_p_loglevel, #b_p_component, #b_p_errorcode, #b_p_class, #b_p_unknown").click(function(e) {
+        // modifying the log header pattern input field on the 2nd tab by replacing the value with the pattern (eg. [~LOGLEVEL])
+        var targetId = e.target.id;
+        var i = document.getElementById("i_log_header");
+        var p = getPositions( i );
+        // disable the button after clicking except the UNKNOWN
+        if (targetId != 'b_p_unknown') {
+            $("#"+targetId).attr("disabled", true);
+        }
+        if (p.end > p.start) {
+            var log_header = $("#i_log_header").text();
+            $("#i_log_header").html( getLogHeaderPatternType(log_header, p.start, p.end, targetId) );
+        }
+    });
+
+    $("#b_to_sec_accord").on("click", function(e) {
+        var ta = document.getElementById("ta_log");
+        var p = getPositions(ta);
+        if (p.end > p.start && ta.value.substr(p.start, p.end - p.start).indexOf("\n") != -1) {
+            alert("The selected text mustn't contain line break!");
+        } else {
+            $("#i_log_header").text( ta.value.substr(p.start, p.end - p.start) );
+            accordion_log_header_pattern.accordion('option', 'active', 1);
+        }
+    });
+
+    $("#b_to_first_accord").on("click", function(e) {
+        $("#i_log_header").val("");
+        positions = [];
+        $("#b_p_date, #b_p_loglevel, #b_p_component, #b_p_errorcode, #b_p_class, #b_p_unknown").attr("disabled", false);
+        accordion_log_header_pattern.accordion('option', 'active', 0);
+    });
+}
 
 // ---------------------- checking the maintenance window fields before submit the form ----------------------
 $("#f_event_source_update").submit(function() {
@@ -126,47 +190,6 @@ function disable_log_header_pattern(obj) {
         $("#b_open_check_pattern").attr('disabled', true);
     }
 }
-
-// ---------------------- jQuery for building the log header accordion ----------------------
-var accordion_log_header_pattern = $("#accordion_log_header_pattern").accordion({
-    heightStyle: "content",
-    active: 0,
-    event: false
-});
-$( "#accordion-resizer" ).resizable({
-    minHeight: 400,
-    minWidth: 830,
-    resize: function() {
-        $( "#accordion_log_header_pattern" ).accordion( "refresh" );
-    }
-});
-
-// ---------------------- jQuery for handling the Next and Reset buttons events ----------------------
-$("#b_to_sec_accord").on("click", function(e) {
-    var ta = document.getElementById("ta_log");
-    var p = getPositions(ta);
-    if (p.end > p.start && ta.value.substr(p.start, p.end - p.start).indexOf("\n") != -1) {
-        alert("The selected text mustn't contain line break!");
-    } else {
-        $("#i_log_header").text( ta.value.substr(p.start, p.end - p.start) );
-        accordion_log_header_pattern.accordion('option', 'active', 1);
-    }
-});
-
-$("#b_to_first_accord").on("click", function(e) {
-    $("#i_log_header").val("");
-    positions = [];
-    $("#b_p_date, #b_p_loglevel, #b_p_component, #b_p_errorcode, #b_p_class, #b_p_unknown").attr("disabled", false);
-    accordion_log_header_pattern.accordion('option', 'active', 0);
-});
-
-// ---------------------- jQuery for handling the textarea events ----------------------
-$("#ta_log").click(function(e) {
-    var ta = document.getElementById("ta_log");
-    var endPos = getPositions(ta).end;
-    var startPos = getStartPosition(ta, endPos);
-    selectTextInTa(ta, startPos, endPos);
-});
 
 // get the start and the end positions of the selected text in input field / textarea
 function getPositions(target) {
@@ -227,34 +250,6 @@ function selectTextInTa(ta, startPos, endPos) {
         range.select();
     }
 }
-
-// ---------------------- jQuery for opening the dialog to build the log header pattern ----------------------
-$("#b_open_build_pattern").click(function(e) {
-    // opening the dialog
-    $("#build_log_header_pattern_dialog").dialog("open");
-});
-
-// ---------------------- jQuery for opening the dialog to check the log header pattern ----------------------
-$("#b_open_check_pattern").click(function(e) {
-    // opening the dialog
-    $("#check_log_header_pattern_dialog").dialog("open");
-});
-
-// ---------------------- jQuery for handling the buttons on the 2nd accordion ----------------------
-$("#b_p_date, #b_p_loglevel, #b_p_component, #b_p_errorcode, #b_p_class, #b_p_unknown").click(function(e) {
-    // modifying the log header pattern input field on the 2nd tab by replacing the value with the pattern (eg. [~LOGLEVEL])
-    var targetId = e.target.id;
-    var i = document.getElementById("i_log_header");
-    var p = getPositions( i );
-    // disable the button after clicking except the UNKNOWN
-    if (targetId != 'b_p_unknown') {
-        $("#"+targetId).attr("disabled", true);
-    }
-    if (p.end > p.start) {
-        var log_header = $("#i_log_header").text();
-        $("#i_log_header").html( getLogHeaderPatternType(log_header, p.start, p.end, targetId) );
-    }
-});
 
 function getLogHeaderPatternType(log_header_text, start, end, targetId) {
     if (targetId == 'b_p_date') {

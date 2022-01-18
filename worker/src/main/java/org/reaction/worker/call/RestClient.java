@@ -23,7 +23,7 @@ import javax.crypto.NoSuchPaddingException;
 import org.reaction.common.contants.Constants;
 import org.reaction.common.contants.EncryptionTypeEnum;
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.dto.SystmWithErrorDetectorPattern;
+import org.reaction.common.dto.EventSourceWithErrorDetectorPattern;
 import org.reaction.common.security.CryptoTool;
 import org.reaction.common.security.EncryptionEnvironmentLoader;
 import org.reaction.common.security.HmacSignatureBuilder;
@@ -109,7 +109,7 @@ public class RestClient {
 	}
 
 
-	public List<SystmWithErrorDetectorPattern> getSystms() {
+	public List<EventSourceWithErrorDetectorPattern> getSystms() {
 		try {
 			String resource = "worker/system/" + host;
 			String url = engineEndpoint + "/" + resource;
@@ -126,16 +126,16 @@ public class RestClient {
 																  requestEntity,
 																  clazz);
 			LOGGER.debug("REST is called, the response is '{}'.", responseEntity);
-			List<SystmWithErrorDetectorPattern> systms;
+			List<EventSourceWithErrorDetectorPattern> systms;
 			if (!EncryptionTypeEnum.valueOf(encryptionType).equals(EncryptionTypeEnum.NONE)) {
 				systms = cryptoTool.decrypt((String)responseEntity.getBody(), 
-						                    new TypeReference<List<SystmWithErrorDetectorPattern>>() { },
+						                    new TypeReference<List<EventSourceWithErrorDetectorPattern>>() { },
 						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_KEY),
 						                    getHeader(responseEntity, Constants.HTTP_HEADER_SECURITY_IV),
 						                    credentialLoader.getPrivateKey().toCharArray());
 				LOGGER.debug("The encrypted systems are '{}'.", systms);
 			} else {
-				systms = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<SystmWithErrorDetectorPattern>>() { });
+				systms = new ObjectMapper().convertValue(responseEntity.getBody(), new TypeReference<List<EventSourceWithErrorDetectorPattern>>() { });
 			}
 			return systms;
 		} catch(ResourceAccessException|HttpClientErrorException|HttpServerErrorException e) {

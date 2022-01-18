@@ -77,7 +77,7 @@ public class Full_Splunk extends ParentIntegrationTest {
     	// checking the HTTP code and if the EventMachineService is called
     	ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
     	verify(mockedEventMachineService, times(1)).processEvent(captorEvent.capture());
-    	assertEquals(3, captorEvent.getValue().getSystmId().intValue());
+    	assertEquals(3, captorEvent.getValue().getEventSourceId().intValue());
     	assertEquals(EventInitiatorEnum.BY_EXTERNAL_SOURCE, captorEvent.getValue().getInitiatedBy());
     	assertNotNull(captorEvent.getValue().getIdentifier());
     	assertEquals(errorMessage, captorEvent.getValue().getMessage());
@@ -87,7 +87,7 @@ public class Full_Splunk extends ParentIntegrationTest {
 	
 	
 	@Test
-	public void missingInputSourceType( ) throws Exception {
+	public void missingEventSourceType() throws Exception {
     	// firing the JSON request
     	mockMvc.perform( post(url)
 							 .content("s")
@@ -98,7 +98,7 @@ public class Full_Splunk extends ParentIntegrationTest {
 
 
 	@Test
-	public void invalidInputSourceType() throws Exception {
+	public void invalidEventSourceType() throws Exception {
 		// preparing the request to be sent
 		String request = readFile("integrationTest/otherInput/Splunk-req.json");
 

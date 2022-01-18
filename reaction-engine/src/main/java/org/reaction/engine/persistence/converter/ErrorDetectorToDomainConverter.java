@@ -1,10 +1,11 @@
 package org.reaction.engine.persistence.converter;
 
 import org.reaction.common.domain.ErrorDetector;
+import org.reaction.common.domain.EventSource;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
 import org.reaction.engine.persistence.model.ExecutionFlowEntity;
-import org.reaction.engine.persistence.model.SystmEntity;
+import org.reaction.engine.persistence.model.EventSourceEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 
 
@@ -14,7 +15,7 @@ public class ErrorDetectorToDomainConverter<A, B> implements SuperConverter<Erro
 	@Autowired
 	private ExecutionFlowToDomainConverter<ExecutionFlowEntity, ExecutionFlow> executionFlowToDomainConverter;
 	@Autowired
-	private SystmToDomainConverter<SystmEntity, System> systmToDomainConverter;
+	private EventSourceToDomainConverter<EventSourceEntity, EventSource> eventSourceToDomainConverter;
 
 	
 	@Override
@@ -27,7 +28,7 @@ public class ErrorDetectorToDomainConverter<A, B> implements SuperConverter<Erro
 				                   .messagePattern(e.getMessagePattern())
 				                   .id(e.getId())
 				                   .executionFlow(executionFlowToDomainConverter.convert(e.getExecutionFlowEntity()))
-				                   .system(systmToDomainConverter.convert(e.getSystmEntity()))
+				                   .eventSource(eventSourceToDomainConverter.convert(e.getEventSourceEntity()))
 				                   .activated(e.isActivated())
 				                   .confirmationNeeded(e.isConfirmationNeeded())
 				                   .multipleEventsCnt(e.getMultipleEventsCnt())

@@ -1,7 +1,7 @@
 package org.reaction.engine.service;
 
 import org.reaction.common.contants.AuthenticationTypeEnum;
-import org.reaction.common.domain.InputSourceType;
+import org.reaction.common.domain.EventSourceType;
 import org.reaction.engine.errors.ResourceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,29 +24,29 @@ public class DefaultSecurityService implements SecurityService {
     static final String HEADER_BASIC_AUTH = "Authorization";
 
     @Override
-    public void check(InputSourceType inputSourceType, HttpServletRequest req) {
+    public void check(EventSourceType eventSourceType, HttpServletRequest req) {
         // enforce SSL if it is set
-         if (inputSourceType.getEnforceSsl()) {
+         if (eventSourceType.getEnforceSsl()) {
             if (!req.isSecure()) {
-                throw new ResourceException(HttpStatus.FORBIDDEN, "The input source has to establish an SSL connection but normal HTTP request arrived!");
+                throw new ResourceException(HttpStatus.FORBIDDEN, "The event source has to establish an SSL connection but normal HTTP request arrived!");
             }
         }
         // check authentication if it is set
-        if (inputSourceType.getAuthenticationType().equals(AuthenticationTypeEnum.SECRET)) {
+        if (eventSourceType.getAuthenticationType().equals(AuthenticationTypeEnum.SECRET)) {
             if (req.getParameterMap().containsKey(URL_PARAM_SECRET) && req.getParameterMap().get(URL_PARAM_SECRET).length == 1) {
                 String hashedSecret = hash(req.getParameterMap().get(URL_PARAM_SECRET)[0]);
-                if (!inputSourceType.getSecret().equals(hashedSecret)) {
+                if (!eventSourceType.getSecret().equals(hashedSecret)) {
                     throw new ResourceException(HttpStatus.UNAUTHORIZED, "The secret in the request is not equal to the one in the database!");
                 }
             } else {
                 throw new ResourceException(HttpStatus.UNAUTHORIZED, "The secret is not in the request but the authentication type is SECRET!");
             }
-        } else if (inputSourceType.getAuthenticationType().equals(AuthenticationTypeEnum.BASIC_AUTH)) {
+        } else if (eventSourceType.getAuthenticationType().equals(AuthenticationTypeEnum.BASIC_AUTH)) {
             String authString = getBasicAuthFromHeader(req);
             String[] credentials = getCredentials(authString);
             String hashedPassword = hash(credentials[1]);
-            if (!(inputSourceType.getUser().equals(credentials[0]) &&
-                  inputSourceType.getSecret().equals(hashedPassword))) {
+            if (!(eventSourceType.getUser().equals(credentials[0]) &&
+                  eventSourceType.getSecret().equals(hashedPassword))) {
                 throw new ResourceException(HttpStatus.UNAUTHORIZED, "The user+password in the request header is not equal to the ones in the database!");
             }
         }

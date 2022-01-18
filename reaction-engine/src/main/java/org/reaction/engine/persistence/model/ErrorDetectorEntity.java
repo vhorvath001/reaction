@@ -55,7 +55,7 @@ public class ErrorDetectorEntity {
 	private ExecutionFlowEntity executionFlowEntity;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "SYSTM_ID")
-	private SystmEntity systmEntity;
+	@JoinColumn(name = "EVENT_SOURCE_ID")
+	private EventSourceEntity eventSourceEntity;
 
 }

@@ -147,13 +147,13 @@ public class RepositoryCommandsToBeExecutedServiceTest {
         }
 
         @Bean
-        public SystmToDomainConverter systmToDomainConverter() {
-            return mock(SystmToDomainConverter.class);
+        public EventSourceToDomainConverter eventSourceToDomainConverter() {
+            return mock(EventSourceToDomainConverter.class);
         }
 
         @Bean
-        public InputSourceTypeToDomainConverter inputSourceTypeToDomainConverter() {
-            return mock(InputSourceTypeToDomainConverter.class);
+        public EventSourceTypeToDomainConverter eventSourceTypeToDomainConverter() {
+            return mock(EventSourceTypeToDomainConverter.class);
         }
 
         @Bean

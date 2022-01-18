@@ -947,7 +947,7 @@ running. The state transition can be seen on the following diagram:</p>
 <p>The process starts when the reader worker / monitoring tool reports an incident.The engine tries to find a matching error detector (see more information about 
 the error detector in the reference data).<br>
 It basically means that it looks for an error detector that<br>
-- has a pattern that matches the log text sent by the notification input source<br>
+- has a pattern that matches the log text sent by the notification event source<br>
 - has a system assigned to it that <br>
 &nbsp;&nbsp;&nbsp;- either is a reaction worker type system and it has a host property which matches the machine where the log was sent from and the log file location are the same<br>
 &nbsp;&nbsp;&nbsp;- or has a different type (Splunk, etc.) and its 3rd party monitoring id property matches the one arriving in the alert</p>
@@ -2223,7 +2223,7 @@ that weren't executed (due to the evaluation of the if-else conditions or the ex
 <h4 id="2_3_4_4_Administration_system">2.3.4.4. Administration - system</h4>
 <p><strong>List</strong></p>
 <p>In the system list page the existing systems can be viewed.</p>
-!!!!££££$$$$TODO$$$$££££!!!! : add the notification input source type as a column
+!!!!££££$$$$TODO$$$$££££!!!! : add the notification event source type as a column
 <span style="display: inline-block;text-align:center;"><img src="images/screen_system-list.png" style="width: 100%;"></span>
 <p>Hierarchy of systems can be built so not all the systems can be seen 
 here but those which are on the highest level (or depending on whichever

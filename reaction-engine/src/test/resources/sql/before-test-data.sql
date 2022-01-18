@@ -1,18 +1,18 @@
-INSERT INTO input_source_type (id, code, name) VALUES
+INSERT INTO event_source_type (id, code, name) VALUES
 	(1, 'REACTION-WORKER', 'Reaction Worker');
 
 
-INSERT INTO systm (id, name, host, log_path, log_header_pattern, log_header_pattern_enabled, description, type, log_level, maintenance_window, parent_id) VALUES 
+INSERT INTO event_source (id, name, host, log_path, log_header_pattern, log_header_pattern_enabled, description, type, log_level, maintenance_window, parent_id) VALUES
 	(1,'Hermes',NULL,NULL,NULL,false,'Billing application','GROUP','ERROR','{"Mon": ["02:50-02:51"], "Tue": ["02:50-02:51"], "Wed": ["02:50-02:51"], "Thu": ["02:50-02:51"], "Fri": ["02:50-02:51"], "Sat": ["02:50-02:51"], "Sun": ["02:50-02:51"]}',NULL);
-INSERT INTO systm (id, name, host, log_path, log_header_pattern, log_header_pattern_enabled, description, type, log_level, maintenance_window, parent_id) VALUES 
+INSERT INTO event_source (id, name, host, log_path, log_header_pattern, log_header_pattern_enabled, description, type, log_level, maintenance_window, parent_id) VALUES
 	(4,'Hermes SOA servers',NULL,'/local/vikhor/container/acme/wildfly-10.1.0.Final/standalone/log/server.log','[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:.])',true,'','GROUP',NULL,'{}',1);
-INSERT INTO systm (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,INPUT_SOURCE_TYPE_ID) VALUES 
+INSERT INTO event_source (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,EVENT_SOURCE_TYPE_ID) VALUES
 	(2,'Hermes SOA server 0','urmlprod20',NULL,NULL,'','ITEM',NULL,'{}',4,1);
-INSERT INTO systm (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,INPUT_SOURCE_TYPE_ID) VALUES 
+INSERT INTO event_source (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,EVENT_SOURCE_TYPE_ID) VALUES
 	(3,'Hermes SOA server 1','urmlprod21',NULL,NULL,'','ITEM',NULL,'{}',4,1);
-INSERT INTO systm (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,INPUT_SOURCE_TYPE_ID) VALUES 
+INSERT INTO event_source (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,EVENT_SOURCE_TYPE_ID) VALUES
 	(5,'Hermes web app','urmlprod30',NULL,NULL,'','ITEM',NULL,'{}',1,1);
-INSERT INTO systm (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,INPUT_SOURCE_TYPE_ID) VALUES 
+INSERT INTO event_source (id, name, host, log_path, log_header_pattern, description, type, log_level, maintenance_window, parent_id,EVENT_SOURCE_TYPE_ID) VALUES
 	(6,'Ares EXPORT','urmlprod07','/local/vikhor/container/acme/wildfly-10.1.0.Final/standalone/log/server.log','[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:.])','','ITEM','ERROR','{}',NULL,1);
 
 
@@ -46,7 +46,7 @@ INSERT INTO task (id, name, ordr, command, os_user, host, internal_task, output_
 INSERT INTO task (id, name, ordr, command, os_user, host, internal_task, output_pattern, mail_recipients, mail_subject, mail_content, execution_flow_id, primary_task_id, secondary_task_id) VALUES (46,'Sending warning message',1,NULL,NULL,NULL,'EMAIL_SENDING',NULL,'reaction.engine.sup@gmail.com','Error when exporting from Ares!','An error occurred...',4,NULL,NULL);
 
 
-INSERT INTO error_detector (id, name, message_pattern, activated, execution_flow_id, systm_id, multiple_events_cnt, multiple_events_timefr, confirmation_needed) VALUES (1,'restart Hermes if out of memory occurs','.*java\.lang\.OutOfMemoryException: Java old gen space.*',1,1,4,NULL,NULL,1);
-INSERT INTO error_detector (id, name, message_pattern, activated, execution_flow_id, systm_id, multiple_events_cnt, multiple_events_timefr, confirmation_needed) VALUES (2,'restart Hermes','.*OutOfMemoryError.*',1,1,4,NULL,NULL,1);
-INSERT INTO error_detector (id, name, message_pattern, activated, execution_flow_id, systm_id, multiple_events_cnt, multiple_events_timefr, confirmation_needed) VALUES (3,'restart Hermes if out of memory occurs on server 1','.*java\\.lang\\.OutOfMemoryError: Java heap space.*',1,1,3,NULL,NULL,1);
-INSERT INTO error_detector (id, name, message_pattern, activated, execution_flow_id, systm_id, multiple_events_cnt, multiple_events_timefr, confirmation_needed) VALUES (4,'Sending mail if error occurs at exporting from Ares','.*ExportExpection.*Ares.*',1,4,6,NULL,NULL,0);
+INSERT INTO error_detector (id, name, message_pattern, activated, execution_flow_id, event_source_id, multiple_events_cnt, multiple_events_timefr, confirmation_needed) VALUES (1,'restart Hermes if out of memory occurs','.*java\.lang\.OutOfMemoryException: Java old gen space.*',1,1,4,NULL,NULL,1);
+INSERT INTO error_detector (id, name, message_pattern, activated, execution_flow_id, event_source_id, multiple_events_cnt, multiple_events_timefr, confirmation_needed) VALUES (2,'restart Hermes','.*OutOfMemoryError.*',1,1,4,NULL,NULL,1);
+INSERT INTO error_detector (id, name, message_pattern, activated, execution_flow_id, event_source_id, multiple_events_cnt, multiple_events_timefr, confirmation_needed) VALUES (3,'restart Hermes if out of memory occurs on server 1','.*java\\.lang\\.OutOfMemoryError: Java heap space.*',1,1,3,NULL,NULL,1);
+INSERT INTO error_detector (id, name, message_pattern, activated, execution_flow_id, event_source_id, multiple_events_cnt, multiple_events_timefr, confirmation_needed) VALUES (4,'Sending mail if error occurs at exporting from Ares','.*ExportExpection.*Ares.*',1,4,6,NULL,NULL,0);

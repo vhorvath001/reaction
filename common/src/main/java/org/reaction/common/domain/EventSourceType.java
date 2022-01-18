@@ -12,7 +12,7 @@ import org.reaction.common.contants.DataTypeEnum;
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-public class InputSourceType {
+public class EventSourceType {
 
 	private Long id;
 	private String name;

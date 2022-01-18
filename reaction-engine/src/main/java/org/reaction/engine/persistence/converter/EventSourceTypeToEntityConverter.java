@@ -1,20 +1,20 @@
 package org.reaction.engine.persistence.converter;
 
 
-import org.reaction.common.domain.InputSourceType;
-import org.reaction.engine.persistence.model.InputSourceTypeEntity;
+import org.reaction.common.domain.EventSourceType;
+import org.reaction.engine.persistence.model.EventSourceTypeEntity;
 
 
-public class InputSourceTypeToEntityConverter<A, B> implements SuperConverter<InputSourceType, InputSourceTypeEntity> {
+public class EventSourceTypeToEntityConverter<A, B> implements SuperConverter<EventSourceType, EventSourceTypeEntity> {
 
 
 	@Override
-	public InputSourceTypeEntity apply(InputSourceType e) {
+	public EventSourceTypeEntity apply(EventSourceType e) {
 		if (e == null) {
 			return null;
 		}
 		// setting the basic properties
-		return InputSourceTypeEntity.builder().id(e.getId())
+		return EventSourceTypeEntity.builder().id(e.getId())
 				                                          .name(e.getName())
 				                                          .code(e.getCode())
 				                                          .dataType(e.getDataType())

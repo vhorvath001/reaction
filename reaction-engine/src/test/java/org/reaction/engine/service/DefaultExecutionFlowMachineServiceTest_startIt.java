@@ -63,7 +63,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 	@MockBean
 	private ExecutionFlowService mockedExecutionFlowService;
 	@MockBean
-	private SystmService mockedSystmService;
+	private EventSourceService mockedEventSourceService;
 	@MockBean
 	private AuthQuery mockedAuthQuery;
 	@MockBean
@@ -91,36 +91,29 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 						"  \"Fri\": [\"23:00-04:00\"]," +
 						"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
-		Systm system = Systm.builder().id(32434l)
-				                      .maintenanceWindow(maintenanceWindow).build();
+		EventSource eventSource = EventSource.builder().id(32434l)
+				                             .maintenanceWindow(maintenanceWindow).build();
 		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l)
 															 .status(ExecutionFlowStatusEnum.VALID)
 															 .executionTime(20)
 															 .timeBetweenExecutions(3600).build();
-		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+		ErrorDetector errorDetector = ErrorDetector.builder().eventSource(eventSource)
 				                                             .executionFlow(executionFlow )	
 				                                             .confirmationNeeded(false).build();
 		Event event = Event.builder().errorDetector(errorDetector)
 				                     .initiatedBy(EventInitiatorEnum.BY_LOG)
-				                     .systmId(system.getId())
+				                     .eventSourceId(eventSource.getId())
 				                     .executionFlow(executionFlow)
 				                     .build();
 		// creating the expectations in mocks
-		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T23:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
-		//    for mockedTaskService		
 		when(mockedTaskService.getTopByExecutionFlowEntityOrderByOrderAsc(any(ExecutionFlow.class))).thenReturn(mockedCommand);
-		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		//    for mockedCommand
 		doNothing().when(mockedCommand).execute(any(EventLife.class));
-		//    for mockedSystmService
-		when(mockedSystmService.getSystmAndFillProperties(event.getSystmId())).thenReturn(system);
-		//    for mockedExecutionFlowService
+		when(mockedEventSourceService.getEventSourceAndFillProperties(event.getEventSourceId())).thenReturn(eventSource);
 		when(mockedExecutionFlowService.getExecutionFlow(executionFlow.getId())).thenReturn(executionFlow);
-		//    for mockedEventService
 		when(mockedEventService.save(event)).thenReturn(event);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
 		Calendar endDate = Calendar.getInstance();
@@ -138,7 +131,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		instance.startIt(event);
 		
 		// check & verify
-		verify(mockedSystmService, times(1)).getSystmAndFillProperties(event.getSystmId());
+		verify(mockedEventSourceService, times(1)).getEventSourceAndFillProperties(event.getEventSourceId());
 		
 		verify(mockedExecutionFlowService, times(1)).changeStatus(executionFlow, ExecutionFlowStatusEnum.FROZEN);
 		verify(mockedExecutionFlowService, times(1)).getExecutionFlow(executionFlow.getId());
@@ -167,7 +160,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedMailSender, times(1)).sendMailAboutStart(executionFlow, event);
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedEventSourceService, mockedAuthQuery, mockedMailSender);
 	}
 	
 	
@@ -190,27 +183,23 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
-		Systm system = Systm.builder().id(32434l)
+		EventSource eventSource = EventSource.builder().id(32434l)
 				                      .maintenanceWindow(maintenanceWindow).build();
 		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l)
 															 .status(ExecutionFlowStatusEnum.VALID)
 															 .executionTime(20).build();
-		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+		ErrorDetector errorDetector = ErrorDetector.builder().eventSource(eventSource)
 				                                             .executionFlow(executionFlow )
 				                                             .confirmationNeeded(false).build();
 		Event event = Event.builder().errorDetector(errorDetector)
 				                     .initiatedBy(EventInitiatorEnum.BY_LOG)
-				                     .systmId(system.getId())
+				                     .eventSourceId(eventSource.getId())
 				                     .executionFlow(executionFlow).build();
 		// creating the expectations in mocks
-		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T23:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
-		//    for mockedTaskService		
 		when(mockedTaskService.getTopByExecutionFlowEntityOrderByOrderAsc(any(ExecutionFlow.class))).thenReturn(null);
-		//    for mockedSystmService
-		when(mockedSystmService.getSystmAndFillProperties(event.getSystmId())).thenReturn(system);
-		//    for mockedEventService
+		when(mockedEventSourceService.getEventSourceAndFillProperties(event.getEventSourceId())).thenReturn(eventSource);
 		Event savedEvent = Event.builder().build();
 		when(mockedEventService.save(event)).thenReturn(savedEvent);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
@@ -220,7 +209,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		instance.startIt(event);
 		
 		// check & verify
-		verify(mockedSystmService, times(1)).getSystmAndFillProperties(event.getSystmId());
+		verify(mockedEventSourceService, times(1)).getEventSourceAndFillProperties(event.getEventSourceId());
 		
 		verify(mockedExecutionFlowService, times(1)).changeStatus(executionFlow, ExecutionFlowStatusEnum.FROZEN);
 		
@@ -242,7 +231,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedEventService, times(1)).getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false);		
 
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedEventSourceService, mockedAuthQuery, mockedMailSender);
 	}
 
 	
@@ -266,31 +255,27 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 				"  \"Fri\": [\"11:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
-		Systm system = Systm.builder().id(32434l)
+		EventSource eventSource = EventSource.builder().id(32434l)
 				                      .maintenanceWindow(maintenanceWindow).build();
 		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l)
 															 .status(ExecutionFlowStatusEnum.VALID)
 															 .timeBetweenExecutions(7200)
 															 .executionTime(20).build();
-		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+		ErrorDetector errorDetector = ErrorDetector.builder().eventSource(eventSource)
 				                                             .executionFlow(executionFlow )
 				                                             .confirmationNeeded(false).build();
 		Event event = Event.builder().errorDetector(errorDetector)
 				                     .initiatedBy(EventInitiatorEnum.BY_LOG)
 				                     .executionFlow(executionFlow)
-				                     .systmId(system.getId())
+				                     .eventSourceId(eventSource.getId())
 				                     //.startDate()
 				                     .build();
 		// creating the expectations in mocks
-		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(buildCalendar("2017-01-27T09:15:30.000").toInstant());
 		when(mockedClock.getZone()).thenReturn(ZoneId.systemDefault());
-		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		//    for mockedSystmService
-		when(mockedSystmService.getSystmAndFillProperties(event.getSystmId())).thenReturn(system);
-		//    for mockedEventService
+		when(mockedEventSourceService.getEventSourceAndFillProperties(event.getEventSourceId())).thenReturn(eventSource);
 		when(mockedEventService.save(event)).thenReturn(event);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
 		Calendar endDate = GregorianCalendar.from(  ZonedDateTime.ofInstant(  buildCalendar("2017-01-27T09:15:30.000").toInstant(), ZoneId.systemDefault()  )  );
@@ -308,7 +293,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		instance.startIt(event);
 		
 		// check & verify
-		verify(mockedSystmService, times(1)).getSystmAndFillProperties(event.getSystmId());
+		verify(mockedEventSourceService, times(1)).getEventSourceAndFillProperties(event.getEventSourceId());
 		
 		ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
 		verify(mockedEventService,times(1)).save(captorEvent.capture());
@@ -327,7 +312,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedScheduler, times(1)).schedule(event);
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedEventSourceService, mockedAuthQuery, mockedMailSender);
 	}
 
 	
@@ -349,35 +334,29 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 				"  \"Fri\": [\"23:00-04:00\"]," +
 				"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
-		Systm system = Systm.builder().id(32434l)
+		EventSource eventSource = EventSource.builder().id(32434l)
 									  .maintenanceWindow(maintenanceWindow).build();
 		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l)
 												 .status(ExecutionFlowStatusEnum.VALID)
 												 .accessGroups(Arrays.asList("DBA", "Middleware"))
 												 .name("aaa")
 												 .executionTime(20).build();
-		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+		ErrorDetector errorDetector = ErrorDetector.builder().eventSource(eventSource)
 		                                                     .executionFlow(executionFlow )
 		                                                     .confirmationNeeded(true).build();
 		Event event = Event.builder().errorDetector(errorDetector)
 		               .initiatedBy(EventInitiatorEnum.BY_LOG)
-		               .systmId(system.getId())
+		               .eventSourceId(eventSource.getId())
 		               .executionFlow(executionFlow).build();
 		// creating the expectations in mocks
-		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T09:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
-		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		//    for mockedSystmService
-		when(mockedSystmService.getSystmAndFillProperties(event.getSystmId())).thenReturn(system);
-		//    for mockedEventService
+		when(mockedEventSourceService.getEventSourceAndFillProperties(event.getEventSourceId())).thenReturn(eventSource);
 		when(mockedEventService.save(event)).thenReturn(event);
-		//    for mockedAuthQuery
 		List<String> emailAddresses = Collections.singletonList("a@b.c");
 		when(mockedAuthQuery.getEmailsByPermissionsAndAccesGroups(any(List.class), any(List.class))).thenReturn(emailAddresses);
-		//    for mockedExecutionFlowService
 		when(mockedExecutionFlowService.getExecutionFlow(executionFlow.getId())).thenReturn(executionFlow);
 		
 		// call the method to be tested
@@ -407,7 +386,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedExecutionFlowService, times(1)).getExecutionFlow(executionFlow.getId());
 
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedEventSourceService, mockedAuthQuery, mockedMailSender);
 	}
 	
 	
@@ -430,36 +409,29 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 						"  \"Fri\": [\"23:00-04:00\"]," +
 						"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
-		Systm system = Systm.builder().id(32434l)
+		EventSource eventSource = EventSource.builder().id(32434l)
 				                      .maintenanceWindow(maintenanceWindow).build();
 		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l)
 															 .status(ExecutionFlowStatusEnum.VALID)
 															 .timeBetweenExecutions(30)
 															 .executionTime(20).build();
-		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+		ErrorDetector errorDetector = ErrorDetector.builder().eventSource(eventSource)
 				                                             .executionFlow(executionFlow )
 				                                             .confirmationNeeded(true).build();
 		Event event = Event.builder().errorDetector(errorDetector)
 				                     .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 				                     .status(EventStatusEnum.SCHEDULED)
-				                     .systmId(system.getId())
+				                     .eventSourceId(eventSource.getId())
 				                     .executionFlow(executionFlow).build();
 		// creating the expectations in mocks
-		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T09:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
-		//    for mockedTaskService		
 		when(mockedTaskService.getTopByExecutionFlowEntityOrderByOrderAsc(any(ExecutionFlow.class))).thenReturn(mockedCommand);
-		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		//    for mockedCommand
 		doNothing().when(mockedCommand).execute(any(EventLife.class));
-		//    for mockedSystmService
-		when(mockedSystmService.getSystmAndFillProperties(event.getSystmId())).thenReturn(system);
-		//    for mockedExecutionFlowService
+		when(mockedEventSourceService.getEventSourceAndFillProperties(event.getEventSourceId())).thenReturn(eventSource);
 		when(mockedExecutionFlowService.getExecutionFlow(executionFlow.getId())).thenReturn(executionFlow);
-		//    for mockedEventService
 		when(mockedEventService.save(event)).thenReturn(event);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
 		Calendar endDate = Calendar.getInstance();
@@ -468,16 +440,14 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 				                                   .status(EventStatusEnum.FINISHED)
 				                                   .executionFlow(executionFlow).build();
 		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);
-		//    for mockedErrorDetectorService
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
-		//    for 
 		when(mockedEventMachineService.isSameExecutionFlowNotOperated(event, latestFinishedEvent)).thenReturn(true);
 		
 		// call the method to be tested
 		instance.startIt(event);
 		
 		// check & verify
-		verify(mockedSystmService, times(1)).getSystmAndFillProperties(event.getSystmId());
+		verify(mockedEventSourceService, times(1)).getEventSourceAndFillProperties(event.getEventSourceId());
 		
 		verify(mockedExecutionFlowService, times(1)).changeStatus(executionFlow, ExecutionFlowStatusEnum.FROZEN);
 		verify(mockedExecutionFlowService, times(1)).getExecutionFlow(executionFlow.getId());
@@ -510,7 +480,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 
 		verify(mockedMailSender, times(1)).sendMailAboutStart(executionFlow, event);
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedEventSourceService, mockedAuthQuery, mockedMailSender);
 	}
 
 	
@@ -534,35 +504,28 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 						"  \"Fri\": [\"23:00-04:00\"]," +
 						"  \"Sat\": [\"20:00-04:00\"] }",		
 						mockedClock);
-		Systm system = Systm.builder().id(32434l)
+		EventSource eventSource = EventSource.builder().id(32434l)
 				                      .maintenanceWindow(maintenanceWindow).build();
 		ExecutionFlow executionFlow = ExecutionFlow.builder().id(13l)
 															 .status(ExecutionFlowStatusEnum.FROZEN)
 															 .executionTime(20).build();
-		ErrorDetector errorDetector = ErrorDetector.builder().system(system)
+		ErrorDetector errorDetector = ErrorDetector.builder().eventSource(eventSource)
 				                                             .executionFlow(executionFlow )
 				                                             .confirmationNeeded(true).build();
 		Event event = Event.builder().errorDetector(errorDetector)
 				                     .initiatedBy(EventInitiatorEnum.BY_SCHEDULER)
 				                     .status(EventStatusEnum.CONFIRMED_AND_FORCED_START)
-				                     .systmId(system.getId())
+				                     .eventSourceId(eventSource.getId())
 				                     .executionFlow(executionFlow).build();
 		// creating the expectations in mocks
-		//    for mockedClock
 		when(mockedClock.instant()).thenReturn(Instant.parse("2017-01-27T09:15:30.00Z"));
 		when(mockedClock.getZone()).thenReturn(ZoneId.of("Europe/London"));
-		//    for mockedTaskService		
 		when(mockedTaskService.getTopByExecutionFlowEntityOrderByOrderAsc(any(ExecutionFlow.class))).thenReturn(mockedCommand);
-		//    for mockedEventLifeService
 		EventLife savedEventLife = EventLife.builder().build();
 		when(mockedEventLifeService.save(any(EventLife.class))).thenReturn(savedEventLife);
-		//    for mockedCommand
 		doNothing().when(mockedCommand).execute(any(EventLife.class));
-		//    for mockedSystmService
-		when(mockedSystmService.getSystmAndFillProperties(event.getSystmId())).thenReturn(system);
-		//    for mockedExecutionFlowService
+		when(mockedEventSourceService.getEventSourceAndFillProperties(event.getEventSourceId())).thenReturn(eventSource);
 		when(mockedExecutionFlowService.getExecutionFlow(executionFlow.getId())).thenReturn(executionFlow);
-		//    for mockedEventService
 		when(mockedEventService.save(event)).thenReturn(event);
 		List<EventStatusEnum> statuses = Arrays.asList(EventStatusEnum.STARTED, EventStatusEnum.FINISHED);
 		Calendar endDate = Calendar.getInstance();
@@ -571,14 +534,13 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 				                                   .status(EventStatusEnum.FAILED)
 				                                   .executionFlow(executionFlow).build();
 		when(mockedEventService.getLatestEventsByExecutionFlow(event.getExecutionFlow(), statuses, false)).thenReturn(latestFinishedEvent);
-		//    for mockedErrorDetectorService
 		when(mockedErrorDetectorService.getErrorDetectorById(event.getErrorDetector().getId())).thenReturn(errorDetector);
 		
 		// call the method to be tested
 		instance.startIt(event);
 		
 		// check & verify
-		verify(mockedSystmService, times(1)).getSystmAndFillProperties(event.getSystmId());
+		verify(mockedEventSourceService, times(1)).getEventSourceAndFillProperties(event.getEventSourceId());
 		
 		verify(mockedExecutionFlowService, times(1)).getExecutionFlow(executionFlow.getId());
 				
@@ -606,7 +568,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		
 		verify(mockedMailSender, times(1)).sendMailAboutStart(executionFlow, event);
 		
-		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedSystmService, mockedAuthQuery, mockedMailSender);
+		verifyNoMoreInteractions(mockedEventService, mockedEventLifeService, mockedTaskService, mockedScheduler, mockedCommand, mockedExecutionFlowService, mockedEventSourceService, mockedAuthQuery, mockedMailSender);
 	}
 
 	
@@ -625,7 +587,7 @@ DefaultExecutionFlowMachineServiceTest_startIt {
 		Mockito.reset(mockedScheduler);
 		Mockito.reset(mockedCommand);
 		Mockito.reset(mockedExecutionFlowService);
-		Mockito.reset(mockedSystmService);
+		Mockito.reset(mockedEventSourceService);
 		Mockito.reset(mockedAuthQuery);
 		Mockito.reset(mockedMailSender);
 	}

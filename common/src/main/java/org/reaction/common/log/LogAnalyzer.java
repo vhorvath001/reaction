@@ -18,7 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.reaction.common.contants.LogHeaderPatternTypeEnum;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.domain.EventSource;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,16 +36,16 @@ public class LogAnalyzer {
 	private String message = null;
 	private List<String> unknown = null;
 	
-	private Systm systm = null;
+	private EventSource eventSource = null;
 	
 	
 	public boolean process(String line) {
 		// if the log header pattern is disabled
-		if (!systm.getLogHeaderPatternEnabled()) {
+		if (!eventSource.getLogHeaderPatternEnabled()) {
 			return true;
 		}
 		
-		final String logHeaderPattern = systm.getLogHeaderPattern();
+		final String logHeaderPattern = eventSource.getLogHeaderPattern();
 		// 1. check if the line contains the header
 		// <23-Jun-2014 15:10:34 o'clock BST> <Error> <oracle.soa.adapter> <BEA-000000> <JCABinding=>  CaseDataBamUtil:LPCaseWorkflowTasksDO_BamAdapter [ writetoBAM_ptt::write
 		// ...
@@ -54,10 +54,8 @@ public class LogAnalyzer {
 		// 1.1. find a good enough candidate -> replace the [~...] to .* and match the new pattern
 		//    I have to escape the reg expr special characters -> as I replace to .* (replaceAll(BRACKET_PATTERN, ".*")) so before the replace I will escape the . and 
 		//            * characters because in the escape method I wont escape the ' and *
-		String logHeaderRegExpr = escapeSpecChars(logHeaderPattern
-				.replaceAll("[\\.\\*]", "\\\\$0")
-				.replaceAll(BRACKET_PATTERN, ".*")
-				);
+		String logHeaderRegExpr = escapeSpecChars(logHeaderPattern.replaceAll("[\\.\\*]", "\\\\$0")
+				                                                  .replaceAll(BRACKET_PATTERN, ".*"));
 		LOGGER.debug("\nProcessing the following line:\n\t{}\nThe reg expression of the header is \n\t{}\nThe log header pattern is\n\t{}", line, logHeaderRegExpr, logHeaderPattern);
 		Pattern pattern = Pattern.compile( logHeaderRegExpr + ".*" );
 		if (pattern.matcher(line).matches()) {
@@ -238,31 +236,6 @@ public class LogAnalyzer {
 	}
 
 
-//	public static void main(String[] args) {
-//		String dateFormatText = "___ MMM dd, yyyy HH:mm:ss,SSS a";
-//		String dateFormatCharacters = "MEyDHkKhmdFuwWSsaGzZ";
-//		StringBuffer result = new StringBuffer();
-//		int start = 0;
-//		
-//		if (dateFormatText.length() > 0) {
-//			for(int ind = 0; ind < dateFormatText.length(); ind++) {
-//				char c = dateFormatText.charAt(ind);
-//				if (dateFormatCharacters.indexOf(c) == -1) {
-//					result.append(c);
-//				} else {
-//					start = ind;
-//					for(;ind < dateFormatText.length() && dateFormatText.charAt(ind) == c; ind++) { }
-//					result.append(DateFormatPatternEnum.getPatternToBeReplaced(dateFormatText.substring(start, ind)));
-//					if (ind < dateFormatText.length()) {
-//						result.append(dateFormatText.substring(ind, ind+1));
-//					}
-//				}
-//			}
-//		}
-//		
-//		System.out.println(result.toString());
-//	}
-	
 	private void setValue(String key, Object value) {
 		if (key.equals(LogHeaderPatternTypeEnum.LOGLEVEL.name())) {
 			this.logLevel = (String) value;
@@ -316,8 +289,8 @@ public class LogAnalyzer {
 	}
 
 
-	public void setSystm(Systm systm) {
-		this.systm = systm;
+	public void setEventSource(EventSource eventSource) {
+		this.eventSource = eventSource;
 	}
 
 }

@@ -10,13 +10,13 @@ import org.reaction.common.contants.DataTypeEnum;
 import org.reaction.common.contants.EventInitiatorEnum;
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.InputSourceType;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.domain.EventSourceType;
+import org.reaction.common.domain.EventSource;
 import org.reaction.common.exception.ReactionConfigurationException;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
-import org.reaction.engine.persistence.service.SystmService;
+import org.reaction.engine.persistence.service.EventSourceService;
 import org.reaction.engine.service.utils.ExternalInputData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,7 +55,7 @@ public class DefaultEventProcessingService implements EventProcessingService {
 	@Autowired
 	private EventMachineService eventMachineService;
 	@Autowired
-	private SystmService systmService;
+	private EventSourceService eventSourceService;
 	@Autowired
 	private ErrorDetectorService errorDetectorService;
 	// for H2 management console UI -> debug - expressions : org.h2.tools.Server.startWebServer(((javax.sql.DataSource)context.getBean("dataSource")).getConnection())
@@ -65,19 +65,19 @@ public class DefaultEventProcessingService implements EventProcessingService {
 	
 	@Override
 	@Transactional
-	public HttpStatus process(InputSourceType inputSourceType, String requestBody, String uuid) throws XPathExpressionException, JsonParseException, JsonMappingException, IOException, ReactionConfigurationException, ReactionExecutionFlowException {
-		LOGGER.info("An event candidate has arrived. input source type ={}", inputSourceType);
+	public HttpStatus process(EventSourceType eventSourceType, String requestBody, String uuid) throws XPathExpressionException, JsonParseException, JsonMappingException, IOException, ReactionConfigurationException, ReactionExecutionFlowException {
+		LOGGER.info("An event candidate has arrived. event source type ={}", eventSourceType);
 		LOGGER.debug("Request body = {}", requestBody);
 		// get namespace map
-		Map<String,String> namespaces = getNamespaces(inputSourceType.getNamespaces(), inputSourceType.getDataType());
+		Map<String,String> namespaces = getNamespaces(eventSourceType.getNamespaces(), eventSourceType.getDataType());
 		// unmarshalling the payload text to JSON or to XML
-		Object payload = unmarshall(inputSourceType.getDataType(), requestBody);
+		Object payload = unmarshall(eventSourceType.getDataType(), requestBody);
 		// extracting the information from payload
-		ExternalInputData externalInputData = craftExternalInputData(payload, inputSourceType, namespaces);
-		// getting the system by the extracted info and the input source type
-		Systm systm = getSystem(externalInputData, inputSourceType);
+		ExternalInputData externalInputData = craftExternalInputData(payload, eventSourceType, namespaces);
+		// getting the eventSource by the extracted info and the event source type
+		EventSource eventSource = getEventSource(externalInputData, eventSourceType);
 		// creating the event
-		Event event = craftEvent(systm, uuid, externalInputData);
+		Event event = craftEvent(eventSource, uuid, externalInputData);
 		// looking for a matching error detector
 		ErrorDetector errorDetector = errorDetectorService.search(event);
 		// process the event if error detector is found
@@ -123,40 +123,40 @@ public class DefaultEventProcessingService implements EventProcessingService {
 	}
 
 
-	private Event craftEvent(Systm systm, String uuid, ExternalInputData externalInputData) {
-		return Event.builder().systmId(systm.getId())
+	private Event craftEvent(EventSource eventSource, String uuid, ExternalInputData externalInputData) {
+		return Event.builder().eventSourceId(eventSource.getId())
 		                      .initiatedBy(EventInitiatorEnum.BY_EXTERNAL_SOURCE)
 		                      .identifier(uuid)
 		                      .message(externalInputData.getErrorMessage()).build();
 	}
 
 
-	private Systm getSystem(ExternalInputData externalInputData, InputSourceType inputSourceType) throws ReactionConfigurationException {
-		List<Systm> foundSystms = new ArrayList<>();
-		// first get the systems that has the input source type
-		List<Systm> systms = systmService.getSystmByInputSourceType(inputSourceType);
-		// looping through these systems and check which one has the same values as in externalInputData
-		for(Systm systm : systms) {
+	private EventSource getEventSource(ExternalInputData externalInputData, EventSourceType eventSourceType) throws ReactionConfigurationException {
+		List<EventSource> foundEventSources = new ArrayList<>();
+		// first get the eventSources that has the event source type
+		List<EventSource> eventSources = eventSourceService.getEventSourceByEventSourceType(eventSourceType);
+		// looping through these eventSources and check which one has the same values as in externalInputData
+		for(EventSource eventSource : eventSources) {
 			try {
-				Map<String,String> identifiers = objectMapper.readValue(systm.getIdentifiers(), new TypeReference<Map<String,String>>() {});
+				Map<String,String> identifiers = objectMapper.readValue(eventSource.getIdentifiers(), new TypeReference<Map<String,String>>() {});
 				LOGGER.debug("externalInputData.identifiers: {}   ?==   identifiers: {}", externalInputData.getIdentifiers(), identifiers);
 				if (externalInputData.getIdentifiers().equals(identifiers)) {
-					foundSystms.add(systm);
+					foundEventSources.add(eventSource);
 				}
 			} catch(IOException|NullPointerException e) {
-				LOGGER.error("Error occurred when trying the parse the 'identifiers' in the following System: {}", systm);
-				throw new ReactionConfigurationException("Error occured when reading the JSON text from Systm.identifiers!", e);
+				LOGGER.error("Error occurred when trying the parse the 'identifiers' in the following EventSource: {}", eventSource);
+				throw new ReactionConfigurationException("Error occurred when reading the JSON text from EventSource.identifiers!", e);
 			}
 		}
-		if (foundSystms.size() == 0) {
-            LOGGER.error("No system could be found for the input source type '{}'. The identifiers are {}.", inputSourceType.getName(), externalInputData.getIdentifiers());
-            throw new ReactionRuntimeException("No system could be found for the specific input source type and the identifiers!");
-		} else if (foundSystms.size() == 1) {
-			LOGGER.debug("The found system is {}.", foundSystms.get(0));
-			return foundSystms.get(0);
+		if (foundEventSources.size() == 0) {
+            LOGGER.error("No event source could be found for the event source type '{}'. The identifiers are {}.", eventSourceType.getName(), externalInputData.getIdentifiers());
+            throw new ReactionRuntimeException("No event source could be found for the specific event source type and the identifiers!");
+		} else if (foundEventSources.size() == 1) {
+			LOGGER.debug("The found eventSource is {}.", foundEventSources.get(0));
+			return foundEventSources.get(0);
 		} else {
-			LOGGER.error("More than lowest level system are found but only one is expected! The found systems are {}", foundSystms.stream().map(s -> s.toString()).collect(Collectors.joining(", ")));
-			throw new ReactionConfigurationException("More than one lowest level system are found but only one is expected!");
+			LOGGER.error("More than lowest level event source are found but only one is expected! The found event sources are {}", foundEventSources.stream().map(s -> s.toString()).collect(Collectors.joining(", ")));
+			throw new ReactionConfigurationException("More than one lowest level event sources are found but only one is expected!");
 		}
 	}
 
@@ -185,20 +185,20 @@ public class DefaultEventProcessingService implements EventProcessingService {
 	}
 
 
-	private ExternalInputData craftExternalInputData(Object payload, InputSourceType inputSourceType, Map<String, String> namespaces) throws XPathExpressionException, JsonParseException, JsonMappingException, IOException, ReactionConfigurationException {
+	private ExternalInputData craftExternalInputData(Object payload, EventSourceType eventSourceType, Map<String, String> namespaces) throws XPathExpressionException, JsonParseException, JsonMappingException, IOException, ReactionConfigurationException {
 		ExternalInputData externalInputData = new ExternalInputData();
 		
-		externalInputData.setErrorMessage(extract(payload, inputSourceType.getPathToErrorMessage(), inputSourceType.getDataType(), namespaces));
+		externalInputData.setErrorMessage(extract(payload, eventSourceType.getPathToErrorMessage(), eventSourceType.getDataType(), namespaces));
 		
-		List<Map<String,String>> identifiers = getIdentifiers(inputSourceType.getPathToIdentifiers());
+		List<Map<String,String>> identifiers = getIdentifiers(eventSourceType.getPathToIdentifiers());
 		
 		for(Map<String,String> identifier : identifiers) {
 		    if (StringUtils.isEmpty(identifier.get("name")) || StringUtils.isEmpty(identifier.get("path"))) {
-                LOGGER.error("The 'name' or 'path' cannot be found in the 'pathToIdentifiers' in the following InputSourceType: {}", inputSourceType);
-                throw new ReactionConfigurationException("The 'name' or 'path' cannot be found in the 'pathToIdentifiers' in the InputSourceType!");
+                LOGGER.error("The 'name' or 'path' cannot be found in the 'pathToIdentifiers' in the following EventSourceType: {}", eventSourceType);
+                throw new ReactionConfigurationException("The 'name' or 'path' cannot be found in the 'pathToIdentifiers' in the EventSourceType!");
 		    }
 			externalInputData.getIdentifiers().put(identifier.get("name"),
-					                               extract(payload, identifier.get("path"), inputSourceType.getDataType(), namespaces));
+					                               extract(payload, identifier.get("path"), eventSourceType.getDataType(), namespaces));
 			
 		}
 		LOGGER.debug("externalInputData: {}", externalInputData);

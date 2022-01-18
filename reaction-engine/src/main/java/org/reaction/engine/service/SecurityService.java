@@ -1,11 +1,11 @@
 package org.reaction.engine.service;
 
-import org.reaction.common.domain.InputSourceType;
+import org.reaction.common.domain.EventSourceType;
 
 import javax.servlet.http.HttpServletRequest;
 
 public interface SecurityService {
 
-    void check(InputSourceType inputSourceType, HttpServletRequest req);
+    void check(EventSourceType eventSourceType, HttpServletRequest req);
 
 }

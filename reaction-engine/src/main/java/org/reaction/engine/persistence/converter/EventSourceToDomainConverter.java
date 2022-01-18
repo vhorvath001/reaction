@@ -3,26 +3,26 @@ package org.reaction.engine.persistence.converter;
 
 import java.time.Clock;
 
-import org.reaction.common.domain.InputSourceType;
+import org.reaction.common.domain.EventSourceType;
 import org.reaction.common.domain.MaintenanceWindow;
-import org.reaction.common.domain.Systm;
-import org.reaction.engine.persistence.model.InputSourceTypeEntity;
-import org.reaction.engine.persistence.model.SystmEntity;
+import org.reaction.common.domain.EventSource;
+import org.reaction.engine.persistence.model.EventSourceTypeEntity;
+import org.reaction.engine.persistence.model.EventSourceEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 
 
-public class SystmToDomainConverter<A, B> implements SuperConverter<SystmEntity, Systm> {
+public class EventSourceToDomainConverter<A, B> implements SuperConverter<EventSourceEntity, EventSource> {
 
 	@Autowired
-	private InputSourceTypeToDomainConverter<InputSourceTypeEntity, InputSourceType> inputSourceTypeToDomainConverter;
+	private EventSourceTypeToDomainConverter<EventSourceTypeEntity, EventSourceType> eventSourceTypeToDomainConverter;
 
 	@Override
-	public Systm apply(SystmEntity e) {
+	public EventSource apply(EventSourceEntity e) {
 		if (e == null) {
 			return null;
 		}
 		// setting the basic properties
-		return Systm.builder()
+		return EventSource.builder()
                               .id(e.getId())
                               .description(e.getDescription())
                               .host(e.getHost())
@@ -34,7 +34,7 @@ public class SystmToDomainConverter<A, B> implements SuperConverter<SystmEntity,
                               .logHeaderPatternEnabled(e.getLogHeaderPatternEnabled())
                               .maintenanceWindow(new MaintenanceWindow(e.getMaintenanceWindow(), Clock.systemDefaultZone()))
                               .type(e.getType())
-                              .inputSourceType( inputSourceTypeToDomainConverter.convert(e.getInputSourceTypeEntity()) )
+                              .eventSourceType( eventSourceTypeToDomainConverter.convert(e.getEventSourceTypeEntity()) )
                               .identifiers(e.getIdentifiers()).build();
 	}
 	

@@ -35,7 +35,7 @@ INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (16,'Ca
 INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (17,'Can change session',7,'change_session');
 INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (18,'Can delete session',7,'delete_session');
 INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (19,'Can use Monitoring',1,'can_use_monitoring');
-INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (20,'Can use System adminstration',1,'can_use_admin_system');
+INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (20,'Can use Event Source adminstration',1,'can_use_admin_event_source');
 INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (21,'Can use Execution Flow administration',1,'can_use_admin_execution_flow');
 INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (22,'Can use Errordetector administration',1,'can_use_admin_errordetector');
 INSERT INTO auth_permission (id, name, content_type_id, codename) VALUES (23,'Can use Scheduler',1,'can_use_scheduler');
@@ -125,7 +125,7 @@ INSERT INTO django_content_type (id, app_label, model) VALUES (7,'sessions','ses
 INSERT INTO django_content_type (id, app_label, model) VALUES (8,'admin_execution_flow','executionflow');
 INSERT INTO django_content_type (id, app_label, model) VALUES (9,'admin_execution_flow','task');
 INSERT INTO django_content_type (id, app_label, model) VALUES (10,'admin_errordetector','errordetector');
-INSERT INTO django_content_type (id, app_label, model) VALUES (11,'admin_system','systm');
+INSERT INTO django_content_type (id, app_label, model) VALUES (11,'admin_event_source','event_source');
 INSERT INTO django_content_type (id, app_label, model) VALUES (12,'scheduler','scheduledexecutionflow');
 INSERT INTO django_content_type (id, app_label, model) VALUES (13,'monitoring','event');
 INSERT INTO django_content_type (id, app_label, model) VALUES (14,'monitoring','eventlife');

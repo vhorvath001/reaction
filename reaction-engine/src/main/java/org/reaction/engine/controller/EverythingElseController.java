@@ -2,14 +2,14 @@ package org.reaction.engine.controller;
 
 import org.reaction.common.contants.Constants;
 import org.reaction.common.domain.ExecutionFlow;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.domain.EventSource;
 import org.reaction.common.exception.ReactionConfigurationException;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.log.LogAnalyzer;
 import org.reaction.engine.errors.ResourceException;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.persistence.service.ExecutionFlowService;
-import org.reaction.engine.persistence.service.SystmService;
+import org.reaction.engine.persistence.service.EventSourceService;
 import org.reaction.engine.service.EventProcessingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +35,7 @@ public class EverythingElseController extends ParentController {
 	@Autowired
 	private ApplicationContext applicationContext;
 	@Autowired
-	private SystmService systmService; 
+	private EventSourceService eventSourceService;
 	@Autowired
 	private ExecutionFlowService executionFlowService; 
 	@Autowired
@@ -56,19 +56,19 @@ public class EverythingElseController extends ParentController {
 	}
 
 	
-	// on the system admin GUI the user can check if the built log header pattern is correct -> specifying a log entry and check if the pattern matches
+	// on the eventSource admin GUI the user can check if the built log header pattern is correct -> specifying a log entry and check if the pattern matches
 	// I have to send the log entry in the request body as it can be long
 	@RequestMapping(value = "/logheaderpattern/check", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody Map<String, Object> checkLogHeaderPattern(@RequestBody Map<String,String> request) {
 		Map<String, Object> result = new HashMap<>();
 		LOGGER.info("A request arrived to check the log header pattern. request={}", request);
 		String logEntry = request.get("logEntry");
-		String systemId = request.get("systemId");
-		// loading the system
-		Systm system = systmService.getSystm(Long.valueOf(systemId));
+		String eventSourceId = request.get("eventSourceId");
+		// loading the eventSource
+		EventSource eventSource = eventSourceService.getEventSource(Long.valueOf(eventSourceId));
 		// call the log analyzer
 		LogAnalyzer logAnalyzer = applicationContext.getBean("logAnalyzer", LogAnalyzer.class);
-		logAnalyzer.setSystm(system);
+		logAnalyzer.setEventSource(eventSource);
 		boolean found = logAnalyzer.process(logEntry);
 		// build the response
 		result.put("found", found);
@@ -88,32 +88,33 @@ public class EverythingElseController extends ParentController {
 	}
 	
 	
-	@RequestMapping(value = "/maintenancewindow/next/{_systemId}/{_executionFlowId}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-	public @ResponseBody String getNextInMaintenaceWindow(@PathVariable String _systemId, @PathVariable String _executionFlowId) {
-		LOGGER.info("A request arrived to get the next date in maintenance window. systemId={}, _executionFlowId={}", _systemId, _executionFlowId);
-		// getting the system and execution flow
-		Long systmId = convert("systmId", _systemId, Long.class);
+	@RequestMapping(value = "/maintenancewindow/next/{_eventSourceId}/{_executionFlowId}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody String getNextInMaintenaceWindow(@PathVariable String _eventSourceId, @PathVariable String _executionFlowId) {
+		LOGGER.info("A request arrived to get the next date in maintenance window. eventSourceId={}, _executionFlowId={}", _eventSourceId, _executionFlowId);
+		// getting the eventSource and execution flow
+		Long eventSourceId = convert("eventSourceId", _eventSourceId, Long.class);
 		Long executionFlowId = convert("executionFlowId", _executionFlowId, Long.class);
-		Systm system = systmService.getSystm(systmId);
+		EventSource eventSource = eventSourceService.getEventSource(eventSourceId);
 		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(executionFlowId);
 		// generating the next date in maintenance window
-		String next = system.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime()) ? "It is in the maintenance window, can be started immediately." :
-			                                                                                                  Constants.getDateFormat().format(system.getMaintenanceWindow().nextInMaintenanceWindow(executionFlow.getExecutionTime()).getTime());
+		String next = eventSource.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime()) ?
+				      "It is in the maintenance window, can be started immediately." :
+			          Constants.getDateFormat().format(eventSource.getMaintenanceWindow().nextInMaintenanceWindow(executionFlow.getExecutionTime()).getTime());
 		LOGGER.debug("The result is {}", next);
 		return next;
 	}
 
 
-	@RequestMapping(value = "/maintenancewindow/isin/{_systemId}/{_executionFlowId}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-	public @ResponseBody String isInMaintenaceWindow(@PathVariable String _systemId, @PathVariable String _executionFlowId) {
-		LOGGER.info("A request arrived to check if we are in in the maintenance window. systemId={}, _executionFlowId={}", _systemId, _executionFlowId);
-		// getting the system and execution flow
-		Long systmId = convert("systmId", _systemId, Long.class);
+	@RequestMapping(value = "/maintenancewindow/isin/{_eventSourceId}/{_executionFlowId}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody String isInMaintenaceWindow(@PathVariable String _eventSourceId, @PathVariable String _executionFlowId) {
+		LOGGER.info("A request arrived to check if we are in in the maintenance window. eventSourceId={}, _executionFlowId={}", _eventSourceId, _executionFlowId);
+		// getting the eventSource and execution flow
+		Long eventSourceId = convert("eventSourceId", _eventSourceId, Long.class);
 		Long executionFlowId = convert("executionFlowId", _executionFlowId, Long.class);
-		Systm system = systmService.getSystm(systmId);
+		EventSource eventSource = eventSourceService.getEventSource(eventSourceId);
 		ExecutionFlow executionFlow = executionFlowService.getExecutionFlow(executionFlowId);
 		// generating the next date in maintenance window
-		boolean isIn = system.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime());
+		boolean isIn = eventSource.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime());
 		LOGGER.debug("The result is {}", isIn);
 		return Boolean.toString(isIn);
 	}
@@ -131,7 +132,7 @@ public class EverythingElseController extends ParentController {
 
 	@RequestMapping(value = "/identifiers/check", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<String>> checkIdentifiers(@RequestBody Map<String,Object> request) {
-		LOGGER.info("A request arrived to check the admin input source type's identifiers. request={}", request);
+		LOGGER.info("A request arrived to check the admin event source type's identifiers. request={}", request);
 		String message = (String)request.get("message");
 		List<String> identifiers = (List<String>) request.get("identifiers");
 		String dataType = (String)request.get("dataType");

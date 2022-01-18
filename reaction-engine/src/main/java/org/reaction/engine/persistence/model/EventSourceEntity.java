@@ -14,7 +14,7 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.contants.SystemTypeEnum;
+import org.reaction.common.contants.EventSourceHierarchyTypeEnum;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,17 +22,17 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "SYSTM")
+@Table(name = "EVENT_SOURCE")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-public class SystmEntity {
+public class EventSourceEntity {
 
 	
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_SystmEntity")
-	@SequenceGenerator(name="id_generator_SystmEntity", sequenceName = "SYSTM_SQ")
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_EventSourceEntity")
+	@SequenceGenerator(name="id_generator_EventSourceEntity", sequenceName = "EVENT_SOURCE_SQ")
 	private Long id;
 
 	@Column(name = "NAME")
@@ -55,10 +55,9 @@ public class SystmEntity {
 	@Column(name = "DESCRIPTION")
 	private String description;
 
-	// the values are SERVER (the lowest level), GROUP, SYSTEM (the highest level)
 	@Column(name = "TYPE")
 	@Enumerated(EnumType.STRING)
-	private SystemTypeEnum type;
+	private EventSourceHierarchyTypeEnum type;
 
 	@Column(name = "LOG_LEVEL")
 	@Enumerated(EnumType.STRING)
@@ -84,14 +83,13 @@ public class SystmEntity {
 	@Column(name = "MAINTENANCE_WINDOW")
 	private String maintenanceWindow;
 	
-	// a hierarchy can be built (e.g. Melius is the highest level -> SYSTEM) and it has 4 servers (SERVER)
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "PARENT_ID")
-	private SystmEntity parent;
+	private EventSourceEntity parent;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "INPUT_SOURCE_TYPE_ID")
-	private InputSourceTypeEntity inputSourceTypeEntity;
+	@JoinColumn(name = "EVENT_SOURCE_TYPE_ID")
+	private EventSourceTypeEntity eventSourceTypeEntity;
 	
 	@Column(name = "IDENTIFIERS")
 	private String identifiers;

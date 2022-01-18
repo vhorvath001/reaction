@@ -40,7 +40,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 	@Autowired
 	private ErrorDetectorService errorDetectorService;
 	@Autowired
-	private SystmService systmService;
+	private EventSourceService eventSourceService;
 	@Autowired
 	private AuthQuery authQuery;
 	@Autowired
@@ -67,14 +67,14 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 		//          or if the status is SCHEDULED (avoiding the following scenario: CONFIRMATION_NEEDED -> SCHEDULED -> CONFIRMATION_NEEDED -> ...)
 		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) || event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) || event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
 				( !(isConfirmationNeeded(event.getErrorDetector()) && event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) ) {
-			// ok, when the worker reports an event then it will send the id of a ITEM and this system (ITEM) has to be used
-			// the event.getErrorDetector().getSystem() can be an top level GROUP => not all the properties of the APPLCATION system can be determined (as there are some that are specified on the deeper level)
-			Systm system = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId());
-			LOGGER.trace("system: {}", system);
+			// ok, when the worker reports an event then it will send the id of a ITEM and this event source (ITEM) has to be used
+			// the event.getErrorDetector().getEventSource() can be an top level GROUP => not all the properties of the APPLICATION event source can be determined (as there are some that are specified on the deeper level)
+			EventSource eventSource = event.getEventSourceId() == null ? null : eventSourceService.getEventSourceAndFillProperties(event.getEventSourceId());
+			LOGGER.trace("eventSource: {}", eventSource);
 			// if status is CONFIRMED_AND_FORCED_START then start it
-			// if it is started manually or by the scheduler or no maintenance window is set or maintenance window is set for the system and we are in this window then start it			
+			// if it is started manually or by the scheduler or no maintenance window is set or maintenance window is set for the eventSource and we are in this window then start it
 			if ( EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || event.getInitiatedBy().equals(EventInitiatorEnum.MANUALLY) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_SCHEDULER) ||
-					(system.getMaintenanceWindow() == null || system.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime())) ) {
+					(eventSource.getMaintenanceWindow() == null || eventSource.getMaintenanceWindow().isInMaintenanceWindow(executionFlow.getExecutionTime())) ) {
 				// SCHEDULED -> IGNORED, CONFIRMED -> IGNORED, CONFIRMED_AND_FORCED_START -> IGNORED if there is already a flow having STARTED or FINSIHED(with timeBetweenExecutions specified) status
 				Event latestStartedOrFinishedEvent = isSameFlowRunningOrFinished(event);
 				if ( (EventStatusEnum.CONFIRMED.equals(event.getStatus()) || EventStatusEnum.CONFIRMED_AND_FORCED_START.equals(event.getStatus()) || EventStatusEnum.SCHEDULED.equals(event.getStatus())) &&
@@ -152,7 +152,7 @@ public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineS
 						ignoreEvent(event, message);
 					}
 					else {
-						Calendar next = system.getMaintenanceWindow().nextInMaintenanceWindow(event.getExecutionFlow().getExecutionTime());
+						Calendar next = eventSource.getMaintenanceWindow().nextInMaintenanceWindow(event.getExecutionFlow().getExecutionTime());
 	
 						if (latestStartedOrFinishedEvent != null && EventStatusEnum.FINISHED.equals(latestStartedOrFinishedEvent.getStatus())) {
 							// the maintenance window starts from 19:00  and  a same flow has just finished at 18:50 and the timeBetweenExecutions is 60*60 sec

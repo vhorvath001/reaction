@@ -3,7 +3,7 @@ package org.reaction.engine.service;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.reaction.common.contants.AuthenticationTypeEnum;
-import org.reaction.common.domain.InputSourceType;
+import org.reaction.common.domain.EventSourceType;
 import org.reaction.engine.errors.ResourceException;
 import org.springframework.http.HttpStatus;
 
@@ -22,7 +22,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void successful_BASIC_AUTH() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .user("ric_flair")
                 // the password is ric_flair
@@ -33,12 +33,12 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.isSecure()).thenReturn(true);
         when(mockedRequest.getHeader(HEADER_BASIC_AUTH)).thenReturn("Basic cmljX2ZsYWlyOnJpY19mbGFpcg==");
 
-        instance.check(inputSourceType, mockedRequest);
+        instance.check(eventSourceType, mockedRequest);
     }
 
     @Test
     public void unsuccessful_BASIC_AUTH_incorrectPassword() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .user("ric_flair")
                 .secret("fecskakanya")
@@ -49,7 +49,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getHeader(HEADER_BASIC_AUTH)).thenReturn("Basic cmljX2ZsYWlyOnJpY19mbGFpcg==");
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The user+password in the request header is not equal to the ones in the database!");
@@ -58,7 +58,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void unsuccessful_BASIC_AUTH_headerMissing() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .user("ric_flair")
                 // the password is ric_flair
@@ -70,7 +70,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getHeader(HEADER_BASIC_AUTH)).thenReturn("NEMTOMMI");
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The request header doesn't contain the BASIC AUTH header!");
@@ -79,7 +79,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void unsuccessful_BASIC_AUTH_headerIncomplete() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .user("ric_flair")
                 // the password is ric_flair
@@ -91,7 +91,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getHeader(HEADER_BASIC_AUTH)).thenReturn("Basic");
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The request header doesn't contain the BASIC AUTH header!");
@@ -100,7 +100,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void unsuccessful_BASIC_AUTH_noColonInBase64edHeader() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .user("ric_flair")
                 // the password is ric_flair
@@ -112,7 +112,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getHeader(HEADER_BASIC_AUTH)).thenReturn("Basic cmljX2ZsYWly");
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The BASIC AUTH info in the header is invalid!");
@@ -121,7 +121,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void unsuccessful_BASIC_AUTH_noUserInBase64edHeader() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .user("ric_flair")
                 // the password is ric_flair
@@ -133,7 +133,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getHeader(HEADER_BASIC_AUTH)).thenReturn("Basic OnJpY19mbGFpcg==");
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The BASIC AUTH info in the header doesn't contain the user name!");
@@ -142,7 +142,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void unsuccessful_BASIC_AUTH_headerNotBase64() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .user("ric_flair")
                 // the password is ric_flair
@@ -154,7 +154,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getHeader(HEADER_BASIC_AUTH)).thenReturn("Basic WellYouWontBase64This");
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The BASIC AUTH info couldn't be decoded from the request header!");
@@ -163,7 +163,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void unsuccessful_BASIC_AUTH_noPasswordInBase64edHeader() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .user("ric_flair")
                 // the password is ric_flair
@@ -175,7 +175,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getHeader(HEADER_BASIC_AUTH)).thenReturn("Basic cmljX2ZsYWlyOg==");
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The BASIC AUTH info in the header doesn't contain the password!");
@@ -185,7 +185,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void successful_SECRET() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 // the password is ric_flair
                 .secret("TO37g9wDaKgc01aDNf8CEuWTYVfx/YRzoZ9rYejp2Q8ckcc5BjYsYLJFhWwdC1sqE5mVK8h0BaBcn7mqnUU52Q==")
@@ -197,12 +197,12 @@ public class DefaultSecurityServiceTest {
         params.put("secret", new String[] {"ric_flair"});
         when(mockedRequest.getParameterMap()).thenReturn(params);
 
-        instance.check(inputSourceType, mockedRequest);
+        instance.check(eventSourceType, mockedRequest);
     }
 
     @Test
     public void unsuccessful_SECRET_noSecretUrlParam() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 // the password is ric_flair
                 .secret("TO37g9wDaKgc01aDNf8CEuWTYVfx/YRzoZ9rYejp2Q8ckcc5BjYsYLJFhWwdC1sqE5mVK8h0BaBcn7mqnUU52Q==")
@@ -215,7 +215,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getParameterMap()).thenReturn(params);
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The secret is not in the request but the authentication type is SECRET!");
@@ -224,7 +224,7 @@ public class DefaultSecurityServiceTest {
 
     @Test
     public void unsuccessful_SECRET_IncorrectPassword() {
-        InputSourceType inputSourceType = InputSourceType.builder()
+        EventSourceType eventSourceType = EventSourceType.builder()
                 .enforceSsl(true)
                 .secret("TO37g9wDaKgc01aDNf8CEuWTYVfx/YRzoZ9rYejp2Q8ckcc5BjYsYLJFhWwdC1sqE5mVK8h0BaBcn7mqnUU52Q==")
                 .authenticationType(AuthenticationTypeEnum.SECRET).build();
@@ -236,7 +236,7 @@ public class DefaultSecurityServiceTest {
         when(mockedRequest.getParameterMap()).thenReturn(params);
 
         try {
-            instance.check(inputSourceType, mockedRequest);
+            instance.check(eventSourceType, mockedRequest);
         } catch(ResourceException e) {
             assertEquals(e.getHttpStatus(), HttpStatus.UNAUTHORIZED);
             assertEquals(e.getMessage(), "The secret in the request is not equal to the one in the database!");

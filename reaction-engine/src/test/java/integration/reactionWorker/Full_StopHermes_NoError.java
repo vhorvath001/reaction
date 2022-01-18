@@ -66,7 +66,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
 		// maintenance window is not needed in this test
     	Map<String,Object> params = new HashMap<>();
     	params.put("id", 1l);
-    	this.jdbcTemplate.update("UPDATE systm SET maintenance_window = '{}' WHERE id = :id", params);
+    	this.jdbcTemplate.update("UPDATE event_source SET maintenance_window = '{}' WHERE id = :id", params);
     	
     	// ---------------------------------------------------------------------------
     	// --------------------------- 1. report the event ---------------------------
@@ -255,7 +255,7 @@ public class Full_StopHermes_NoError extends ParentIntegrationTest {
     	assertEquals(2l, rec.get("ERROR_DETECTOR_ID"));
     	assertEquals(1l, rec.get("EXECUTION_FLOW_ID"));
     	assertNull(rec.get("SCHEDULED_EXECUTION_FLOW_ID"));
-    	assertEquals(3l, rec.get("SYSTM_ID"));
+    	assertEquals(3l, rec.get("EVENT_SOURCE_ID"));
     	
 		// check the EVENT_LIFE table
     	result = jdbcTemplate.queryForList("SELECT * FROM event_life ORDER BY id", new MapSqlParameterSource());

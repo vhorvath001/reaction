@@ -34,9 +34,9 @@ public class WorkerStatusEntity {
 	@Column(name = "HOST")
 	private String host;
 	
-	@Column(name = "REFRESH_SYSTEMS")
+	@Column(name = "REFRESH_EVENT_SOURCES")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Calendar refreshSystems;
+	private Calendar refreshEventSource;
 
 	@Column(name = "REPORT_EVENT")
 	@Temporal(TemporalType.TIMESTAMP)

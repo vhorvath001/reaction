@@ -5,11 +5,11 @@
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
 		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd">
 
-	<context:component-scan base-package="org.reaction.engine.persistence.service.impl" resource-pattern="RepositorySystmService.class" />
+	<context:component-scan base-package="org.reaction.engine.persistence.service.impl" resource-pattern="RepositoryEventSourceService.class" />
 	
 	<!-- ************** converters ************** -->
-	<bean id="systmToDomainConverter" class="org.reaction.engine.persistence.converter.SystmToDomainConverter" scope="singleton"/>
-	<bean id="inputSourceTypeToDomainConverter" class="org.reaction.engine.persistence.converter.InputSourceTypeToDomainConverter" scope="singleton"/>
-	<bean id="inputSourceTypeToEntityConverter" class="org.reaction.engine.persistence.converter.InputSourceTypeToEntityConverter" scope="singleton"/>
+	<bean id="eventSourceToDomainConverter" class="org.reaction.engine.persistence.converter.EventSourceToDomainConverter" scope="singleton"/>
+	<bean id="eventSourceTypeToDomainConverter" class="org.reaction.engine.persistence.converter.EventSourceTypeToDomainConverter" scope="singleton"/>
+	<bean id="eventSourceTypeToEntityConverter" class="org.reaction.engine.persistence.converter.EventSourceTypeToEntityConverter" scope="singleton"/>
 
 </beans>

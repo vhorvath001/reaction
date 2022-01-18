@@ -77,7 +77,7 @@ public class Full_XmlInput extends ParentIntegrationTest {
     	// checking the HTTP code and if the EventMachineService is called
     	ArgumentCaptor<Event> captorEvent = ArgumentCaptor.forClass(Event.class);
     	verify(mockedEventMachineService, times(1)).processEvent(captorEvent.capture());
-    	assertEquals(3, captorEvent.getValue().getSystmId().intValue());
+    	assertEquals(3, captorEvent.getValue().getEventSourceId().intValue());
     	assertEquals(EventInitiatorEnum.BY_EXTERNAL_SOURCE, captorEvent.getValue().getInitiatedBy());
     	assertNotNull(captorEvent.getValue().getIdentifier());
     	assertEquals(errorMessage, captorEvent.getValue().getMessage());

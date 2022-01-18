@@ -20,6 +20,6 @@ public class ErrorDetector {
 	private Integer multipleEventsCnt;
 	private Integer multipleEventsTimeframe;
 	private ExecutionFlow executionFlow;
-	private Systm system;
+	private EventSource eventSource;
 	
 }

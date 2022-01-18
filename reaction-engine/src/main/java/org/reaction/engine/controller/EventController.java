@@ -1,11 +1,11 @@
 package org.reaction.engine.controller;
 
 import com.jayway.jsonpath.JsonPathException;
-import org.reaction.common.domain.InputSourceType;
+import org.reaction.common.domain.EventSourceType;
 import org.reaction.common.exception.ReactionConfigurationException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.errors.ResourceException;
-import org.reaction.engine.persistence.service.InputSourceTypeService;
+import org.reaction.engine.persistence.service.EventSourceTypeService;
 import org.reaction.engine.service.EventProcessingService;
 import org.reaction.engine.service.SecurityService;
 import org.slf4j.Logger;
@@ -34,26 +34,26 @@ public class EventController {
 	@Autowired
 	private EventProcessingService eventProcessingService;
 	@Autowired
-	private InputSourceTypeService inputSourceTypeService;
+	private EventSourceTypeService eventSourceTypeService;
 	@Autowired
 	private SecurityService securityService;
 
 	
-	@PostMapping(value = "/notification/event/{inputSourceTypeCode}", 
+	@PostMapping(value = "/notification/event/{eventSourceTypeCode}",
 			     consumes = { MediaType.APPLICATION_XML_VALUE,MediaType.APPLICATION_JSON_VALUE })
 	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<String> receiveEvent(HttpServletRequest req, @PathVariable String inputSourceTypeCode) {
+	public ResponseEntity<String> receiveEvent(HttpServletRequest req, @PathVariable String eventSourceTypeCode) {
 		String uuid = UUID.randomUUID().toString();
 		MDC.put("uuid", uuid);
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
 	            "An event has just arrived from {} source"+
-	            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", inputSourceTypeCode);
+	            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventSourceTypeCode);
 		LOGGER.debug("HttpServletRequest: {}", req);
 		try {
 			String requestBody = StreamUtils.copyToString(req.getInputStream(), StandardCharsets.UTF_8);
-			InputSourceType inputSourceType = getInputSourceType(inputSourceTypeCode);
-			securityService.check(inputSourceType, req);
-			HttpStatus httpStatus = eventProcessingService.process(inputSourceType, requestBody, uuid);
+			EventSourceType eventSourceType = getEventSourceType(eventSourceTypeCode);
+			securityService.check(eventSourceType, req);
+			HttpStatus httpStatus = eventProcessingService.process(eventSourceType, requestBody, uuid);
 			return new ResponseEntity<>(httpStatus);
 		} catch(ResourceException re) {
 			LOGGER.error("Exception occurred!", re);
@@ -79,12 +79,12 @@ public class EventController {
 	}
 
 
-	private InputSourceType getInputSourceType(String inputSourceTypeCode) {
-		InputSourceType inputSourceType = inputSourceTypeService.getInputSourceTypeByCode(inputSourceTypeCode);
-		if (inputSourceType == null) {
-			throw new ReactionRuntimeException(String.format("The input source type '%s' doesn't exist!", inputSourceTypeCode));
+	private EventSourceType getEventSourceType(String eventSourceTypeCode) {
+		EventSourceType eventSourceType = eventSourceTypeService.getEventSourceTypeByCode(eventSourceTypeCode);
+		if (eventSourceType == null) {
+			throw new ReactionRuntimeException(String.format("The event source type '%s' doesn't exist!", eventSourceTypeCode));
 		}
-		return inputSourceType;
+		return eventSourceType;
 	}
 
 }

@@ -26,7 +26,7 @@ public class Event {
 	private EventInitiatorEnum initiatedBy;
 	private EventStatusEnum status;
 	private String message;
-	private Long systmId;
+	private Long eventSourceId;
 	private Calendar startDate;
 	private Calendar endDate;
 	private Calendar firstEventArrived;
@@ -39,9 +39,9 @@ public class Event {
 	
 	@Override
 	public String toString() {
-		return String.format("Event(id=%d, identifier=%s, logLevel=%s, initiatedBy=%s, status=%s, message=%s, systmId=%d, startDate=%s, endDate=%s, firstEventArrived=%s, multipleEventsCounter=%d, "
+		return String.format("Event(id=%d, identifier=%s, logLevel=%s, initiatedBy=%s, status=%s, message=%s, eventSourceId=%d, startDate=%s, endDate=%s, firstEventArrived=%s, multipleEventsCounter=%d, "
 				+ "reason=%s, executionFlow=%s, errorDetector=%s, scheduledExecutionFlow=%s)", 
-				id, identifier, logLevel, initiatedBy, status, message, systmId, Utils.format(startDate), Utils.format(endDate), Utils.format(firstEventArrived), multipleEventsCounter, reason, 
+				id, identifier, logLevel, initiatedBy, status, message, eventSourceId, Utils.format(startDate), Utils.format(endDate), Utils.format(firstEventArrived), multipleEventsCounter, reason,
 				executionFlow, errorDetector, scheduledExecutionFlow);
 	}
 	

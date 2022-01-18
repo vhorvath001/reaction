@@ -4,7 +4,7 @@
 -- add the other SQL commands
 INSERT INTO auth_permission (name, content_type_id, codename) VALUES ('Can use Event Source Type administration',1,'can_use_admin_event_source_type');
 INSERT INTO auth_permission (name, content_type_id, codename) VALUES ('Can use Event Source administration',1,'can_use_admin_event_source');
--- delete the 'can_use_admin_systm'
+-- TODO delete the 'can_use_admin_systm'
 
 -- event source types
 INSERT INTO event_source_type (id, name, code, data_type, namespaces, path_to_identifiers, path_to_error_message, authentication_type, enforce_ssl, secret, user)

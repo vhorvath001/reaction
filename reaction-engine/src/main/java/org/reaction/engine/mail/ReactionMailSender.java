@@ -15,7 +15,7 @@ import org.reaction.common.domain.Event;
 import org.reaction.common.domain.ExecutionFlow;
 import org.reaction.common.exception.ReactionConfigurationException;
 import org.reaction.engine.auth.AuthQuery;
-import org.reaction.engine.persistence.service.SystmService;
+import org.reaction.engine.persistence.service.EventSourceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +37,7 @@ public class ReactionMailSender {
 	@Autowired
 	private AuthQuery authQuery;
 	@Autowired
-	private SystmService systmService;
+	private EventSourceService eventSourceService;
 
 	@Value("${reaction.management_web_app.endpoint}")
 	private String managementWebAppEndpoint;
@@ -98,7 +98,7 @@ public class ReactionMailSender {
 		        context.setVariable("executionFlow_name", executionFlow.getName());
 		        context.setVariable("event_id", event.getId());
 		        context.setVariable("web_gui_url", managementWebAppEndpoint);
-		        String host = event.getSystmId() == null ? null : systmService.getSystmAndFillProperties(event.getSystmId()).getHost();
+		        String host = event.getEventSourceId() == null ? null : eventSourceService.getEventSourceAndFillProperties(event.getEventSourceId()).getHost();
 		        context.setVariable("host", host);
 		        context.setVariable("message", event.getMessage());
 		        // getting the recipients to send the mail to

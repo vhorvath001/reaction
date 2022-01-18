@@ -62,11 +62,11 @@ public class EventEntity {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "ERROR_DETECTOR_ID")
 	private ErrorDetectorEntity errorDetectorEntity;
-	// when an event is reported (in WorkerController) then the systmId of the Event domain is filled (not the Systm DO for performance reason) -> when saving the event
-	//     the converter will fill the SystmEntity
+	// when an event is reported (in WorkerController) then the eventSourceId of the Event domain is filled (not the EventSource DO for performance reason) -> when saving the event
+	//     the converter will fill the eventSourceEntity
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "SYSTM_ID")
-	private SystmEntity systmEntity;
+	@JoinColumn(name = "EVENT_SOURCE_ID")
+	private EventSourceEntity eventSourceEntity;
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "SCHEDULED_EXECUTION_FLOW_ID")
 	private ScheduledExecutionFlowEntity scheduledExecutionFlowEntity;

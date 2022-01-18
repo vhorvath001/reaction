@@ -52,7 +52,7 @@ public class DefaultExecutionFlowMachineServiceTest_restartEventLife {
 	@MockBean
 	private ExecutionFlowService mockedExecutionFlowService;
 	@MockBean
-	private SystmService mockedSystmService;
+	private EventSourceService mockedEventSourceService;
 	@MockBean
 	private AuthQuery mockedAuthQuery;
 	@MockBean

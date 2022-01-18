@@ -10,17 +10,12 @@ import org.springframework.data.repository.query.Param;
 public interface ErrorDetectorEntityRepository extends JpaRepository<ErrorDetectorEntity, Long> {
 
 	// TODO
-	//@Cacheable(cacheNames = "errorDetector", key = "#systmId")
+	//@Cacheable(cacheNames = "errorDetector", key = "#eventSourceId")
 	// TODO refreshing the cache when the DB is modified
 	@Query(value = "SELECT ese " +
-                   "FROM ErrorDetectorEntity ese LEFT JOIN ese.systmEntity se " +
-                   "WHERE ese.activated = true AND se.id in :systmIds")
-	public List<ErrorDetectorEntity> findBySystmIds(@Param("systmIds") List<Long> systmIds);
+                   "FROM ErrorDetectorEntity ese LEFT JOIN ese.eventSourceEntity se " +
+                   "WHERE ese.activated = true AND se.id in :eventSourceIds")
+	public List<ErrorDetectorEntity> findByEventSourceIds(@Param("eventSourceIds") List<Long> eventSourceIds);
 	
-	
-//	@Query(value = "SELECT ese " +
-//            	   "FROM ErrorDetectorEntity ese LEFT JOIN ese.systmEntity se " +
-//				   "WHERE se.name = :system AND ese.name = :errorName")
-//	public ErrorDetectorEntity findByNameAndSystem(@Param("errorName") String errorName, @Param("system") String system);
 	
 }

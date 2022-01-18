@@ -6,7 +6,7 @@ import org.reaction.common.contants.EventStatusEnum;
 import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.*;
 import org.reaction.common.domain.task.CommandByWorkerTask;
-import org.reaction.common.dto.SystmWithErrorDetectorPattern;
+import org.reaction.common.dto.EventSourceWithErrorDetectorPattern;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.queue.LimitedSet;
 import org.reaction.engine.auth.AuthQuery;
@@ -48,7 +48,7 @@ public class WorkerController extends ParentController {
 	@Autowired
 	private CommandsToBeExecutedService commandsToBeExecutedService;
 	@Autowired
-	private SystmService systmService;
+	private EventSourceService eventSourceService;
 	@Autowired
 	private EventMachineService eventMachineService;
 	@Autowired
@@ -79,11 +79,11 @@ public class WorkerController extends ParentController {
 		            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventMap);
 		// searching for an ErrorDetector record -> checking if the error is registered in the database and action (executionFlow) should be taken
 		String message = get("message", eventMap, String.class);
-		Long systmId = get("systmId", eventMap, Long.class);
+		Long eventSourceId = get("systmId", eventMap, Long.class);
 		LogLevelEnum logLevel = eventMap.get("logLevel") == null ? null : LogLevelEnum.convert( get("logLevel", eventMap, String.class) );
 
 		// refreshing the status of the specific worker
-		workerStatusService.refreshReaderReportEvent(systmId);
+		workerStatusService.refreshReaderReportEvent(eventSourceId);
 
 		// check if the event was submitted already (sometimes the same event came here twice... not sure why but with this it can be ruled out)
 		if (isInCache(uuid)) {
@@ -92,7 +92,7 @@ public class WorkerController extends ParentController {
 
 		Event event = Event.builder()
 				           .logLevel(logLevel )
-				           .systmId(systmId)
+				           .eventSourceId(eventSourceId)
 				           .initiatedBy(EventInitiatorEnum.BY_LOG)
 				           .identifier(uuid)
 				           .message(message).build();
@@ -230,24 +230,24 @@ public class WorkerController extends ParentController {
 	
 	// it is called by the worker every X sec to refresh its cache 
 	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public @ResponseBody List<SystmWithErrorDetectorPattern> refreshSystem(@PathVariable String host) {
+	public @ResponseBody List<EventSourceWithErrorDetectorPattern> refreshEventSource(@PathVariable String host) {
 		LOGGER.debug("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
-		             "The host '{}' wants to refresh its system cache."+
+		             "The host '{}' wants to refresh its event source cache."+
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);		
-		workerStatusService.refreshReaderRefreshSystems(host);
+		workerStatusService.refreshReaderRefreshEventSources(host);
 		
-		List<Systm> systms = systmService.getSystmByHost(host);
-		// get the pattern of the error detectors of the systems or their parents or ...
-		List<SystmWithErrorDetectorPattern> systmWithPatternList = new ArrayList<>();
-		for(Systm systm : systms) {
-			// collect all the systm ids
+		List<EventSource> eventSources = eventSourceService.getEventSourceByHost(host);
+		// get the pattern of the error detectors of the event sources or their parents or ...
+		List<EventSourceWithErrorDetectorPattern> eventSourceWithPatternList = new ArrayList<>();
+		for(EventSource eventSource : eventSources) {
+			// collect all the eventSource ids
 			List<Long> ids = new ArrayList<>();
-			getAllIdsinSystemHierarchy(systm, ids);
-			LOGGER.trace("getAllIdsinSystemHierarchy: {}", ids);
+			getAllIdsinEventSourceHierarchy(eventSource, ids);
+			LOGGER.trace("getAllIdsinEventSourceHierarchy: {}", ids);
 			// get the patterns from the error detectors
-			List<ErrorDetector> errorDetectors = errorDetectorService.getErrorDetectorsBySystemdIds(ids);
+			List<ErrorDetector> errorDetectors = errorDetectorService.getErrorDetectorsByEventSourcedIds(ids);
 			LOGGER.trace("errorDetectors: {}", errorDetectors);
-			// send back only those systems where there is at least on active error detector
+			// send back only those eventSources where there is at least on active error detector
 			if (errorDetectors.size() > 0) {
 				List<Map<Long,String>> patterns = new ArrayList<>();
 				for(ErrorDetector errorDetector : errorDetectors) {
@@ -256,20 +256,20 @@ public class WorkerController extends ParentController {
 					patterns.add(rec);
 				}
 				LOGGER.trace("patterns: {}", patterns);
-				// create the SystmWithPattern
-				systmWithPatternList.add(new SystmWithErrorDetectorPattern(systm.getId(), systm.getName(), systm.getHost(), systm.getLogPath(), systm.getLogHeaderPattern(), systm.getLogHeaderPatternEnabled(),
-						systm.getDescription(), systm.getType(), systm.getLogLevel(), null, null, patterns, systm.getInputSourceType(), systm.getIdentifiers()));
+				// create the EventSourceWithPattern
+				eventSourceWithPatternList.add(new EventSourceWithErrorDetectorPattern(eventSource.getId(), eventSource.getName(), eventSource.getHost(), eventSource.getLogPath(), eventSource.getLogHeaderPattern(), eventSource.getLogHeaderPatternEnabled(),
+						eventSource.getDescription(), eventSource.getType(), eventSource.getLogLevel(), null, null, patterns, eventSource.getEventSourceType(), eventSource.getIdentifiers()));
 			}
 		}
-		LOGGER.debug("Systm records to be sent back: \n{}", systmWithPatternList.stream().map(SystmWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));
-		return systmWithPatternList;
+		LOGGER.debug("EventSource records to be sent back: \n{}", eventSourceWithPatternList.stream().map(EventSourceWithErrorDetectorPattern::toString).collect(Collectors.joining("\n")));
+		return eventSourceWithPatternList;
 	}
 
 	
-	private void getAllIdsinSystemHierarchy(Systm systm, List<Long> ids) {
-		ids.add(systm.getId());
-		if (systm.getParent() != null) {
-			getAllIdsinSystemHierarchy(systm.getParent(), ids);
+	private void getAllIdsinEventSourceHierarchy(EventSource eventSource, List<Long> ids) {
+		ids.add(eventSource.getId());
+		if (eventSource.getParent() != null) {
+			getAllIdsinEventSourceHierarchy(eventSource.getParent(), ids);
 		}
 	}	
 	

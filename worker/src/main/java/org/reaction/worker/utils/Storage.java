@@ -3,36 +3,36 @@ package org.reaction.worker.utils;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.reaction.common.dto.SystmWithErrorDetectorPattern;
+import org.reaction.common.dto.EventSourceWithErrorDetectorPattern;
 import org.reaction.worker.log.LogReader;
 
 public class Storage {
 
 	
-	private volatile Map<Long, SystmWithErrorDetectorPattern> observedSystems = new ConcurrentHashMap<>();
+	private volatile Map<Long, EventSourceWithErrorDetectorPattern> observedSystems = new ConcurrentHashMap<>();
 	private volatile Map<Long, LogReader> logReaders = new ConcurrentHashMap<>();
 	private volatile Map<String, Long> previousPositionInLogFile = new ConcurrentHashMap<>();
 	private volatile String workerType = null;
 	
 	
-	public SystmWithErrorDetectorPattern getObservedSystem(SystmWithErrorDetectorPattern s) {
+	public EventSourceWithErrorDetectorPattern getObservedSystem(EventSourceWithErrorDetectorPattern s) {
 		return observedSystems.get(s.getId());
 	}
 
-	public synchronized void removeFromObservedSystems(SystmWithErrorDetectorPattern s) {
+	public synchronized void removeFromObservedSystems(EventSourceWithErrorDetectorPattern s) {
 		observedSystems.remove(s.getId());
 	}
 
-	public synchronized void addToObservedSystems(SystmWithErrorDetectorPattern s) {
+	public synchronized void addToObservedSystems(EventSourceWithErrorDetectorPattern s) {
 		observedSystems.put(s.getId(), s);
 	}
 	
 	
-	public synchronized void addToLogReaders(SystmWithErrorDetectorPattern s, LogReader logReader) {
+	public synchronized void addToLogReaders(EventSourceWithErrorDetectorPattern s, LogReader logReader) {
 		logReaders.put(s.getId(), logReader);
 	}
 	
-	public synchronized void stopLogReader(SystmWithErrorDetectorPattern s) {
+	public synchronized void stopLogReader(EventSourceWithErrorDetectorPattern s) {
 		logReaders.get(s.getId()).stop();
 		logReaders.remove(s.getId());
 	}
@@ -42,11 +42,11 @@ public class Storage {
 	}
 
 	
-	public Map<Long, SystmWithErrorDetectorPattern> getObservedSystems() {
+	public Map<Long, EventSourceWithErrorDetectorPattern> getObservedSystems() {
 		return observedSystems;
 	}
 
-	public void setObservedSystems(Map<Long, SystmWithErrorDetectorPattern> observedSystems) {
+	public void setObservedSystems(Map<Long, EventSourceWithErrorDetectorPattern> observedSystems) {
 		this.observedSystems = observedSystems;
 	}
 

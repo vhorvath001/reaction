@@ -14,9 +14,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.contants.SystemTypeEnum;
-import org.reaction.common.domain.InputSourceType;
-import org.reaction.common.dto.SystmWithErrorDetectorPattern;
+import org.reaction.common.contants.EventSourceHierarchyTypeEnum;
+import org.reaction.common.domain.EventSourceType;
+import org.reaction.common.dto.EventSourceWithErrorDetectorPattern;
 import org.reaction.worker.call.RestClient;
 import org.reaction.worker.log.LogReader;
 import org.reaction.worker.thread.ThreadManager;
@@ -54,7 +54,7 @@ public class ReaderWorkerTest {
 	@Qualifier("storage")
 	private Storage storage;
 
-	private InputSourceType inputSourceType = InputSourceType.builder().id(1l).code("REACTION-WORKER").build();
+	private EventSourceType eventSourceType = EventSourceType.builder().id(1l).code("REACTION-WORKER").build();
 	
 	@Before
 	public void setUp() {
@@ -71,17 +71,17 @@ public class ReaderWorkerTest {
 		pattern.put(0l, ".*NullpointerException.*");
 		List<Map<Long, String>> patterns = new ArrayList<>();
 		patterns.add(pattern);
-		List<SystmWithErrorDetectorPattern> systms = new ArrayList<>();
-		systms.add(new SystmWithErrorDetectorPattern(0l, null, "Acme", 
+		List<EventSourceWithErrorDetectorPattern> systms = new ArrayList<>();
+		systms.add(new EventSourceWithErrorDetectorPattern(0l, null, "Acme",
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
-		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
+		systms.add(new EventSourceWithErrorDetectorPattern(1l, null, "Acme2",
 				"/local/weblogic/domain/server1/log/soa1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -95,7 +95,7 @@ public class ReaderWorkerTest {
 		
 		// checking & verifying
 		Mockito.verify(mockedRestClient, Mockito.times(1)).getSystms();
-		Mockito.verify(mockedLogReader, Mockito.times(2)).setSystm( Mockito.any(SystmWithErrorDetectorPattern.class) );
+		Mockito.verify(mockedLogReader, Mockito.times(2)).setSystm( Mockito.any(EventSourceWithErrorDetectorPattern.class) );
 		Mockito.verify(mockedThreadManager, Mockito.times(2)).startNewThread( Mockito.any(Thread.class) );
 		assertEquals(systms.get(0).getLogPath(), storage.getObservedSystems().get(0l).getLogPath());
 		assertEquals(systms.get(1).getLogPath(), storage.getObservedSystems().get(1l).getLogPath());
@@ -115,22 +115,22 @@ public class ReaderWorkerTest {
 		pattern.put(0l, ".*NullpointerException.*");
 		List<Map<Long, String>> patterns = new ArrayList<>();
 		patterns.add(pattern);
-		List<SystmWithErrorDetectorPattern> systms = new ArrayList<>();
-		systms.add(new SystmWithErrorDetectorPattern(0l, null, "Acme", 
+		List<EventSourceWithErrorDetectorPattern> systms = new ArrayList<>();
+		systms.add(new EventSourceWithErrorDetectorPattern(0l, null, "Acme",
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
-		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
+		systms.add(new EventSourceWithErrorDetectorPattern(1l, null, "Acme2",
 				"/local/weblogic/domain/server1/log/soa1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
-		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
+		systms.add(new EventSourceWithErrorDetectorPattern(2l, null, "Acme3",
 				"/local/weblogic/domain/server1/log/soa2.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -154,23 +154,23 @@ public class ReaderWorkerTest {
 		//    for mockedRestClient
 		systms = new ArrayList<>();
 		// new system
-		systms.add(new SystmWithErrorDetectorPattern(3l, null, "Acme4", 
+		systms.add(new EventSourceWithErrorDetectorPattern(3l, null, "Acme4",
 				"/websphere/log/server.log", 
 				"([~LOGLEVEL]) -- [~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		// existing system (logpath changed)
-		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
+		systms.add(new EventSourceWithErrorDetectorPattern(1l, null, "Acme2",
 				"/local/weblogic/domain/server1/log/soa_1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		// existing system (not changed)
-		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
+		systms.add(new EventSourceWithErrorDetectorPattern(2l, null, "Acme3",
 				"/local/weblogic/domain/server1/log/soa2.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -187,7 +187,7 @@ public class ReaderWorkerTest {
 		
 		// checking & verifying
 		Mockito.verify(mockedRestClient, Mockito.times(2)).getSystms();
-		Mockito.verify(mockedLogReader, Mockito.times(5)).setSystm( Mockito.any(SystmWithErrorDetectorPattern.class) );
+		Mockito.verify(mockedLogReader, Mockito.times(5)).setSystm( Mockito.any(EventSourceWithErrorDetectorPattern.class) );
 		Mockito.verify(mockedLogReader, Mockito.times(2)).stop();
 		Mockito.verify(mockedThreadManager, Mockito.times(5)).startNewThread( Mockito.any(Thread.class) );
 		assertEquals(3, storage.getObservedSystems().size());
@@ -212,31 +212,31 @@ public class ReaderWorkerTest {
 		// ********************************* initializing the ReaderWorker with 2 systems ************************************
 		// creating the expectations in mocks
 		//    for mockedRestClient
-		List<SystmWithErrorDetectorPattern> systms = new ArrayList<>();
+		List<EventSourceWithErrorDetectorPattern> systms = new ArrayList<>();
 		Map<Long, String> pattern = new HashMap<>();
 		pattern.put(0l, ".*NullpointerException.*");
 		List<Map<Long, String>> patterns = new ArrayList<>();
 		patterns.add(pattern);
-		systms.add(new SystmWithErrorDetectorPattern(0l, null, "Acme", 
+		systms.add(new EventSourceWithErrorDetectorPattern(0l, null, "Acme",
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
-		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
+		systms.add(new EventSourceWithErrorDetectorPattern(1l, null, "Acme2",
 				"/local/weblogic/domain/server1/log/soa1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		patterns = new ArrayList<>();
 		patterns.add(pattern);
 		pattern = new HashMap<>();
 		pattern.put(1l, ".*OutOfMEmoryException.*");
 		patterns.add(pattern);
-		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
+		systms.add(new EventSourceWithErrorDetectorPattern(2l, null, "Acme3",
 				"/local/weblogic/domain/server1/log/soa2.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -261,17 +261,17 @@ public class ReaderWorkerTest {
 		pattern.put(0l, ".*NullpointerException.*");
 		patterns = new ArrayList<>();
 		patterns.add(pattern);
-		systms.add(new SystmWithErrorDetectorPattern(0l, null, "Acme", 
+		systms.add(new EventSourceWithErrorDetectorPattern(0l, null, "Acme",
 				"/home/vikhor/work/reaction/src/git/reaction/management_app/reaction_debug.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		// existing system (logpath changed)
-		systms.add(new SystmWithErrorDetectorPattern(1l, null, "Acme2", 
+		systms.add(new EventSourceWithErrorDetectorPattern(1l, null, "Acme2",
 				"/local/weblogic/domain/server1/log/soa_1.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		// existing system (pattern is changed)
 		patterns = new ArrayList<>();
 		pattern = new HashMap<>();
@@ -280,11 +280,11 @@ public class ReaderWorkerTest {
 		pattern = new HashMap<>();
 		pattern.put(0l, ".*NullpointerException.*");
 		patterns.add(pattern);
-		systms.add(new SystmWithErrorDetectorPattern(2l, null, "Acme3", 
+		systms.add(new EventSourceWithErrorDetectorPattern(2l, null, "Acme3",
 				"/local/weblogic/domain/server1/log/soa2.log", 
 				"[~DATE:yyyy-MM-dd HH:mm:ss,SSS] - [~LOGLEVEL] - [~COMPONENT]:", true,
-				null, SystemTypeEnum.ITEM, LogLevelEnum.ERROR, null,
-				null, patterns, inputSourceType, null));
+				null, EventSourceHierarchyTypeEnum.ITEM, LogLevelEnum.ERROR, null,
+				null, patterns, eventSourceType, null));
 		Mockito.when(mockedRestClient.getSystms()).thenReturn(systms);
 		//    for mockedLogReader
 		Mockito.when(mockedLogReader.setSystm(systms.get(0))).thenReturn(mockedLogReader);
@@ -302,7 +302,7 @@ public class ReaderWorkerTest {
 		// checking & verifying
 		Mockito.verify(mockedRestClient, Mockito.times(2)).getSystms();
 		// 5 = 3 (from the 1st refresh) + 1 (from the 2nd refresh) + 1 (from the update of patterns)
-		Mockito.verify(mockedLogReader, Mockito.times(5)).setSystm( Mockito.any(SystmWithErrorDetectorPattern.class) );
+		Mockito.verify(mockedLogReader, Mockito.times(5)).setSystm( Mockito.any(EventSourceWithErrorDetectorPattern.class) );
 		Mockito.verify(mockedLogReader, Mockito.times(1)).stop();
 		Mockito.verify(mockedThreadManager, Mockito.times(4)).startNewThread( Mockito.any(Thread.class) );
 		assertEquals(3, storage.getObservedSystems().size());
@@ -324,7 +324,7 @@ public class ReaderWorkerTest {
 		Mockito.reset(mockedLogReader);
 		Mockito.reset(mockedThreadManager);
 		// clean Storage
-		storage.setObservedSystems(new HashMap<Long, SystmWithErrorDetectorPattern>());
+		storage.setObservedSystems(new HashMap<Long, EventSourceWithErrorDetectorPattern>());
 		storage.setLogReaders(new HashMap<Long, LogReader>());
 	}
 	

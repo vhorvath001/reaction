@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.reaction.common.domain.Systm;
+import org.reaction.common.domain.EventSource;
 
 public class LogAnalyzerTest {
 
@@ -25,9 +25,9 @@ public class LogAnalyzerTest {
 	public void testProcess_successful_notAll() {
 		String line = "..* 2017-01-07 14:35:56,366 [DEBUG].*root: SystemList is called - admin_system.views";
 		
-		Systm systm = Systm.builder().logHeaderPattern("..* [~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]].*[~UNKNOWN:a-z]:")
+		EventSource eventSource = EventSource.builder().logHeaderPattern("..* [~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]].*[~UNKNOWN:a-z]:")
 				                     .logHeaderPatternEnabled(true).build();
-		instance.setSystm(systm);
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
@@ -43,9 +43,9 @@ public class LogAnalyzerTest {
 	public void testProcess_successful_notAll2() {
 		String line = "2017-03-01 16:01:58,027 INFO  [stdout] (Hibernate Search: collectionsloader-3)         this_.DICT_ENTRY_ID as DICT9_27_0_";
 		
-		Systm systm = Systm.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:a-zA-z: \\-0-9])")
+		EventSource eventSource = EventSource.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:a-zA-z: \\-0-9])")
 				                     .logHeaderPatternEnabled(true).build();
-		instance.setSystm(systm);
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
@@ -62,9 +62,9 @@ public class LogAnalyzerTest {
 	public void testProcess_successful_notAll3() {
 		String line = "..INFO 2017-03-01 16:01:58,027.  [stdout] (Hibernate Search: collectionsloader-3)         this_.DICT_ENTRY_ID as DICT9_27_0_";
 		
-		Systm systm = Systm.builder().logHeaderPattern("..[~LOGLEVEL] [~DATE:yyyy-MM-dd HH:mm:ss,SSS].  [[~UNKNOWN:a-z]] ([~UNKNOWN:a-zA-z: \\-0-9])")
+		EventSource eventSource = EventSource.builder().logHeaderPattern("..[~LOGLEVEL] [~DATE:yyyy-MM-dd HH:mm:ss,SSS].  [[~UNKNOWN:a-z]] ([~UNKNOWN:a-zA-z: \\-0-9])")
 				                     .logHeaderPatternEnabled(true).build();
-		instance.setSystm(systm);
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
@@ -81,9 +81,9 @@ public class LogAnalyzerTest {
 	public void testProcess_successful_all() {
 		String line = "2017-01-07 14:35:56,366 *kutty kurutty* [DEBUG] {ORA-676784} [LogMa\\nager] - No more - root: SystemList is called - admin_system.views";
 		
-		Systm systm = Systm.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] *[~UNKNOWN:a-z ]* [[~LOGLEVEL]] {[~UNKNOWN:A-Z\\-0-9]} [[~UNKNOWN:\\\\a-zA-Z]] - [~UNKNOWN:a-zA-Z ] - [~UNKNOWN:a-z]:")
+		EventSource eventSource = EventSource.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] *[~UNKNOWN:a-z ]* [[~LOGLEVEL]] {[~UNKNOWN:A-Z\\-0-9]} [[~UNKNOWN:\\\\a-zA-Z]] - [~UNKNOWN:a-zA-Z ] - [~UNKNOWN:a-z]:")
 				                     .logHeaderPatternEnabled(true).build();
-		instance.setSystm(systm);
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
@@ -107,8 +107,8 @@ public class LogAnalyzerTest {
 	public void testProcess_successful_bug() {
 		String line = "2017-01-07 14:35:56,366 *kutty kurutty* [DEBUG] {ORA-676784} [LogMa\\nager] - No more - root: SystemList is called - admin_system.views";
 		
-		Systm systm = Systm.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] *[~UNKNOWN:a-z ]* [[~LOGLEVEL]] {[~UNKNOWN:A-Z\\-0-9]} [[~UNKNOWN:a-zA-Z\\\\]] - [~UNKNOWN:a-zA-Z ] - [~UNKNOWN:a-z]:").build();
-		instance.setSystm(systm);
+		EventSource eventSource = EventSource.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] *[~UNKNOWN:a-z ]* [[~LOGLEVEL]] {[~UNKNOWN:A-Z\\-0-9]} [[~UNKNOWN:a-zA-Z\\\\]] - [~UNKNOWN:a-zA-Z ] - [~UNKNOWN:a-z]:").build();
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
@@ -128,9 +128,9 @@ public class LogAnalyzerTest {
 	public void testProcess_unsuccessful_noHeader() {
 		String line = "..* 2017-01-07 14:35:56,366 [DEBUG].*root: SystemList is called - admin_system.views";
 		
-		Systm systm = Systm.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~UNKNOWN:a-z]:")
+		EventSource eventSource = EventSource.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]] [~UNKNOWN:a-z]:")
 				                     .logHeaderPatternEnabled(true).build();
-		instance.setSystm(systm);
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
@@ -143,9 +143,9 @@ public class LogAnalyzerTest {
 	public void testProcess_successful_more_parentheses() {
 		String line = "2017-03-01 16:01:58,027 INFO  [stdout] (Hibernate Search: collectionsloader-3)         (this_.DICT_ENTRY_ID) as DICT9_27_0_";
 		
-		Systm systm = Systm.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:a-zA-z: \\-0-9])")
+		EventSource eventSource = EventSource.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:a-zA-z: \\-0-9])")
 				                     .logHeaderPatternEnabled(true).build();
-		instance.setSystm(systm);
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
@@ -163,9 +163,9 @@ public class LogAnalyzerTest {
 	public void testProcess_successful_square_bracket() {
 		String line = "2017-03-01 16:01:58,027 INFO  [stdout] (Hibernate Searc]]h: collectionsloader-3)         (this_.DICT_ENTRY_ID) as DICT9_27_0_";
 		
-		Systm systm = Systm.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:\\]a-zA-z: \\-0-9])")
+		EventSource eventSource = EventSource.builder().logHeaderPattern("[~DATE:yyyy-MM-dd HH:mm:ss,SSS] [~LOGLEVEL]  [[~UNKNOWN:a-z]] ([~UNKNOWN:\\]a-zA-z: \\-0-9])")
 				                     .logHeaderPatternEnabled(true).build();
-		instance.setSystm(systm);
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
@@ -182,9 +182,9 @@ public class LogAnalyzerTest {
 	public void testProcess_unsuccessful_unknown_not_match() {
 		String line = "..* 2017-01-07 14:35:56,366 [DEBUG].*root: SystemList is called - admin_system.views";
 		
-		Systm systm = Systm.builder().logHeaderPattern("..* [~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]].*[~UNKNOWN:0-9]:")
+		EventSource eventSource = EventSource.builder().logHeaderPattern("..* [~DATE:yyyy-MM-dd HH:mm:ss,SSS] [[~LOGLEVEL]].*[~UNKNOWN:0-9]:")
 				                     .logHeaderPatternEnabled(true).build();
-		instance.setSystm(systm);
+		instance.setEventSource(eventSource);
 		
 		boolean b = instance.process(line);
 		
