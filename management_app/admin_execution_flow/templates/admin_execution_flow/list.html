@@ -21,7 +21,7 @@
                 modal: true,
                 position: { my: 'top', at: 'top+100' },
                 buttons: {
-                    "Start the copy": saveExecutionFlow,
+                    "Copy": saveExecutionFlow,
                     Cancel: function() {
                         $("#d_copy_execution_flow").dialog("close");
                     }
@@ -97,13 +97,17 @@
                 </td>
                 <td>{{ execution_flow.hosts|default_if_none:"" }}</td>
                 <td>{{ execution_flow.access_group|default_if_none:"" }}</td>
-                <td style="width: 60px;"><a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">{% if execution_flow.status == 'FROZEN' %}View{% else %}Edit{% endif %}</a></td>
-                <td style="width: 60px;">
+                <td style="text-align: center;">
+                    <a href="{% url 'admin_execution_flow_update' pk=execution_flow.id %}">
+                        {% if execution_flow.status == 'FROZEN' %}<span class="glyphicon glyphicon-sunglasses" title="View"></span>{% else %}<span class="glyphicon glyphicon-pencil" title="Edit"></span>{% endif %}
+                    </a>
+                </td>
+                <td style="text-align: center;">
                     {% if execution_flow.status != 'FROZEN' %}
-                    <a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')">Delete</a>
+                    <a href="{% url 'admin_execution_flow_delete' pk=execution_flow.id %}" onclick="return confirm('Are you sure to delete the execution flow?')"><span class="glyphicon glyphicon-trash" title="Delete"></a>
                     {% endif %}
                 </td>
-                <td style="width: 60px;">
+                <td style="text-align: center;">
                     {% if execution_flow.status != "INVALID" %}
                     <a href="#" title="Copy the execution flow" onclick="copyExecutionFlow('{{execution_flow.name}}', {{execution_flow.id}})"><span class="glyphicon glyphicon-plus"></span></a>
                     {% endif %}

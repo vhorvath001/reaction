@@ -27,6 +27,7 @@
 
             <input type="hidden" id="h_form_user" name="user" value="" />
             <input type="hidden" id="h_form_secret" name="secret" value="" />
+            <input type="hidden" id="h_form_confirmed_to_save" name="confirmed_to_save" value="false" />
 
             <div class="form-group">
                 <label for="{{ form.name.id_for_label }}">Name : <span class="glyphicon glyphicon-asterisk"></span></label>
@@ -49,25 +50,13 @@
                 <div class="col-md-5">
                     <div class="form-group">
                         <label for="{{ form.data_type.id_for_label }}">
-                            Request type:
-                            <span class="glyphicon glyphicon-asterisk"></span>
-                            <span class="glyphicon glyphicon-question-sign" title="The request type of the message that is sent from the monitoring event source when there is an event that might start an execution flown in Reaction Engine."></span>
+                            Payload type:
+                            <span class="glyphicon glyphicon-question-sign" title="The payload type of the message that is sent from the monitoring event source when there is an event that might start an execution flown in Reaction Engine."></span>
                         </label>
                         {{ form.data_type }}
                         {{ form.data_type.errors }}
                     </div>
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label for="{{ form.path_to_error_message.id_for_label }}">
-                    Path to the error message :
-                    <span class="glyphicon glyphicon-asterisk"></span>
-                    <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Define what path can be used to extract the error message from the request that the Engine can examine. Use XPath for XML and JSONPath (https://github.com/json-path/JsonPath) for JSON."></span>
-                    <a href="https://github.com/json-path/JsonPath" title="Jumping to https://github.com/json-path/JsonPath" class="glyphicon glyphicon-arrow-right" style="text-decoration: none;" target="_blank" ></a>
-                </label>
-                {{ form.path_to_error_message }}
-                {{ form.path_to_error_message.errors }}
             </div>
 
             <div id="div_namespaces" class="form-group{% if object.data_type != 'XML' %} make_it_disappear{% endif %}">
@@ -86,7 +75,22 @@
                         <tr>
                             <th class="data_table_header">Name <span class="glyphicon glyphicon-asterisk"></span></th>
                             <th class="data_table_header">Description</th>
-                            <th class="data_table_header">Path <span class="glyphicon glyphicon-asterisk"></span> <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Use XPath for XML and JSONPath (https://github.com/json-path/JsonPath) for JSON."></span> </th>
+                            <th class="data_table_header">
+                                Identifier source
+                                <span class="glyphicon glyphicon-asterisk"></span>
+                                <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Define whether the identifier will be fetched from the request payload or from URL parameter."></span>
+                            </th>
+                            <th class="data_table_header">
+                                Identifier output
+                                <span class="glyphicon glyphicon-asterisk"></span>
+                                <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Define whether the identifier will be used in the event source or in the error detector (the identifier has to be displayed in the event source admin to specify an event source or in the error detector admin to identify an error detector). "></span>
+                            </th>
+                            <th class="data_table_header">
+                                Path
+                                <span class="glyphicon glyphicon-asterisk"></span>
+                                <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="Define how the identifier can be extracted from the request that the Engine can examine. Use XPath for XML and JSONPath (https://github.com/json-path/JsonPath) for JSON."></span>
+                                <a href="https://github.com/json-path/JsonPath" title="Jumping to https://github.com/json-path/JsonPath" class="glyphicon glyphicon-arrow-right" style="text-decoration: none; color: #333;" target="_blank" ></a>
+                            </th>
                         </tr>
                     </table>
                     <button type="button" class="btn btn-secondary" onclick="addRowToIdentifiers()">Add a new row</button>
@@ -115,10 +119,14 @@
                 </div>
             </div>
 
+            <div class="hide">
+                {{ form.save_confirmation_json }}
+                {{ form.save_confirmation_json.errors }}
+            </div>
+
             <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
-
 		</form>
 	</div>
 
@@ -197,6 +205,19 @@
         </div>
     </div>
 
+    <!-- the div element for displaying the confirm-to-save dialog -->
+    <div id="d_confirm_to_save" title="Confirm to save">
+        <div style="padding-bottom:10px;">The changes in this event source type will</div>
+        <div>- deactivate the following error detectors:</div>
+        <div id="d_deactivated_error_detectors"></div>
+        <div>- invalidate the following event sources:</div>
+        <div id="d_invalidated_event_sources"></div>
+        <div style="padding-top:15px;">
+            <label>Please confirm if you still want to save the changes on this event source type!</label>
+        </div>
+    </div>
+
+
     <script>
         $(document).ready(function() {
             // ---------------------- handling the change event on the data type drop-down ----------------------
@@ -229,8 +250,8 @@
 
             $("#d_set_secret").dialog({
                 autoOpen: false,
-                height: 300,
-                width: 900,
+                height: 360,
+                width: 930,
                 modal: true
             });
 
@@ -248,13 +269,69 @@
                 modal: true
             });
 
+            $("#d_confirm_to_save").dialog({
+                autoOpen: false,
+                height: $(window).height()*0.5,
+                width: $(window).width()*0.4,
+                modal: true,
+
+
+                buttons: {
+                    "Confirm to save": function() {
+                        $("#h_form_confirmed_to_save").val("true");
+                        buildPathToIdentifiers();
+                        document.forms.form_identifiers.submit();
+                    },
+                    Cancel: function() {
+                        $("#d_confirm_to_save").dialog("close");
+                    }
+                }
+
+
+            });
+
             loadIdentifierTable({% autoescape off %} {{object.path_to_identifiers}} {% endautoescape %});
             whenAuthTypeRadioButtonIsChanged();
             setAuthDialogOkButtonDisablingRule();
             setTestIdentifiersDialogOkButtonDisablingRule();
             user = '{{ object.user|default_if_none:"" }}';
+
+            // if the change in event source type would invalidate error detectors then a confirmation dialog has to be displayed
+            li_error = $("#id_save_confirmation_json").parent().find("ul > li");
+            if (li_error.length) {
+                try {
+                    invalidated_resources = JSON.parse(li_error.text());
+                    displayInvalidResource(invalidated_resources.invalid_error_detectors, 'd_deactivated_error_detectors', '{% url 'admin_errordetector_update' pk=1 %}');
+                    displayInvalidResource(invalidated_resources.invalid_event_sources, 'd_invalidated_event_sources', '{% url 'admin_event_source_update' pk=1 %}');
+                    $("#d_confirm_to_save").dialog("open");
+                } catch(e) {
+                    alert('Error occurred when trying to parse the incoming text to JSON! See console log for more information.');
+                    console.log('Error occurred when trying to parse the following text to JSON!');
+                    console.log('Exception: ' + e);
+                    console.log('The text to be parsed but failed is: ' + li_error.text());
+                }
+            }
         });
 
+        function displayInvalidResource(resourceList, divId, url) {
+            let div = document.getElementById(divId);
+            $("#"+divId).prev().removeClass("hide");
+            div.classList.remove("hide");
+            div.setAttribute('style', 'padding-left: 20px;');
+            if (resourceList && resourceList.length) {
+                resourceList.forEach(function (resource, index) {
+                    let a = document.createElement('a');
+                    a.href = url.slice(0, -8) + resource[0] + '/update';
+                    a.innerText = resource[1];
+                    a.setAttribute('target', '_blank');
+                    a.setAttribute('style', 'font-weight: bold');
+                    div.appendChild(a);
+                    div.appendChild(document.createElement('br'));
+                });
+            } else {
+                $("#"+divId).prev().addClass("hide");
+            }
+        }
 
         function sendIdentifiersToBeTested(eventLifeId, what) {
             // displaying the loading DIV

@@ -23,6 +23,26 @@
     </style>
 
 
+    <script>
+        $(document).ready(function() {
+            {% for event_source_type in object_list %}
+                $("#{{event_source_type.id}}ss").dialog({
+                    autoOpen: false,
+                    height: 600,
+                    width: 800,
+                    modal: true
+                });
+            {% endfor %}
+
+            {% for event_source_type in object_list %}
+                $("#b_invalid_identifiers_{{event_source_type.id}}").on( "click", function(e) {
+                    $("#{{event_source_type.id}}ss").removeClass("hide");
+                    $("#{{event_source_type.id}}ss").dialog().dialog( "open" );
+                });
+            {% endfor %}
+        });
+    </script>
+
     <!-------------------------------------- MAIN CONTENT -------------------------------------------->
     <div class="heading1">Event source type administration</div>
 
@@ -63,7 +83,7 @@
                 <td>
                     <input type="text" value="{{filter_authentication_type}}" name="filter_authentication_type" style="width: 100%;"/>
                 </td>
-                <td colspan="2">
+                <td colspan="3">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
                 </td>
                 </form>
@@ -74,9 +94,15 @@
                 <td>{{ event_source_type.code }}</td>
                 <td>{{ event_source_type.data_type|default_if_none:"" }}</td>
                 <td>{{ event_source_type.authentication_type|default_if_none:"" }}</td>
-                <td><a href="{% url 'admin_event_source_type_update' pk=event_source_type.id %}">Edit</a></td>
-                <td colspan="">
-                    <a href="{% url 'admin_event_source_type_delete' pk=event_source_type.id %}" onclick="return confirm('Are you sure to delete the event source type?')">Delete</a>
+                <td style="text-align: center"><a href="{% url 'admin_event_source_type_update' pk=event_source_type.id %}"><span class="glyphicon glyphicon-pencil" title="Edit"></span></a></td>
+                <td style="text-align: center">
+                    <a href="{% url 'admin_event_source_type_delete' pk=event_source_type.id %}" onclick="return confirm('Are you sure to delete the event source type?')"><span class="glyphicon glyphicon-trash" title="Delete"></span></a>
+                </td>
+                <td style="text-align: center">
+                    {% if event_source_type.invalid_event_sources %}
+                    <span class="glyphicon glyphicon-exclamation-sign" style="color: red;" title="There are event sources / error detectors that contain invalid identifier(s)! CLick on the 'View' button to view them."></span>
+                    <button id="b_invalid_identifiers_{{event_source_type.id}}" class="btn btn-info btn-sm" >View</button>
+                    {% endif %}
                 </td>
             </tr>
         {% endfor %}
@@ -104,6 +130,29 @@
         {# .... **the Create,... buttons** .... #}
         <a href="{% url 'admin_event_source_type_create'%}" class="btn btn-primary">Create</a>
     </div>
+
+
+{% for event_source_type in object_list %}
+<div id="{{ event_source_type.id }}ss" title="Event sources / error detectors with invalid identifiers" class="hide">
+    <div>The following event sources / error detectors contain identifiers that were removed / updated in the event source type or a new identifier was added recently so they became invalid.</div>
+    <br>
+    <hr>
+    <label>Event source(s)</label>
+    {% for invalid_event_source in event_source_type.invalid_event_sources %}
+    <div>
+        <a href="{% url 'admin_event_source_update' pk=invalid_event_source.0 %}">{{invalid_event_source.1}}</a>
+    </div>
+    {% endfor %}
+    <br>
+    <hr>
+    <label>Error detector(s)</label>
+    {% for invalid_error_detector in event_source_type.invalid_error_detectors %}
+    <div>
+        <a href="{% url 'admin_errordetector_update' pk=invalid_error_detector.0 %}">{{invalid_error_detector.1}}</a>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
 
 
 {% endblock %}

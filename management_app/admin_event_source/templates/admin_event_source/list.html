@@ -164,23 +164,24 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_event_source_type__name=filter_event_source_type__name %}">Name</a>
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type filter_event_source_type__name=filter_event_source_type__name filter_status=filter_status %}">Name</a>
                     {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='type' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_event_source_type__name=filter_event_source_type__name %}">Type</a>
+                    <a href="?{% url_replace order='type' filter_name=filter_name filter_type=filter_type filter_event_source_type__name=filter_event_source_type__name filter_status=filter_status %}">Type</a>
                     {% autoescape off %}{% table_header_sort_icon 'type' %}{% endautoescape %}
                 </th>
 
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='event_source_type' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_event_source_type__name=filter_event_source_type__name %}">Event source</a>
+                    <a href="?{% url_replace order='event_source_type' filter_name=filter_name filter_type=filter_type filter_event_source_type__name=filter_event_source_type__name filter_status=filter_status %}">Event source type</a>
                     {% autoescape off %}{% table_header_sort_icon 'event_source_type' %}{% endautoescape %}
                 </th>
 
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='host' filter_name=filter_name filter_type=filter_type filter_host=filter_host filter_event_source_type__name=filter_event_source_type__name %}">Host</a>
-                    {% autoescape off %}{% table_header_sort_icon 'host' %}{% endautoescape %}
+                    <a href="?{% url_replace order='event_source_type' filter_name=filter_name filter_type=filter_type filter_event_source_type__name=filter_event_source_type__name filter_status=filter_status %}">Status</a>
+                    {% autoescape off %}{% table_header_sort_icon 'event_source_type' %}{% endautoescape %}
                 </th>
+
                 <th colspan="2"/>
             </tr>
             <tr>
@@ -196,7 +197,7 @@
                     <input type="text" value="{{filter_event_source_type__name}}" name="filter_event_source_type__name" style="width: 100%;"/>
                 </td>
                 <td>
-                    <input type="text" value="{{filter_host}}" name="filter_host" style="width: 100%;"/>
+                    <input type="text" value="{{filter_status}}" name="filter_status" style="width: 100%;"/>
                 </td>
                 <td colspan="2">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
@@ -207,11 +208,19 @@
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td>{{ eventSource.name|truncatechars:55 }}</td>
                 <td>{{ eventSource.type }}</td>
-                <td>{{ eventSource.event_source_type.name|default_if_none:""|truncatechars:35 }}</td>
-                <td>{{ eventSource.host|default_if_none:""|truncatechars:35 }}</td>
-                <td><a href="{% url 'admin_event_source_update' pk=eventSource.id %}">Edit</a></td>
+                <td>
+                    {% if eventSource.event_source_type %}
+                        {% ifequal eventSource.event_source_type.code 'REACTION-WORKER'%}
+                            {{ eventSource.event_source_type.name|default_if_none:""|truncatechars:35 }}
+                        {% else %}
+                            <a href="{% url 'admin_event_source_type_update' pk=eventSource.event_source_type.pk %}" target="_blank" rel="noopener noreferrer">{{ eventSource.event_source_type.name|default_if_none:""|truncatechars:35 }}</a>
+                        {% endifequal %}
+                    {% endif %}
+                </td>
+                <td {% ifequal eventSource.status 'VALID' %}style="color:green"{% else %}style="color:red"{% endifequal %}>{{ eventSource.status }}</td>
+                <td style="text-align: center"><a href="{% url 'admin_event_source_update' pk=eventSource.id %}"><span class="glyphicon glyphicon-pencil" title="Edit"></span></a></td>
                 <td colspan="">
-                    <a href="{% url 'admin_event_source_delete' pk=eventSource.id %}" onclick="return confirm('Are you sure to delete the event source?')">Delete</a>
+                    <a href="{% url 'admin_event_source_delete' pk=eventSource.id %}" onclick="return confirm('Are you sure to delete the event source?')" style="padding-left: 10px;"><span class="glyphicon glyphicon-trash" title="Delete"></span></a>
                     {% if eventSource.type != 'ITEM' %}&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'admin_event_source_list' parent_id=eventSource.id %}" title="Jump to the children">...</a>{% endif %}
                 </td>
             </tr>

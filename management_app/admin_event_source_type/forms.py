@@ -1,9 +1,11 @@
 from django import forms
+from django.db.models import Q
 from .models import EventSourceType
-import base64
-import re
-import hashlib
-import hmac
+import base64, re, hashlib, hmac, json
+from admin_event_source.models import EventSource
+from admin_errordetector.models import ErrorDetector
+from .utils import is_resource_valid, search_for_invalid_resources
+from django.core import serializers
 
 
 class EventSourceTypeForm(forms.ModelForm):
@@ -11,12 +13,14 @@ class EventSourceTypeForm(forms.ModelForm):
     name = forms.CharField(max_length=120)
     code = forms.CharField(max_length=120)
     namespaces = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
-    authentication_type = forms.ChoiceField(choices=EventSourceType.AUTHENTICATION_TYPE, widget=forms.RadioSelect)
+    authentication_type = forms.ChoiceField(choices=EventSourceType.AUTHENTICATION_TYPE, widget=forms.RadioSelect, initial='NONE')
+    save_confirmation_json = forms.CharField(widget=forms.HiddenInput(), required=False)
+    confirmed_to_save = forms.CharField(widget=forms.HiddenInput(), required=False)
 
     class Meta:
         model = EventSourceType
-        fields = ['name', 'code', 'data_type', 'path_to_error_message', 'namespaces', 'path_to_identifiers',
-                  'enforce_ssl', 'authentication_type', 'user', 'secret']
+        fields = ['name', 'code', 'data_type', 'namespaces', 'path_to_identifiers', 'enforce_ssl', 'authentication_type', 'user', 'secret', 'save_confirmation_json',
+                  'confirmed_to_save']
 
     def __init__(self, *args, **kwargs):
         super(EventSourceTypeForm, self).__init__(*args, **kwargs)
@@ -26,7 +30,6 @@ class EventSourceTypeForm(forms.ModelForm):
         self.fields['data_type'].widget.attrs['class'] = 'form-control'
         self.fields['namespaces'].widget.attrs['class'] = 'form-control'
         self.fields['namespaces'].widget.attrs['style'] = 'resize: vertical'
-        self.fields['path_to_error_message'].widget.attrs['class'] = 'form-control'
 
     def clean(self):
         cleaned_data = super(EventSourceTypeForm, self).clean()
@@ -56,3 +59,28 @@ class EventSourceTypeForm(forms.ModelForm):
         if cleaned_data.get(field) == 'NONE':
             cleaned_data['user'] = None
             cleaned_data['secret'] = None
+        invalid_event_sources = search_for_invalid_resources(cleaned_data['path_to_identifiers'],
+                                                             EventSource.objects.filter(Q(event_source_type=self.instance) & Q(status='VALID')),
+                                                             'EVENT_SOURCE')
+        invalid_error_detectors = search_for_invalid_resources(cleaned_data['path_to_identifiers'],
+                                                               ErrorDetector.objects.filter(Q(event_source__event_source_type=self.instance) & Q(activated=True)),
+                                                               'ERROR_DETECTOR')
+        invalid_error_detectors_due_to_invalid_event_sources = [(s.pk, s.name) for s in ErrorDetector.objects.filter(Q(event_source__pk__in=[s[0] for s in invalid_event_sources]) &
+                                                                                                                     Q(activated=True))]
+        if invalid_event_sources or invalid_error_detectors:
+            invalid_error_detectors.extend(invalid_error_detectors_due_to_invalid_event_sources)
+            if cleaned_data['confirmed_to_save'] == 'false':
+                self.add_error('save_confirmation_json', json.dumps({'invalid_error_detectors': self.remove_dupl(invalid_error_detectors),
+                                                                     'invalid_event_sources': invalid_event_sources}))
+            else:
+                ErrorDetector.objects.filter(pk__in=[s[0] for s in invalid_error_detectors]).update(activated=False)
+                EventSource.objects.filter(pk__in=[s[0] for s in invalid_event_sources]).update(status='INVALID')
+
+    def remove_dupl(self, l):
+        new_l = []
+        added_pks = set()
+        for e in l:
+            if e[0] not in added_pks:
+                new_l.append(e)
+                added_pks.add(e[0])
+        return new_l

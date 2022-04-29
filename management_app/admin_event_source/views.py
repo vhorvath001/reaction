@@ -164,7 +164,9 @@ class EventSourceUpdateCreateView(LoginRequiredMixin, PermissionRequiredMixin):
 
 
 class EventSourceUpdate(EventSourceUpdateCreateView, UpdateView):
-    pass
+    def form_valid(self, form):
+        form.instance.status = 'VALID'
+        return super(EventSourceUpdate, self).form_valid(form)
 
 class EventSourceCreate(EventSourceUpdateCreateView, CreateView):
     def get_initial(self):
@@ -289,7 +291,7 @@ def get_event_source_type(request, pk):
 def build_complemented_event_source_names():
     event_source_list = []
     # querying the database only once and work with the event source list
-    event_source_entities = EventSource.objects.order_by('-parent', 'id')
+    event_source_entities = EventSource.objects.filter(status='VALID').order_by('-parent', 'id')
     # looping through the event_source on the highest level
     for event_source_entity in event_source_entities:
         if event_source_entity.parent is None:

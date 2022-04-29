@@ -12,7 +12,8 @@ class EventSourceForm(forms.ModelForm):
     error_css_class = 'model_form_error'
     maintenance_window = forms.CharField(widget=forms.Textarea, required=False)
     log_path = forms.CharField(widget=forms.TextInput, required=False)
-    log_header_pattern = forms.CharField(widget=forms.Textarea(attrs = {"rows": 3}), required=False)
+    log_header_pattern = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
+    description = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
 
     class Meta:
         model = EventSource
@@ -29,7 +30,7 @@ class EventSourceForm(forms.ModelForm):
         self.fields['log_path'].widget.attrs['class'] = 'form-control'
         self.fields['log_header_pattern'].widget.attrs['class'] = 'form-control model_form_error'
         self.fields['description'].widget.attrs['class'] = 'form-control'
-        self.fields['description'].widget.attrs['style'] = 'resize: vertical; height: 80px;'
+        self.fields['description'].widget.attrs['style'] = 'resize: vertical;'
         self.fields['type'].widget.attrs['class'] = 'form-control'
         self.fields['log_level'].widget.attrs['class'] = 'form-control'
         self.fields['maintenance_window'].widget.attrs['class'] = 'form-control'

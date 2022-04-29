@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from functools import reduce
 
 from django.contrib.auth.decorators import login_required, permission_required
-from django.db.models import Count, DateTimeField
+from django.db.models import Q, Count, DateTimeField
 from django.db.models.functions import Trunc
 from django.shortcuts import get_object_or_404
 from django.shortcuts import render
@@ -422,5 +422,5 @@ def set_profile_dashboard_event_source(profile, value, squareNumber):
 
 def get_event_source_ids(event_source, event_sources):
     event_sources.append(event_source.id)
-    for child in EventSource.objects.filter(parent_id=event_source.id):
+    for child in EventSource.objects.filter(Q(parent_id=event_source.id) & Q(status='VALID')):
         get_event_source_ids(child, event_sources)

@@ -67,8 +67,6 @@ class ParentModel(models.Model):
 
 
 # ################################## EventSource ##################################
-# from admin_event_source_type.models import EventSourceType
-
 class EventSource(ParentModel):
 	name = models.CharField(max_length=200, blank=False, unique=True)
 	host = models.CharField(max_length=200, blank=True, null=True)
@@ -82,6 +80,7 @@ class EventSource(ParentModel):
 	parent = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True, related_name="children")
 	event_source_type = models.ForeignKey('admin_event_source_type.EventSourceType', on_delete=models.DO_NOTHING, blank=True, null=True)
 	identifiers = models.CharField(max_length=3000, blank=True, null=True)
+	status = models.CharField(max_length=7, blank=False, default='VALID')
 
 	class Meta:
 		db_table = 'EVENT_SOURCE'

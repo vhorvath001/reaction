@@ -304,47 +304,30 @@ var replaceIfNotPrecededBy = function(notPrecededBy, replacement) {
 };
 
 function loadIdentifierTable(identifiers, path_to_identifiers) {
+    $("#table_identifiers").find("tr:gt(0)").remove();
     if ($("#id_event_source_type option:selected").text() == "Reaction Worker" || $("#id_event_source_type").val() === "") {
         $("#div_identifiers").hide();
     } else {
-        $("#div_identifiers").show();
-        $("#table_identifiers").find("tr:gt(0)").remove();
-        numRows = 1;
-        for(let i=0; i<path_to_identifiers.length; i++) {
-            addRowToIdentifiers(path_to_identifiers[i], identifiers);
+        let is_no_identifiers_displayed = true;
+        if (path_to_identifiers.length) {
+            $("#div_identifiers").show();
+            numRows = 1;
+            for(let i=0; i<path_to_identifiers.length; i++) {
+                if (path_to_identifiers[i].output == 'EVENT_SOURCE') {
+                    addRowToIdentifiers(path_to_identifiers[i], identifiers, false);
+                    is_no_identifiers_displayed = false
+                }
+            }
+        }
+        if (is_no_identifiers_displayed) {
+            $("#div_identifiers").hide();
         }
     }
-}
-
-function addRowToIdentifiers(path_to_identifier, identifiers) {
-    var table = document.getElementById("table_identifiers");
-    var row = table.insertRow(numRows);
-    row.className = 'class="{% cycle \'data_table_event_odd\' \'data_table_even_line\' %}"';
-    row.id = "table_identifiers_row_" + numRows;
-    row.insertCell(0).innerHTML = '<label title="' + path_to_identifier['desc'] + '">' + path_to_identifier['name'] + '</label>';
-    row.insertCell(1).innerHTML = '<input type="text" id="identifiers_value_'+numRows+'" name="identifiers_value_'+numRows+'" value="' +
-            (identifiers==null || identifiers[path_to_identifier['name']]==null ? '' : identifiers[path_to_identifier['name']] ) + '" class="form-control" required>';
-    row.insertCell(2).innerHTML = '<input type="hidden" name="identifiers_name_'+numRows+'" value="' + path_to_identifier['name'] + '" >';
-    numRows++;
-}
-
-function buildIdentifiers() {
-    let form = document.forms.f_event_source_update;
-    let formData = new FormData(form);
-    let ids = {};
-    for(let i=1; i <= numRows; i++) {
-        if (formData.has('identifiers_name_'+i)) {
-            let identifierName = formData.get('identifiers_name_'+i);
-            let key = formData.get('identifiers_name_'+i);
-            let val = formData.get('identifiers_value_'+i);
-            ids[key] = val;
-        }
-    }
-    $('<input>').attr('type', 'hidden').attr('name', 'identifiers').attr('value', JSON.stringify(ids)).appendTo('#f_event_source_update');
-    return true;
 }
 
 function rebuildIdentifiers() {
+    $("[id^='identifiers_name_']").remove();
+    $("[id^='identifiers_value_']").remove();
     if ($("#id_event_source_type option:selected").text() == "Reaction Worker" || $("#id_event_source_type").val() === "") {
         $("#div_identifiers").hide();
     } else {

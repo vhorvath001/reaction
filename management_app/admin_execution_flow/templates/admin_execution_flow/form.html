@@ -928,7 +928,7 @@
                 {% endif %}
                 {% if deactivated_error_detectors %}
                     <div class="alert alert-warning" role="alert">
-                        <label>Warning!! As the execution flow is invalid the following error detectors got deactivated:</label>
+                        <label>Warning! As the execution flow is invalid the following error detectors got deactivated:</label>
                         <ul>
                             {% for deactivated_error_detector in deactivated_error_detectors %}
                             <li> <a class="alert-link" href="{% url 'admin_errordetector_update' pk=deactivated_error_detector.id %}">{{deactivated_error_detector.name}}</a></li>

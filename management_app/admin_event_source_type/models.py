@@ -14,11 +14,18 @@ class EventSourceType(ParentModel):
         ('SECRET', 'Secret'),
         ('BASIC_AUTH', 'Basic Auth')
     )
+    IDENTIFIER_SOURCE = (
+        ('PAYLOAD', 'Payload'),
+        ('QUERY_PARAMETER', 'Query parameter')
+    )
+    IDENTIFIER_OUTPUT = (
+        ('EVENT_SOURCE', 'Event source'),
+        ('ERROR_DETECTOR', 'Error detector')
+    )
 
     name = models.CharField(max_length=200, blank=False, unique=True)
     code = models.CharField(max_length=40, blank=False, unique=True)
-    data_type = models.CharField(choices=DATA_TYPES, max_length=4, blank=False)
-    path_to_error_message = models.CharField(max_length=300, blank=False)
+    data_type = models.CharField(choices=DATA_TYPES, max_length=4, blank=True, null=True)
     namespaces = models.CharField(max_length=2000, blank=True, null=True)
     path_to_identifiers = models.CharField(max_length=3000, blank=True, null=True)
     enforce_ssl = models.BooleanField(default=False)

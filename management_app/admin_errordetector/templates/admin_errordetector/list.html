@@ -17,27 +17,23 @@
         <table class="data_table">
             <tr>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='name' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Name</a>
+                    <a href="?{% url_replace order='name' filter_name=filter_name filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Name</a>
                     {% autoescape off %}{% table_header_sort_icon 'name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='message_pattern' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Message pattern</a>
-                    {% autoescape off %}{% table_header_sort_icon 'message_pattern' %}{% endautoescape %}
-                </th>
-                <th class="data_table_header">
-                    <a href="?{% url_replace order='activated' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Activated</a>
+                    <a href="?{% url_replace order='activated' filter_name=filter_name filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Activated</a>
                     {% autoescape off %}{% table_header_sort_icon 'activated' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='confirmation_needed' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Confirmation needed</a>
+                    <a href="?{% url_replace order='confirmation_needed' filter_name=filter_name filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Confirmation needed</a>
                     {% autoescape off %}{% table_header_sort_icon 'confirmation_needed' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='execution_flow__name' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Execution flow</a>
+                    <a href="?{% url_replace order='execution_flow__name' filter_name=filter_name filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Execution flow</a>
                     {% autoescape off %}{% table_header_sort_icon 'execution_flow__name' %}{% endautoescape %}
                 </th>
                 <th class="data_table_header">
-                    <a href="?{% url_replace order='event_source__name' filter_name=filter_name filter_message_pattern=filter_message_pattern filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Event source</a>
+                    <a href="?{% url_replace order='event_source__name' filter_name=filter_name filter_activated=filter_activated filter_confirmation_needed=filter_confirmation_needed filter_execution_flow__name=filter_execution_flow__name filter_event_source__name=filter_event_source__name %}">Event source</a>
                     {% autoescape off %}{% table_header_sort_icon 'event_source__name' %}{% endautoescape %}
                 </th>
                 <th colspan="2"/>
@@ -47,9 +43,6 @@
 
                 <td>
                     <input type="text" value="{{filter_name}}" name="filter_name" style="width: 100%;"/>
-                </td>
-                <td>
-                    <input type="text" value="{{filter_message_pattern}}" name="filter_message_pattern" style="width: 100%;"/>
                 </td>
                 <td>
                     <input type="text" value="{{filter_activated}}" name="filter_activated" style="width: 100%;"/>
@@ -63,7 +56,7 @@
                 <td>
                     <input type="text" value="{{filter_event_source__name}}" name="filter_event_source__name" style="width: 100%;"/>
                 </td>
-                <td colspan="1">
+                <td colspan="2">
                     <input type="submit" name="submit" value="Filter!" class="btn btn-info"/>
                 </td>
                 </form>
@@ -71,13 +64,18 @@
         {% for errorDetector in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
                 <td title="{{errorDetector.name}}">{{ errorDetector.name|truncatechars:80 }}</td>
-                <td title="{{errorDetector.message_pattern}}">{{ errorDetector.message_pattern|truncatechars:50 }}</td>
-                <td {% if errorDetector.activated %}style="color:green"{% else %}style="color:red"{% endif %}>{{ errorDetector.activated }}</td>
-                <td {% if errorDetector.confirmation_needed %}style="color:green"{% else %}style="color:red"{% endif %}>{{ errorDetector.confirmation_needed }}</td>
-                <td title="{{errorDetector.execution_flow}}">{{ errorDetector.execution_flow.name|truncatechars:45 }}</td>
-                <td title="{{errorDetector.event_source}}">{{ errorDetector.event_source.name|truncatechars:45 }}</td>
-                <td><a href="{% url 'admin_errordetector_update' pk=errorDetector.id %}">Edit</a></td>
-                <td><a href="{% url 'admin_errordetector_delete' pk=errorDetector.id %}" onclick="return confirm('Are you sure to delete the error detector?')">Delete</a> </td>
+                <td {% if errorDetector.activated %}style="color:green"{% else %}style="color:grey"{% endif %}>{{ errorDetector.activated }}</td>
+                <td {% if errorDetector.confirmation_needed %}style="color:green"{% else %}style="color:grey"{% endif %}>{{ errorDetector.confirmation_needed }}</td>
+                <td>
+                    <a href="{% url 'admin_execution_flow_update' pk=errorDetector.execution_flow.pk %}" target="_blank" rel="noopener noreferrer">{{ errorDetector.execution_flow.name|truncatechars:45 }}</a>
+                    {% ifequal errorDetector.execution_flow.status 'INVALID' %}<span class="glyphicon glyphicon-exclamation-sign" style="color:red;" data-toggle="tooltip" title="The execution flow is invalid."></span>{% endifequal %}
+                </td>
+                <td>
+                    <a href="{% url 'admin_event_source_update' pk=errorDetector.event_source.pk %}" target="_blank" rel="noopener noreferrer">{{ errorDetector.event_source.name|truncatechars:45 }}</a>
+                    {% ifequal errorDetector.event_source.status 'INVALID' %}<span class="glyphicon glyphicon-exclamation-sign" style="color:red;" data-toggle="tooltip" title="The event source is invalid."></span>{% endifequal %}
+                </td>
+                <td style="text-align: center"><a href="{% url 'admin_errordetector_update' pk=errorDetector.id %}"><span class="glyphicon glyphicon-pencil" title="Edit"></span></a></td>
+                <td style="text-align: center"><a href="{% url 'admin_errordetector_delete' pk=errorDetector.id %}" onclick="return confirm('Are you sure to delete the error detector?')"><span class="glyphicon glyphicon-trash" title="Delete"></a> </td>
             </tr>
         {% endfor %}
             <tr>

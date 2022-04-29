@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{% static 'jquery-ui-1.12.1/jquery-ui.css' %}" />
 
     <script src="{% static 'js/event_source_form.js' %}"></script>
+    <script src="{% static 'js/building_identifiers.js' %}"></script>
 
 
     <!-- only for hidden the div of the dialog -->
@@ -41,7 +42,6 @@
             // displaying the loading DIV
             $("#loadingDiv").show();
 			// calling the REST service to fill the textfields for the task
-			// calling the REST service to fill the textfields for the task
 			var url = '{% url "admin_event_source_check_header_pattern" pk="972563956385638462754839" logentry="fjnd84hgghg34hg9384gh344j34sdf34l8bn85cx4h6h" %}';
 			$.ajax({
 			    type: 'GET',
@@ -72,7 +72,7 @@
     <div class="heading1">Event source administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
 
     <div class="container" style="padding-top: 30px;">
-        <form method="post" id="f_event_source_update" onsubmit="return buildIdentifiers()">
+        <form method="post" id="f_event_source_update" onsubmit="return convertIdentifiersToJSON(document.forms.f_event_source_update)">
             {% csrf_token %}
             {{ form.non_field_errors }}
 
@@ -155,7 +155,6 @@
                 <div class="input-group">
                     <span class="input-group-addon">Monday</span>
                     <input id="i_maint_w_monday" type="text" class="form-control" name="maint_w_monday" value="{{maint_w_monday|default_if_none:''}}" placeholder="Please define the time range(s)!">
-
                 </div>
                 <label id="l_maint_w_monday_error" style="color: red;"/>
             </div>

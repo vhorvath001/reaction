@@ -18,11 +18,44 @@ function addRowToIdentifiers() {
     var row = table.insertRow(numRows);
     row.className = 'class="{% cycle \'data_table_event_odd\' \'data_table_even_line\' %}"';
     row.id = "table_identifiers_row_" + numRows;
-    row.insertCell(0).innerHTML = '<input type="text" id="identifiers_name_'+numRows+'" name="identifiers_name_'+numRows+'" value="" class="form-control" required>';
-    row.insertCell(1).innerHTML = '<input type="text" id="identifiers_desc_'+numRows+'" name="identifiers_desc_'+numRows+'" value="" class="form-control">';
-    row.insertCell(2).innerHTML = '<input type="text" id="identifiers_path_'+numRows+'" name="identifiers_path_'+numRows+'" value="" class="form-control" required>';
-    row.insertCell(3).innerHTML = '<button type="button" class="btn btn-secondary" ' + (numRows != 1 ? '' : 'style="visibility: hidden;"') + 'onclick="deleteRowFromIdentifiers(table_identifiers_row_' + numRows+')">Delete</button>';
+    createInput(row, 0, 'identifiers_name_'+numRows, true);
+    createInput(row, 1, 'identifiers_desc_'+numRows, false);
+    createDropDown(row, 2, 'identifiers_source_'+numRows, '{"PAYLOAD": "Payload", "QUERY_PARAMETER": "Query parameter"}');
+    createDropDown(row, 3, 'identifiers_output_'+numRows, '{"EVENT_SOURCE": "Event source", "ERROR_DETECTOR": "Error detector"}');
+    createInput(row, 4, 'identifiers_path_'+numRows, true);
+    let b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('class', 'btn btn-secondary');
+    b.setAttribute('onclick', 'deleteRowFromIdentifiers(table_identifiers_row_' + numRows+')');
+    b.innerText = 'Delete';
+    row.insertCell(5).appendChild(b);
     numRows++;
+}
+
+function createInput(row, rowNr, idname, required) {
+    let i = document.createElement('input');
+    i.type = 'text';
+    i.id = idname;
+    i.name = idname;
+    i.value = '';
+    i.setAttribute('class', 'form-control')
+    i.required = required;
+    row.insertCell(rowNr).appendChild(i);
+}
+
+function createDropDown(row, rowNr, id, _values) {
+    let values = JSON.parse(_values);
+    let s = document.createElement('select');
+    s.id = id;
+    s.name = id;
+    s.setAttribute('class', 'form-control-static');
+    for (let v in values) {
+        let o = document.createElement("option");
+        o.value = v;
+        o.text = values[v];
+        s.appendChild(o);
+    }
+    row.insertCell(rowNr).appendChild(s);
 }
 
 
@@ -45,6 +78,7 @@ function openTestIdentifiersDialog() {
 
 function deleteRowFromIdentifiers(rowId) {
     $(rowId).remove();
+    numRows--;
 }
 
 
@@ -54,10 +88,10 @@ function loadIdentifierTable(json) {
             addRowToIdentifiers();
             setIdentifierField("name");
             setIdentifierField("desc");
+            setIdentifierField("source");
+            setIdentifierField("output");
             setIdentifierField("path");
         }
-    } else {
-        addRowToIdentifiers();
     }
 }
 
@@ -84,7 +118,9 @@ function buildPathToIdentifiers() {
                 ids.push({
                     name: identifierName,
                     desc: formData.get('identifiers_desc_'+i),
-                    path: formData.get('identifiers_path_'+i)
+                    path: formData.get('identifiers_path_'+i),
+                    source: formData.get('identifiers_source_'+i),
+                    output: formData.get('identifiers_output_'+i)
                 });
                 names.add(identifierName);
             }
