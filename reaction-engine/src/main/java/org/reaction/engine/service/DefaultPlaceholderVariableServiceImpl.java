@@ -17,9 +17,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
-public class PlaceholderVariableServiceImpl implements PlaceholderVariableService{
+public class DefaultPlaceholderVariableServiceImpl implements PlaceholderVariableService{
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(PlaceholderVariableServiceImpl.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultPlaceholderVariableServiceImpl.class);
     public static final String PLACEHOLDER_NOT_FOUND = "[!!!NOT-FOUND!!!]";
 
     private Pattern pattern = Pattern.compile("##\\{.+\\}##");

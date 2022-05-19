@@ -16,75 +16,76 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StreamUtils;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.xml.xpath.XPathExpressionException;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
 public class EventController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(EventController.class);
-	
-	@Autowired
-	private EventProcessingService eventProcessingService;
-	@Autowired
-	private EventSourceTypeService eventSourceTypeService;
-	@Autowired
-	private SecurityService securityService;
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventController.class);
 
-	
-	@PostMapping(value = "/notification/event/{eventSourceTypeCode}",
-			     consumes = { MediaType.APPLICATION_XML_VALUE,MediaType.APPLICATION_JSON_VALUE })
-	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<String> receiveEvent(HttpServletRequest req, @PathVariable String eventSourceTypeCode) {
-		String uuid = UUID.randomUUID().toString();
-		MDC.put("uuid", uuid);
-		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
-	            "An event has just arrived from {} source"+
-	            "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventSourceTypeCode);
-		LOGGER.debug("HttpServletRequest: {}", req);
-		try {
-			String requestBody = StreamUtils.copyToString(req.getInputStream(), StandardCharsets.UTF_8);
-			EventSourceType eventSourceType = getEventSourceType(eventSourceTypeCode);
-			securityService.check(eventSourceType, req);
-			HttpStatus httpStatus = eventProcessingService.process(eventSourceType, requestBody, uuid);
-			return new ResponseEntity<>(httpStatus);
-		} catch(ResourceException re) {
-			LOGGER.error("Exception occurred!", re);
-			throw re;
-		} catch(ReactionRuntimeException ree) {
-			LOGGER.error("Runtime exception occurred!", ree);
-			throw new ResourceException(HttpStatus.BAD_REQUEST, ree);
-		} catch(XPathExpressionException xee) {
-			LOGGER.error("Error occurred when trying to extract from XML!", xee);
-			throw new ResourceException(HttpStatus.BAD_REQUEST, "Error occurred when trying to extract from XML!");
-		} catch(JsonPathException spe) {
-			LOGGER.error("Error occurred when trying to extract from JSON!", spe);
-			throw new ResourceException(HttpStatus.BAD_REQUEST, "Error occurred when trying to extract from JSON!");
-		} catch(ReactionConfigurationException rce) {
-			LOGGER.error("There is a problem with the Reaction Engine's configuration!", rce);
-			throw new ResourceException(HttpStatus.INTERNAL_SERVER_ERROR, "There is a problem with the Reaction Engine's configuration!");
-		} catch(Exception e) {
-			LOGGER.error("Error occurred during the event candidate processing!", e);
-			throw new ResourceException(HttpStatus.INTERNAL_SERVER_ERROR, "Error occurred during the event candidate processing!");
-		} finally {
-			MDC.remove("uuid");
-		}
-	}
+    @Autowired
+    private EventProcessingService eventProcessingService;
+    @Autowired
+    private EventSourceTypeService eventSourceTypeService;
+    @Autowired
+    private SecurityService securityService;
 
 
-	private EventSourceType getEventSourceType(String eventSourceTypeCode) {
-		EventSourceType eventSourceType = eventSourceTypeService.getEventSourceTypeByCode(eventSourceTypeCode);
-		if (eventSourceType == null) {
-			throw new ReactionRuntimeException(String.format("The event source type '%s' doesn't exist!", eventSourceTypeCode));
-		}
-		return eventSourceType;
-	}
+    @PostMapping(value = "/notification/event/{eventSourceTypeCode}",
+                 consumes = { MediaType.APPLICATION_XML_VALUE,MediaType.APPLICATION_JSON_VALUE })
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<String> receiveEvent(HttpServletRequest req,
+                                               @PathVariable String eventSourceTypeCode,
+                                               @RequestParam Map<String,String> queryParameters) {
+        String uuid = UUID.randomUUID().toString();
+        MDC.put("uuid", uuid);
+        LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
+                "An event has just arrived from [{}] source"+
+                "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventSourceTypeCode);
+        LOGGER.debug("Request: {}", req);
+        LOGGER.debug("Query parameters: {}", queryParameters);
+        try {
+            String requestBody = StreamUtils.copyToString(req.getInputStream(), StandardCharsets.UTF_8);
+            EventSourceType eventSourceType = getEventSourceType(eventSourceTypeCode);
+            securityService.check(eventSourceType, req);
+            HttpStatus httpStatus = eventProcessingService.process(eventSourceType, requestBody, queryParameters, uuid);
+            return new ResponseEntity<>(httpStatus);
+        } catch(ResourceException re) {
+            LOGGER.error("Exception occurred!", re);
+            throw re;
+        } catch(ReactionRuntimeException ree) {
+            LOGGER.error("Runtime exception occurred!", ree);
+            throw new ResourceException(HttpStatus.BAD_REQUEST, ree);
+        } catch(XPathExpressionException xee) {
+            LOGGER.error("Error occurred when trying to extract from XML!", xee);
+            throw new ResourceException(HttpStatus.BAD_REQUEST, "Error occurred when trying to extract from XML!");
+        } catch(JsonPathException spe) {
+            LOGGER.error("Error occurred when trying to extract from JSON!", spe);
+            throw new ResourceException(HttpStatus.BAD_REQUEST, "Error occurred when trying to extract from JSON!");
+        } catch(ReactionConfigurationException rce) {
+            LOGGER.error("There is a problem with the Reaction Engine's configuration!", rce);
+            throw new ResourceException(HttpStatus.INTERNAL_SERVER_ERROR, "There is a problem with the Reaction Engine's configuration!");
+        } catch(Exception e) {
+            LOGGER.error("Error occurred during the event candidate processing!", e);
+            throw new ResourceException(HttpStatus.INTERNAL_SERVER_ERROR, "Error occurred during the event candidate processing!");
+        } finally {
+            MDC.remove("uuid");
+        }
+    }
+
+
+    private EventSourceType getEventSourceType(String eventSourceTypeCode) {
+        EventSourceType eventSourceType = eventSourceTypeService.getEventSourceTypeByCode(eventSourceTypeCode);
+        if (eventSourceType == null) {
+            throw new ReactionRuntimeException(String.format("The event source type [%s] doesn't exist!", eventSourceTypeCode));
+        }
+        return eventSourceType;
+    }
 
 }

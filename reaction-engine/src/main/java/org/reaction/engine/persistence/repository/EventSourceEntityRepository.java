@@ -8,10 +8,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EventSourceEntityRepository extends JpaRepository<EventSourceEntity, Long> {
 	
-	public List<EventSourceEntity> findByHost(String host);
+	List<EventSourceEntity> findByHost(String host);
 	
-	public List<EventSourceEntity> findByParent(EventSourceEntity parent);
+	List<EventSourceEntity> findByParent(EventSourceEntity parent);
 
-	public List<EventSourceEntity> findByEventSourceTypeEntity(EventSourceTypeEntity eventSourceTypeEntity);
+	List<EventSourceEntity> findByEventSourceTypeEntity(EventSourceTypeEntity eventSourceTypeEntity);
 	
 }

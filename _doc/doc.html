@@ -1553,6 +1553,8 @@ up correctly before deploying the application.
 
 <h3 id="2_2_7_3rd-party-app-integration">2.2.7. 3rd-party monitoring apps integration</h3>
 
+The incoming event (message) must belong to an ITEM event source. So Splunk sends a request to Engine, the Engine will find an event source based on that message and that event source has to be an ITEM one.
+
 <h4 id="2_2_7_1_Splunk">2.2.7.1. Splunk</h4>
 
 Splunk 8.1

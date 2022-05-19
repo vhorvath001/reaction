@@ -1,5 +1,6 @@
 package integration.otherInput;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.jcraft.jsch.JSch;
 import integration.reactionWorker.ParentIntegrationTest;
 import org.junit.Test;
@@ -15,7 +16,7 @@ import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.scheduling.impl.ThreadPoolScheduler;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.service.PlaceholderVariableService;
-import org.reaction.engine.service.PlaceholderVariableServiceImpl;
+import org.reaction.engine.service.DefaultPlaceholderVariableServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,8 +34,9 @@ import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
 import org.springframework.test.context.jdbc.SqlGroup;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import java.util.Map;
+
+import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -80,7 +82,12 @@ public class Full_XmlInput extends ParentIntegrationTest {
     	assertEquals(3, captorEvent.getValue().getEventSourceId().intValue());
     	assertEquals(EventInitiatorEnum.BY_EXTERNAL_SOURCE, captorEvent.getValue().getInitiatedBy());
     	assertNotNull(captorEvent.getValue().getIdentifier());
-    	assertEquals(errorMessage, captorEvent.getValue().getMessage());
+		assertNull(captorEvent.getValue().getMessage());
+		Map<String,String> identifiersPayloadValues = objectMapper.readValue(captorEvent.getValue().getPayloadValues(), new TypeReference<Map<String,String>>() {});
+        assertEquals(3, identifiersPayloadValues.size());
+        assertEquals(errorMessage, identifiersPayloadValues.get("message"));
+        assertEquals("localhost", identifiersPayloadValues.get("host"));
+        assertEquals("/home/vikhor/work/reaction/tmp/reaction-engine-standalone-1.1/logs/reaction-engine.log", identifiersPayloadValues.get("source"));
     	assertEquals(1, captorEvent.getValue().getErrorDetector().getId().intValue());
     	assertEquals(1, captorEvent.getValue().getExecutionFlow().getId().intValue());
 	}
@@ -123,7 +130,7 @@ public class Full_XmlInput extends ParentIntegrationTest {
 
 		@Bean
 		public PlaceholderVariableService placeholderVariableService() {
-			return new PlaceholderVariableServiceImpl();
+			return new DefaultPlaceholderVariableServiceImpl();
 		}
 
 		@Bean

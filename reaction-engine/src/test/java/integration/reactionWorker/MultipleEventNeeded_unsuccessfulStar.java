@@ -7,9 +7,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.reaction.engine.WebInitializer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.test.context.ContextConfiguration;
@@ -47,13 +49,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 public class MultipleEventNeeded_unsuccessfulStar extends ParentIntegrationTest {
 
-	
+	    // for H2 management console UI -> debug - expressions : org.h2.tools.Server.startWebServer(((javax.sql.DataSource)context.getBean("dataSource")).getConnection())
+	@Autowired
+	private ApplicationContext context;
+
     // executing the 'stop Hermes DB and app servers' execution flow (see data-sql-images/stop Hermes DB and app servers.png)
 	//    - multiple event is needed (the event WON'T arrive in the timeframe)
     //    - no maintenance window (I emptied it) => no scheduling
     //    - no error
     @Test
-    public void successfulStart() throws Exception {
+    public void unsuccessfulStart() throws Exception {
     	Integer identifier = 116;
     	
 		// create the expectations for the mocks

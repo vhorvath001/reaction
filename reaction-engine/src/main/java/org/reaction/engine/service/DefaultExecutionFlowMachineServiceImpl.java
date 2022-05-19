@@ -22,10 +22,10 @@ import java.time.ZoneId;
 import java.util.*;
 
 @Service
-public class DefaultExecutionFlowMachineService implements ExecutionFlowMachineService {
+public class DefaultExecutionFlowMachineServiceImpl implements ExecutionFlowMachineService {
 
 	
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultExecutionFlowMachineService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultExecutionFlowMachineServiceImpl.class);
 	
 	@Autowired
 	private EventService eventService;

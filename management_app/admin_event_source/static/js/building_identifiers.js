@@ -19,7 +19,8 @@ function addRowToIdentifiers(path_to_identifier, identifiers, shouldESTNameBeDis
     i.type= 'text';
     i.id = 'identifiers_value_' + numRows;
     i.name = 'identifiers_value_' + numRows;
-    i.value = identifiers==null || identifiers[path_to_identifier['name']]==null ? '' : identifiers[path_to_identifier['name']] ;
+    let identifierName = path_to_identifier['name'] + '-' + path_to_identifier['source'];
+    i.value = identifiers==null || identifiers[identifierName]==null ? '' : identifiers[identifierName] ;
     i.setAttribute('class', 'form-control');
     i.required = true;
     newCell = row.insertCell(1);
@@ -35,7 +36,7 @@ function addRowToIdentifiers(path_to_identifier, identifiers, shouldESTNameBeDis
     h.type = 'hidden';
     h.id = 'identifiers_name_' + numRows;
     h.name = 'identifiers_name_' + numRows;
-    h.value = path_to_identifier['name'];
+    h.value = identifierName;
     newCell.appendChild(h);
     numRows++;
 }
@@ -45,7 +46,6 @@ function convertIdentifiersToJSON(form) {
     let ids = {};
     for(let i=1; i <= numRows; i++) {
         if (formData.has('identifiers_name_'+i)) {
-            let identifierName = formData.get('identifiers_name_'+i);
             let key = formData.get('identifiers_name_'+i);
             let val = formData.get('identifiers_value_'+i);
             ids[key] = val;

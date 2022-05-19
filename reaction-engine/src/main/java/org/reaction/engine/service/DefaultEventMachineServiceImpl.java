@@ -19,10 +19,10 @@ import org.springframework.stereotype.Service;
 
 
 @Service
-public class DefaultEventMachineService implements EventMachineService {
+public class DefaultEventMachineServiceImpl implements EventMachineService {
 
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultEventMachineService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultEventMachineServiceImpl.class);
 	
 	@Autowired
 	private EventService eventService;

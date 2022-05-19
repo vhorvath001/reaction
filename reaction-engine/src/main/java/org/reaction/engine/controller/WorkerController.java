@@ -7,6 +7,7 @@ import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.*;
 import org.reaction.common.domain.task.CommandByWorkerTask;
 import org.reaction.common.dto.EventSourceWithErrorDetectorPattern;
+import org.reaction.common.exception.ReactionConfigurationException;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.queue.LimitedSet;
 import org.reaction.engine.auth.AuthQuery;
@@ -71,7 +72,7 @@ public class WorkerController extends ParentController {
 	
 	
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException {
+	public void reportEvent(@RequestBody Map<String, String> eventMap) throws ReactionExecutionFlowException, ReactionConfigurationException {
 		String uuid = get("uuid", eventMap, String.class);	
 		MDC.put("uuid", uuid);
 		LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
@@ -97,7 +98,7 @@ public class WorkerController extends ParentController {
 				           .identifier(uuid)
 				           .message(message).build();
 		LOGGER.debug("I built the following Event: \n{}", event);
-		ErrorDetector errorDetector = errorDetectorService.search(event);
+		ErrorDetector errorDetector = errorDetectorService.search(event, true, null, null, null);
 		// process the event -> start a executionFlow or ignore the event
 		if (errorDetector != null) {
 			LOGGER.debug("I have found the following ErrorDetector for the event: \n{}", errorDetector);
@@ -111,8 +112,7 @@ public class WorkerController extends ParentController {
 	}	
 
 
-	// the worker polls this endpoint to check if there is a command to be executed (the server doesn't send request to the worker 
-	//    i.e. no server has to be set up in the worker)
+	// the worker polls this endpoint to check if there is a command to be executed
 	@RequestMapping(value = "/command/{host}", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<Map<String,String>> checkCommand(@PathVariable String host) {
 		LOGGER.debug("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
@@ -232,7 +232,7 @@ public class WorkerController extends ParentController {
 	@RequestMapping(value = "/system/{host}", method = RequestMethod.GET, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody List<EventSourceWithErrorDetectorPattern> refreshEventSource(@PathVariable String host) {
 		LOGGER.debug("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
-		             "The host '{}' wants to refresh its event source cache."+
+		             "The host [{}] wants to refresh its event source cache."+
 		             "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", host);		
 		workerStatusService.refreshReaderRefreshEventSources(host);
 		

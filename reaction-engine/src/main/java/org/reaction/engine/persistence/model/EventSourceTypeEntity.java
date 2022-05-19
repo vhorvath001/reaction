@@ -31,14 +31,11 @@ public class EventSourceTypeEntity {
 	@Column(name = "DATA_TYPE")
 	@Enumerated(EnumType.STRING)
 	private DataTypeEnum dataType;
-	
-	@Column(name = "PATH_TO_ERROR_MESSAGE")
-	private String pathToErrorMessage;
 
 	@Column(name = "NAMESPACES")
 	private String namespaces;
 
-	@Column(name = "PATH_TO_IDENTIFIERS")
+	@Column(name = "PATH_TO_IDENTIFIERS", length = 3000)
 	private String pathToIdentifiers;
 
 	@Column(name = "ENFORCE_SSL")

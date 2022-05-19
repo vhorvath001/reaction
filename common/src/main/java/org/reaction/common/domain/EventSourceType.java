@@ -18,7 +18,6 @@ public class EventSourceType {
 	private String name;
 	private String code;
 	private DataTypeEnum dataType;
-	private String pathToErrorMessage;
 	private String namespaces;
 	private String pathToIdentifiers;
 	private Boolean enforceSsl;

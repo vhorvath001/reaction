@@ -67,7 +67,7 @@ public class EventLife {
 	public String toString() {
 		return String.format("EventLife(id=%d, date=%s, order=%d, output=%s, extractedValue=%s, extCommandSuccessful=%s, eventStatus=%s, history=%s, errorMessage=%s, byWhom=%s, " +
 						"loopIndex=%d, event=%s, task=%s)",
-				id, Utils.format(eventDate), order, output, extractedValue, extCommandSuccesful, eventStatus, history, errorMessage, byWhom,
+				id, Utils.formatCalendar(eventDate), order, output, extractedValue, extCommandSuccesful, eventStatus, history, errorMessage, byWhom,
 				loopIndex, event, task);
 	}
 }

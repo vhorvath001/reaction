@@ -91,7 +91,7 @@ public class EventSourceEntity {
 	@JoinColumn(name = "EVENT_SOURCE_TYPE_ID")
 	private EventSourceTypeEntity eventSourceTypeEntity;
 	
-	@Column(name = "IDENTIFIERS")
+	@Column(name = "IDENTIFIERS", length = 3000)
 	private String identifiers;
 
 }

@@ -18,10 +18,10 @@ import org.reaction.engine.persistence.service.impl.RepositoryTaskService;
 import org.reaction.engine.scheduling.ScheduledRunnable;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.scheduling.impl.ThreadPoolScheduler;
-import org.reaction.engine.service.DefaultEventMachineService;
+import org.reaction.engine.service.DefaultEventMachineServiceImpl;
+import org.reaction.engine.service.DefaultPlaceholderVariableServiceImpl;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.service.PlaceholderVariableService;
-import org.reaction.engine.service.PlaceholderVariableServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -265,7 +265,7 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 		@Primary
 		@Bean
 		public EventMachineService eventMachineService() {
-			return new DefaultEventMachineService();
+			return new DefaultEventMachineServiceImpl();
 		}
 
 		@Primary
@@ -290,7 +290,7 @@ public class Scheduled_dueToMaintenanceWindow extends ParentIntegrationTest {
 
 		@Bean
 		public PlaceholderVariableService placeholderVariableService() {
-			return new PlaceholderVariableServiceImpl();
+			return new DefaultPlaceholderVariableServiceImpl();
 		}
 
 		@Bean

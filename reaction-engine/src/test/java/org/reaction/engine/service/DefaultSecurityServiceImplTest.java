@@ -13,11 +13,11 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.when;
-import static org.reaction.engine.service.DefaultSecurityService.HEADER_BASIC_AUTH;
+import static org.reaction.engine.service.DefaultSecurityServiceImpl.HEADER_BASIC_AUTH;
 
-public class DefaultSecurityServiceTest {
+public class DefaultSecurityServiceImplTest {
 
-    private DefaultSecurityService instance = new DefaultSecurityService();
+    private DefaultSecurityServiceImpl instance = new DefaultSecurityServiceImpl();
 
 
     @Test

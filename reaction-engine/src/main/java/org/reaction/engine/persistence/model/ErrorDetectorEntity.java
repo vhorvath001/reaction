@@ -32,7 +32,7 @@ public class ErrorDetectorEntity {
 	@Column(name = "NAME")
 	private String name;
 	
-	@Column(name = "MESSAGE_PATTERN")
+	@Column(name = "MESSAGE_PATTERN", length = 400)
 	private String messagePattern;
 	
 	@Column(name = "ACTIVATED")
@@ -57,5 +57,8 @@ public class ErrorDetectorEntity {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EVENT_SOURCE_ID")
 	private EventSourceEntity eventSourceEntity;
+
+	@Column(name = "IDENTIFIERS", length = 3000)
+	private String identifiers;
 
 }

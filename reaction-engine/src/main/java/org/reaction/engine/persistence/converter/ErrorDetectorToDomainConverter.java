@@ -33,7 +33,7 @@ public class ErrorDetectorToDomainConverter<A, B> implements SuperConverter<Erro
 				                   .confirmationNeeded(e.isConfirmationNeeded())
 				                   .multipleEventsCnt(e.getMultipleEventsCnt())
 				                   .multipleEventsTimeframe(e.getMultipleEventsTimeframe())
-				                   .build();
+								   .identifiers(e.getIdentifiers()).build();
 		return d;
 	}
 

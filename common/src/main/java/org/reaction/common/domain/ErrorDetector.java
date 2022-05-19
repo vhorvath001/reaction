@@ -21,5 +21,6 @@ public class ErrorDetector {
 	private Integer multipleEventsTimeframe;
 	private ExecutionFlow executionFlow;
 	private EventSource eventSource;
+	private String identifiers;
 	
 }

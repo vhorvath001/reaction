@@ -17,7 +17,7 @@ import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 
 @Service
-public class DefaultSecurityService implements SecurityService {
+public class DefaultSecurityServiceImpl implements SecurityService {
 
 
     private static final String URL_PARAM_SECRET = "secret";
@@ -26,10 +26,8 @@ public class DefaultSecurityService implements SecurityService {
     @Override
     public void check(EventSourceType eventSourceType, HttpServletRequest req) {
         // enforce SSL if it is set
-         if (eventSourceType.getEnforceSsl()) {
-            if (!req.isSecure()) {
-                throw new ResourceException(HttpStatus.FORBIDDEN, "The event source has to establish an SSL connection but normal HTTP request arrived!");
-            }
+         if (eventSourceType.getEnforceSsl() && !req.isSecure()) {
+            throw new ResourceException(HttpStatus.FORBIDDEN, "The event source has to establish an SSL connection but normal HTTP request arrived!");
         }
         // check authentication if it is set
         if (eventSourceType.getAuthenticationType().equals(AuthenticationTypeEnum.SECRET)) {

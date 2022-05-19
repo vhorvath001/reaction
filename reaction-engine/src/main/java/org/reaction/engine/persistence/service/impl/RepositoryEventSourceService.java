@@ -43,12 +43,12 @@ public class RepositoryEventSourceService implements EventSourceService {
 		LOGGER.debug("getEventSourceByHost");
 		// searching for the EventSource records in the DB by host
 		List<EventSource> eventSources = eventSourceToDomainConverter.convertToList( eventSourceEntityRepository.findByHost(host) );
-		LOGGER.trace("The following event aources were found: \n{}", eventSources.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
-		// there is a hierarchy in EventSource => the ITEM EventSourceTypeEnum EventSource DOs have to be sent back but it is possible that 2 or more ITEM EventSources inherit
+		LOGGER.trace("The following event sources were found: \n{}", eventSources.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
+		// there is a hierarchy in EventSource => the ITEM EventSource DOs have to be sent back but it is possible that 2 or more ITEM EventSources inherit
 		//      the host (or other properties) value from a GROUP or top level GROUP EventSource
-		// 'Melius (GROUP)'  ->  'Melius / soa_server1 (GROUP)'  ->  'Melius / soa_server1 / out file (ITEM)'
-		//                                                             ->  'Melius / soa_server1 / log file (ITEM)'
-		// the host is set on 'Melius / soa_server1 (GROUP)'
+		// 'Melius (GROUP)'  ->  'Melius / soa_server (GROUP)'  ->  'Melius / soa_server1 (ITEM)'
+		//                                                      ->  'Melius / soa_server2 (ITEM)'
+		// the host is set on 'Melius / soa_server (GROUP)'
 		List<EventSource> logFiles = eventSources.stream().filter(s -> s.getType().equals(EventSourceHierarchyTypeEnum.ITEM)).collect(Collectors.toList());
 		// fill the null values from the parent (or from the parent of their parent, etc.)
 		fillIfNull(logFiles);
@@ -68,16 +68,18 @@ public class RepositoryEventSourceService implements EventSourceService {
 		List<EventSource> eventSources = eventSourceToDomainConverter.convertToList( eventSourceEntityRepository.findByEventSourceTypeEntity(eventSourceTypeToEntityConverter.convert(eventSourceType)) );
 		LOGGER.trace("The following event sources were found: \n{}", eventSources.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
 		// extraction the lowest level event sources
-		List<EventSource> logFiles = eventSources.stream().filter(s -> s.getType().equals(EventSourceHierarchyTypeEnum.ITEM)).collect(Collectors.toList());
+		List<EventSource> itemEventSources = eventSources.stream().filter(s -> s.getType().equals(EventSourceHierarchyTypeEnum.ITEM))
+				                                                  .collect(Collectors.toList());
 		// fill the null values from the parent (or from the parent of their parent, etc.)
-		fillIfNull(logFiles);
-		LOGGER.trace("The following event sources are ITEMs: \n{}", logFiles.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
-		logFiles.addAll(
-				dig( eventSources.stream().filter(s -> !s.getType().equals(EventSourceHierarchyTypeEnum.ITEM)).collect(Collectors.toList()) )
+		fillIfNull(itemEventSources);
+		LOGGER.trace("The following event sources are ITEMs: \n{}", itemEventSources.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
+		itemEventSources.addAll(
+				dig( eventSources.stream().filter(s -> !s.getType().equals(EventSourceHierarchyTypeEnum.ITEM))
+						                  .collect(Collectors.toList()) )
 		);
-		LOGGER.trace("The log file event sources before filtering are {}.", logFiles);
+		LOGGER.trace("The log file event sources before filtering are {}.", itemEventSources);
 		LOGGER.trace("The filter eventSourceType is {}.", eventSourceType);
-		eventSources = logFiles.stream().filter(s -> s.getEventSourceType().getCode().equals(eventSourceType.getCode())).collect(Collectors.toList());
+		eventSources = itemEventSources.stream().filter(s -> s.getEventSourceType().getCode().equals(eventSourceType.getCode())).collect(Collectors.toList());
 		LOGGER.debug("The found event sources are {}.", eventSources);
 		return eventSources;
 	}
@@ -110,28 +112,28 @@ public class RepositoryEventSourceService implements EventSourceService {
 	}
 
 
-	private List<EventSource> dig(List<EventSource> notLogFiles) {
-		LOGGER.trace("The method 'dig' is called for the following NOT log file event sources: \n{}", notLogFiles.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
+	private List<EventSource> dig(List<EventSource> notItemEventSource) {
+		LOGGER.trace("The method 'dig' is called for the following NOT item event sources: \n{}", notItemEventSource.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
 		List<EventSource> children = new ArrayList<>();
-		if (notLogFiles != null && notLogFiles.size() > 0) {
-			// the notLogFiles list contains not ITEM eventSources only so find all their children and put them in the children list
+		if (notItemEventSource != null && notItemEventSource.size() > 0) {
+			// the notItemEventSource list contains not ITEM eventSources only so find all their children and put them in the children list
 			// the children have to inherit properties from their parent if the property is null
-			for (EventSource s : notLogFiles) {
+			for (EventSource s : notItemEventSource) {
 				List<EventSource> childrenEventSources = eventSourceToDomainConverter.convertToList(eventSourceEntityRepository.findByParent( EventSourceEntity.builder().id(s.getId()).build() ));
 				children.addAll(childrenEventSources);
 			}
 			LOGGER.trace("The event source list contains not ITEM event sources only so find all their children and put them in the children list, the children are\n{}",
 					children.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
-			// if a child is a ITEM then the dig(...) method doesn't have to be be called for it but only put them to the logFiles list to be retrieved
-			List<EventSource> logFiles = children.stream().filter(s -> s.getType().equals(EventSourceHierarchyTypeEnum.ITEM)).collect(Collectors.toList());
+			// if a child is a ITEM then the dig(...) method doesn't have to be be called for it but only put them to the itemEventSources list to be retrieved
+			List<EventSource> itemEventSources = children.stream().filter(s -> s.getType().equals(EventSourceHierarchyTypeEnum.ITEM)).collect(Collectors.toList());
 			// fill the null values from the parent (or from the parent of their parent, etc.)
-			fillIfNull(logFiles);
+			fillIfNull(itemEventSources);
 			// call the dig(...) method for the not ITEM eventSources and and the result to the logFiles list
-			logFiles.addAll(
+			itemEventSources.addAll(
 					dig( children.stream().filter(s -> !s.getType().equals(EventSourceHierarchyTypeEnum.ITEM)).collect(Collectors.toList()) )
 			);
-			LOGGER.trace("The method 'dig' returns the following list:\n{}", logFiles.stream().map(EventSource::toString).collect(Collectors.joining(", ")));
-			return logFiles;
+			LOGGER.trace("The method 'dig' returns the following list:\n{}", itemEventSources.stream().map(EventSource::toString).collect(Collectors.joining(", ")));
+			return itemEventSources;
 		} else {
 			LOGGER.trace("The method 'dig' returns an empty list.");
 			return new ArrayList<>();

@@ -18,10 +18,10 @@ import org.reaction.engine.persistence.service.impl.RepositoryTaskService;
 import org.reaction.engine.scheduling.ScheduledRunnable;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.scheduling.impl.ThreadPoolScheduler;
-import org.reaction.engine.service.DefaultEventMachineService;
+import org.reaction.engine.service.DefaultEventMachineServiceImpl;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.service.PlaceholderVariableService;
-import org.reaction.engine.service.PlaceholderVariableServiceImpl;
+import org.reaction.engine.service.DefaultPlaceholderVariableServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -81,7 +81,7 @@ public class Scheduled_butForcedStarted extends ParentIntegrationTest {
     //    - without maintenance window (I emptied it) => no scheduling
     //    - no error
 	//    - no full test but only till the first command
-	//    ok, the issue is as follows: there is an infinite loop as isInMaintenanceWindow(...) will be always false in DefaultExecutionFlowMachineService and it schedules the event again and again
+	//    ok, the issue is as follows: there is an infinite loop as isInMaintenanceWindow(...) will be always false in DefaultExecutionFlowMachineServiceImpl and it schedules the event again and again
 	//      I tried to resolve the problem (MaintenanceWindow and EventSourceService cannot be mocked; cannot update the EVENT_SOURCE table either as the update is in a different transaction and it doesn't have any
 	//         effect on the main one) but no success -> likely I won't be able to test the ScheduleRunnable => that's why I added the ugly workaround to MaintenanceWindow	
     @Test
@@ -255,7 +255,7 @@ public class Scheduled_butForcedStarted extends ParentIntegrationTest {
 		@Primary
 		@Bean
 		public EventMachineService eventMachineService() {
-			return new DefaultEventMachineService();
+			return new DefaultEventMachineServiceImpl();
 		}
 
 		@Primary
@@ -280,7 +280,7 @@ public class Scheduled_butForcedStarted extends ParentIntegrationTest {
 
 		@Bean
 		public PlaceholderVariableService placeholderVariableService() {
-			return new PlaceholderVariableServiceImpl();
+			return new DefaultPlaceholderVariableServiceImpl();
 		}
 
 		@Bean

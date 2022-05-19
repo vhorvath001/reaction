@@ -15,17 +15,16 @@ public class EventSourceTypeToEntityConverter<A, B> implements SuperConverter<Ev
 		}
 		// setting the basic properties
 		return EventSourceTypeEntity.builder().id(e.getId())
-				                                          .name(e.getName())
-				                                          .code(e.getCode())
-				                                          .dataType(e.getDataType())
-				                                          .pathToErrorMessage(e.getPathToErrorMessage())
-				                                          .namespaces(e.getNamespaces())
-				                                          .pathToIdentifiers(e.getPathToIdentifiers())
-														  .enforceSsl(e.getEnforceSsl())
-														  .authenticationType(e.getAuthenticationType())
-														  .user(e.getUser())
-														  .secret(e.getSecret())
-				                                          .build();
+											  .name(e.getName())
+											  .code(e.getCode())
+											  .dataType(e.getDataType())
+											  .namespaces(e.getNamespaces())
+											  .pathToIdentifiers(e.getPathToIdentifiers())
+											  .enforceSsl(e.getEnforceSsl())
+											  .authenticationType(e.getAuthenticationType())
+											  .user(e.getUser())
+											  .secret(e.getSecret())
+											  .build();
 	}
 	
 }

@@ -31,11 +31,11 @@ import static org.mockito.Mockito.*;
 
 
 @RunWith(SpringRunner.class)
-public class DefaultExecutionFlowMachineServiceTest_restartEventLife {
+public class DefaultExecutionFlowMachineServiceImplTest_restartEventLife {
 
 	
 	@Autowired
-	private DefaultExecutionFlowMachineService instance;
+	private DefaultExecutionFlowMachineServiceImpl instance;
 	
 	@MockBean
 	private EventService mockedEventService;
@@ -107,7 +107,7 @@ public class DefaultExecutionFlowMachineServiceTest_restartEventLife {
 
 	
 	@Configuration
-    @Import(DefaultExecutionFlowMachineService.class)
+    @Import(DefaultExecutionFlowMachineServiceImpl.class)
     static class Config {
     }
 

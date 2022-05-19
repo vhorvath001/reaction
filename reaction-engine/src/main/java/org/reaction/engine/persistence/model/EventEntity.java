@@ -23,7 +23,7 @@ public class EventEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO, generator = "id_generator_EventEntity")
 	@SequenceGenerator(name="id_generator_EventEntity", sequenceName = "EVENT_SQ")
 	private Long id;
-	@Column(name = "IDENTIFIER")
+	@Column(name = "IDENTIFIER", length = 70)
 	private String identifier;
 	@Column(name = "LOG_LEVEL")
 	@Enumerated(EnumType.STRING)
@@ -55,6 +55,12 @@ public class EventEntity {
 	// no meaning for INITIATED_BY_LOG events
 	@Column(name = "REASON")
 	private String reason;
+	@Column(name = "PAYLOAD_VALUES")
+	private String payloadValues;
+	@Column(name = "QUERY_PARAMETERS")
+	private String queryParameters;
+	@Column(name = "IDENTIFIER_VALUES")
+	private String identifierValues;
 	// it will have value only when starting manually or by the scheduler
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EXECUTION_FLOW_ID")
