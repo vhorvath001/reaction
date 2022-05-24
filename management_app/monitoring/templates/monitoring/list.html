@@ -19,7 +19,7 @@
     <div class="heading1">Monitoring</div>
 
     <div class="container-fluid">
-        <table class="data_table">
+        <table class="data_table table-hover">
             <tr>
 
             <form id="form_monitoring" method="get" action="{% url 'monitoring_list' %}">
@@ -54,7 +54,7 @@
                         <input type="checkbox" name="include_event_life" value="yes" style="margin-right: 5px;">Include event life records
                         <button type="submit" name="submit" value="Export to CVS" class="btn btn-warning"
                                 title="Export the filtered events to CVS"
-                                onclick="$('#loadingDiv').show(); document.forms['form_monitoring'].submit();"><span class="glyphicon glyphicon-floppy-disk"></span>Export</button>
+                                onclick="document.forms['form_monitoring'].submit();"><span class="glyphicon glyphicon-floppy-disk"></span>Export</button>
                     </span>
                 </td>
             </tr>
@@ -153,17 +153,41 @@
                 <td style="width: 165px;">{{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td style="width: 145px;">{{ event.end_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td>{{ event.identifier }}</td>
-                <td>{{ event.event_source_type.name|default_if_none:"" }}</td>
+                <td>
+                    {% if event.event_source_type %}
+                        {% ifequal event.event_source_type.code 'REACTION-WORKER'%}
+                            {{ event.event_source_type.name|default_if_none:""|truncatechars:35 }}
+                        {% else %}
+                            <a href="{% url 'admin_event_source_type_update' pk=event.event_source_type.pk %}" target="_blank" rel="noopener noreferrer">{{ event.event_source_type.name|default_if_none:"" }}</a>
+                        {% endifequal %}
+                    {% endif %}
+                </td>
                 <td {% if event.status == 'FAILED' %}style="color:red"{% elif event.status == 'FINISHED' %}style="color:green"{% elif event.status == 'CANCELLED' %}style="color:brown"{% elif event.status == 'STARTED' %}style="color:gray"{% elif event.status == 'REJECTED' %}style="color:brown"{% endif %}>
                     {{ event.status }}
                 </td>
                 <td>{{ event.initiated_by }}</td>
-                <td title="{{ event.scheduled_execution_flow|default_if_none:"" }}">{{ event.scheduled_execution_flow.name|default_if_none:""|truncatechars:30 }}</td>
-                <td title="{% if event.execution_flow %} {{ event.execution_flow|default_if_none:"" }} {% else %} {{ event.error_detector.execution_flow|default_if_none:"" }} {% endif %}">
-                    {% if event.execution_flow %} {{ event.execution_flow.name|truncatechars:50 }} {% else %} {{ event.error_detector.execution_flow.name|truncatechars:50 }} {% endif %}
+                <td>
+                    {% if event.scheduled_execution_flow %}
+                        <a href="{% url 'admin_execution_flow_update' pk=event.scheduled_execution_flow.pk %}" target="_blank" rel="noopener noreferrer">{{ event.scheduled_execution_flow.name|default_if_none:"" }}</a>
+                    {% endif %}
                 </td>
-                <td title="{{ event.error_detector|default_if_none:"" }}">{{ event.error_detector.name|truncatechars:50 }}</td>
-                <td title="{{ event.event_source|default_if_none:"" }}">{{ event.event_source.name|truncatechars:40 }}</td>
+                <td>
+                    {% if event.execution_flow %}
+                        <a href="{% url 'admin_execution_flow_update' pk=event.execution_flow.pk %}" target="_blank" rel="noopener noreferrer">{{ event.execution_flow.name|default_if_none:"" }}</a>
+                    {% else %}
+                        <a href="{% url 'admin_execution_flow_update' pk=event.error_detector.execution_flow.pk %}" target="_blank" rel="noopener noreferrer">{{ event.error_detector.execution_flow.name|default_if_none:"" }}</a>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if event.error_detector %}
+                        <a href="{% url 'admin_errordetector_update' pk=event.error_detector.pk %}" target="_blank" rel="noopener noreferrer">{{ event.error_detector.name|default_if_none:"" }}</a>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if event.event_source %}
+                        <a href="{% url 'admin_event_source_update' pk=event.event_source.pk %}" target="_blank" rel="noopener noreferrer">{{ event.event_source.name|default_if_none:"" }}</a>
+                    {% endif %}
+                </td>
                 <td>{% if event.execution_flow %} {{ event.execution_flow.hosts|default_if_none:"" }} {% else %} {{ event.error_detector.execution_flow.hosts|default_if_none:"" }} {% endif %}</td>
                 <td><a href="{% url 'monitoring_details' pk=event.id %}" onclick='$("#loadingDiv").show(); return true;'>Details</a></td>
             </tr>

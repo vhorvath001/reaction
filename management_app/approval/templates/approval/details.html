@@ -40,76 +40,125 @@
 
         <table class="table table-condensed table-striped">
             <tr>
-                <td colspan="2">
+                <td>
                     <label>Identifier:</label>
                     {{ event.identifier }}
                 </td>
-                <td colspan="2">
-                    <label>Start date:</label>
-                    {{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
-                </td>
-                <td colspan="2">
-                    <label>End date:</label>
-                    {{ event.end_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2">
+                <td>
                     <label>Log level:</label>
                     {{ event.log_level|default_if_none:"" }}
                 </td>
-                <td colspan="2">
+                <td>
                     <label>Initiated by:</label>
                     {{ event.initiated_by }}
                 </td>
-                <td colspan="2">
-                    <label>The counter of multiple events:</label>
-                    {{ event.multiple_events_counter|default_if_none:"" }}
+                <td>
+                    <label>Start date:</label>
+                    {{ event.start_date|date:'Y-m-d H:i:s'|default_if_none:"" }}
                 </td>
             </tr>
             <tr>
-                <td colspan="2">
+                <td>
+                    <label>Event source type:</label>
+                    {% if event.event_source_type %}
+                        {% ifequal event.event_source_type.code 'REACTION-WORKER'%}
+                            {{ event.event_source_type.name|default_if_none:""|truncatechars:35 }}
+                        {% else %}
+                            <a href="{% url 'admin_event_source_type_update' pk=event.event_source_type.pk %}" target="_blank" rel="noopener noreferrer">{{ event.event_source_type.name|default_if_none:"" }}</a>
+                        {% endifequal %}
+                    {% endif %}
+                </td>
+                <td>
+                    <label>Event source:</label>
+                    {% if event.event_source %}
+                        <a href="{% url 'admin_event_source_update' pk=event.event_source.pk %}" target="_blank" rel="noopener noreferrer">{{ event.event_source.name|default_if_none:"" }}</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <label>Execution flow:</label>
+                    {% if event.execution_flow %}
+                        <a href="{% url 'admin_execution_flow_update' pk=event.execution_flow.pk %}" target="_blank" rel="noopener noreferrer">{{ event.execution_flow.name|default_if_none:"" }}</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <label>Error detector:</label>
+                    {% if event.error_detector %}
+                        <a href="{% url 'admin_errordetector_update' pk=event.error_detector.pk %}" target="_blank" rel="noopener noreferrer">{{ event.error_detector.name|default_if_none:"" }}</a>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label>The counter of multiple events:</label>
+                    {{ event.multiple_events_counter|default_if_none:"" }}
+                </td>
+                <td>
                     <label>First event arrived on:</label>
                     {{ event.first_event_arrived|date:'Y-m-d H:i:s'|default_if_none:"" }}
                 </td>
-                <td colspan="4">
+                <td colspan="2">
                     <label>Reason:</label>
                     {{ event.reason|default_if_none:"" }}
                 </td>
             </tr>
             <tr>
-                <td colspan="6">
+                <td colspan="4">
                     <label>Log entry: <span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The log entry coming from worker that is initialized the event"></span> </label>
                     {{ event.message|default_if_none:"" }}
                 </td>
             </tr>
             <tr>
-                <td title="{{event.scheduled_execution_flow|default_if_none:''}}" colspan="3">
+                <td colspan="2">
                     <label>Scheduler:</label>
-                    {{ event.scheduled_execution_flow.name|default_if_none:"" }}
+                    {% if event.scheduled_execution_flow %}
+                        <a href="{% url 'admin_execution_flow_update' pk=event.scheduled_execution_flow.pk %}" target="_blank" rel="noopener noreferrer">{{ event.scheduled_execution_flow.name|default_if_none:"" }}</a>
+                    {% endif %}
                 </td>
-                <td title="{% if event.execution_flow %} {{ event.execution_flow|default_if_none:'' }} {% else %} {{ event.error_detector.execution_flow|default_if_none:'' }} {% endif %}" colspan="3">
-                    <label>Execution flow:</label>
-                    {% if event.execution_flow %} {{ event.execution_flow.name|default_if_none:'' }} {% else %} {{ event.error_detector.execution_flow.name|default_if_none:'' }} {% endif %}
-                </td>
-            </tr>
-            <tr>
-                <td title="{{event.error_detector|default_if_none:''}}" colspan="3">
-                    <label>Error detector:</label>
-                    {{ event.error_detector.name|default_if_none:"" }}
-                </td>
-                <td title="{{event.event_source|default_if_none:''}}" colspan="3">
-                    <label>Event source:</label>
-                    {{ event.event_source.name|default_if_none:"" }}
-                </td>
-            </tr>
-            <tr>
-                <td title="{{event.error_detector|default_if_none:''}}" colspan="6">
+                <td colspan="4">
                     <label>If the event has to be scheduled (due to its maintenance window) then it will be started on:</label>
                     {{ next_in_maintenance_window|default_if_none:"" }}
                 </td>
             </tr>
         </table>
+        <table>
+            <tr>
+                <td style="vertical-align: top; padding: 0px 60px 0px 20px">
+                    {% if event.query_parameters %}
+                        <div style="padding-bottom: 15px;"><b>Identifier values from the query parameters of URL</b></div>
+                        <table class="table table-condensed table-striped" >
+                            <tr>
+                                <th>Name</th>
+                                <th>Value</th>
+                            </tr>
+                            {% for query_parameter in query_parameters %}
+                            <tr>
+                                <td>{{ query_parameter.0 }}</td>
+                                <td>{{ query_parameter.1 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    {% endif %}
+                </td>
+                <td style="vertical-align: top; padding: 0px 20px 0px 60px;">
+                    {% if event.payload_values %}
+                        <div style="padding-bottom: 15px;"><b>Identifier values from the payload of the message</b></div>
+                        <table class="table table-condensed table-striped" >
+                            <tr>
+                                <th>Name</th>
+                                <th>Value</th>
+                            </tr>
+                            {% for payload_value in payload_values %}
+                            <tr>
+                                <td>{{ payload_value.0 }}</td>
+                                <td>{{ payload_value.1 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+
 
         <b>The tasks of the flow that will be executed after the confirmation</b>
         <div class="mermaid mermaid-container" id="flowDiv">

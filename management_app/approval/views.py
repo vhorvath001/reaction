@@ -13,6 +13,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from common.utils import *
 import json
 import sys
+from monitoring.views import convert_json_to_dictionary
 
 
 logger = logging.getLogger('root')
@@ -138,6 +139,8 @@ def details(request, pk):
         del request.session['successful']
         context['errorMessage'] = request.session['errorMessage']
         del request.session['errorMessage']
+    context['payload_values'] = convert_json_to_dictionary(event.payload_values).items()
+    context['query_parameters'] = convert_json_to_dictionary(event.query_parameters).items()
     return render(request, 'approval/details.html', context)
 
 

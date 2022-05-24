@@ -55,12 +55,10 @@ public class EventEntity {
 	// no meaning for INITIATED_BY_LOG events
 	@Column(name = "REASON")
 	private String reason;
-	@Column(name = "PAYLOAD_VALUES")
+	@Column(name = "PAYLOAD_VALUES", length = 3000)
 	private String payloadValues;
-	@Column(name = "QUERY_PARAMETERS")
+	@Column(name = "QUERY_PARAMETERS", length = 3000)
 	private String queryParameters;
-	@Column(name = "IDENTIFIER_VALUES")
-	private String identifierValues;
 	// it will have value only when starting manually or by the scheduler
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EXECUTION_FLOW_ID")

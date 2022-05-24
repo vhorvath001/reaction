@@ -265,6 +265,14 @@ class MonitoringList(LoginRequiredMixin, PermissionRequiredMixin, FilteredListVi
             filter[field+'__in'] = arr
 
 
+def convert_json_to_dictionary(json_text):
+    try:
+        return json.loads(json_text)
+    except:
+        logging.exception("The JSON text couldn't be converted to dictionary!")
+        return {"WARNING!": "The JSON text couldn't be converted to dictionary!"}
+
+
 class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     template_name = 'monitoring/details.html'
     permission_required = 'auth.can_use_monitoring'
@@ -296,6 +304,8 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
             del self.request.session['successful']
             context['errorMessage'] = self.request.session['errorMessage']
             del self.request.session['errorMessage']
+        context['payload_values'] = convert_json_to_dictionary(event.payload_values).items()
+        context['query_parameters'] = convert_json_to_dictionary(event.query_parameters).items()
         return context
 
     def get_filter_loop_task(self, get, submit_value, execution_flow):
