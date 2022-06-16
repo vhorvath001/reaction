@@ -8,7 +8,7 @@ import org.reaction.engine.persistence.service.impl.RepositoryTaskService;
 import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.scheduling.impl.ThreadPoolScheduler;
 import org.reaction.engine.service.PlaceholderVariableService;
-import org.reaction.engine.service.DefaultPlaceholderVariableServiceImpl;
+import org.reaction.engine.service.impl.DefaultPlaceholderVariableServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;

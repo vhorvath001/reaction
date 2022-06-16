@@ -75,6 +75,11 @@ class EventSourceTypeForm(forms.ModelForm):
             else:
                 ErrorDetector.objects.filter(pk__in=[s[0] for s in invalid_error_detectors]).update(activated=False)
                 EventSource.objects.filter(pk__in=[s[0] for s in invalid_event_sources]).update(status='INVALID')
+        # the name 'secret' cannot be used as query parameter name
+        path_to_identifiers = json.loads(cleaned_data['path_to_identifiers'])
+        for pti in path_to_identifiers:
+            if pti['source'] == 'QUERY_PARAMETER' and pti['name'] == 'secret':
+                self.add_error('path_to_identifiers', 'The name "secret" cannot be used as query parameter name!')
 
     def remove_dupl(self, l):
         new_l = []

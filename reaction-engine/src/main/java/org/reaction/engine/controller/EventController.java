@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
@@ -21,8 +20,10 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletRequest;
 import javax.xml.xpath.XPathExpressionException;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
 public class EventController {
@@ -37,8 +38,7 @@ public class EventController {
     private SecurityService securityService;
 
 
-    @PostMapping(value = "/notification/event/{eventSourceTypeCode}",
-                 consumes = { MediaType.APPLICATION_XML_VALUE,MediaType.APPLICATION_JSON_VALUE })
+    @PostMapping(value = "/notification/event/{eventSourceTypeCode}")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<String> receiveEvent(HttpServletRequest req,
                                                @PathVariable String eventSourceTypeCode,
@@ -46,12 +46,14 @@ public class EventController {
         String uuid = UUID.randomUUID().toString();
         MDC.put("uuid", uuid);
         LOGGER.info("\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n"+
-                "An event has just arrived from [{}] source"+
+                "An event has just arrived from [{}] event source type"+
                 "\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++", eventSourceTypeCode);
-        LOGGER.debug("Request: {}", req);
+        LOGGER.debug("Request headers: {}", Collections.list(req.getHeaderNames()).stream().map(h -> h+" : "+ req.getHeader(h)).collect(Collectors.joining(", ")));
         LOGGER.debug("Query parameters: {}", queryParameters);
+        LOGGER.debug("The request URL what was called by the client: {}", req.getRequestURL().toString());
         try {
             String requestBody = StreamUtils.copyToString(req.getInputStream(), StandardCharsets.UTF_8);
+            LOGGER.debug("Request body: {}", requestBody);
             EventSourceType eventSourceType = getEventSourceType(eventSourceTypeCode);
             securityService.check(eventSourceType, req);
             HttpStatus httpStatus = eventProcessingService.process(eventSourceType, requestBody, queryParameters, uuid);

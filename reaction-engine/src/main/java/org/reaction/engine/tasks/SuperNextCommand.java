@@ -9,6 +9,7 @@ import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.persistence.service.EventLifeService;
 import org.reaction.engine.persistence.service.EventService;
 import org.reaction.engine.persistence.service.TaskService;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,9 @@ public abstract class SuperNextCommand extends SuperCommand {
 	private EventService eventService;
 	@Autowired
 	private ErrorHandler errorHandler;
+	@Autowired
+	protected PlaceholderVariableService placeholderVariableService;
+
 	
 	// if the taskId is not null it means that the next is called from if-else or loop task and the next task is determined there
 	// the taskId is null at any other case

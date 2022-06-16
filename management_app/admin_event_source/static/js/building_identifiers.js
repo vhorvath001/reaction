@@ -4,7 +4,7 @@ function addRowToIdentifiers(path_to_identifier, identifiers, shouldESTNameBeDis
     var row = table.insertRow(numRows);
     row.className = 'class="{% cycle \'data_table_event_odd\' \'data_table_even_line\' %}"';
     row.id = "table_identifiers_row_" + numRows;
-    // label
+    // label - name
     let l = document.createElement('label');
     l.innerText = path_to_identifier['name'];
     let newCell = row.insertCell(0);
@@ -14,6 +14,11 @@ function addRowToIdentifiers(path_to_identifier, identifiers, shouldESTNameBeDis
     s.setAttribute('title', path_to_identifier['desc']);
     s.setAttribute('style', 'padding-left: 10px;');
     newCell.appendChild(s);
+    // label - source
+    let l2 = document.createElement('label');
+    l2.innerText = path_to_identifier['source'];
+    newCell = row.insertCell(1);
+    newCell.appendChild(l2);
     // textfield
     let i = document.createElement('input');
     i.type= 'text';
@@ -23,13 +28,13 @@ function addRowToIdentifiers(path_to_identifier, identifiers, shouldESTNameBeDis
     i.value = identifiers==null || identifiers[identifierName]==null ? '' : identifiers[identifierName] ;
     i.setAttribute('class', 'form-control');
     i.required = true;
-    newCell = row.insertCell(1);
+    newCell = row.insertCell(2);
     newCell.appendChild(i);
     // event source type name
     if (shouldESTNameBeDisplayed) {
         let l = document.createElement('label');
         l.innerText = path_to_identifier['event_source_type_name'];
-        row.insertCell(2).appendChild(l);
+        row.insertCell(3).appendChild(l);
     }
     // hidden parameter
     let h = document.createElement('input');

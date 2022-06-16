@@ -29,7 +29,7 @@ class FlowNodes:
 
     @staticmethod
     def node_loop(id, name):
-        return '  execution_flow_node_{0}\nsubgraph execution_flow_node_{0}[fa:fa-sync {1}]\n  direction LR\n'.format(id, FlowNodes.wrap(name))
+        return '  \nsubgraph execution_flow_node_{0}[fa:fa-sync {1}]\n  direction LR\n'.format(id, FlowNodes.wrap(name))
 
     @staticmethod
     def node_sending_email(id, name):
@@ -56,36 +56,41 @@ class FlowNodes:
                     '' if output_pattern is None else html.escape(html.escape(output_pattern)).replace('&#x27;','&apos;'))
 
     @staticmethod
-    def clickandtooltip_command_using_ssh(id, command, host, order, os_user, output_pattern):
+    def clickandtooltip_command_using_ssh(id, command, host, order, os_user, output_pattern, execution_timeout):
         return '  click execution_flow_node_{} dummyFunc "<div><h4>Command executed using SSH</h4></div> <table> <tr><td><b>Host:</b></td><td>{}</td></tr> ' \
-               '<tr><td><b>Command:</b></td><td>{}</td></tr> <tr><td><b>OS user:</b></td><td>{}</td></tr> <tr><td><b>Output pattern:</b></td><td>{}</td></tr> </table>"' \
+               '<tr><td><b>Command:</b></td><td>{}</td></tr> <tr><td><b>OS user:</b></td><td>{}</td></tr> <tr><td><b>Output pattern:</b></td><td>{}</td></tr>' \
+               '<tr><td><b>Execution timeout:</b></td><td>{}</td></tr> </table>"' \
             .format(id,
                     html.escape(html.escape(host).replace('&#x27;','&apos;')),
                     html.escape(html.escape(command).replace('&#x27;','&apos;')), # the apostrophe was displayed in tooltip like &&x27; -> replace the hex code to HTML entity
                     '' if os_user is None else os_user,
-                    '' if output_pattern is None else html.escape(html.escape(output_pattern)).replace('&#x27;','&apos;'))
+                    '' if output_pattern is None else html.escape(html.escape(output_pattern)).replace('&#x27;','&apos;'),
+                    '' if execution_timeout is None else execution_timeout)
 
     @staticmethod
     def click_loop(id):
         return '  click execution_flow_node_{} dummyFunc'.format(id)
 
     @staticmethod
-    def tooltip_loop(value_list_1, separator_1,  value_list_2, separator_2, value_list_3, separator_3, value_list_4, separator_4):
+    def tooltip_loop(value_list_1, separator_1, loop_placeholder_var_1, value_list_2, separator_2, loop_placeholder_var_2, value_list_3, separator_3, loop_placeholder_var_3,
+                     value_list_4, separator_4, loop_placeholder_var_4):
         tooltip = '<div><h4>Loop</h4></div> <table> ' +\
-                  FlowNodes.fill_loop_tooltip(value_list_1, separator_1, 1) +\
-                  FlowNodes.fill_loop_tooltip(value_list_2, separator_2, 2) +\
-                  FlowNodes.fill_loop_tooltip(value_list_3, separator_3, 3) +\
-                  FlowNodes.fill_loop_tooltip(value_list_4, separator_4, 4)
+                  FlowNodes.fill_loop_tooltip(value_list_1, separator_1, loop_placeholder_var_1, 1) +\
+                  FlowNodes.fill_loop_tooltip(value_list_2, separator_2, loop_placeholder_var_2, 2) +\
+                  FlowNodes.fill_loop_tooltip(value_list_3, separator_3, loop_placeholder_var_3, 3) +\
+                  FlowNodes.fill_loop_tooltip(value_list_4, separator_4, loop_placeholder_var_4, 4)
         return tooltip + '</table>'
 
     @staticmethod
-    def fill_loop_tooltip(value_list, separator, ind):
+    def fill_loop_tooltip(value_list, separator, loop_placeholder_var, ind):
         if value_list:
-            return '<tr><td><b>Value list {}:</b></td><td>{}</td> <tr><td><b>Separator {}:</b></td><td>{}</td> </tr>' \
+            return '<tr><td><b>Value list {}:</b></td><td>{}</td></tr> <tr><td><b>Separator {}:</b></td><td>{}</td></tr> <tr><td><b>Placeholder variable {}:</b></td><td>{}</td></tr>' \
                 .format(ind,
                         html.escape(html.escape(value_list[:100]).replace('&#x27;','&apos;')) if value_list else '',
                         ind,
-                        html.escape(html.escape(separator).replace('&#x27;','&apos;')) if separator else '')
+                        html.escape(html.escape(separator).replace('&#x27;','&apos;')) if separator else '',
+                        ind,
+                        html.escape(html.escape(loop_placeholder_var).replace('&#x27;', '&apos;')) if loop_placeholder_var else '')
         else:
             return ''
 
@@ -169,15 +174,15 @@ class FlowBuilder:
                 style_text += '\n' + FlowNodes.style_command_by_worker(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'COMMAND_USING_SSH':
                 current_node = FlowNodes.node_command_using_ssh(task_for_one_floor.id, task_for_one_floor.name)
-                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_command_using_ssh(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern)
+                click_and_tooltip_text += '\n' + FlowNodes.clickandtooltip_command_using_ssh(task_for_one_floor.id, task_for_one_floor.command, task_for_one_floor.host, task_for_one_floor.ordr, task_for_one_floor.os_user, task_for_one_floor.output_pattern, task_for_one_floor.execution_timeout)
                 style_text += '\n' + FlowNodes.style_command_using_ssh(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'LOOP':
                 current_node = FlowNodes.node_loop(task_for_one_floor.id, task_for_one_floor.name)
                 click_and_tooltip_text += '\n' + FlowNodes.click_loop(task_for_one_floor.id)
-                tooltip_loop[task_for_one_floor.id] = FlowNodes.tooltip_loop(task_for_one_floor.loop_value_list_1, task_for_one_floor.loop_separator_1,
-                                                                        task_for_one_floor.loop_value_list_2, task_for_one_floor.loop_separator_2,
-                                                                        task_for_one_floor.loop_value_list_3, task_for_one_floor.loop_separator_3,
-                                                                        task_for_one_floor.loop_value_list_4, task_for_one_floor.loop_separator_4)
+                tooltip_loop[task_for_one_floor.id] = FlowNodes.tooltip_loop(task_for_one_floor.loop_value_list_1, task_for_one_floor.loop_separator_1, task_for_one_floor.loop_placeholder_var_1,
+                                                                             task_for_one_floor.loop_value_list_2, task_for_one_floor.loop_separator_2, task_for_one_floor.loop_placeholder_var_1,
+                                                                             task_for_one_floor.loop_value_list_3, task_for_one_floor.loop_separator_3, task_for_one_floor.loop_placeholder_var_2,
+                                                                             task_for_one_floor.loop_value_list_4, task_for_one_floor.loop_separator_4, task_for_one_floor.loop_placeholder_var_3)
                 style_text += '\n' + FlowNodes.style_loop(task_for_one_floor.id)
             elif task_for_one_floor.internal_task == 'IF_ELSE':
                 current_node = FlowNodes.node_if_else(task_for_one_floor.id, task_for_one_floor.name)
@@ -195,8 +200,9 @@ class FlowBuilder:
             if prev_task_type == 'IF_ELSE' or prev_task_type == 'LOOP':
                 # if the previous task was an IF-ELSE then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node
                 for last_node in last_nodes:
-                    diagram_text += '\n' + last_node + current_node + '\n'
+                    diagram_text += '\n' + last_node + ('execution_flow_node_'+str(task_for_one_floor.id) if task_for_one_floor.internal_task=='LOOP' else current_node) + '\n'
                     last_nodes_to_be_removed.append(last_node)
+                diagram_text += ('\n' + current_node) if task_for_one_floor.internal_task=='LOOP' else ''
                 # the nodes have to be removed from the last_nodes list that were already used (see above)
                 try:
                     last_nodes = [x for x in last_nodes if x not in last_nodes_to_be_removed]
@@ -210,7 +216,7 @@ class FlowBuilder:
                 elif task_for_one_floor.primary_task and task_for_one_floor.primary_task.internal_task == 'LOOP' and len(tasks_for_one_floor) > 1 and task_for_one_floor.ordr == 1:
                     None
                 else:
-                    diagram_text += prev_node + arrow_type + current_node + '\n'
+                    diagram_text += prev_node + arrow_type + ('execution_flow_node_'+str(task_for_one_floor.id) if task_for_one_floor.internal_task=='LOOP' else '') + current_node + '\n'
             # at IF-ELSE we have to go to the branches
             if task_for_one_floor.internal_task == 'IF_ELSE':
                 # dive into the if branch

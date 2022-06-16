@@ -9,7 +9,6 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.expression.ExpressionInterpreter;
 import org.reaction.engine.persistence.service.EventLifeService;
-import org.reaction.engine.service.PlaceholderVariableService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,8 +28,6 @@ public class IfElseTaskCommand extends SuperNextCommand {
 	private EventLifeService eventLifeService;
 	@Autowired
 	private ExpressionInterpreter expressionInterpreter;
-	@Autowired
-	private PlaceholderVariableService placeholderVariableService;
 
 	public IfElseTaskCommand(InternalIfElseTask internalIfElseTask) {
 		this.internalIfElseTask = internalIfElseTask;
@@ -60,6 +57,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		// updating the EventLife with FINISHED
 		eventLife.setEventDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
+		eventLife.setOutput(Boolean.toString(inIf));
 		eventLife.addToHistory();
 		eventLifeService.save(eventLife);
 				

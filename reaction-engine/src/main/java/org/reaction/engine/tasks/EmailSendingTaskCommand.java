@@ -9,7 +9,6 @@ import org.reaction.common.domain.task.SuperTask;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.EventLifeService;
-import org.reaction.engine.service.PlaceholderVariableService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,8 +30,6 @@ public class EmailSendingTaskCommand extends SuperNextCommand {
     public JavaMailSender javaMailSender;	
     @Autowired
     public EventLifeService eventLifeService;
-	@Autowired
-	private PlaceholderVariableService placeholderVariableService;
 
     
 	public EmailSendingTaskCommand(EmailSendingTask emailSendingTask) {

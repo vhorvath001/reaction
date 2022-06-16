@@ -73,7 +73,11 @@
                 <div class="col-md-12">
                     <table class="data_table" id="table_identifiers">
                         <tr>
-                            <th class="data_table_header">Name <span class="glyphicon glyphicon-asterisk"></span></th>
+                            <th class="data_table_header">
+                                Name
+                                <span class="glyphicon glyphicon-asterisk"></span>
+                                <span class="glyphicon glyphicon-question-sign" data-toggle="tooltip" title="The name 'secret' cannot be used as query parameter name."></span>
+                            </th>
                             <th class="data_table_header">Description</th>
                             <th class="data_table_header">
                                 Identifier source
@@ -93,6 +97,7 @@
                             </th>
                         </tr>
                     </table>
+                    {{ form.path_to_identifiers.errors }}
                     <button type="button" class="btn btn-secondary" onclick="addRowToIdentifiers()">Add a new row</button>
                     <button type="button" class="btn btn-secondary" onclick="openTestIdentifiersDialog()">Test the identifiers</button>
                     <div>
@@ -126,7 +131,7 @@
 
             <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
+            <a href="{% url 'admin_event_source_type_list' %}" class="btn btn-primary">Cancel</a>
 		</form>
 	</div>
 

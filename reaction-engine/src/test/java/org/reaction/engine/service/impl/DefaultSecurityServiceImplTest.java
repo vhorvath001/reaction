@@ -1,4 +1,4 @@
-package org.reaction.engine.service;
+package org.reaction.engine.service.impl;
 
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -13,7 +13,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.when;
-import static org.reaction.engine.service.DefaultSecurityServiceImpl.HEADER_BASIC_AUTH;
+import static org.reaction.engine.service.impl.DefaultSecurityServiceImpl.HEADER_BASIC_AUTH;
 
 public class DefaultSecurityServiceImplTest {
 

@@ -4,12 +4,12 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentMatcher;
-import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.EventSourceHierarchyTypeEnum;
-import org.reaction.common.domain.EventSourceType;
+import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.domain.EventSource;
-import org.reaction.engine.persistence.model.EventSourceTypeEntity;
+import org.reaction.common.domain.EventSourceType;
 import org.reaction.engine.persistence.model.EventSourceEntity;
+import org.reaction.engine.persistence.model.EventSourceTypeEntity;
 import org.reaction.engine.persistence.repository.EventSourceEntityRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -161,13 +161,12 @@ public class RepositoryEventSourceServiceTest {
 
 
 	@Test
-	public void tgetEventSourceByEventSourceType_successful() {
+	public void testGetEventSourceByEventSourceType_successful() {
 		buildEventSourceHier3();
 
 		// creating the expectations in mocks
 		when(mockedEventSourceEntityRepository.findByEventSourceTypeEntity(splunkEventSourceTypeEntity)).thenReturn( Collections.singletonList(soaServersEventSource) );
 		when(mockedEventSourceEntityRepository.findByParent(argThat(new IsRequestWithId(soaServersEventSource.getId())))).thenReturn(Arrays.asList(new EventSourceEntity[]{soaServer1EventSource, soaServer2EventSource}));
-//				Mockito.when(client.get(Mockito.argThat(new IsRequestWithId(1)))).thenReturn("100");
 
 		// call the method to be tested
 		List<EventSource> eventSources = instance.getEventSourceByEventSourceType(splunkEventSourceType);

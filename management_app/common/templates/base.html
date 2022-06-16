@@ -59,7 +59,10 @@
 
 		function buildErrorMessage(errorMessage) {
 			try {
-				let errorMap = JSON.parse(errorMessage);
+				let errorMap = errorMessage;
+				if (errorMessage.constructor == String) {
+					errorMap = JSON.parse(errorMessage);
+				}
 				let errorDisplay = "";
 				for (let key in errorMap) {
 					errorDisplay += "<tr><td style='padding-right: 20px; padding-left: 10px;font-weight: bold;'>" + key + "</td><td>" + errorMap[key] + "</td></tr>";

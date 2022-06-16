@@ -195,10 +195,10 @@ body > .container {
 }
 
 .tree_node_group {
-    font-weight: bold;
+    font-style: normal;
 }
 .tree_node_item {
-    font-style: normal;
+    font-weight: bold;
 }
 
 .event-source-tree-element-tooltip {

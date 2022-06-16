@@ -275,23 +275,23 @@ public class LoopIntegrationTest extends ParentIntegrationTest {
         //     loop through servers - cycle 0
         checkEventLife(result, 3, "CYCLE_STARTED", null, 0, null, 231);
         checkEventLife(result, 4, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 5, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 5, "FINISHED", null, null, "true", 235);
         checkEventLife(result, 6, "FINISHED", "successfully", null, "Starting and ...\nThe server started successfully.\nDi-gi-sziii!", 239);
-        checkEventLife(result, 7, "FINISHED", null, null, null, 240);
+        checkEventLife(result, 7, "FINISHED", null, null, "true", 240);
         checkEventLife(result, 8, "FINISHED", null, null, null, 245);
         //     loop through servers - cycle 1
         checkEventLife(result, 9, "CYCLE_STARTED", null, 1, null, 231);
         checkEventLife(result, 10, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 11, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 11, "FINISHED", null, null, "true", 235);
         checkEventLife(result, 12, "FINISHED", "successfully", null, "Starting and ...\nThe server started successfully.\nDi-gi-sziii!", 239);
-        checkEventLife(result, 13, "FINISHED", null, null, null, 240);
+        checkEventLife(result, 13, "FINISHED", null, null, "true", 240);
         checkEventLife(result, 14, "FINISHED", null, null, null, 245);
         //     loop through servers - cycle 2
         checkEventLife(result, 15, "CYCLE_STARTED", null, 2, null, 231);
         checkEventLife(result, 16, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 17, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 17, "FINISHED", null, null, "true", 235);
         checkEventLife(result, 18, "FINISHED", "successfully", null, "Starting and ...\nThe server started successfully.\nDi-gi-sziii!", 239);
-        checkEventLife(result, 19, "FINISHED", null, null, null, 240);
+        checkEventLife(result, 19, "FINISHED", null, null, "false", 240);
         checkEventLife(result, 20, "FINISHED", null, null, null, 249);
         checkEventLife(result, 21, "LOOP_COMPLETED", null, null, null, 231);
         checkEventLife(result, 22, "FINISHED", "0", null, "The blackout has stopped.\n0", 262);
@@ -302,23 +302,23 @@ public class LoopIntegrationTest extends ParentIntegrationTest {
         //     loop through servers - cycle 0
         checkEventLife(result, 25, "CYCLE_STARTED", null, 0, null, 231);
         checkEventLife(result, 26, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 27, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 27, "FINISHED", null, null, "true", 235);
         checkEventLife(result, 28, "FINISHED", "successfully", null, "Starting and ...\nThe server started successfully.\nDi-gi-sziii!", 239);
-        checkEventLife(result, 29, "FINISHED", null, null, null, 240);
+        checkEventLife(result, 29, "FINISHED", null, null, "true", 240);
         checkEventLife(result, 30, "FINISHED", null, null, null, 245);
         //     loop through servers - cycle 1
         checkEventLife(result, 31, "CYCLE_STARTED", null, 1, null, 231);
         checkEventLife(result, 32, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 33, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 33, "FINISHED", null, null, "true", 235);
         checkEventLife(result, 34, "FINISHED", "successfully", null, "Starting and ...\nThe server started successfully.\nDi-gi-sziii!", 239);
-        checkEventLife(result, 35, "FINISHED", null, null, null, 240);
+        checkEventLife(result, 35, "FINISHED", null, null, "true", 240);
         checkEventLife(result, 36, "FINISHED", null, null, null, 245);
         //     loop through servers - cycle 2
         checkEventLife(result, 37, "CYCLE_STARTED", null, 2, null, 231);
         checkEventLife(result, 38, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 39, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 39, "FINISHED", null, null, "true", 235);
         checkEventLife(result, 40, "FINISHED", "successfully", null, "Starting and ...\nThe server started successfully.\nDi-gi-sziii!", 239);
-        checkEventLife(result, 41, "FINISHED", null, null, null, 240);
+        checkEventLife(result, 41, "FINISHED", null, null, "false", 240);
         checkEventLife(result, 42, "FINISHED", null, null, null, 249);
         checkEventLife(result, 43, "LOOP_COMPLETED", null, null, null, 231);
         checkEventLife(result, 44, "FINISHED", "0", null, "The blackout has stopped.\n0", 262);
@@ -329,17 +329,17 @@ public class LoopIntegrationTest extends ParentIntegrationTest {
         //     loop through servers - cycle 0
         checkEventLife(result, 47, "CYCLE_STARTED", null, 0, null, 231);
         checkEventLife(result, 48, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 49, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 49, "FINISHED", null, null, "false", 235);
         checkEventLife(result, 50, "FINISHED", null, null, null, 248);
         //     loop through servers - cycle 1
         checkEventLife(result, 51, "CYCLE_STARTED", null, 1, null, 231);
         checkEventLife(result, 52, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 53, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 53, "FINISHED", null, null, "false", 235);
         checkEventLife(result, 54, "FINISHED", null, null, null, 248);
         //     loop through servers - cycle 2
         checkEventLife(result, 55, "CYCLE_STARTED", null, 2, null, 231);
         checkEventLife(result, 56, "FINISHED", "successfully", null, "The server will be stopped in a jiffy...\nThe server stopped successfully.\nCongratulations!\n0", 247);
-        checkEventLife(result, 57, "FINISHED", null, null, null, 235);
+        checkEventLife(result, 57, "FINISHED", null, null, "false", 235);
         checkEventLife(result, 58, "FINISHED", null, null, null, 248);
         checkEventLife(result, 59, "LOOP_COMPLETED", null, null, null, 231);
         checkEventLife(result, 60, "FINISHED", "0", null, "The blackout has stopped.\n0", 262);

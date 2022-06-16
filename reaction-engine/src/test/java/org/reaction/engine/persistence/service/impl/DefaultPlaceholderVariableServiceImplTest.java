@@ -10,7 +10,7 @@ import org.reaction.engine.persistence.model.TaskEntity;
 import org.reaction.engine.persistence.repository.EventLifeEntityRepository;
 import org.reaction.engine.persistence.repository.TaskEntityRepository;
 import org.reaction.engine.persistence.service.EventLifeService;
-import org.reaction.engine.service.DefaultPlaceholderVariableServiceImpl;
+import org.reaction.engine.service.impl.DefaultPlaceholderVariableServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -20,7 +20,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.reaction.engine.service.DefaultPlaceholderVariableServiceImpl.PLACEHOLDER_NOT_FOUND;
+import static org.reaction.engine.service.impl.DefaultPlaceholderVariableServiceImpl.PLACEHOLDER_NOT_FOUND;
 
 @RunWith(SpringRunner.class)
 public class DefaultPlaceholderVariableServiceImplTest {

@@ -1,4 +1,4 @@
-package org.reaction.engine.service;
+package org.reaction.engine.service.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,8 +14,9 @@ import org.reaction.common.exception.ReactionConfigurationException;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
-import org.reaction.engine.persistence.service.EventSourceTypeService;
 import org.reaction.engine.persistence.service.EventSourceService;
+import org.reaction.engine.persistence.service.EventSourceTypeService;
+import org.reaction.engine.service.EventMachineService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;

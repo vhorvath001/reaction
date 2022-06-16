@@ -20,8 +20,6 @@ from rest_framework.response import Response
 from .utils import *
 
 
-
-# Create your views here.
 logger = logging.getLogger('root')
 
 
@@ -42,7 +40,7 @@ class EventSourceTypeList(LoginRequiredMixin, PermissionRequiredMixin, FilteredL
 def populate(est_model):
     est_dict = model_to_dict(est_model)
     est_dict['invalid_event_sources'] = search_for_invalid_resources(est_dict['path_to_identifiers'],
-                                                                     EventSource.objects.filter(Q(event_source_type=est_model) & Q(status='VALID')),
+                                                                     EventSource.objects.filter(Q(event_source_type=est_model)),
                                                                      'EVENT_SOURCE')
     est_dict['invalid_error_detectors'] = search_for_invalid_resources(est_dict['path_to_identifiers'],
                                                                        ErrorDetector.objects.filter(event_source__event_source_type=est_model),
@@ -66,12 +64,6 @@ class EventSourceTypeUpdate(EventSourceTypeUpdateCreateView, UpdateView):
 
 class EventSourceTypeCreate(EventSourceTypeUpdateCreateView, CreateView):
     pass
-
-
-# class EventSourceTypeCreate(CreateView):
-#     model = EventSourceType
-#     form_class = EventSourceTypeForm
-#     template_name = 'admin_event_source_type/form.html'
 
 
 @login_required

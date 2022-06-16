@@ -21,4 +21,12 @@ public class ScheduledExecutionFlow {
 	private String errorAtLastRun;
 	private ExecutionFlow executionFlow;
 
+	@Override
+	public String toString() {
+		return "ScheduledExecutionFlow{" +
+				"id=" + id +
+				", name='" + name + '\'' +
+				", executionFlow=" + executionFlow +
+				'}';
+	}
 }

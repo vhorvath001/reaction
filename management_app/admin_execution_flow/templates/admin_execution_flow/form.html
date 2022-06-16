@@ -782,6 +782,7 @@
                 "If Linux shell built-in command has to be used (like [ -d /tmp/reactionflow ] && echo ...) then please always specify the OS user (even if it is not different from the user who runs the worker; e.g. root user)! If the OS user is set then the command will be executed with bash -c so the shell built-in will be interpreted correctly. Also if you want to execute nested command (with the backquote character, like echo \"Current time:`date +%Y%m%d%H%M%S`\") then also recommended to use the bash -c (i.e. specifying the OS user).\n"
                 :
                 "The command will be executed by the OS user set below using SSH.";
+            tooltipText += "\nThe loop variable can be used by adding ##{[loop variable name]}## to the command. For example: 'touch /tmp/##{var_loop_1}##' where the var_loop_1 is the loop variable name.";
             $( '#icon_question_command' ).attr('title', tooltipText);
             $( '#icon_question_new_command' ).attr('title', tooltipText);
         }
@@ -889,7 +890,7 @@
 
             <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{% url 'admin_event_source_list' %}" class="btn btn-primary">Cancel</a>
+            <a href="{% url 'admin_execution_flow_list' %}" class="btn btn-primary">Cancel</a>
             {% if object.status == 'FROZEN' %}
                 <a href="#" class="btn btn-danger pull-right" onclick="unfreezeHistory()" title="The flow can be unfrozen by removing its full history. (However I recommend to copy this flow and name it like &#10;'<flow name> - version XX'&#10; and use this new flow).&#10;If the history is big (i.e. lots of events are created) then the operation can last long (it might be worth to remove the records in database shell).">Unfreeze it by deleting its history</a>
             {% endif %}
@@ -966,7 +967,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_os_user">
-                <label class="control-label col-md-2">OS user:<span class="glyphicon"></span><span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation event source user that will execute the command (see more at the command)"></span> </label>
+                <label class="control-label col-md-2">OS user:<span class="glyphicon"></span><span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command).&#10;The loop variable can be used by adding ##{[loop variable name]}##."></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_os_user" class="form-control">
                 </div>
@@ -996,7 +997,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_host">
-                <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span> <span id="stp_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If nothing is set then port 22 will be used."></span> </label>
+                <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span> <span id="stp_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If nothing is set then port 22 will be used.&#10;The loop variable can be used by adding ##{[loop variable name]}##. For example: '##{var_loop_1}##.group.net' where the var_loop_1 is the loop variable name."></span> </label>
                 <div class="col-md-10">
                     <input type="text" id="i_host" class="form-control">
                 </div>
@@ -1008,7 +1009,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_output_pattern">
-                <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span> </label>
+                <label class="control-label col-md-2">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number.&#10;The loop variable can be used by adding ##{[loop variable name]}##. For example: '##{var_loop_1}##Exception' where the var_loop_1 is the loop variable name."></span> </label>
                 <div class="col-md-8">
                     <input type="text" id="i_output_pattern" class="form-control">
                 </div>
@@ -1019,7 +1020,7 @@
             <div class="form-group" id="tr_if">
                 <label class="control-label col-md-2">
                     Condition: <span class="glyphicon glyphicon-asterisk"/>
-                    <a href="{% url 'helpp'%}#2_2_3_3_1_condition_of_if_else" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+                    <a href="{% url 'helpp'%}#2_2_3_3_1_condition_of_if_else" target="_blank" rel="noopener noreferrer" title="Click on the icon to open the help!" style="text-decoration: none;">
                         <span class="glyphicon glyphicon-question-sign" style="display:inline;"></span>
                     </a>
                 </label>
@@ -1031,19 +1032,19 @@
                 </div>
             </div>
             <div class="form-group" id="tr_mail_recipients">
-                <label class="control-label col-md-2">Recipients: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="Multiple email addresses can be specified separated by comma."></span></label>
+                <label class="control-label col-md-2">Recipients: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="Multiple email addresses can be specified separated by comma.&#10;The loop variable can be used by adding ##{[loop variable name]}##. For example: '##{var_loop_1}##@acme.com' where the var_loop_1 is the loop variable name."></span></label>
                 <div class="col-md-10">
                     <input type="text" id="i_mail_recipients" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_mail_subject">
-                <label class="control-label col-md-2">Subject: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <label class="control-label col-md-2">Subject: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The loop variable can be used by adding ##{[loop variable name]}##. For example: 'Important - ##{var_loop_1}##' where the var_loop_1 is the loop variable name."></span></label>
                 <div class="col-md-10">
                     <input type="text" id="i_mail_subject" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_mail_content">
-                <label class="control-label col-md-2">Content: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <label class="control-label col-md-2">Content: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The loop variable can be used by adding ##{[loop variable name]}##."></span></label>
                 <div class="col-md-10">
                     <textarea type="text" id="i_mail_content" class="form-control"></textarea>
                 </div>
@@ -1211,19 +1212,19 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_os_user">
-                <label class="control-label col-md-3">OS users:<span class="glyphicon"></span><span class="glyphicon glyphicon-question-sign" title="The operation event source user that will execute the command (see more at the command)."></span> </label>
+                <label class="control-label col-md-3">OS user:<span class="glyphicon"></span><span class="glyphicon glyphicon-question-sign" title="The operation event source user that will execute the command (see more at the command).&#10;The loop variable can be used by adding ##{[loop variable name]}##."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_os_user" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_os_password">
-                <label class="control-label col-md-3">OS password:<span class="glyphicon glyphicon-asterisk"><span class="glyphicon glyphicon-question-sign" title="The password of the operation event source user that will execute the command using SSH."></span> </label>
+                <label class="control-label col-md-3">OS password:<span class="glyphicon glyphicon-asterisk"><span class="glyphicon glyphicon-question-sign" title="The password of the operation event source user that will execute the command using SSH.The password can be set manually or it can come from a placeholder variable set in a parent loop command (don't use the full placeholder variable name, e.g. NOT ##{XXX}### but XXX)."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_os_password" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_host">
-                <label class="control-label col-md-3">Host: <span class="glyphicon glyphicon-asterisk"></span> <span id="stp_new_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If no port is set then port 22 will be used."></span> </label>
+                <label class="control-label col-md-3">Host: <span class="glyphicon glyphicon-asterisk"></span> <span id="stp_new_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If no port is set then port 22 will be used.&#10;The loop variable can be used by adding ##{[loop variable name]}##. For example: '##{var_loop_1}##.group.net' where the var_loop_1 is the loop variable name."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_host" class="form-control">
                 </div>
@@ -1235,7 +1236,7 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_output_pattern">
-                <label class="control-label col-md-3">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number"></span></label>
+                <label class="control-label col-md-3">Output pattern:<span class="glyphicon glyphicon-question-sign" title="The value to be extracted from the output of the command.&#10;Regular expression can be used but the following named capturing group has to be specified: &#10;?<VALUETOBEEXTRACTED>.&#10;For example:   .* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9]*) - [a-zA-Z0-9]* .*    =>  the VALUETOBEEXTRACTED has to be a number. &#10;The loop variable can be used by adding ##{[loop variable name]}##. For example: '##{var_loop_1}##Exception' where the var_loop_1 is the loop variable name."></span></label>
                 <div class="col-md-7">
                     <input type="text" id="i_new_output_pattern" class="form-control">
                 </div>
@@ -1246,7 +1247,7 @@
             <div class="form-group" id="tr_new_if">
                 <label class="control-label col-md-3">
                     Condition: <span class="glyphicon glyphicon-asterisk"/>
-                    <a href="{% url 'helpp'%}#2_2_3_3_1_condition_of_if_else" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+                    <a href="{% url 'helpp'%}#2_2_3_3_1_condition_of_if_else" target="_blank" rel="noopener noreferrer" title="Click on the icon to open the help!" style="text-decoration: none;">
                         <span class="glyphicon glyphicon-question-sign" style="display:inline;"></span>
                     </a>
                 </label>
@@ -1259,19 +1260,19 @@
                 </div>
             </div>
             <div class="form-group" id="tr_new_mail_recipients">
-                <label class="control-label col-md-3">Recipients: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="More email addresses can be specified separated by comma."></span> </label>
+                <label class="control-label col-md-3">Recipients: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="More email addresses can be specified separated by comma.&#10;The loop variable can be used by adding ##{[loop variable name]}##. For example: '##{var_loop_1}##@acme.com' where the var_loop_1 is the loop variable name."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_mail_recipients" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_mail_subject">
-                <label class="control-label col-md-3">Subject: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <label class="control-label col-md-3">Subject: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The loop variable can be used by adding ##{[loop variable name]}##. For example: 'Important - ##{var_loop_1}##' where the var_loop_1 is the loop variable name."></span></label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_mail_subject" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_mail_content">
-                <label class="control-label col-md-3">Content: <span class="glyphicon glyphicon-asterisk"></span></label>
+                <label class="control-label col-md-3">Content: <span class="glyphicon glyphicon-asterisk"></span><span class="glyphicon glyphicon-question-sign" title="The loop variable can be used by adding ##{[loop variable name]}##."></span></label>
                 <div class="col-md-9">
                     <textarea type="text" id="i_new_mail_content" class="form-control"></textarea>
                 </div>

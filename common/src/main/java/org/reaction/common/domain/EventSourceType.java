@@ -25,4 +25,12 @@ public class EventSourceType {
 	private String secret;
 	private String user;
 
+	@Override
+	public String toString() {
+		return "EventSourceType{" +
+				"id=" + id +
+				", name='" + name + '\'' +
+				", code='" + code + '\'' +
+				'}';
+	}
 }

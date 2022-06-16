@@ -1,11 +1,10 @@
 package org.reaction.common.domain;
 
-import java.util.List;
-
-import org.reaction.common.contants.ExecutionFlowStatusEnum;
-
 import lombok.Builder;
 import lombok.Data;
+import org.reaction.common.contants.ExecutionFlowStatusEnum;
+
+import java.util.List;
 
 @Data
 @Builder
@@ -20,6 +19,13 @@ public class ExecutionFlow {
 	private List<String> accessGroups;
 	private List<String> errorMailSendingRecipients;
 	private List<String> startMailSendingRecipients;
-	
-	
+
+	@Override
+	public String toString() {
+		return "ExecutionFlow{" +
+				"id=" + id +
+				", name='" + name + '\'' +
+				", status=" + status +
+				'}';
+	}
 }

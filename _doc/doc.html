@@ -1320,6 +1320,12 @@ Please see more about the expressions <a href="#2_2_3_3_1_condition_of_if_else">
 <p>The flow will be interrupted and marked it as FAILED.</p>
 
 <h5 id="2_2_3_3_1_condition_of_if_else">2.2.3.3.1. Condition of IF-ELSE</h5>
+
+
+   placeholder can be used -> ##{...}##
+
+
+
 The condition can be specified in Java programming language that is compiled and evaluated by <a href="https://janino-compiler.github.io/janino/">Janino</a>. Only expressions can be written so Java methods, classes, etc. cannot be specified.
 The output of the previously executed external command can be used by adding the <b>$COMMAND_OUTPUT</b> text in the expression like
 <pre><code>$COMMAND_OUTPUT.equals("RUNNING")</code></pre>

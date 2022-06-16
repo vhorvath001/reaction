@@ -117,7 +117,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 
 	private Object[] executeCommandUsingSSH() throws Exception {
 		String commandUsingSSHTaskHost = placeholderVariableService.replace(commandUsingSSHTask.getHost(), eventLife.getId());
-		String host = getHost(commandUsingSSHTaskHost);
+		String host = placeholderVariableService.replace(getHost(commandUsingSSHTaskHost), eventLife.getId());
 		int port = getPort(commandUsingSSHTaskHost);
 		String username = placeholderVariableService.replace(commandUsingSSHTask.getOsUser(), eventLife.getId());
 		String password = decrypt(getPassword());
@@ -229,7 +229,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
                 }
             }
         } else {
-            limitedQueueInput.add("WARNING! The command execution was interrupted as it took too long!");
+            limitedQueueInput.add(String.format("WARNING! The command execution was interrupted as it took too long (more than %s seconds)!", getExecutionTimeout().toString()));
         }
 		LOGGER.debug("limitedQueueInput: {}", limitedQueueInput.stream().collect(Collectors.joining("\n")));
 
@@ -244,7 +244,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
                     }
                 }
             } else {
-                limitedQueueError.add("WARNING! The command execution was interrupted as it took too long!");
+                limitedQueueInput.add(String.format("WARNING! The command execution was interrupted as it took too long (more than %s seconds)!", getExecutionTimeout().toString()));
             }
         }
 		LOGGER.debug("limitedQueueError: {}", limitedQueueError.stream().collect(Collectors.joining("\n")));
@@ -260,9 +260,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
     private Optional<String> readStream(ChannelExec channel, InputStream inputStream, byte[] buffer) throws Exception {
 	    StringBuilder output = new StringBuilder();
 	    Instant then = Instant.now();
-        Integer executionTimeout = Optional.ofNullable(commandUsingSSHTask.getExecutionTimeout() != null ? commandUsingSSHTask.getExecutionTimeout() :
-                                                       defaultExecutionTimeout == null || defaultExecutionTimeout < 0 ? null : defaultExecutionTimeout)
-                                           .orElseThrow(() -> new ReactionRuntimeException("The value of the config 'reaction.commands.using-ssh.default-execution-timeout' is not specified or less/equal to zero!"));
+		Integer executionTimeout = getExecutionTimeout();
 
 		Duration duration = Duration.ofSeconds(executionTimeout);
         while (true) {
@@ -285,8 +283,15 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
         return Optional.of(output.toString());
     }
 
+	private Integer getExecutionTimeout() {
+		return Optional.ofNullable(commandUsingSSHTask.getExecutionTimeout() != null ? commandUsingSSHTask.getExecutionTimeout() :
+				                   defaultExecutionTimeout == null || defaultExecutionTimeout < 0 ? null : defaultExecutionTimeout)
+				       .orElseThrow(() -> new ReactionRuntimeException("Neither the value of the config 'reaction.commands.using-ssh.default-execution-timeout' is not specified or less/equal to zero" +
+												   "nor the execution timeout in the task!"));
+	}
 
-    private void updateStatusFinished(EventLife eventLife, String extractedValue, String fullOutput, boolean successful) {
+
+	private void updateStatusFinished(EventLife eventLife, String extractedValue, String fullOutput, boolean successful) {
 		eventLife.setEventDate(Calendar.getInstance());
 		eventLife.setEventStatus(EventStatusEnum.FINISHED);
 		eventLife.setOutput(fullOutput);

@@ -189,7 +189,7 @@
                     {% endif %}
                 </td>
                 <td>{% if event.execution_flow %} {{ event.execution_flow.hosts|default_if_none:"" }} {% else %} {{ event.error_detector.execution_flow.hosts|default_if_none:"" }} {% endif %}</td>
-                <td><a href="{% url 'monitoring_details' pk=event.id %}" onclick='$("#loadingDiv").show(); return true;'>Details</a></td>
+                <td><a href="{% url 'monitoring_details' pk=event.id %}?submit=Display+all%21" onclick='$("#loadingDiv").show(); return true;'>Details</a></td>
             </tr>
         {% endfor %}
             <tr>

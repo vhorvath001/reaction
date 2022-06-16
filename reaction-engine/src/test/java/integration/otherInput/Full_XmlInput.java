@@ -16,7 +16,7 @@ import org.reaction.engine.scheduling.Scheduler;
 import org.reaction.engine.scheduling.impl.ThreadPoolScheduler;
 import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.service.PlaceholderVariableService;
-import org.reaction.engine.service.DefaultPlaceholderVariableServiceImpl;
+import org.reaction.engine.service.impl.DefaultPlaceholderVariableServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,4 +1,4 @@
-package org.reaction.engine.service;
+package org.reaction.engine.service.impl;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -17,6 +17,8 @@ import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.service.ErrorDetectorService;
 import org.reaction.engine.persistence.service.EventSourceService;
+import org.reaction.engine.service.EventMachineService;
+import org.reaction.engine.service.EventProcessingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,8 +70,7 @@ public class DefaultEventProcessingServiceImpl implements EventProcessingService
 							  String requestBody,
 							  Map<String, String> queryParameters,
 							  String uuid) throws XPathExpressionException, IOException, ReactionConfigurationException, ReactionExecutionFlowException {
-		LOGGER.info("An event candidate has arrived. Event source type: {}", eventSourceType);
-		LOGGER.debug("Request body: {}", requestBody);
+		LOGGER.info("An event candidate has arrived. Event source type: {}\nQuery parameters: {}\nRequest body: {}", eventSourceType.getName(), queryParameters, requestBody);
 		// get namespace map
 		Map<String,String> namespaces = getNamespaces(eventSourceType.getNamespaces(), eventSourceType.getDataType());
 		// unmarshalling the payload text to JSON or to XML
@@ -140,17 +141,25 @@ public class DefaultEventProcessingServiceImpl implements EventProcessingService
 									   Map<String, String> queryParameters,
 									   EventSourceType eventSourceType) throws ReactionConfigurationException {
 		List<EventSource> foundEventSources = new ArrayList<>();
+		final List<Map<String,String>> pathToIdentifiers;
+		try {
+			pathToIdentifiers = objectMapper.readValue(eventSourceType.getPathToIdentifiers(), new TypeReference<List<Map<String,String>>>() {});
+		} catch (IOException e) {
+			LOGGER.error("Error occurred when trying the parse the 'pathToIdentifiers' in the following EventSourceType: {}", eventSourceType);
+			throw new ReactionConfigurationException("Error occurred when reading the JSON text from EventSourceType.pathToIdentifiers!", e);
+		}
 		// first get the eventSources that has the event source type
 		List<EventSource> eventSources = eventSourceService.getEventSourceByEventSourceType(eventSourceType);
 		// looping through these eventSources and check which one has the same values as payloadIdentifierValues and queryParameters
 		for(EventSource eventSource : eventSources) {
 			try {
-				Map<String,String> identifiers = objectMapper.readValue(eventSource.getIdentifiers(), new TypeReference<Map<String,String>>() {});
+				Map<String,String> identifiers = objectMapper.readValue(eventSource.getIdentifiers() == null ? "{}" : eventSource.getIdentifiers() ,
+						                                                new TypeReference<Map<String,String>>() {});
 				Map<String,String> identifiersPayload = identifiers.keySet().stream().filter(k -> k.endsWith("-PAYLOAD"))
 						                                                             .collect(Collectors.toMap(k -> k.substring(0, k.length() - 8),
 																							                   k -> identifiers.get(k)));
 				Map<String,String> identifiersQueryParam = identifiers.keySet().stream().filter(k -> k.endsWith("-QUERY_PARAMETER"))
-																						.collect(Collectors.toMap(k -> k.substring(0, k.length() - 16),
+																						.collect(Collectors.toMap(k -> getPathFromPathToIdentifiersByName(pathToIdentifiers, k.substring(0, k.length() - 16)),
 																												  k -> identifiers.get(k)));
 				LOGGER.debug("payloadValues: {}   ?==   identifiersPayload: {}", payloadValues, identifiersPayload);
 				LOGGER.debug("queryParameters: {}   ?==   identifiersQueryParam: {}", queryParameters, identifiersQueryParam);
@@ -181,14 +190,23 @@ public class DefaultEventProcessingServiceImpl implements EventProcessingService
 				return foundEventSources.get(0);
 			}
 		} else {
-			LOGGER.error("More than lowest level event source are found but only one is expected! The found event sources are {}", foundEventSources.stream().map(s -> s.toString()).collect(Collectors.joining(", ")));
+			LOGGER.error("More than lowest level event source are found but only one is expected! The found event sources are {}",
+					foundEventSources.stream().map(s -> String.format("(id=%d, name=%s)", s.getId(), s.getName())).collect(Collectors.joining(", ")));
 			throw new ReactionConfigurationException("More than one lowest level event sources are found but only one is expected!");
 		}
 	}
 
 
+	private String getPathFromPathToIdentifiersByName(List<Map<String,String>> pathToIdentifiers, String name) {
+		return pathToIdentifiers.stream().filter(m -> m.get("name").equals(name))
+ 										 .map(m -> m.get("path"))
+										 .findFirst()
+										 .orElse(name);
+	}
+
+
 	private Map<String,String> getNamespaces(String namespacesString, DataTypeEnum dataType) throws ReactionConfigurationException {
-		if (!dataType.equals(DataTypeEnum.XML)) {
+		if (!DataTypeEnum.XML.equals(dataType)) {
 			return null;
 		}
 		Map<String,String> namespaces = new HashMap<>();
@@ -241,38 +259,45 @@ public class DefaultEventProcessingServiceImpl implements EventProcessingService
 
 
 	private String extract(Object payload, String path, DataTypeEnum dataType, Map<String,String> namespaces) throws XPathExpressionException {
-		LOGGER.debug("Extracting the path [{}] from the [{}] object with the namespaces [{}].", path, dataType, namespaces);
+		LOGGER.trace("Extracting the path [{}] from the [{}] object with the namespaces [{}].", path, dataType, namespaces);
 		String value = null;
-		switch(dataType) {
-			case JSON:
-				value = ((DocumentContext)payload).read(path);
-				break;
-			case XML:
-				XPath xPath = XPathFactory.newInstance().newXPath();
-				xPath.setNamespaceContext(
-					new NamespaceContext() {
-						@Override
-						public Iterator<String> getPrefixes(String arg0) {
-							return null;
-						}
-						@Override
-						public String getPrefix(String arg0) {
-							return null;
-						}						
-						@Override
-						public String getNamespaceURI(String key) {
-							return namespaces.get(key);
-						}
-				    });
-				value = (String) xPath.compile(path).evaluate((Document)payload, XPathConstants.STRING);
-				break;
+		if (dataType != null) {
+			switch (dataType) {
+				case JSON:
+					value = ((DocumentContext) payload).read(path);
+					break;
+				case XML:
+					XPath xPath = XPathFactory.newInstance().newXPath();
+					xPath.setNamespaceContext(
+							new NamespaceContext() {
+								@Override
+								public Iterator<String> getPrefixes(String arg0) {
+									return null;
+								}
+
+								@Override
+								public String getPrefix(String arg0) {
+									return null;
+								}
+
+								@Override
+								public String getNamespaceURI(String key) {
+									return namespaces.get(key);
+								}
+							});
+					value = (String) xPath.compile(path).evaluate((Document) payload, XPathConstants.STRING);
+					break;
+			}
 		}
-		LOGGER.debug("The extracted value is {}.", value);
+		LOGGER.trace("The extracted value is {}.", value);
 		return value;
 	}
 
 
 	private Object unmarshall(DataTypeEnum dataType, String requestBody) {
+		if (dataType == null) {
+			return null;
+		}
 		switch(dataType) {
 			case JSON:
 				return StringUtils.isEmpty(requestBody) ? null : JsonPath.parse(requestBody);

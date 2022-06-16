@@ -93,7 +93,7 @@
                 // build the edit button
                 var edit_url = '{% url 'admin_event_source_update' pk="64938391150638675342432874674848" %}';
                 edit_url = edit_url.replace('64938391150638675342432874674848', eventSource.id);
-                treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + edit_url + "&apos;;' class='btn btn-default btn-sm pull-right' style='margin-left: 20px; padding-top: 5px;' title='Edit the ["+eventSource.name+"] event source'><span class='glyphicon glyphicon-edit'></span></button>";
+                treeHtml += "&nbsp;<button type='button' onclick='location.href=&apos;" + edit_url + "&apos;;' class='btn btn-default btn-sm pull-right' style='margin-left: 20px; padding-top: 5px;' title='Edit the ["+eventSource.name+"] event source'><span class='glyphicon glyphicon-pencil'></span></button>";
                 // build the jump button
                 if (eventSource.type != 'ITEM') {
                     var jump_url = '{% url 'admin_event_source_list' parent_id="972563956385638462754839" %}';

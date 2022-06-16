@@ -132,6 +132,7 @@
                                 <table class="data_table" id="table_identifiers" style="margin-top: 10px; margin-bottom: 10px;">
                                     <tr>
                                         <th class="data_table_header">Name</th>
+                                        <th class="data_table_header">Source</th>
                                         <th class="data_table_header">Value
                                             <span class="glyphicon glyphicon-asterisk"></span>
                                             <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="Regular expression can be defined. Please be aware that the following characters have to be escaped (if they are not part of the regular expression)!&#10;. $ ^ { [ ( | ) * + ? \&#10;For example: 'filter :{}' -> 'filter :\{\},'"></span>
@@ -208,7 +209,7 @@
 
             <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
+            <a href="{% url 'admin_errordetector_list' %}" class="btn btn-primary">Cancel</a>
 
 		</form>
 	</div>

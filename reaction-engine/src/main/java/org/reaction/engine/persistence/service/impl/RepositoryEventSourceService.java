@@ -1,15 +1,15 @@
 package org.reaction.engine.persistence.service.impl;
 
-import org.reaction.common.contants.LogLevelEnum;
 import org.reaction.common.contants.EventSourceHierarchyTypeEnum;
+import org.reaction.common.contants.LogLevelEnum;
+import org.reaction.common.domain.EventSource;
 import org.reaction.common.domain.EventSourceType;
 import org.reaction.common.domain.MaintenanceWindow;
-import org.reaction.common.domain.EventSource;
 import org.reaction.common.exception.ReactionRuntimeException;
-import org.reaction.engine.persistence.converter.EventSourceTypeToEntityConverter;
 import org.reaction.engine.persistence.converter.EventSourceToDomainConverter;
-import org.reaction.engine.persistence.model.EventSourceTypeEntity;
+import org.reaction.engine.persistence.converter.EventSourceTypeToEntityConverter;
 import org.reaction.engine.persistence.model.EventSourceEntity;
+import org.reaction.engine.persistence.model.EventSourceTypeEntity;
 import org.reaction.engine.persistence.repository.EventSourceEntityRepository;
 import org.reaction.engine.persistence.service.EventSourceService;
 import org.slf4j.Logger;
@@ -20,6 +20,7 @@ import org.springframework.util.StringUtils;
 
 import javax.transaction.Transactional;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -63,10 +64,9 @@ public class RepositoryEventSourceService implements EventSourceService {
 	@Override
 	@Transactional
 	public List<EventSource> getEventSourceByEventSourceType(EventSourceType eventSourceType) {
-		LOGGER.debug("getEventSourceByEventSourceType");
 		// searching for the event source records in the DB by eventSourceType
 		List<EventSource> eventSources = eventSourceToDomainConverter.convertToList( eventSourceEntityRepository.findByEventSourceTypeEntity(eventSourceTypeToEntityConverter.convert(eventSourceType)) );
-		LOGGER.trace("The following event sources were found: \n{}", eventSources.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
+		LOGGER.trace("The following event sources were found which had the event source type [{}]: \n{}", eventSourceType.getName(), eventSources.stream().map(EventSource::toString).collect(Collectors.joining("\n")));
 		// extraction the lowest level event sources
 		List<EventSource> itemEventSources = eventSources.stream().filter(s -> s.getType().equals(EventSourceHierarchyTypeEnum.ITEM))
 				                                                  .collect(Collectors.toList());
@@ -80,6 +80,7 @@ public class RepositoryEventSourceService implements EventSourceService {
 		LOGGER.trace("The log file event sources before filtering are {}.", itemEventSources);
 		LOGGER.trace("The filter eventSourceType is {}.", eventSourceType);
 		eventSources = itemEventSources.stream().filter(s -> s.getEventSourceType().getCode().equals(eventSourceType.getCode())).collect(Collectors.toList());
+		eventSources = new ArrayList<>(new HashSet<>(eventSources));
 		LOGGER.debug("The found event sources are {}.", eventSources);
 		return eventSources;
 	}
@@ -149,8 +150,10 @@ public class RepositoryEventSourceService implements EventSourceService {
 
 	private void fillIfNull(EventSource eventSource) {
 		LOGGER.trace("fillIfNull - eventSource:\n{}", eventSource);
+		boolean isEventSourceTypeNull = false;
 		if (eventSource.getEventSourceType() == null) {
 			eventSource.setEventSourceType(getEventSourceTypeFromParentEventSource(eventSource.getParent()));
+			isEventSourceTypeNull = true;
 		}
 		if (eventSource.getEventSourceType().getCode().equals("REACTION-WORKER")) {
 			Boolean logHeaderPatternEnabled = eventSource.getLogHeaderPatternEnabled();
@@ -181,7 +184,7 @@ public class RepositoryEventSourceService implements EventSourceService {
 				eventSource.setLogPath(getLogPathFromParentEventSource(eventSource.getParent()));
 			}
 		} else {
-			if (StringUtils.isEmpty(eventSource.getIdentifiers()) || "[]".equals(eventSource.getIdentifiers().replace(" ", ""))) {
+			if (isEventSourceTypeNull && (StringUtils.isEmpty(eventSource.getIdentifiers()) || "[]".equals(eventSource.getIdentifiers().replace(" ", "")))) {
 				eventSource.setIdentifiers(getIdentifiersFromParentEventSource(eventSource.getParent()));
 			}
 		}

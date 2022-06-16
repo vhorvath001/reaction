@@ -1,21 +1,11 @@
 package org.reaction.engine.persistence.service.impl;
 
-import java.io.IOException;
-import java.util.*;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-
-import javax.transaction.Transactional;
-
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.reaction.common.contants.EventSourceHierarchyTypeEnum;
 import org.reaction.common.domain.ErrorDetector;
 import org.reaction.common.domain.Event;
-import org.reaction.common.domain.EventSource;
 import org.reaction.common.domain.EventSourceType;
 import org.reaction.common.exception.ReactionConfigurationException;
-import org.reaction.common.exception.ReactionExecutionFlowException;
 import org.reaction.common.exception.ReactionRuntimeException;
 import org.reaction.engine.persistence.converter.ErrorDetectorToDomainConverter;
 import org.reaction.engine.persistence.model.ErrorDetectorEntity;
@@ -28,6 +18,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+
+import javax.transaction.Transactional;
+import java.io.IOException;
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class RepositoryErrorDetectorService implements ErrorDetectorService {
@@ -83,7 +79,6 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
                     errorDetectors.stream().map(ed -> ed.getName()).collect(Collectors.joining(", ")), event.getMessage());
             throw new ReactionRuntimeException("More than one error detector records can handle the incoming event so not sure which one should be used! Please check the log for details.");
         }
-        LOGGER.trace("The error detector found by regexp is:\n{}", errorDetectors.stream().map(ErrorDetector::toString).collect(Collectors.joining("\n")), event);
         if (errorDetectors.size() == 0) {
             LOGGER.warn("No error detector could be found for the incoming event.\nEvent source: {}\nError detectors: {}\nPayload values: {}\nQuery parameters: {}", eventSourceType,
                     errorDetectors.stream().map(ed -> ed.getName()).collect(Collectors.joining(", ")), payloadValues, queryParameters);
@@ -134,7 +129,8 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
         List<ErrorDetector> foundErrorDetectors = new ArrayList<>();
         for(ErrorDetector errorDetector : errorDetectors) {
             try {
-                Map<String,String> identifiers = objectMapper.readValue(errorDetector.getIdentifiers(), new TypeReference<Map<String,String>>() {});
+                Map<String,String> identifiers = objectMapper.readValue(errorDetector.getIdentifiers() == null ? "{}" : errorDetector.getIdentifiers() ,
+						                                                new TypeReference<Map<String,String>>() {});
                 List<Map<String,String>> pathToIdentifiers = objectMapper.readValue(eventSourceType.getPathToIdentifiers(), new TypeReference<List<Map<String,String>>>() {});
                 Set<String> namesInPathToIdentifiersPayload = pathToIdentifiers.stream().filter(m -> "ERROR_DETECTOR".equals(m.get("output")))
                                                                                         .filter(m -> "PAYLOAD".equals(m.get("source")))
@@ -150,7 +146,7 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
                                                                                            .collect(Collectors.toSet());
                 Map<String,String> identifiersQueryParam = identifiers.keySet().stream().filter(k -> k.endsWith("-QUERY_PARAMETER"))
                                                                                         .filter(k -> namesInPathToIdentifiersQueryParam.contains(k))
-                                                                                        .collect(Collectors.toMap(k -> k.substring(0, k.length() - 16),
+                                                                                        .collect(Collectors.toMap(k -> getPathFromPathToIdentifiersByName(pathToIdentifiers, k.substring(0, k.length() - 16)),
                                                                                                                   k -> identifiers.get(k)));
                 LOGGER.debug("payloadValues: {}   ?==   identifiersPayload: {}", payloadValues, identifiersPayload);
                 LOGGER.debug("queryParameters: {}   ?==   identifiersQueryParam: {}", queryParameters, identifiersQueryParam);
@@ -169,5 +165,13 @@ public class RepositoryErrorDetectorService implements ErrorDetectorService {
         }
         return foundErrorDetectors;
     }
+
+
+    private String getPathFromPathToIdentifiersByName(List<Map<String,String>> pathToIdentifiers, String name) {
+		return pathToIdentifiers.stream().filter(m -> m.get("name").equals(name))
+ 										 .map(m -> m.get("path"))
+										 .findFirst()
+										 .orElse(name);
+	}
 
 }

@@ -1,4 +1,4 @@
-package org.reaction.engine.service;
+package org.reaction.engine.service.impl;
 
 import org.junit.After;
 import org.junit.Test;
@@ -13,6 +13,7 @@ import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.*;
 import org.reaction.engine.scheduling.Scheduler;
+import org.reaction.engine.service.EventMachineService;
 import org.reaction.engine.tasks.CommandByWorkerTaskCommand;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;

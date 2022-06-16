@@ -1,4 +1,4 @@
-package org.reaction.engine.service;
+package org.reaction.engine.service.impl;
 
 import org.reaction.common.contants.*;
 import org.reaction.common.domain.*;
@@ -8,6 +8,8 @@ import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.*;
 import org.reaction.engine.scheduling.Scheduler;
+import org.reaction.engine.service.EventMachineService;
+import org.reaction.engine.service.ExecutionFlowMachineService;
 import org.reaction.engine.tasks.IfElseTaskCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,8 +67,10 @@ public class DefaultExecutionFlowMachineServiceImpl implements ExecutionFlowMach
 		//     ONLY if the initiator is the LOG (scheduled and manual execution will be started immediately even if the confirmation needed flag is true)
 		//          or if the event was just confirmed then it must go through
 		//          or if the status is SCHEDULED (avoiding the following scenario: CONFIRMATION_NEEDED -> SCHEDULED -> CONFIRMATION_NEEDED -> ...)
-		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) || event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) || event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
-				( !(isConfirmationNeeded(event.getErrorDetector()) && event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG)) ) ) {
+		if ( (event.getStatus() != null && (event.getStatus().equals(EventStatusEnum.CONFIRMED) ||
+				                            event.getStatus().equals(EventStatusEnum.CONFIRMED_AND_FORCED_START) ||
+				                            event.getStatus().equals(EventStatusEnum.SCHEDULED))) ||
+				( !(isConfirmationNeeded(event.getErrorDetector()) && (event.getInitiatedBy().equals(EventInitiatorEnum.BY_LOG) || event.getInitiatedBy().equals(EventInitiatorEnum.BY_EXTERNAL_SOURCE))) ) ) {
 			// ok, when the worker reports an event then it will send the id of a ITEM and this event source (ITEM) has to be used
 			// the event.getErrorDetector().getEventSource() can be an top level GROUP => not all the properties of the APPLICATION event source can be determined (as there are some that are specified on the deeper level)
 			EventSource eventSource = event.getEventSourceId() == null ? null : eventSourceService.getEventSourceAndFillProperties(event.getEventSourceId());
@@ -189,6 +193,7 @@ public class DefaultExecutionFlowMachineServiceImpl implements ExecutionFlowMach
 		}
 		// manual confirmation needed on the web application only ...
 		else {
+			LOGGER.info("The following event needs to be confirmed on Administration App.\n{}", event);
 			// save a eventLife
 			event.setStatus(EventStatusEnum.CONFIRMATION_NEEDED);
 			event.setStartDate(Calendar.getInstance());

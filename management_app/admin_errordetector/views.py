@@ -12,6 +12,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from admin_event_source.views import *
 from common.utils import *
+from django.db.utils import IntegrityError
 
 
 # Create your views here.
@@ -139,8 +140,13 @@ class ErrorDetectorCreate(ErrorDetectorUpdateCreateView, CreateView):
 @permission_required('auth.can_use_admin_errordetector')
 def delete_errordetector(request, pk):
     logger.info('delete_errordetector is called - request={}; pk={}'.format(request,pk))
-    ErrorDetector.objects.filter(id = pk).delete()
-    return HttpResponseRedirect(reverse_lazy('admin_errordetector_list'))
+    try:
+        ErrorDetector.objects.filter(id = pk).delete()
+        return HttpResponseRedirect(reverse_lazy('admin_errordetector_list'))
+    except IntegrityError:
+        message = 'The error detector cannot be deleted as it is currently being used in somewhere else!'
+        logger.exception(message)
+        return render(request, 'business_error.html', {'message': message})
 
 
 @login_required_for_rest

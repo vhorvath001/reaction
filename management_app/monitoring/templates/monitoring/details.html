@@ -86,9 +86,13 @@
             if (monitoring_details_header_panel_collapsed == "true") {
                 $("#event_header_collapse").removeClass('in');
                 $("#event_header_collapse").addClass('collapse');
+                $('a[href="#event_header_collapse"] span').removeClass('glyphicon-collapse-down');
+                $('a[href="#event_header_collapse"] span').addClass('glyphicon-expand');
             } else {
                 $("#event_header_collapse").removeClass('collapse');
                 $("#event_header_collapse").addClass('in');
+                $('a[href="#event_header_collapse"] span').addClass('glyphicon-collapse-down');
+                $('a[href="#event_header_collapse"] span').removeClass('glyphicon-expand');
             }
             // storing if the event header is collapsed / expanded
             $("#event_header_collapse").on('shown.bs.collapse', function () {
@@ -96,6 +100,15 @@
             });
             $("#event_header_collapse").on('hidden.bs.collapse', function () {
                 localStorage.monitoring_details_header_panel_collapsed="true";
+            });
+            $('a[href="#event_header_collapse"]').click(function(e) {
+                if (localStorage.monitoring_details_header_panel_collapsed == "true") {
+                    $('a[href="#event_header_collapse"] span').addClass('glyphicon-collapse-down');
+                    $('a[href="#event_header_collapse"] span').removeClass('glyphicon-expand');
+                } else {
+                    $('a[href="#event_header_collapse"] span').removeClass('glyphicon-collapse-down');
+                    $('a[href="#event_header_collapse"] span').addClass('glyphicon-expand');
+                }
             });
 
             // event life table -> adding the event handler and storing if it is collapsed
@@ -109,10 +122,14 @@
                     newHeight = defaultHeight;
                     div.removeClass("active-event-life");
                     localStorage.monitoring_event_life_table_collapsed = "true";
+                    $('#plus-event-life span').removeClass('glyphicon-collapse-down');
+                    $('#plus-event-life span').addClass('glyphicon-expand');
                 } else {
                     newHeight = divHeight;
                     div.addClass("active-event-life");
                     localStorage.monitoring_event_life_table_collapsed = "false";
+                    $('#plus-event-life span').addClass('glyphicon-collapse-down');
+                    $('#plus-event-life span').removeClass('glyphicon-expand');
                 }
                 div.animate({ "max-height": newHeight }, 500);
             });
@@ -121,9 +138,13 @@
             if (monitoring_event_life_table_collapsed == "true") {
                 div.removeClass("active-event-life");
                 div.animate({ "max-height": defaultHeight }, 0);
+                $('#plus-event-life span').removeClass('glyphicon-collapse-down');
+                $('#plus-event-life span').addClass('glyphicon-expand');
             } else {
                 div.addClass("active-event-life");
                 div.animate({ "max-height": divHeight }, 0);
+                $('#plus-event-life span').addClass('glyphicon-collapse-down');
+                $('#plus-event-life span').removeClass('glyphicon-expand');
             }
 
         });
@@ -308,7 +329,7 @@
         <div class="panel-heading">
           <h4 class="panel-title">
             <label>Event header</label>
-            <a data-toggle="collapse" href="#event_header_collapse" class="pull-right" style="font-size:150%; font-weight: 700;"><span class="glyphicon glyphicon-collapse-down" title="Expand/collapse"></span></a>
+            <a data-toggle="collapse" href="#event_header_collapse" class="pull-right" style="font-size:135%;"><span class="glyphicon glyphicon-collapse-down" title="Expand/collapse"></span></a>
           </h4>
         </div>
         <div id="event_header_collapse" class="panel-collapse collapse in">
@@ -410,7 +431,7 @@
                             </tr>
                             {% for query_parameter in query_parameters %}
                             <tr>
-                                <td>{{ query_parameter.0 }}</td>
+                                <td><i>{{ query_parameter.0 }}</i></td>
                                 <td>{{ query_parameter.1 }}</td>
                             </tr>
                             {% endfor %}
@@ -427,7 +448,7 @@
                             </tr>
                             {% for payload_value in payload_values %}
                             <tr>
-                                <td>{{ payload_value.0 }}</td>
+                                <td><i>{{ payload_value.0 }}</i></td>
                                 <td>{{ payload_value.1 }}</td>
                             </tr>
                             {% endfor %}
@@ -447,7 +468,7 @@
         <div class="panel-heading">
           <h4 class="panel-title">
             <label>Event life</label>
-            <a class="pull-right" id="plus-event-life" style="font-size:150%; font-weight: 700;"><span class="glyphicon glyphicon-collapse-down" title="Expand/collapse"></span></a>
+            <a class="pull-right" id="plus-event-life" style="font-size:135%;"><span class="glyphicon glyphicon-collapse-down" title="Expand/collapse"></span></a>
           </h4>
         </div>
         <div class="panel-collapse">
@@ -489,17 +510,21 @@
 
             {% for event_life in object_list %}
             <tr class="{% cycle 'data_table_event_odd' 'data_table_even_line' %}">
-                <td>{{ event_life.event_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
+                <td style="white-space: nowrap;">{{ event_life.event_date|date:'Y-m-d H:i:s'|default_if_none:"" }}</td>
                 <td>
-                    {{ event_life.task.name|default_if_none:""|truncatechars:30 }} {% if event_life.task %}[{% endif %}{{event_life.task.internal_task}}{% if event_life.task %}]{% endif %}
-                </td>
-                <td >
-                    {{ event_life.output|default_if_none:""|truncatechars:80 }}
-                    {% if event_life.output %}<a href="#" style="float: right;" title="Show the full output" onclick="showFull({{event_life.id}},'output');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                    <span style="padding-right:80px;">{{ event_life.task.name|default_if_none:""|truncatechars:30 }} {% if event_life.task %}[{% endif %}{{event_life.task.internal_task}}{% if event_life.task %}]{% endif %}</span>
                 </td>
                 <td>
-                    {{ event_life.extracted_value|default_if_none:""|truncatechars:30 }}
-                    {% if event_life.extracted_value %}<a href="#" style="float: right;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                    <table><tr>
+                        <td style="border: none;">{{ event_life.output|default_if_none:""|truncatechars:90 }}</td>
+                        <td style="border: none;">{% if event_life.output %}<a href="#" style="padding-left: 10px; padding-right:10px;" title="Show the full output" onclick="showFull({{event_life.id}},'output');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}</td>
+                    </tr></table>
+                </td>
+                <td>
+                    <table><tr>
+                        <td style="border: none;">{{ event_life.extracted_value|default_if_none:""|truncatechars:30 }}</td>
+                        <td style="border: none;">{% if event_life.extracted_value %}<a href="#" style="float: right;padding-left: 10px; padding-right:10px;" title="Show the full extracted value" onclick="showFull({{event_life.id}},'extracted value');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}</td>
+                    </tr></table>
                 </td>
                 <td {% if event_life.loop_index != None %} title="
 {{event_life.task.loop_placeholder_var_1}}: {% get_loop_value event_life.task.loop_value_list_1 event_life.task.loop_separator_1 event_life.loop_index %}
@@ -514,8 +539,10 @@
                 </td>
                 <td>{{ event_life.by_whom|default_if_none:"" }}</td>
                 <td>
-                    {{ event_life.error_message|default_if_none:""|truncatechars:50 }}
-                    {% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}
+                    <table><tr>
+                        <td style="border: none;">{{ event_life.error_message|default_if_none:""|truncatechars:60 }}</td>
+                        <td style="border: none;">{% if event_life.error_message %}<a href="#" style="float: right;" title="Show the full error message" onclick="showFull({{event_life.id}},'error message');return false;"><span class="glyphicon glyphicon-fullscreen"></span></a>{% endif %}</td>
+                    </tr></table>
                 </td>
                 <td>
                     <div style="white-space: nowrap;">

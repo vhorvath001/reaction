@@ -4,8 +4,10 @@ import com.jcraft.jsch.ChannelExec;
 import com.jcraft.jsch.JSch;
 import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Session;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 import org.reaction.common.contants.EventStatusEnum;
@@ -72,6 +74,12 @@ public class CommandUsingSSHTaskCommandTest {
     private PlaceholderVariableService placeholderVariableService;
 
 
+    @Before
+    public void setUp() {
+        Mockito.reset(mockedChannelExec, mockedSession, mockedJsch);
+    }
+
+
     @Test
     public void successful() throws JSchException, IOException {
         long eventLifeId = 123;
@@ -103,6 +111,7 @@ public class CommandUsingSSHTaskCommandTest {
         when(placeholderVariableService.replace(commandUsingSSHTask.getOsUser(), eventLifeId)).thenReturn(commandUsingSSHTask.getOsUser());
         when(placeholderVariableService.replace(commandUsingSSHTask.getCommand(), eventLifeId)).thenReturn(commandUsingSSHTask.getCommand());
         when(placeholderVariableService.replace(commandUsingSSHTask.getOutputPattern(), eventLifeId)).thenReturn(commandUsingSSHTask.getOutputPattern());
+        when(placeholderVariableService.replace("localhost", eventLifeId)).thenReturn("localhost");
 
         doAnswer(new Answer() {
             private int count = 0;
@@ -156,6 +165,7 @@ public class CommandUsingSSHTaskCommandTest {
         when(placeholderVariableService.replace(commandUsingSSHTask.getOsUser(), eventLifeId)).thenReturn(commandUsingSSHTask.getOsUser());
         when(placeholderVariableService.replace(commandUsingSSHTask.getCommand(), eventLifeId)).thenReturn(commandUsingSSHTask.getCommand());
         when(placeholderVariableService.replace(commandUsingSSHTask.getOutputPattern(), eventLifeId)).thenReturn(commandUsingSSHTask.getOutputPattern());
+        when(placeholderVariableService.replace("localhost", eventLifeId)).thenReturn("localhost");
 
         doAnswer(new Answer() {
             private int count = 0;

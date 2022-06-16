@@ -10,6 +10,7 @@ import org.reaction.engine.auth.AuthQuery;
 import org.reaction.engine.errors.ErrorHandler;
 import org.reaction.engine.mail.ReactionMailSender;
 import org.reaction.engine.persistence.service.*;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
@@ -46,6 +47,9 @@ public class CommandByWorkerTaskCommandTest {
 	private AuthQuery mockedAuthQuery;
 	@MockBean
 	private ErrorHandler errorHandler;
+	@MockBean
+	private PlaceholderVariableService mockedPlaceholderVariableService;
+
 	
 	@Test
 	public void test_execute_successful() {

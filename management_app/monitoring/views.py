@@ -281,8 +281,10 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
         event_id = self.kwargs.get('pk')
         filter_loop_task = self.get_filter_loop_task(self.request.GET, self.request.GET.get('submit'), Event.objects.get(id=self.kwargs['pk']).execution_flow)
         logger.info('get_queryset - {}|  event_id :{}'.format(__name__, event_id))
-        event_life_list = EventLife.objects.filter(event__id=event_id).order_by('event_date', 'ordr')
-        return event_life_list if self.request.GET.get('submit') == 'Display all!' else self.remove_other_loops(event_life_list, filter_loop_task)
+        event_life_list = EventLife.objects.select_related('task')\
+                                           .filter(event__id=event_id)\
+                                           .order_by('event_date', 'ordr')
+        return event_life_list[::-1] if self.request.GET.get('submit') == 'Display all!' else self.remove_other_loops(event_life_list, filter_loop_task)
 
     def get_context_data(self, **kwargs):
         context = super(MonitoringDetailsView, self).get_context_data(**kwargs)
@@ -292,9 +294,8 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
         context['mermaid_flow'], context['tooltip_loop'] = FlowBuilder.build(event.execution_flow.id)
         # adding the task ids to highlight the executed tasks in the mermaid flow
         filter_loop_task = self.get_filter_loop_task(self.request.GET, self.request.GET.get('submit'), event.execution_flow)
-        event_life_list = EventLife.objects.filter(event=event).exclude(task__isnull=True)
-        reduced_event_life = event_life_list if self.request.GET.get('submit') == 'Display all!' else set(self.remove_other_loops(event_life_list, filter_loop_task))
-        context['executed_task_ids'] = '[' + ','.join(str(v.task.id) for v in reduced_event_life) + ']'
+        # reduced_event_life = self.object_list if self.request.GET.get('submit') == 'Display all!' else set(self.remove_other_loops(self.object_list, filter_loop_task))
+        context['executed_task_ids'] = '[' + ','.join((str(v.task.id) if v.task else '') for v in self.object_list) + ']'
         loop_value_dict = {}
         self.get_loop_value_dict('execution_flow', event.execution_flow, loop_value_dict)
         context['loop_value_dict'] = loop_value_dict
@@ -359,9 +360,9 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
         for loop_task_id, loop_index in filter_loop_tasks.items():
             is_to_be_removed = False
             for event_life in new_event_life_list[:]:
-                if event_life.task.id == int(loop_task_id):
+                if event_life.task and event_life.task.id == int(loop_task_id):
                     is_to_be_removed = False
-                    if event_life.status != 'LOOP_COMPLETED' and  event_life.loop_index != int(loop_index):
+                    if event_life.status != 'LOOP_COMPLETED' and event_life.loop_index != int(loop_index):
                         is_to_be_removed = True
                 if is_to_be_removed:
                     new_event_life_list.remove(event_life)

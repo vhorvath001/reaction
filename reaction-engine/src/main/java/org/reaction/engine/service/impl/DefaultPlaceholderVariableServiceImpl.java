@@ -1,4 +1,4 @@
-package org.reaction.engine.service;
+package org.reaction.engine.service.impl;
 
 import org.reaction.common.contants.TaskEnum;
 import org.reaction.engine.persistence.model.EventLifeEntity;
@@ -6,6 +6,7 @@ import org.reaction.engine.persistence.model.TaskEntity;
 import org.reaction.engine.persistence.repository.EventLifeEntityRepository;
 import org.reaction.engine.persistence.repository.TaskEntityRepository;
 import org.reaction.engine.persistence.service.EventLifeService;
+import org.reaction.engine.service.PlaceholderVariableService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
-public class DefaultPlaceholderVariableServiceImpl implements PlaceholderVariableService{
+public class DefaultPlaceholderVariableServiceImpl implements PlaceholderVariableService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultPlaceholderVariableServiceImpl.class);
     public static final String PLACEHOLDER_NOT_FOUND = "[!!!NOT-FOUND!!!]";

@@ -1,14 +1,14 @@
 package org.reaction.common.domain;
 
-import org.reaction.common.contants.LogLevelEnum;
-import org.reaction.common.contants.EventSourceHierarchyTypeEnum;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.reaction.common.contants.EventSourceHierarchyTypeEnum;
+import org.reaction.common.contants.LogLevelEnum;
+
+import java.util.Objects;
 
 
 @Data
@@ -32,5 +32,27 @@ public class EventSource {
 	private EventSource parent;
 	private EventSourceType eventSourceType;
 	private String identifiers;
-	
+
+	@Override
+	public String toString() {
+		return "EventSource{" +
+				"id=" + id +
+				", name='" + name + '\'' +
+				", type=" + type +
+				", eventSourceType=" + eventSourceType +
+				'}';
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (o == null || getClass() != o.getClass()) return false;
+		EventSource that = (EventSource) o;
+		return id.equals(that.id);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(id);
+	}
 }

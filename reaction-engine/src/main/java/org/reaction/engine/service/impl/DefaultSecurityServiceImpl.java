@@ -1,8 +1,9 @@
-package org.reaction.engine.service;
+package org.reaction.engine.service.impl;
 
 import org.reaction.common.contants.AuthenticationTypeEnum;
 import org.reaction.common.domain.EventSourceType;
 import org.reaction.engine.errors.ResourceException;
+import org.reaction.engine.service.SecurityService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Base64Utils;

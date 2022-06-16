@@ -21,7 +21,7 @@ def is_resource_valid(r, _path_to_identifiers, r_type):
         if len(identifiers) != len(path_to_identifiers):
             return False
         for pti in path_to_identifiers:
-            if not pti['name'] in identifiers:
+            if not pti['name']+'-'+pti['source'] in identifiers:
                 return False
     else:
         if r.identifiers and len(r.identifiers) > 0:

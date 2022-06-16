@@ -15,8 +15,9 @@ from rest_framework.response import Response
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from common.utils import *
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from common.rest_utils import login_required_for_rest
+from django.db.utils import IntegrityError
 
 
 logger = logging.getLogger('root')
@@ -95,8 +96,13 @@ class SchedulerCreate(SchedulerUpdateCreateView, CreateView):
 @permission_required('auth.can_use_scheduler')
 def delete_scheduler(request, pk):
     logger.info('delete_scheduler is called - request={}; pk={}'.format(request,pk))
-    ScheduledExecutionFlow.objects.filter(id = pk).delete()
-    return HttpResponseRedirect(reverse_lazy('scheduler_list'))
+    try:
+        ScheduledExecutionFlow.objects.filter(id = pk).delete()
+        return HttpResponseRedirect(reverse_lazy('scheduler_list'))
+    except IntegrityError:
+        message = 'The scheduled execution flow be deleted as it is currently being used in somewhere else!'
+        logger.exception(message)
+        return render(request, 'business_error.html', {'message': message})
 
 
 @login_required

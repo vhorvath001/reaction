@@ -22,5 +22,14 @@ public class ErrorDetector {
 	private ExecutionFlow executionFlow;
 	private EventSource eventSource;
 	private String identifiers;
-	
+
+	@Override
+	public String toString() {
+		return "ErrorDetector{" +
+				"id=" + id +
+				", name='" + name + '\'' +
+				", executionFlow=" + executionFlow +
+				", eventSource=" + eventSource +
+				'}';
+	}
 }

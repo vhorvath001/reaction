@@ -124,6 +124,7 @@
                     <table class="data_table" id="table_identifiers" style="margin-top: 5px">
                         <tr>
                             <th class="data_table_header">Name</th>
+                            <th class="data_table_header">Source</th>
                             <th class="data_table_header">Value <span class="glyphicon glyphicon-asterisk"></span></th>
                         </tr>
                     </table>
@@ -243,7 +244,7 @@
             </div>
 
             <input type="submit" value="Save" class="btn btn-primary"/>
-            <a href="{{request.META.HTTP_REFERER}}" class="btn btn-primary">Cancel</a>
+            <a href="{% url 'admin_event_source_list' %}" class="btn btn-primary">Cancel</a>
         </form>
     </div>
 
@@ -289,9 +290,6 @@
                         <td> <button id="b_p_loglevel" type="button" class="btn btn-success">LOGLEVEL *</button></td>
                         <td/>
                     </tr>
-                    <!--<tr> <td>This is a</td><td> <button id="b_p_component" type="button" class="btn btn-success">COMPONENT</button></td> </tr>-->
-                    <!--<tr> <td>This is an</td><td> <button id="b_p_errorcode" type="button" class="btn btn-success">ERRORCODE</button></td> </tr>-->
-                    <!--<tr> <td>This is a</td><td> <button id="b_p_class" type="button" class="btn btn-success">CLASS</button></td> </tr>-->
                     <tr>
                         <td style="width: 55px;white-space: nowrap ;">This is an</td>
                         <td> <button id="b_p_unknown" type="button" class="btn btn-success">UNKNOWN</button></td>

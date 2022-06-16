@@ -29,7 +29,7 @@ public class CommandByWorkerTaskCommand extends SuperNextCommand {
 	private CommandsToBeExecutedService commandsToBeExecutedService;
 	@Autowired
 	private EventLifeService eventLifeService;
-	
+
 	
 	public CommandByWorkerTaskCommand(CommandByWorkerTask commandByWorkerTask) {
 		this.commandByWorkerTask = commandByWorkerTask;
