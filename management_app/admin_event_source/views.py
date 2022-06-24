@@ -9,6 +9,7 @@ from django.db.utils import IntegrityError
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import ListView, UpdateView, CreateView
+from django.conf import settings
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -286,8 +287,8 @@ def get_event_source_type(request, pk):
 
     return Response(serializer.data, status=status.HTTP_200_OK)
 
-
 # -------------------------------------------------- utility functions ------------------------------------------------
+
 def build_complemented_event_source_names():
     event_source_list = []
     # querying the database only once and work with the event source list

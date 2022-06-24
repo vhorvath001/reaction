@@ -13,4 +13,6 @@ urlpatterns = [
 
     # for REST service
     url(r'^administration/errordetector/event_source/(?P<pk>[0-9]+)$',             views.get_event_source,                             name='admin_errordetector_event_source'),
+    url(r'^administration/errordetector/endpoint/(?P<pk>[0-9]+)$',                 views.get_errordetector_endpoint,                   name='admin_errordetector_get_endpoint')
+
 ]

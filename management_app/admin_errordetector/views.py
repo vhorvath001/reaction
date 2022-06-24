@@ -13,6 +13,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from admin_event_source.views import *
 from common.utils import *
 from django.db.utils import IntegrityError
+import urllib
 
 
 # Create your views here.
@@ -135,6 +136,7 @@ class ErrorDetectorUpdate(ErrorDetectorUpdateCreateView, UpdateView):
 class ErrorDetectorCreate(ErrorDetectorUpdateCreateView, CreateView):
     pass
 
+# -------------------------------------------------- for REST --------------------------------------------------
 
 @login_required
 @permission_required('auth.can_use_admin_errordetector')
@@ -160,3 +162,92 @@ def get_event_source(request, pk):
     serializer = EventSourceTypeSerializer(event_source, many=False)
 
     return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@login_required_for_rest
+@permission_required('auth.can_use_admin_errordetector')
+@api_view(['GET'])
+@transaction.atomic
+def get_errordetector_endpoint(request, pk):
+    logger.info('Getting the endpoint to be called from external monitoring app. pk={}, request={}'.format(pk, request))
+
+    error_detector = get_object_or_404(ErrorDetector, id=pk)
+
+    item_event_sources = []
+    get_item_event_sources(error_detector.event_source, item_event_sources)
+
+    fill_est_and_identifiers_in_item_event_sources(item_event_sources)
+
+    result_list = []
+    for item_event_source in item_event_sources:
+        result = {'name': item_event_source.name,
+                  'id': item_event_source.pk}
+        if item_event_source.event_source_type.code == 'REACTION-WORKER':
+            result['is_reaction_worker'] = True
+        else:
+            try:
+                result.update(get_endpoint_to_be_called(error_detector, item_event_source))
+            except KeyError:
+                message = "The endpoint cannot be determined! Please check if all the identifier values are specified in the event source [{}] / error detector [{}].".format(item_event_source.name, error_detector.name)
+                logger.exception(message)
+                return Response(message, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        result_list.append(result)
+    return Response(result_list, status=status.HTTP_200_OK)
+
+
+# -------------------------------------------------- utility functions ------------------------------------------------
+# filling the event source type and identifiers from parent if necessary
+def fill_est_and_identifiers_in_item_event_sources(item_event_sources):
+    for item_event_source in item_event_sources:
+        fill_from_parent(item_event_source, 'event_source_type')
+        fill_from_parent(item_event_source, 'identifiers')
+
+
+def fill_from_parent(item_event_source, attribute):
+    if not getattr(item_event_source, attribute):
+        parent_event_source = item_event_source
+        while not getattr(parent_event_source, attribute) and parent_event_source.parent:
+            parent_event_source = parent_event_source.parent
+        if not getattr(parent_event_source, attribute) and not parent_event_source.parent:
+            message = "The {} couldn't be found for the [{}] event source!".format(attribute, item_event_source.name)
+            logger.error(message)
+            return Response(message, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        else:
+            setattr(item_event_source, attribute, getattr(parent_event_source, attribute))
+
+
+def get_item_event_sources(event_source, item_event_sources):
+    if event_source.type == 'ITEM':
+        item_event_sources.append(event_source)
+    else:
+        event_source_children = EventSource.objects.filter(Q(parent=event_source.id) & Q(status='VALID'))
+        for event_source_child in event_source_children:
+            get_item_event_sources(event_source_child, item_event_sources)
+
+
+def get_endpoint_to_be_called(error_detector, event_source):
+    url = settings.REACTION_ENGINE_REST_URL + '/notification/event/' + event_source.event_source_type.code
+    pti_list = json.loads(event_source.event_source_type.path_to_identifiers) if event_source.event_source_type.path_to_identifiers else []
+    identifiers_es = json.loads(event_source.identifiers) if event_source.identifiers else {}
+    identifiers_ed = json.loads(error_detector.identifiers) if error_detector.identifiers else {}
+    query_parameters = {}
+    query_parameters_pattern_list = []
+    payload_pattern_list = []
+    for pti in pti_list:
+        pattern = {'path': pti['path'],
+                   'desc': pti['desc'],
+                   'output': pti['output']}
+        if pti['output'] == 'EVENT_SOURCE':
+            pattern['value'] = identifiers_es[pti['name'] + '-' + pti['source']]
+        else:
+            pattern['value'] = identifiers_ed[pti['name'] + '-' + pti['source']]
+        if pti['source'] == 'QUERY_PARAMETER':
+            query_parameters[pti['path']] = 'XXXXX'
+            query_parameters_pattern_list.append(pattern)
+        else:
+            pattern['name'] = pti['name']
+            payload_pattern_list.append(pattern)
+    return {'url': url + ("?" + urllib.parse.urlencode(query_parameters) if query_parameters else ""),
+            'query_parameters_pattern_list': query_parameters_pattern_list,
+            'payload_pattern_list': payload_pattern_list}
+

@@ -161,7 +161,7 @@
             {% endfor %}
         </div>
 
-        <table class="data_table">
+        <table class="data_table table-hover">
             <tr>
                 <th class="data_table_header">
                     <a href="?{% url_replace order='name' filter_name=filter_name filter_type=filter_type filter_event_source_type__name=filter_event_source_type__name filter_status=filter_status %}">Name</a>
@@ -219,7 +219,7 @@
                 </td>
                 <td {% ifequal eventSource.status 'VALID' %}style="color:green"{% else %}style="color:red"{% endifequal %}>{{ eventSource.status }}</td>
                 <td style="text-align: center"><a href="{% url 'admin_event_source_update' pk=eventSource.id %}"><span class="glyphicon glyphicon-pencil" title="Edit"></span></a></td>
-                <td colspan="">
+                <td>
                     <a href="{% url 'admin_event_source_delete' pk=eventSource.id %}" onclick="return confirm('Are you sure to delete the event source?')" style="padding-left: 10px;"><span class="glyphicon glyphicon-trash" title="Delete"></span></a>
                     {% if eventSource.type != 'ITEM' %}&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'admin_event_source_list' parent_id=eventSource.id %}" title="Jump to the children">...</a>{% endif %}
                 </td>
