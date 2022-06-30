@@ -5,7 +5,7 @@ from monitoring.models import Event, EventLife
 from django.shortcuts import render
 from admin_execution_flow.mermaid import FlowBuilder
 from django.http import HttpResponseRedirect
-from django.core.urlresolvers import reverse_lazy
+from django.urls import reverse_lazy
 from approval.service_clients import *
 from django.db import transaction
 from django.contrib.auth.decorators import login_required, permission_required

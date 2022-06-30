@@ -1,5 +1,5 @@
 from django.views.generic import UpdateView, CreateView
-from django.core.urlresolvers import reverse_lazy
+from django.urls import reverse_lazy
 from django.http import HttpResponseRedirect
 from .models import ErrorDetector
 from admin_event_source.models import EventSource

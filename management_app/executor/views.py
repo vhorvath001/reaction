@@ -6,7 +6,7 @@ from executor.service_clients import *
 from django.contrib.auth.decorators import login_required, permission_required
 from common.utils import *
 from django.views.decorators.csrf import csrf_protect
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 
 logger = logging.getLogger('root')
 

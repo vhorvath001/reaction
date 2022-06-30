@@ -44,8 +44,8 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
+    # 'django.contrib.auth.middleware.SessionAuthenticationMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.auth.middleware.SessionAuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -126,6 +126,8 @@ SESSION_SAVE_EVERY_REQUEST = True
 
 # which means session cookies will be stored in users' browsers for as long as SESSION_COOKIE_AGE. Use this if you don't want people to have to log in every time they open a browser.
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 # mail sending configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

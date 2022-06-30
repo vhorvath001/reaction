@@ -14,7 +14,6 @@ from requests import Request
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
-from django.utils.decorators import available_attrs
 from functools import wraps
 
 logger = logging.getLogger('root')
@@ -179,7 +178,7 @@ def login_required_for_rest(function=None, redirect_field_name='next', login_url
 
 def user_passes_test(test_func, login_url=None, redirect_field_name='next'):
 	def decorator(view_func):
-		@wraps(view_func, assigned=available_attrs(view_func))
+		@wraps(view_func)
 		def _wrapped_view(request, *args, **kwargs):
 			if test_func(request.user):
 				return view_func(request, *args, **kwargs)

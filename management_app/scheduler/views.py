@@ -3,7 +3,7 @@ from django.views.generic import UpdateView, CreateView
 from common.view_utils import FilteredListView
 from .models import ScheduledExecutionFlow
 from admin_execution_flow.models import ExecutionFlow
-from django.core.urlresolvers import reverse_lazy
+from django.urls import reverse_lazy
 from django.http import HttpResponseRedirect
 from .forms import SchedulerForm
 from cron_descriptor import ExpressionDescriptor, CasingTypeEnum, Exception

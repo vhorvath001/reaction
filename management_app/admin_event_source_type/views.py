@@ -7,7 +7,7 @@ import logging
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.generic import ListView, UpdateView, CreateView
 from django.contrib.auth.decorators import login_required, permission_required
-from django.core.urlresolvers import reverse_lazy
+from django.urls import reverse_lazy
 from django.forms.models import model_to_dict
 from django.http import HttpResponseRedirect
 from django.db.models import Q

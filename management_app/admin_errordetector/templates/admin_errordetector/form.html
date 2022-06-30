@@ -4,7 +4,7 @@
 
 {% block content %}
 
-    {% load staticfiles %}
+    {% load static %}
 
     <link rel="stylesheet" href="{% static 'switch.css' %}" />
 
@@ -120,7 +120,7 @@
                     <div class="ed_step_nr">3</div>
                 </div>
                 <div class="col-md-11">
-                    <div class="ed_step_header">Please specify <b>WHAT</b> to investigate (define a pattern that will be monitored and/or identifiers that come from event source type(s))!
+                    <div class="ed_step_header">Please specify <b>WHAT</b> to investigate (define a pattern that will be monitored by Reaction Worker and/or identifiers that can come from event source types (external monitoring application) )!
                     <span class="glyphicon glyphicon-exclamation-sign" data-toggle="tooltip" title="All the identifiers are enlisted here which belong to the selected event source or to one of its descendant! When the event message arrives then the corresponding event source is chosen and only that/those identifier(s) will be used."></span></div>
                     <div class="row">
                         <div class="row" id="div_identifiers">
