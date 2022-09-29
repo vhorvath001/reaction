@@ -28,7 +28,7 @@ INSTALLED_APPS = [
     'worker_status',
     'dashboard',
     # 'debug_toolbar',
-    # 'django_extensions',  # !!!!!!!!!! dont commit !!!!!!!!!!!!
+    'django_extensions',  # !!!!!!!!!! dont commit !!!!!!!!!!!!
 ]
 
 MIDDLEWARE = [

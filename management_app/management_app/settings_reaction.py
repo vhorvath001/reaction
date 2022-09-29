@@ -107,4 +107,4 @@ REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'
 PASSWORD_ENCRYPTION_KEY_FILE = '/home/vikhor/work/reaction/src/reaction/management_app/management_app/password_encryption.key'
 
 # authentication type: 'SAML' (using an external Identity Provider, like Azure AD => settings_saml.py must exist!) or 'DJANGO_BACKEND' (using the embedded database-based Django authentication)
-REACTION_AUTH_TYPE = 'DJANGO_BACKEND'
+REACTION_AUTH_TYPE = 'SAML'
