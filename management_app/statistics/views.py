@@ -13,7 +13,7 @@ logger = logging.getLogger('root')
 
 
 @login_required
-@permission_required('auth.can_use_statistics')
+@permission_required('auth.can_use_statistics', raise_exception=True)
 @csrf_protect
 def index_by_flow(request):
     logger.info('Statistics - incidents by flow is called')
@@ -31,7 +31,7 @@ def index_by_flow(request):
 
 
 @login_required
-@permission_required('auth.can_use_statistics')
+@permission_required('auth.can_use_statistics', raise_exception=True)
 @csrf_protect
 def index_by_event_source(request):
     logger.info('Statistics - incidents by event source is called')

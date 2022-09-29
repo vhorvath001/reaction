@@ -1,6 +1,7 @@
 from django import template
 import urllib
 from django.utils.safestring import mark_safe
+from django.conf import settings
 
 register = template.Library()
 
@@ -129,3 +130,9 @@ def g(label, value):
 @register.simple_tag(takes_context=True)
 def monitoring_details_filter_selected(context, id, value):
     return 'selected' if context.request.GET.get('loop_task_'+str(id)) == str(value) else ''
+
+
+# using settings value in template
+@register.simple_tag
+def read_settings_value(setting_value):
+    return getattr(settings, setting_value, "")

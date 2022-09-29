@@ -139,7 +139,7 @@ class ErrorDetectorCreate(ErrorDetectorUpdateCreateView, CreateView):
 # -------------------------------------------------- for REST --------------------------------------------------
 
 @login_required
-@permission_required('auth.can_use_admin_errordetector')
+@permission_required('auth.can_use_admin_errordetector', raise_exception=True)
 def delete_errordetector(request, pk):
     logger.info('delete_errordetector is called - request={}; pk={}'.format(request,pk))
     try:
@@ -152,7 +152,7 @@ def delete_errordetector(request, pk):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_errordetector')
+@permission_required('auth.can_use_admin_errordetector', raise_exception=True)
 @api_view(['GET'])
 @transaction.atomic
 def get_event_source(request, pk):
@@ -165,7 +165,7 @@ def get_event_source(request, pk):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_errordetector')
+@permission_required('auth.can_use_admin_errordetector', raise_exception=True)
 @api_view(['GET'])
 @transaction.atomic
 def get_errordetector_endpoint(request, pk):

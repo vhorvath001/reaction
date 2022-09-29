@@ -1,3 +1,5 @@
+# ####################### Please do not change the following! #######################
+# ###################################################################################
 import pymysql
 pymysql.install_as_MySQLdb()
 
@@ -5,13 +7,14 @@ import sys, os
 modname = "%s.settings" % ".".join(__name__.split('.')[:-1])
 globals().update(vars(sys.modules[modname]))
 
+# ####################### Configuration settings to be changed #######################
+# ###################################################################################
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-DEBUG_TOOLBAR_CONFIG = {'INSERT_BEFORE': '</head>'}
+# DEBUG_TOOLBAR_CONFIG = {'INSERT_BEFORE': '</head>'}
 # enable requests debugging; turn it off in production
-import http.client as http_client
-http_client.HTTPConnection.debuglevel = 1
-
+#import http.client as http_client
+#http_client.HTTPConnection.debuglevel = 1
 
 # If you set DEBUG to False, you also need to properly set the ALLOWED_HOSTS setting.
 ALLOWED_HOSTS = ['*']
@@ -35,34 +38,32 @@ DATABASES = {
 
 # configuring logging
 LOGGING = {
-    'version' : 1,
-    'disable_existing_loggers' : False,
-    'formatters' : {
-        'standard' : {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'standard': {
             'format': '%(asctime)s [%(levelname)s] %(pathname)s/%(name)s.%(funcName)s:%(lineno)s --- %(message)s'
         }
     },
-    'handlers' : {
-        'file' : {
-            'level' : 'INFO',
-            'class' : 'logging.handlers.RotatingFileHandler',
-            'filename' : 'reaction_debug.log',
+    'handlers': {
+        'file': {
+            'level': 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': 'reaction_debug.log',
             'maxBytes': 1024*1024*10, # 10 MB
             'backupCount': 10,
             'formatter': 'standard'
         },
-        'console' : {
-            'level' : 'INFO',
-            'class' : 'logging.StreamHandler',
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
             'formatter': 'standard'
         }
     },
-    'loggers' : {
-        'root' : {
-            'handlers' : ['file', 'console'],
-            'level' : 'INFO',
-            'propagate' : True
-        }
+    'root': {
+        'handlers': ['file', 'console'],
+        'level': 'INFO',
+        'propagate': True
     }
 }
 
@@ -104,3 +105,6 @@ REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'
 
 # the file that contains the encryption key to encrypt the password of the OS user when executing command using SSH
 PASSWORD_ENCRYPTION_KEY_FILE = '/home/vikhor/work/reaction/src/reaction/management_app/management_app/password_encryption.key'
+
+# authentication type: 'SAML' (using an external Identity Provider, like Azure AD => settings_saml.py must exist!) or 'DJANGO_BACKEND' (using the embedded database-based Django authentication)
+REACTION_AUTH_TYPE = 'DJANGO_BACKEND'

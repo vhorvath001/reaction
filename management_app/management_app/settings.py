@@ -1,11 +1,3 @@
-"""
-For more information on this file, see
-https://docs.djangoproject.com/en/1.11/topics/settings/
-
-For the full list of settings and their values, see
-https://docs.djangoproject.com/en/1.11/ref/settings/
-"""
-
 import os
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
@@ -35,19 +27,20 @@ INSTALLED_APPS = [
     'statistics',
     'worker_status',
     'dashboard',
-    'debug_toolbar',
+    # 'debug_toolbar',
+    # 'django_extensions',  # !!!!!!!!!! dont commit !!!!!!!!!!!!
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
+    # 'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     # 'django.contrib.auth.middleware.SessionAuthenticationMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware'
 ]
 
 ROOT_URLCONF = 'management_app.urls'
@@ -74,8 +67,7 @@ SECURE_BROWSER_XSS_FILTER = True
 
 X_FRAME_OPTIONS = 'DENY'
 
-# Password validation
-# https://docs.djangoproject.com/en/1.11/ref/settings/#auth-password-validators
+# Password validation (https://docs.djangoproject.com/en/1.11/ref/settings/#auth-password-validators)
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -91,8 +83,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Internationalization
-# https://docs.djangoproject.com/en/1.11/topics/i18n/
+# Internationalization (https://docs.djangoproject.com/en/1.11/topics/i18n/)
 LANGUAGE_CODE = 'en-us'
 USE_I18N = True
 USE_L10N = True
@@ -100,26 +91,28 @@ USE_TZ = False
 
 # for REST framework
 REST_FRAMEWORK = {
-    'EXCEPTION_HANDLER' : 'common.rest_utils.custom_exception_handler'
+    'EXCEPTION_HANDLER': 'common.rest_utils.custom_exception_handler'
 }
 
 # for JQuery POST I have to get the csrf token and I enable it to strore it in the session (see https://docs.djangoproject.com/en/1.11/ref/csrf/)
 CSRF_USE_SESSIONS = True
 
 # Redirect to home URL after login (Default redirects to /accounts/profile/)
-LOGIN_REDIRECT_URL = 'dashboard'
+LOGIN_REDIRECT_URL = '/'
 
-# if using subdomain (e.g. http://localhost/reaction-management) then the default Django login mechanism would use the http://localhost/accounts/login URL which is non-existing
+# if using subdomain (e.g. /reaction-management) then the default Django login mechanism would use the http://localhost/accounts/login URL which is non-existing
 # the http://localhost/reaction-management/accounts/login has to be used instead
 # the same is true for the URL of the static resources (https://docs.djangoproject.com/en/1.11/howto/static-files/)
 if os.environ.get('REACTION_SUBDOMAIN', ''):
     LOGIN_URL = '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/accounts/login/'
     STATIC_ROOT = os.path.join(BASE_DIR, '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/static/')
     STATIC_URL = '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/static/'
+    LOGOUT_REDIRECT_URL = '/loggedout'
 else:
     LOGIN_URL = 'accounts/login/'
     STATIC_ROOT = os.path.join(BASE_DIR, 'static/')
     STATIC_URL = '/static/'
+    LOGOUT_REDIRECT_URL = '/' + os.environ.get('REACTION_SUBDOMAIN', '') + '/loggedout'
 
 # Whether to save the session data on every request
 SESSION_SAVE_EVERY_REQUEST = True
@@ -132,10 +125,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 # mail sending configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
-# Loading the environment specific variables
-from .settings_reaction import *
 
-try:
-    from .settings_test import *
-except ModuleNotFoundError:
-    pass
+from .settings_reaction import *
+if REACTION_AUTH_TYPE == 'SAML':
+    INSTALLED_APPS.append('djangosaml2')
+    MIDDLEWARE.append('djangosaml2.middleware.SamlSessionMiddleware')
+    from .settings_saml import *
+# try:
+#     from .settings_test import *
+# except ModuleNotFoundError:
+#     pass

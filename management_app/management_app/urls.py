@@ -13,11 +13,12 @@ Including another URLconf
     1. Import the include() function: from django.conf.urls import url, include
     2. Add a URL to urlpatterns:  url(r'^blog/', include('blog.urls'))
 """
-from django.conf.urls import include, url
+from django.conf.urls import url
+from django.urls import include
 from django.contrib import admin
-import dashboard
 from django.views.generic import TemplateView
 from django.conf import settings
+from common.views import index
 
 
 urlpatterns = [
@@ -36,21 +37,27 @@ urlpatterns = [
     url(r'^help$',  TemplateView.as_view(template_name='help.html'), name='helpp'),
 
     url(r'^admin/',         admin.site.urls),
-    
-    url(r'^accounts/',      include('django.contrib.auth.urls')),
 
     url(r'^api-auth/',      include('rest_framework.urls', namespace='rest_framework')),
     
-    # it is for displaying the worker status page as the home page
-    url(r'^$', dashboard.views.index),
+    url(r'^$', index, name='main'),
+
+    url(r'^loggedout$', TemplateView.as_view(template_name='loggedout.html')),
+
 ]
+if settings.REACTION_AUTH_TYPE == 'SAML':
+    urlpatterns.append(url(r'^$', index, name='login'))
+    urlpatterns.insert(0, url(r'^saml2/', include('djangosaml2.urls')))
+else:
+    urlpatterns.append(url(r'^accounts/', include('django.contrib.auth.urls')))
 
 # for custom error handling
 handler500 = 'common.view_utils.custom_500'
 handler404 = 'common.view_utils.custom_404'
+handler403 = 'common.view_utils.custom_403'
 
-if settings.DEBUG:
-   import debug_toolbar
-   urlpatterns = [
-       url(r'^__debug__/', include(debug_toolbar.urls)),
-   ] + urlpatterns
+# if settings.DEBUG:
+#    import debug_toolbar
+#    urlpatterns = [
+#        url(r'^__debug__/', include(debug_toolbar.urls)),
+#    ] + urlpatterns

@@ -2,7 +2,6 @@ Django==3.2.13
 six==1.11.0
 djangorestframework==3.13.1
 cx-Oracle==6.0.2
-enum34==1.1.6
 PyMySQL==1.0.2
 certifi==2017.4.17
 chardet==3.0.4
@@ -15,3 +14,4 @@ requests==2.18.1
 sqlparse==0.2.3
 urllib3==1.21.1
 cryptography==36.0.0
+djangosaml2==1.4.0

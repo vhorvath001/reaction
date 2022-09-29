@@ -370,7 +370,7 @@ class MonitoringDetailsView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
 
 
 @login_required
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 def restart_eventlife(request, pk):
     # calling the REST service
     rest_response = call_restart_eventlife(pk, request.user.username)
@@ -383,7 +383,7 @@ def restart_eventlife(request, pk):
 
 
 @login_required
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @transaction.atomic
 def cancel_event(request, pk):
     # check if the status of the event is still in CONFIRMED, SCHEDULED, WAITING_FOR_OTHERS, STARTED
@@ -412,7 +412,7 @@ def cancel_event(request, pk):
 # get the full text of the output / extracted value / error message (based on the what parameter) of the event life
 @api_view(['GET'])
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 def get_full_text_of_event_life(request, pk, what):
     logger.info('get_full_text_of_event_life / GET is called - pk={}, what={}, request={}'.format(pk, what, request.data))
     event_life = get_object_or_404(EventLife, id=pk)
@@ -429,7 +429,7 @@ def get_full_text_of_event_life(request, pk, what):
 # get the history of the event life (the history property contains a JSON string that has to be parsed)
 @api_view(['GET'])
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 def get_history_of_event_life(request, pk):
     logger.info('get_history_of_event_life / GET is called - pk={}, request={}'.format(pk, request.data))
     event_life = get_object_or_404(EventLife, id=pk)
@@ -446,7 +446,7 @@ def get_history_of_event_life(request, pk):
 # get the type of the next task -> it is needed to be able to skip the task
 @api_view(['GET'])
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 def get_next_task_type(request, pk):
     logger.info('get_next_task_type / GET is called - pk={}'.format(pk))
     event_life = get_object_or_404(EventLife, id=pk)
@@ -470,7 +470,7 @@ def get_next_task_type(request, pk):
 # skip the task
 @api_view(['POST'])
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 def skip_task(request, pk):
     logger.info('skip_task / POST is called - pk={}, request={}'.format(pk, request))
     # calling the REST service

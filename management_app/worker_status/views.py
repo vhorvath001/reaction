@@ -9,7 +9,7 @@ logger = logging.getLogger('root')
 
 
 @login_required
-@permission_required('auth.can_use_worker_status')
+@permission_required('auth.can_use_worker_status', raise_exception=True)
 def index(request):
     logger.info('Getting the status of the workers. {}'.format(request))
 

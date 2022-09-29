@@ -182,7 +182,7 @@ class EventSourceCreate(EventSourceUpdateCreateView, CreateView):
 
 
 @login_required
-@permission_required('auth.can_use_admin_event_source')
+@permission_required('auth.can_use_admin_event_source', raise_exception=True)
 def delete_event_source(request, pk):
     logger.info('delete_event_source is called - %s' % __name__)
     return delete_event_source_if_possible(request, pk)
@@ -252,7 +252,7 @@ class EventSourceTreeList(LoginRequiredMixin, PermissionRequiredMixin, APIView):
     
     
 @login_required_for_rest
-@permission_required('auth.can_use_admin_event_source')
+@permission_required('auth.can_use_admin_event_source', raise_exception=True)
 @api_view(['GET'])
 def check_header_pattern(request, pk, logentry):
     logger.info('check_header_pattern / GET is called - pk={}, logentry={}, request={}'.format(pk, logentry, request.data))
@@ -266,7 +266,7 @@ def check_header_pattern(request, pk, logentry):
 # -------------------------------------------------- for REST --------------------------------------------------
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @api_view(['GET'])
 @transaction.atomic
 def get_event_sources(request):
@@ -276,7 +276,7 @@ def get_event_sources(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @api_view(['GET'])
 @transaction.atomic
 def get_event_source_type(request, pk):

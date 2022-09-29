@@ -93,7 +93,7 @@ class SchedulerCreate(SchedulerUpdateCreateView, CreateView):
 
 
 @login_required
-@permission_required('auth.can_use_scheduler')
+@permission_required('auth.can_use_scheduler', raise_exception=True)
 def delete_scheduler(request, pk):
     logger.info('delete_scheduler is called - request={}; pk={}'.format(request,pk))
     try:
@@ -106,7 +106,7 @@ def delete_scheduler(request, pk):
 
 
 @login_required
-@permission_required('auth.can_use_scheduler')
+@permission_required('auth.can_use_scheduler', raise_exception=True)
 def start_scheduling(request, pk):
     logger.info('start_scheduling is called - request={}; pk={}'.format(request, pk))
     # call the REST of reaction engine
@@ -120,7 +120,7 @@ def start_scheduling(request, pk):
 
 
 @login_required
-@permission_required('auth.can_use_scheduler')
+@permission_required('auth.can_use_scheduler', raise_exception=True)
 def stop_scheduling(request, pk):
     logger.info('stop_scheduling is called - request={}; pk={}'.format(request, pk))
     scheduled_execution_flow = get_object_or_404(ScheduledExecutionFlow, pk=pk)
@@ -130,7 +130,7 @@ def stop_scheduling(request, pk):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_scheduler')
+@permission_required('auth.can_use_scheduler', raise_exception=True)
 @api_view(['POST'])
 def get_next_run(request):
     logger.info('Getting the next run date of a cron expression - request.data={}'.format(request.data))

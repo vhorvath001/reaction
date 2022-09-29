@@ -19,8 +19,9 @@ from monitoring.models import Event, EventLife
 
 logger = logging.getLogger('root')
 
+
 @login_required
-@permission_required('auth.can_use_worker_status')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 def index(request):
     logger.info('Displaying the dashboard. {}'.format(request))
     context = {}
@@ -30,7 +31,7 @@ def index(request):
 # -------------------------------------------------- for REST --------------------------------------------------
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['GET'])
 def load_initial_data(request):
     logger.info('Loading the initial data for dashboard.')
@@ -45,7 +46,7 @@ def load_initial_data(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['POST'])
 def save_dateperiod(request):
     logger.info('Saving the time period of dashboard. panel={}, date period={}', request.data['panel'], request.data['dateperiod'])
@@ -68,7 +69,7 @@ def save_dateperiod(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['GET'])
 def feed_top_markers(request):
     now = datetime.now()
@@ -92,7 +93,7 @@ def feed_top_markers(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['GET'])
 def feed_p2(request):
     logger.info('Feeding the panel2 (information about selected execution flows) of dashboard.')
@@ -108,7 +109,7 @@ def feed_p2(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['POST'])
 def manage_flow_in_square(request):
     logger.info('Managing the selected flow on dashboard. method={}, data={}', request.method, request.data)
@@ -125,7 +126,7 @@ def manage_flow_in_square(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['DELETE'])
 def remove_flow_from_square(request, squareNr):
     logger.info('Removing the flow from dashboard. squareNumber={}', squareNr)
@@ -135,7 +136,7 @@ def remove_flow_from_square(request, squareNr):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['GET'])
 def feed_p3(request):
     logger.info('Feeding the panel3 (information about selected event sources) of dashboard.')
@@ -151,7 +152,7 @@ def feed_p3(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['POST'])
 def manage_event_source_in_square(request):
     logger.info('Managing the selected event source on dashboard. method={}, data={}', request.method, request.data)
@@ -168,7 +169,7 @@ def manage_event_source_in_square(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['DELETE'])
 def remove_event_source_from_square(request, squareNr):
     logger.info('Removing the event source from dashboard. squareNumber={}', squareNr)
@@ -178,7 +179,7 @@ def remove_event_source_from_square(request, squareNr):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['POST'])
 def save_auto_refresh(request):
     logger.info('Saving the auto refresh value. method={}, data={}', request.method, request.data)
@@ -193,7 +194,7 @@ def save_auto_refresh(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 @api_view(['GET'])
 def feed_p1(request):
     logger.info('Feeding the panel1 (general info) of dashboard.')

@@ -1,5 +1,7 @@
 <html lang="en">
 
+{% load custom_tags %}
+
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -105,13 +107,18 @@
 	<div class="container-fluid header">
 		<span class="brand_name">Reaction Engine Administration Web Interface</span>
 		<span class="pull-right header_icon">
-		{% if user.is_authenticated %}
-			<span style="padding-right: 30px;"><span class="glyphicon glyphicon-user"></span>: {{user.get_username }}</span>
+		{% if request.user.is_authenticated %}
+			<span style="padding-right: 30px;"><span class="glyphicon glyphicon-user"></span>: {% firstof request.user.get_full_name request.user.get_username %}</span>
 			<a href="/admin" title="User Admin" target="_blank" rel="noopener noreferrer"><span class="glyphicon glyphicon-cog"></span></a>
 			<a href="{% url 'helpp'%}" title="Help" target="_blank" rel="noopener noreferrer"><span class="glyphicon glyphicon-question-sign"></span></a>
 		{% endif %}
-		{% if user.is_authenticated %}
-			<a href="{% url 'logout'%}?next={{request.path}}" title="Logout"><span class="glyphicon glyphicon-log-out"></span></a>
+		{% if request.user.is_authenticated %}
+			{% read_settings_value "REACTION_AUTH_TYPE" as reaction_auth_type %}
+			{% if reaction_auth_type == "SAML" %}
+			<a href="{% url 'saml2_logout'%}" title="Logout"><span class="glyphicon glyphicon-log-out"></span></a>
+			{% else %}
+			<a href="{% url 'logout'%}" title="Logout"><span class="glyphicon glyphicon-log-out"></span></a>
+			{% endif %}
 		{% else %}
 			<a href="{% url 'login'%}?next={{request.path}}" title="Login"><span class="glyphicon glyphicon-log-in"></span></a>
 		{% endif %}
@@ -134,7 +141,7 @@
 		</script>
 		<!-- ----------- side menu ----------- -->
 		<!-- the menu, dashboard, monitoring icons -->
-		{% if user.is_authenticated %}
+		{% if request.user.is_authenticated %}
 		<div class="sidenav">
 			<div style="padding-bottom: 25px; width: 35px;" class="sidenav-icon" title="Open/close menu" onclick="openNav(this)">
 				<div class="sidenav-bar1"></div>

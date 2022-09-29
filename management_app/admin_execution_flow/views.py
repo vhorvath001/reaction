@@ -110,7 +110,7 @@ class ExecutionFlowCreate(ExecutionFlowUpdateCreateView, CreateView):
 
 
 @login_required
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 def delete_execution_flow(request, pk):
     logger.info('delete_execution_flow is called - pk={}'.format(pk))
     # delete the tasks of the flow first
@@ -143,7 +143,7 @@ def deactivate_error_detectors(execution_flow):
 
 
 @login_required
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 def unfreeze_execution_flow(request, pk):
     execution_flow = get_object_or_404(ExecutionFlow, pk=pk)
     # remove the Event and the relating entities
@@ -159,7 +159,7 @@ def unfreeze_execution_flow(request, pk):
 
 
 @login_required
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @transaction.atomic
 @require_http_methods(['POST'])
 def copy_execution_flow(request):
@@ -225,7 +225,7 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @api_view(['GET'])
 def get_tasks_of_execution_flow(request, pk):
     logger.info('Getting all the tasks of an execution_flow / GET is called - execution flow id={}, request={}'.format(pk, request.data))
@@ -238,7 +238,7 @@ def get_tasks_of_execution_flow(request, pk):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @api_view(['POST'])
 @transaction.atomic
 def insert_task(request):
@@ -251,7 +251,7 @@ def insert_task(request):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @api_view(['PUT'])
 @transaction.atomic
 def move_task(request, pk):
@@ -261,7 +261,7 @@ def move_task(request, pk):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @api_view(['PUT'])
 @transaction.atomic
 def copy_task(request, pk):
@@ -271,7 +271,7 @@ def copy_task(request, pk):
 
 
 @login_required_for_rest
-@permission_required('auth.can_use_admin_execution_flow')
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @api_view(['GET'])
 @transaction.atomic
 def get_flows(request):
@@ -287,7 +287,7 @@ def get_flows(request):
 # check the expression
 @api_view(['POST'])
 @login_required_for_rest
-@permission_required('auth.can_use_monitoring')
+@permission_required('auth.can_use_monitoring', raise_exception=True)
 def check_expression(request):
     logger.info('check_expression / POST is called - request={}'.format(request))
     # calling the REST service

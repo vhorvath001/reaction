@@ -67,7 +67,7 @@ class EventSourceTypeCreate(EventSourceTypeUpdateCreateView, CreateView):
 
 
 @login_required
-@permission_required('auth.can_use_admin_event_source_type')
+@permission_required('auth.can_use_admin_event_source_type', raise_exception=True)
 def delete_event_source_type(request, pk):
     logger.info('delete_event_source_type is called - request={}; pk={}'.format(request, pk))
     try:
@@ -83,7 +83,7 @@ def delete_event_source_type(request, pk):
 # check the expression
 @api_view(['POST'])
 @login_required_for_rest
-@permission_required('auth.can_use_admin_event_source_type')
+@permission_required('auth.can_use_admin_event_source_type', raise_exception=True)
 def send_identifiers_to_be_tested(request):
     logger.info('send_identifiers_to_be_tested / GET is called - request={}'.format(request.data))
     # calling the REST service

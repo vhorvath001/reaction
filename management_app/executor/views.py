@@ -12,7 +12,7 @@ logger = logging.getLogger('root')
 
 
 @login_required
-@permission_required('auth.can_use_executor')
+@permission_required('auth.can_use_executor', raise_exception=True)
 @csrf_protect
 def index(request):
     logger.info('Starting a flow / {} is called'.format(request.method))

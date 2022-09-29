@@ -49,3 +49,13 @@ def custom_404(request, *args, **argv):
     response = render(request, '404.html', {'path': request.path})
     response.status_code = 404
     return response
+
+
+def custom_403(request, *args, **argv):
+    logger.error("403 - Forbidden: {}".format(request.path))
+    response = render(request, '403.html', {'path': request.path,
+                                            'user': request.user.first_name+' '+request.user.last_name if request.user.first_name and request.user.last_name else
+                                                    request.user.first_name if request.user.first_name else
+                                                    request.user.username})
+    response.status_code = 403
+    return response

@@ -115,7 +115,7 @@ class ApprovalListView(LoginRequiredMixin, PermissionRequiredMixin, FilteredList
 
 
 @login_required
-@permission_required('auth.can_use_approval')
+@permission_required('auth.can_use_approval', raise_exception=True)
 def details(request, pk):
     logger.info('Getting the details for approval. request={}'.format(request))
     # adding the event details
@@ -163,7 +163,7 @@ def get_maintenance_window_recursive(s):
 
 
 @login_required
-@permission_required('auth.can_use_approval')
+@permission_required('auth.can_use_approval', raise_exception=True)
 def approve(request, pk):
     logger.info('Approve the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
@@ -178,7 +178,7 @@ def approve(request, pk):
 
 
 @login_required
-@permission_required('auth.can_use_approval')
+@permission_required('auth.can_use_approval', raise_exception=True)
 def approve_and_forced_start(request, pk):
     logger.info('Approve and force start the event id={},{}'.format(pk,request))
     # call the REST to start the execution flow
@@ -193,7 +193,7 @@ def approve_and_forced_start(request, pk):
 
 
 @login_required
-@permission_required('auth.can_use_approval')
+@permission_required('auth.can_use_approval', raise_exception=True)
 @transaction.atomic
 def reject(request, pk, reason):
     logger.info('Reject the event id={},{}'.format(pk, request))
