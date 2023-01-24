@@ -103,8 +103,8 @@ SESSION_COOKIE_AGE = 2 * 24 * 60 * 60
 REACTION_REST_AUTH_PUBLIC_KEY = 'reaction-management-web-app'
 REACTION_REST_AUTH_PRIVATE_KEY = 'e5574bf1-13c5-476a-b1d3-500bc640564d'
 
-# the file that contains the encryption key to encrypt the password of the OS user when executing command using SSH
+# To execute an SSH command on a remote host (in the execution flow) the Linux user and password have to be provided. The password will be encrypted with the key existing in the file specified by this setting.
 PASSWORD_ENCRYPTION_KEY_FILE = '/home/vikhor/work/reaction/src/reaction/management_app/management_app/password_encryption.key'
 
 # authentication type: 'SAML' (using an external Identity Provider, like Azure AD => settings_saml.py must exist!) or 'DJANGO_BACKEND' (using the embedded database-based Django authentication)
-REACTION_AUTH_TYPE = 'SAML'
+REACTION_AUTH_TYPE = 'DJANGO_BACKEND'

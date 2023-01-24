@@ -330,7 +330,7 @@ public class IfElseTaskCommandTest {
 
 	
 	// unsuccessful test
-	//   - the condition contains the $COMMAND_OUTPUT but no previous COMMAND_BY_WORKER command exists
+	//   - the condition contains the $COMMANDOUTPUT but no previous COMMAND_BY_WORKER command exists
 	@Test
 	public void test_execute_unsuccessful_noPrevExtCommand() throws ReactionExecutionFlowException {
 		Event event = Event.builder().build();

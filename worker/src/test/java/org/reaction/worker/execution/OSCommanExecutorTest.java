@@ -1,15 +1,5 @@
 package org.reaction.worker.execution;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -20,6 +10,13 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+import static org.junit.Assert.*;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(locations="classpath:applicationContext-test.xml")
@@ -53,7 +50,7 @@ public class OSCommanExecutorTest {
 	@Test
 	public void testExecute_successful() throws IOException, InterruptedException {
 		String commandText = "ls -l";
-		String outputPattern = ".* [a-zA-Z0-9]* - (?<VALUETOBEEXTRACTED>[ A-Z]*) - [a-zA-Z0-9]* .*";
+		String outputPattern = ".* [a-zA-Z0-9]* - (?<COMMANDOUTPUT>[ A-Z]*) - [a-zA-Z0-9]* .*";
 		String output = "almafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++";
 		String osUser = "vikhor";
 		
@@ -119,7 +116,7 @@ public class OSCommanExecutorTest {
 	@Test
 	public void testExecute_unsuccessful() throws IOException, InterruptedException {
 		String commandText = "ls -l";
-		String outputPattern = ".* [a-zA-Z0-9]* - (?<VALUETOBEEXTRACTED>[ A-Z]*) - [a-zA-Z0-9]* .*";
+		String outputPattern = ".* [a-zA-Z0-9]* - (?<COMMANDOUTPUT>[ A-Z]*) - [a-zA-Z0-9]* .*";
 		String output = "almafa asGF54Gdfh4g - ITISWHAT I NEED - Sgnkgj98DFG8zhHhf sfdsd++";
 		String osUser = "vikhor";
 		

@@ -67,6 +67,15 @@
                 }
 			});
         }
+
+        function removeRelatedEvents() {
+            if (confirm('!!!! WARNING !!!!\nAre you sure that you want to remove the full history (i.e. all the events) of this event source?')) {
+                $("#loadingDiv").show();
+                link = '{% url 'admin_event_source_remove_history' pk=object.id %}';
+                window.location = link;
+            }
+        }
+
     </script>
 
     <div class="heading1">Event source administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
@@ -228,7 +237,7 @@
                             <button id="b_open_check_pattern" type="button" class="btn btn-info" style="width:100%">Check</button>
                         </div>
                         <div class="col-md-1">
-                            <p class="glyphicon glyphicon-exclamation-sign" style="position:relative; top:12px;" data-toggle="tooltip" title="Before checking the log header pattern first save it please!"></p>
+                            <p class="glyphicon glyphicon-exclamation-sign" style="position:relative; top:12px;" data-toggle="tooltip" title="Before checking the log header pattern save it first!"></p>
                         </div>
                     </div>
                     <div class="row">
@@ -240,11 +249,12 @@
                         </div>
                     </div>
                 </div>
-
             </div>
 
+            <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{% url 'admin_event_source_list' %}" class="btn btn-primary">Cancel</a>
+            <a href="#" class="btn btn-danger pull-right" onclick="removeRelatedEvents()" title="All the events will be deleted that are connected to this event source.">Remove all related events!</a>
         </form>
     </div>
 

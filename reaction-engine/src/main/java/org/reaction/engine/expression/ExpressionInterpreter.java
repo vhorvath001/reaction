@@ -1,14 +1,14 @@
 package org.reaction.engine.expression;
 
-import java.lang.reflect.InvocationTargetException;
-
 import org.codehaus.commons.compiler.CompileException;
 import org.codehaus.janino.ExpressionEvaluator;
 import org.reaction.common.exception.ReactionExecutionFlowException;
 
+import java.lang.reflect.InvocationTargetException;
+
 public class ExpressionInterpreter {
 
-	public static final String VARIABLE = "$COMMAND_OUTPUT";
+	public static final String VARIABLE = "$COMMANDOUTPUT";
 	
 	public boolean evaluate(final String _value, final String expression) throws ReactionExecutionFlowException {
 		String value = _value;

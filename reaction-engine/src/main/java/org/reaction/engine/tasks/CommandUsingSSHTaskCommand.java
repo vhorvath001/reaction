@@ -222,7 +222,7 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
                     } else {
                         Matcher matcher = pattern.matcher(line);
                         if (matcher.find()) {
-                            extractedOutput = matcher.group("VALUETOBEEXTRACTED");
+                            extractedOutput = matcher.group("COMMANDOUTPUT");
                         }
                     }
                     exitStatus = line;

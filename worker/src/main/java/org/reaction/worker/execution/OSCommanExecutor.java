@@ -1,5 +1,9 @@
 package org.reaction.worker.execution;
 
+import org.reaction.common.queue.LimitedList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -9,10 +13,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
-import org.reaction.common.queue.LimitedList;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class OSCommanExecutor {
 
@@ -28,7 +28,7 @@ public class OSCommanExecutor {
 	
 	/*
 	 * The outputPattern must contain a named capturing group with the name of VALUE_TO_BE_EXTRACTED, eg. 
-	 * 			.* [a-zA-Z0-9]* (?<VALUETOBEEXTRACTED>[0-9*]) - [a-zA-Z0-9]* .*
+	 * 			.* [a-zA-Z0-9]* (?<COMMANDOUTPUT>[0-9*]) - [a-zA-Z0-9]* .*
 	 */
 	public Map<String,Object> execute(String command, String osUser, String outputPattern) throws IOException, InterruptedException {
 		// 1. Initialization for command execution
@@ -60,7 +60,7 @@ public class OSCommanExecutor {
 				} else {
 					Matcher matcher = pattern.matcher(line);
 					if (matcher.find()) {
-						extractedOutput = matcher.group("VALUETOBEEXTRACTED");
+						extractedOutput = matcher.group("COMMANDOUTPUT");
 					}
 				}
 			}

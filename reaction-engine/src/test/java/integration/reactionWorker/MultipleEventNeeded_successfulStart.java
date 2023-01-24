@@ -155,7 +155,7 @@ public class MultipleEventNeeded_successfulStart extends ParentIntegrationTest {
     	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
     	       .andExpect(jsonPath("$[0].command", is("/etc/init.d/mysqld stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("mysql")))
-    	       .andExpect(jsonPath("$[0].outputPattern", is("Stopping mysqld:[ +]\\\\[  (?<VALUETOBEEXTRACTED>[A-Z]+)  \\\\]")));
+    	       .andExpect(jsonPath("$[0].outputPattern", is("Stopping mysqld:[ +]\\\\[  (?<COMMANDOUTPUT>[A-Z]+)  \\\\]")));
     	// ---------------------------------------------------------------------------
     	// --------------------------- 3.b. sending back the result of the command ---
     	// ---------------------------------------------------------------------------
@@ -187,7 +187,7 @@ public class MultipleEventNeeded_successfulStart extends ParentIntegrationTest {
     	       .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
     	       .andExpect(jsonPath("$[0].command", is("cd /home/vikhor/projects/acme && ant container-stop")))
     	       .andExpect(jsonPath("$[0].osUser", is("")))
-    	       .andExpect(jsonPath("$[0].outputPattern", is("     [echo] Status     : (?<VALUETOBEEXTRACTED>[A-Z]+)")));
+    	       .andExpect(jsonPath("$[0].outputPattern", is("     [echo] Status     : (?<COMMANDOUTPUT>[A-Z]+)")));
     	// ---------------------------------------------------------------------------
     	// --------------------------- 4.b. sending back the result of the command ---
     	// ---------------------------------------------------------------------------

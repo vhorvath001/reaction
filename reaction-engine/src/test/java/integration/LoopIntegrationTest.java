@@ -190,7 +190,7 @@ public class LoopIntegrationTest extends ParentIntegrationTest {
                 .andExpect(jsonPath("$[0].eventLifeId", is(eventLifeId)))
                 .andExpect(jsonPath("$[0].command", is("/wls-12/wls12213/user_projects/domains/" + server + "/bin/startServer.sh")))
                 .andExpect(jsonPath("$[0].osUser", is(osUser)))
-                .andExpect(jsonPath("$[0].outputPattern", is("The server started (?<VALUETOBEEXTRACTED>[a-z]+).")));
+                .andExpect(jsonPath("$[0].outputPattern", is("The server started (?<COMMANDOUTPUT>[a-z]+).")));
         return eventLifeId;
     }
 

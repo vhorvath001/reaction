@@ -33,6 +33,7 @@ function init() {
 
     // ---------------------- accordion for advanced settings ----------------------
     $("#d_advanced_settings").accordion({
+        heightStyle: "content",
         collapsible: true,
         active: false
     });

@@ -95,7 +95,7 @@ public class CommandUsingSSHTaskCommandTest {
                                                                                .osUser("centos")
                                                                                .osPassword("L1hkOSalusX/VR5Zr36/M789Ch4pGUWbWH7SgHunAF8=")
                                                                                .isPwdSetManually(true)
-                                                                               .outputPattern(".*  (?<VALUETOBEEXTRACTED>[0-9]+) [a-zA-Z]+")
+                                                                               .outputPattern(".*  (?<COMMANDOUTPUT>[0-9]+) [a-zA-Z]+")
                                                                                .build();
         instance = (CommandUsingSSHTaskCommand) context.getBean("commandUsingSSHTaskCommand", commandUsingSSHTask);
         EventLife eventLife = EventLife.builder().id(eventLifeId)
@@ -151,7 +151,7 @@ public class CommandUsingSSHTaskCommandTest {
                                                                                .host("localhost:23")
                                                                                .osUser("centos")
                                                                                .osPassword("L1hkOSalusX/VR5Zr36/M789Ch4pGUWbWH7SgHunAF8=")
-                                                                               .outputPattern(".*  (?<VALUETOBEEXTRACTED>[0-9]+) [a-zA-Z]+")
+                                                                               .outputPattern(".*  (?<COMMANDOUTPUT>[0-9]+) [a-zA-Z]+")
                                                                                .isPwdSetManually(true)
                                                                                .build();
         instance = (CommandUsingSSHTaskCommand) context.getBean("commandUsingSSHTaskCommand", commandUsingSSHTask);

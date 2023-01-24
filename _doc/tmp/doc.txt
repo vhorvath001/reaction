@@ -278,9 +278,9 @@ Usually every command has an output, like
       [sql] Executing resource: /home/build/generated/sql/oracle/gen_create_synonyms_customized_views.sql
       [sql] 257 of 257 SQL statements executed successfully
 If we want a logic like 'if the SQL command execution was successful then execute another command otherwise send a mail to a user' then
-1. define an otuput pattern like '\[sql\] 257 of 257 SQL statements executed (?<VALUETOBEEXTRACTED>[a-z]*)'
+1. define an otuput pattern like '\[sql\] 257 of 257 SQL statements executed (?<COMMANDOUTPUT>[a-z]*)'
 2. add an if-else condition right after this external command and set '= successfully' and add the next external command to the TRUE branch, and the mail sending to the FALSE branch
-Regular expression can be used but the following named capturing group has to be specified: (?<VALUETOBEEXTRACTED>[a-zA-Z ]*)    -> the desired pattern has to be set between [].
+Regular expression can be used but the following named capturing group has to be specified: (?<COMMANDOUTPUT>[a-zA-Z ]*)    -> the desired pattern has to be set between [].
 
 - if-else condition
 Evaluating an if-else condition. The value that is used by the if-else is provided by a preceding external command so in front of every if-else an external command with output pattern defined must be.

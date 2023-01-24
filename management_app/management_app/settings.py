@@ -107,12 +107,12 @@ if os.environ.get('REACTION_SUBDOMAIN', ''):
     LOGIN_URL = '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/accounts/login/'
     STATIC_ROOT = os.path.join(BASE_DIR, '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/static/')
     STATIC_URL = '/'+os.environ.get('REACTION_SUBDOMAIN', '')+'/static/'
-    LOGOUT_REDIRECT_URL = '/loggedout'
+    LOGOUT_REDIRECT_URL = '/' + os.environ.get('REACTION_SUBDOMAIN', '') + '/loggedout'
 else:
     LOGIN_URL = 'accounts/login/'
     STATIC_ROOT = os.path.join(BASE_DIR, 'static/')
     STATIC_URL = '/static/'
-    LOGOUT_REDIRECT_URL = '/' + os.environ.get('REACTION_SUBDOMAIN', '') + '/loggedout'
+    LOGOUT_REDIRECT_URL = '/loggedout'
 
 # Whether to save the session data on every request
 SESSION_SAVE_EVERY_REQUEST = True

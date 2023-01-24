@@ -57,6 +57,13 @@
             }
         }
 
+        function removeRelatedEvents() {
+            if (confirm('!!!! WARNING !!!!\nAre you sure that you want to remove the full history (i.e. all the events) of this error detector?')) {
+                $("#loadingDiv").show();
+                link = '{% url 'admin_errordetector_remove_history' pk=object.id %}';
+                window.location = link;
+            }
+        }
     </script>
 
     <div class="heading1">Error Detector administration - {% if form_operation == "update" %}Edit{% else %}Create{% endif %}</div>
@@ -210,7 +217,7 @@
             <br>
             <input type="submit" value="Save" class="btn btn-primary"/>
             <a href="{% url 'admin_errordetector_list' %}" class="btn btn-primary">Cancel</a>
-
+            <a href="#" class="btn btn-danger pull-right" onclick="removeRelatedEvents()" title="All the events will be deleted that are connected to this error detector.">Remove all related events!</a>
 		</form>
 	</div>
 

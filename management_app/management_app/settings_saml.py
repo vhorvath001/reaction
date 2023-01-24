@@ -29,12 +29,12 @@ SAML_CONFIG = {
             'name': 'SP',
             'name_id_format': saml2.saml.NAMEID_FORMAT_TRANSIENT,
             'endpoints': {
-                # url and binding to the assertion consumer service view; do not change the binding or service name!
+                # url and binding to the assertion consumer service view
                 'assertion_consumer_service': [
                     ('https://localhost:8000/saml2/acs/', saml2.BINDING_HTTP_POST),
                     ('https://localhost:8000/saml2/acs/', saml2.BINDING_HTTP_REDIRECT),
                 ],
-                # url and binding to the single logout service view; do not change the binding or service name!
+                # url and binding to the single logout service view
                 'single_logout_service': [
                     # Disable next two lines for HTTP_REDIRECT for IDP's that only support HTTP_POST. Ex. Okta:
                     ('https://localhost:8000/saml2/ls/', saml2.BINDING_HTTP_REDIRECT),

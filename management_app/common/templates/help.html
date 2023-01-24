@@ -1159,10 +1159,10 @@ Usually every command has an output, like <br>
 <em>&nbsp;&nbsp;&nbsp; [sql] 257 of 257 SQL statements executed successfully</em><br>
 If we want a logic like <em>if the SQL command execution was successful then execute another command otherwise send a mail to a user</em> then<br>
 <ol>
-<li>define an output pattern like <span style="text-decoration: underline;"><em>\[sql\] 257 of 257 SQL statements executed (?&lt;VALUETOBEEXTRACTED&gt;[a-z]+)</em></span></li>
+<li>define an output pattern like <span style="text-decoration: underline;"><em>\[sql\] 257 of 257 SQL statements executed (?&lt;COMMANDOUTPUT&gt;[a-z]+)</em></span></li>
 <li>add an if-else condition right after this external command and set the condition to <em>equal to <span style="text-decoration: underline;">successfully</span></em> and add the next external command to the TRUE branch, and the mail sending to the FALSE branch</li>
 </ol>
-Regular expression can be used but the following named capturing group has to be specified: <span style="text-decoration: underline;"><em>(?&lt;VALUETOBEEXTRACTED&gt;[a-zA-Z ]+)</em></span> -&gt; the desired pattern has to be set between [].</td>
+Regular expression can be used but the following named capturing group has to be specified: <span style="text-decoration: underline;"><em>(?&lt;COMMAND_OUTPUT&gt;[a-zA-Z ]+)</em></span> -&gt; the desired pattern has to be set between [].</td>
 </tr>
 </tbody>
 </table>

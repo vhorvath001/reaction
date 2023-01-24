@@ -18,6 +18,7 @@ from rest_framework.views import APIView
 from admin_errordetector.models import ErrorDetector
 from admin_event_source.service_clients import *
 from admin_event_source_type.models import EventSourceType
+from monitoring.models import Event
 from common.rest_utils import login_required_for_rest
 from .forms import EventSourceForm
 from .models import EventSource
@@ -287,8 +288,16 @@ def get_event_source_type(request, pk):
 
     return Response(serializer.data, status=status.HTTP_200_OK)
 
-# -------------------------------------------------- utility functions ------------------------------------------------
 
+@login_required
+@permission_required('auth.can_use_admin_event_source', raise_exception=True)
+def remove_history(request, pk):
+    event_source = get_object_or_404(EventSource, pk=pk)
+    Event.objects.filter(event_source=event_source).delete()
+    return HttpResponseRedirect(reverse_lazy('admin_event_source_update', kwargs={'pk': pk}))
+
+
+# -------------------------------------------------- utility functions ------------------------------------------------
 def build_complemented_event_source_names():
     event_source_list = []
     # querying the database only once and work with the event source list

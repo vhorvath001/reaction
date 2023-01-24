@@ -5,6 +5,7 @@ from .models import ErrorDetector
 from admin_event_source.models import EventSource
 from admin_execution_flow.models import ExecutionFlow
 from .forms import ErrorDetectorForm
+from monitoring.models import Event
 from common.view_utils import FilteredListView
 import logging
 from django.db.models import Q
@@ -193,6 +194,14 @@ def get_errordetector_endpoint(request, pk):
                 return Response(message, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         result_list.append(result)
     return Response(result_list, status=status.HTTP_200_OK)
+
+
+@login_required
+@permission_required('auth.can_use_admin_errordetector', raise_exception=True)
+def remove_history(request, pk):
+    error_detector = get_object_or_404(ErrorDetector, pk=pk)
+    Event.objects.filter(error_detector=error_detector).delete()
+    return HttpResponseRedirect(reverse_lazy('admin_errordetector_update', kwargs={'pk': pk}))
 
 
 # -------------------------------------------------- utility functions ------------------------------------------------

@@ -601,8 +601,7 @@ def check_value_list(errors, ok, value_list_1, separator_1, value_list_x, separa
 
 def validate_execution_flow(request, pk):
     logger.debug('validate_execution_flow is called - pk={}'.format(pk))
-    # the rules of validation
-    #    1. in front of every IF-ELSE an COMMAND_BY_WORKER or COMMAND_USING_SSH command must exist if the $COMMAND_OUTPUT exists in the condition
+    # checking the rules of validation
     error = validate_one_floor(pk, ParentType.execution_flow)
     # alter the valid field of the execution flow
     obj = ExecutionFlow.objects.get(pk=pk)
@@ -623,16 +622,16 @@ def validate_one_floor(parent_id, parent_type):
     # get the tasks for this branch only
     tasks_for_one_floor = FlowBuilder.get_tasks_on_one_floor(parent_id, parent_type)
     for task_for_one_floor in tasks_for_one_floor:
-        # check the 1st rule (if more rules have to be added then consider using Rule classes or similar !!!!)
+        # check the 1st rule (if more rules have to be added then consider using Rule class or similar !!!!)
         if task_for_one_floor.internal_task == 'IF_ELSE':
             ifelseloop_list.append(task_for_one_floor.id)
             # minus 1 is needed as the ordr starts from 1 but the index from 0
             ordr = task_for_one_floor.ordr-1
-            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an COMMAND_BY_WORKER or COMMAND_USING_SSH and $COMMAND_OUTPUT is in the condition then ERROR!
-            if '$COMMAND_OUTPUT' in task_for_one_floor.if_expression and \
+            # if order (of the given task) - 1 is not in the list (the flow doesn't start with an IF-ELSE) or the preceding task is not an COMMAND_BY_WORKER or COMMAND_USING_SSH and $COMMANDOUTPUT is in the condition then ERROR!
+            if '$COMMANDOUTPUT' in task_for_one_floor.if_expression and \
                     (ordr == 0 or
                      tasks_for_one_floor[ordr-1].internal_task not in ['COMMAND_BY_WORKER', 'COMMAND_USING_SSH']):
-                return 'The task ({}) is an IF-ELSE (and its condition contains $COMMAND_OUTPUT) but it is not preceded by an COMMAND_BY_WORKER or COMMAND_USING_SSH command!'.format(task_for_one_floor.name)
+                return 'The task ({}) is an IF-ELSE (and its condition contains $COMMANDOUTPUT) but it is not preceded by an COMMAND_BY_WORKER or COMMAND_USING_SSH command!'.format(task_for_one_floor.name)
         elif task_for_one_floor.internal_task == 'LOOP':
             if len(Task.objects.filter(primary_task=task_for_one_floor.pk)) == 0:
                 return 'The task ({}) is an LOOP but it is empty!'.format(task_for_one_floor.name)

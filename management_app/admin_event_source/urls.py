@@ -17,7 +17,9 @@ urlpatterns=[
     
     url(r'^administration/event_source/log_header_pattern/(?P<pk>[0-9]+)/(?P<logentry>.*)$',        views.check_header_pattern,                 name='admin_event_source_check_header_pattern'),
 
+    url(r'^administration/event_source/(?P<pk>[0-9]*)/remove_history',                              views.remove_history,                       name='admin_event_source_remove_history'),
+
     # for REST service
-    url(r'^administration/event_source/list$',                                                      views.get_event_sources,                     name='admin_event_source'),
-    url(r'^administration/event_source/event_source_type/(?P<pk>[0-9]+)$',                          views.get_event_source_type,                 name='admin_event_source_event_source_type'),
+    url(r'^administration/event_source/list$',                                                      views.get_event_sources,                    name='admin_event_source'),
+    url(r'^administration/event_source/event_source_type/(?P<pk>[0-9]+)$',                          views.get_event_source_type,                name='admin_event_source_event_source_type'),
 ]

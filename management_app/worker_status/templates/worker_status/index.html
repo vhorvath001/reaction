@@ -14,8 +14,8 @@
             <thead>
                 <tr>
                     <th></th>
-                    <th colspan="2" style="text-align:center;vertical-align:middle;">Reader</th>
-                    <th colspan="2" style="text-align:center;vertical-align:middle;">Executor</th>
+                    <th colspan="2" style="text-align:center;vertical-align:middle;">Reader Worker activities</th>
+                    <th colspan="2" style="text-align:center;vertical-align:middle;">Executor Worker activities</th>
                 </tr>
                 <tr>
                     <th>Host</th>
@@ -32,6 +32,11 @@
                     <td>{{rec.1.report_event.0|date:'Y-m-d H:i:s'}}<br>{{rec.1.report_event.1}}</td>
                     <td {% if rec.1.is_executor_old %}style="color:red"{% endif %}>{{rec.1.check_commands.0|date:'Y-m-d H:i:s'}}<br>{{rec.1.check_commands.1}}</td>
                     <td>{{rec.1.send_command_result.0|date:'Y-m-d H:i:s'}}<br>{{rec.1.send_command_result.1}}</td>
+                    <td>
+                        <a href="{% url 'worker_status_delete' pk=rec.2 %}" onclick="return confirm('Are you sure to delete this record from Worker Status statistics?')" >
+                            <span class="glyphicon glyphicon-trash" title="Delete the record from Worker Status statistics" style="padding-top: 10px;"></span>
+                        </a>
+                    </td>
                 </tr>
             {% endfor %}
             <tbody>

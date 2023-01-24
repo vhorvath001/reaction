@@ -88,13 +88,14 @@ reaction:
         credentials_file_reload_period: 20
         nonce:
             # the period that controls how long a request can be valid (in sec)
-            delay: 900
+            delay: 120
             # In order to prevent replay attacks a nonce value (UUID) is sent from the client (it is used to create the HMAC hash token and also in the HTTP header in clear-text format)
             # on the server the last used nonce values are stored and checked if the nonce of the current HTTP request is already used
             # the 'limit' can control how many nonce values will be kept
             limit: 10000
         password_encryption:
-            # the file that contains the encryption key to encrypt the password of the OS user when executing command using SSH
+            # To execute an SSH command on a remote host (in the execution flow) the Linux user and password have to be provided. The password needs to be decrypted (it is encrypted in the database) with the key
+            # existing in file specified by this setting before using it.
             key_file: file:/home/vikhor/work/reaction/src/reaction/management_app/management_app/password_encryption.key
         encryption:
             # the name of the transformation, e.g. AES
@@ -102,7 +103,7 @@ reaction:
             # only required if 'CERTIFICATE_BASED' encryption is used
             transformation: AES
             keystore:
-                # the location of the keystore where the private key of the Reaction Engine is to decrypt the message
+                # the location of the keystore where the private key of the Reaction Engine is to decrypt the message coming from Reaction Worker
                 # only required if 'CERTIFICATE_BASED' encryption is used (please remove the parameter or leave it empty otherwise the file will be tried to load...)
                 # 'file:' or 'classpath:' prefixes can be used (e.g. file:/location/reaction/engine/security/serverkeystore.jck)
                 location: 
@@ -144,12 +145,11 @@ reaction:
         template_folder:
     commands:
         using-ssh:
-            # the command using SSH is executed in a separate thread in order to be able to run more commands parallel on the server; the threadpool can be configured here
+            # The command using SSH (in the execution flow) is executed in a separate thread. The reason of that is that the SSH command can run for several minutes (hours...?) so the command won't block the main request handling thread of the server. The thread pool can be configured here.
             threadpool:
                 # the max number of threads can run parallel
                 max-pool-size: 200
-                # th threadPoolExecutor's core pool size
+                # the threadPoolExecutor's core pool size
                 core-pool-size: 10
-            # in the specific execution flow individual value can be set for each command-using-ssh task; if none is set than this timeout value will be used (unless
-            #     -1 is set there as in this case the command will be never interrupted
+            # This timeout value controls max. how many seconds the SSH command can run. After this period a timeout error will be thrown. In the specific execution flow individual value can be set for each command-using-ssh task. If none is set than this timeout value will be used (unless -1 is set there as in this case the command will be never interrupted).
             default-execution-timeout: 3600

@@ -42,7 +42,7 @@ public class IfElseTaskCommand extends SuperNextCommand {
 		LOGGER.debug("{}", eventLife);
 		checkCommandProperties();
 		String ifExpression = placeholderVariableService.replace(internalIfElseTask.getIfExpression(), eventLife.getId());
-		// if the task is an if-else and its condition contains $COMMAND_OUTPUT then the previous task has to provide a value that can be used to evaluate the condition in if-else
+		// if the task is an if-else and its condition contains $COMMANDOUTPUT then the previous task has to provide a value that can be used to evaluate the condition in if-else
 		//      => at this moment the value has to be ready to evaluate the condition in 'if'
 		// the 'value' has to be retrieved from the previous EventLife
 		EventLife prevEventLife = eventLifeService.getEventLifeByOrderAndEvent(eventLife.getOrder(), eventLife.getEvent());
