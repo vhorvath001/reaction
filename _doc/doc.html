@@ -327,6 +327,7 @@ pre {
                      <li><a href="#A_3_2">For management app</a></li>
                      <li><a href="#A_3_3">For demo</a></li>
                      <li><a href="#A_3_4">For database</a></li>
+                     <li><a href="#A_3_5">For all with Docker Compose</a></li>
                   </ul>
                   <a href="#A_4">4. Setting up SSL between Management App and Engine</a>
                </li>
@@ -2273,15 +2274,15 @@ OpenSUSE
 </p>
 <p>All has to be done is to execute the installation package which will extract the installation files and it will help to install all the dependencies of the Administration Web application and configure it properly.</p>
 <p>Please see below a sample how it starts:</p>
-<pre><code>reaction@3e51e0c6858e:/$ /local/reaction/generate_self_contained_executable/build/reaction_management_app_installation_v1_1.bsx 
+<pre><code>reaction@3e51e0c6858e:/$ /local/reaction/generate_self_contained_executable/build/reaction_management_app_installation_v1_2.bsx
 
 ...extracting the installation files of Reaction management app and the installation utility will start soon...
 
 ---------------------------------------------------------------------------------------------------------------
 | It might be worth to make a note of the following info...                                                   |
 | If the installation utility wasn't finised successfully and it has to be called later then please execute   |
-| (and not executing the reaction_management_app_installation_v1_1.bsx multiple times):                       |
-|       /tmp/reaction_ma_1540314016556/install-reaction-management-app_v1_1.sh                                |
+| (and not executing the reaction_management_app_installation_v1_2.bsx multiple times):                       |
+|       /tmp/reaction_ma_1540314016556/install-reaction-management-app_v1_2.sh                                |
 | If the installation utility asks where the installation files are then please use the following path:       |
 |       /tmp/reaction_ma_1540314016556                                                                        |
 ---------------------------------------------------------------------------------------------------------------
@@ -3124,14 +3125,28 @@ print(struct.calcsize("P") * 8)</code></pre>
 <h2 id="A_3">3. Docker image</h2>
 
 <h3 id="A_3_1">For engine</h3>
-<p>The Docker image of the engine (based on Ubuntu 18.10) can be pulled with the following command:</p>
+<p>The Docker image contains openjdk-17, Tomcat 9.0.55 with the Reaction Engine deployed in it. The OS is ubuntu:18.04.<br>
+It also has an Oracle Instant Client 12.2-basic installed if Oracle database has to be connected to.
+</p>
+<p>The Docker image of the Engine can be pulled with the following command:</p>
 <pre><code>docker pull reactionengine/engine:1.2</code></pre>
 <p>The Tomcat server starts when the docker images runs which can be done with the following command:</p>
 <pre><code>docker run -d reactionengine/engine:1.2</code></pre>
-<p>The config file (see below) of the engine contains default values so they have to be changed first. The bash terminal of the running container can be started with</p>
+<p>If local configuration files have to be used to overrides the ones in the Docker container then please use:</p>
+<pre><code>docker run -d
+           -v [path-to-config-on-host]/reaction-engine-application.yml:/local/reaction/engine/reaction-engine-application.yml
+           -v [path-to-config-on-host]/logback-include.xml:/local/reaction/engine/logback-include.xml
+           -v [path-to-config-on-host]/credentials:/local/reaction/engine/credentials
+           -v [path-to-config-on-host]/password_encryption.key:/local/reaction/engine/password_encryption.key
+           reactionengine/engine:1.2</code></pre>
+<p>The folder on <em>[path-to-config-on-host]</em> must contain the config files enlisted above.</p>
+<p>The MySQL database password of the <em>reaction</em> database user can be specified by adding an environment variable:</p>
+<pre><code>docker run ... -e MYSQL_PASSWORD=ricflairthepresident ...</code></pre>
+<p>If the config files are overwritten by the volume parameter (see above) then the <em>MYSQL_PASSWORD</em> variable won't have any effect.</p>
+<p>If the config files are not overridden by local files then they might have to be altered before using the database. The bash terminal of the running container can be started with</p>
 <pre><code>docker exec -it [container ID] bash</code></pre>
 <p>When the modification is finished the docker container has to be stopped and started, for example:</p>
-<pre><code>docker stop [container ID]</code></pre>
+<pre><code>docker restart [container ID]</code></pre>
 <p>Other important important information about the image:</p>
 <table>
 <tr>
@@ -3153,15 +3168,26 @@ print(struct.calcsize("P") * 8)</code></pre>
 </table>
 
 <h3 id="A_3_2">For management app</h3>
-<p>The Docker image of the management application (based on Ubuntu 18.10) can be pulled with the following command:</p>
+<p>The Docker image contains the Reaction Administration web UI application deployed on Apache2 and using python3.6. The OS is ubuntu:18.04.</p>
+<p>The Docker image can be pulled with the following command:</p>
 <pre><code>docker pull reactionengine/management_app:1.2</code></pre>
-<p>The Apach2 server starts when the docker images runs which can be done with the following command:</p>
+<p>The image can be started with the following command:</p>
 <pre><code>docker run -d reactionengine/management_app:1.2</code></pre>
-<p>The config file (see below) of the management contains default values so they have to be changed first. The bash terminal of the running container can be started with</p>
+<p>If local configuration files have to be used to override the ones in the Docker container then please use:</p>
+<pre><code>docker run -d
+           -v [path-to-config-on-host]/settings_reaction.py:/local/reaction/management_app/management_app/settings_reaction.py
+           -v [path-to-config-on-host]/settings.py:/local/reaction/management_app/management_app/settings.py
+           -v [path-to-config-on-host]/password_encryption.key:/local/reaction/management_app/management_app/password_encryption.key
+           reactionengine/management_app:1.2</code></pre>
+<p>The folder on <em>[path-to-config-on-host]</em> must contain the config files enlisted above.</p>
+<p>The MySQL database password of the <em>reaction</em> database user can be specified by adding an environment variable:</p>
+<pre><code>docker run ... -e MYSQL_PASSWORD=ricflairthepresident ...</code></pre>
+<p>If the config files are overwritten by local configuration (with the volume parameter (see above)) then the <em>MYSQL_PASSWORD</em> variable won't have any effect.</p>
+<p>If the config files are not overridden by local files then they might have to be altered before using the database. The bash terminal of the running container can be started with</p>
 <pre><code>docker exec -it [container ID] bash</code></pre>
 <p>When the modification is finished the docker container has to be stopped and started, for example:</p>
-<pre><code>docker stop [container ID]</code></pre>
-<p>The docker image contains JDBC drivers for mysql and Oracle too.</p>
+<pre><code>docker restart [container ID]</code></pre>
+<p>The docker image contains JDBC drivers for mysql and Oracle (racle Instant Client 12.2-basic) too.</p>
 <p>Other important important information about the image:</p>
 <table>
 <tr>
@@ -3198,7 +3224,7 @@ print(struct.calcsize("P") * 8)</code></pre>
 If the 80, 3307 or 8081 ports are taken in your machine then please change them accordingly.
 <p>Similarly if proxy has to be set then use the following:</p>
 <pre><code>docker run -u reaction -e http_proxy=http://proxy.acme:3128 -e https_proxy=http://proxy.acme:3128 -it reactionengine/demo:1.2 /bin/bash</code></pre>
-<p>After starting the image with the command above the Linux user <em>reaction</em> will be logged in. A script is created to start all the Reaction services, just execute it when logged in with user <em>reaction</em>:<br>
+<p>When starting the image the following script starts automatically:
 <pre><code>/local/reaction/start_reaction_services.sh</code></pre>
 It will start mariaDB, apache2, Tomcat8, Reaction Reader worker and Reaction executor worker.</p>
 <p>Linux users and passwords:<br>
@@ -3228,29 +3254,46 @@ successfully as no Weblogic servers are installed.<br>
 The flow restarts Weblogic managed servers on two different hosts. It 
 also contains an IGNORED flow execution to demonstrate that the same 
 flow is not started if an existing one is already running.</p>
-<p>The other one (<em>Record current time</em>) is a sample flow that creates a folder if it doesn't exist yet and record the current time to <em>afternoon.txt</em> file if it's in the afternoon and to the <em>morning.txt</em> file otherwise.<br>
+<p>The other one (<em>Record current time</em>) is a sample flow that creates a folder if it doesn't exist yet and record the current time to <em>afternoon.txt</em> file if it's in the afternoon and
+to the <em>morning.txt</em> file otherwise.<br>
 The flow can be executed by the Executor or by the Scheduler.</p>
-<p>The automatic incident resolving can be tried out: in order to do so a
-log file entry record is already created as a system (please see in Administration / System / <em>local Reaction Management App log</em>) and an error detector is bound the execution flow
-with the system (<em>Recording when the user clicked on the worker status in management app</em>).<br>The log file points to the log file of the Reaction Administration Web app itself. The
-error detector checks if the following pattern occurs in the log file: <em>.+Getting the status of the workers.+GET.+</em>.
- You'll get similar texts in the log file if you click on the Worker 
-status menu in the Administration Web UI i.e. any time when you open the
-Worker Status page then the flow will be started.<br>
-First the flow has to be approved (please set the  <a href="#2_2_7_Configuration">mail settings of the Engine</a>
- if mail has to be sent) as it is set in the error detector. After the 
-approval the flow might be scheduled (if not selecting the 'approve and 
-force to start' button) if it is outside the maintenance window (check 
-the details of the <em>local Reaction Management App log</em> system entry).</p>
+<p>The automatic incident resolving can be tried out too:<br>
+an ITEM event source is already created in Reaction database (please see in <em>Administration / Event source / <b>local Reaction Management App log</b></em>) and also error detector is built which is bound
+to the execution flow (please see <em>Recording when the user clicked on the worker status in management app</em>).<br>
+The ITEM event source points to the log file of the Reaction Administration Web app itself. The error detector checks if the following pattern occurs in the log file: <em>.+Getting the status of the workers.+GET.+</em>.
+You'll get similar texts in the log file if you click on the Worker Status menu in the Administration Web UI i.e. any time when you open the Worker Status page then the flow will be started.<br>
+First the flow has to be approved (please set the  <a href="#2_2_7_Configuration">mail settings of the Engine</a> if mail has to be sent). After the approval the flow might be scheduled (if you don't want it
+to be scheduled then select the 'approve and force to start' button) if it is outside the maintenance window (check the details of the <em>local Reaction Management App log</em> event source).</p>
 
 <h3 id="A_3_4">For database</h3>
-<p>A MariaDB (10.4.4) Docker image contains the database schema of Reaction. The image can be pulled with the following commands:</p>
+<p>A MariaDB (10.6.4) Docker image contains the database schema of Reaction. The image can be pulled with the following commands:</p>
 <pre><code>docker pull reactionengine/mariadb:1.2</code></pre>
-<p>The image can be started with the following command:</p>
-<pre><code>docker run -d reactionengine/mariadb:1.2</code></pre></p>
-<p>The database name is <i>reactionstore</i>. The password of the mariaDB root user is <i>root</i>.</p>
+<p>The image can be started with the following command:
+<pre><code>docker run -d reactionengine/mariadb:1.2</code></pre>
+or with the following one if the MySQL passwords have to be set:
+<pre><code>docker run -d -e MYSQL_ROOT_PASSWORD=mysqlroot -e MYSQL_PASSWORD=ricflairthepresident reactionengine/mariadb:1.2</code></pre>
+<ul>
+<li>MYSQL_ROOT_PASSWORD: This specifies the password that will be set for the MariaDB root superuser account.<br>
+The default value is 'root' if it is not set when running the container.</li>
+<li>MYSQL_PASSWORD: This specifies the password of the 'reaction' database user.<br>
+The default value is 'reaction123' if it is not set when running the container.</li>
+</ul>
+</p>
+<p>The default mysql configuration can be overridden by local configuration if the following parameter is added when starting the container:
+<pre><code>-v [path-to-config-on-host]/my.cnf:/etc/my.cnf</code></pre>
+For example:
+<pre><code>docker run -d reactionengine/mariadb:1.2 -v [path-to-config-on-host]/my.cnf:/etc/my.cnf</code></pre>
+</p>
+<p>The database name is <i>reactionstore</i>.</p>
 <p>A database user exists to be used to connect to the database from the engine or from the management app: <i>reaction / reactionengine</i></p>
 <p>The superuser of the Reaction management app that can be only used to create users is: <i>admin / reactionengine</i>. It can be logged in on <i>http://&lt;container IP&gt;/reaction-management/admin</i>.</p>
+
+<h3 id="A_3_5">For all with Docker Compose</h3>
+<p>A Docker Compose config file is provided (<em>docker-compose.yml</em>) where all the Docker settings for the Reaction images are already configured.<br>
+All has to be done is to execute the following command:</em></p>
+<pre><code>docker-compose up</code></pre>
+<p>This command will start the db, the Administration UI and the Engine Docker images with the setting specified in <em>docker-compose.yml</em>. Please alter this file if other settings
+have to be set.</p>
 
 <h2 id="A_4">4. Setting up SSL between Administration Web UI and Engine</h2>
 To set up SSL communication between Administration Web UI and Engine the following have to be done:
