@@ -3,6 +3,7 @@ from django.db.models.functions import Coalesce
 from enum import Enum
 import html
 import textwrap
+import re
 
 class FlowNodes:
 
@@ -199,8 +200,16 @@ class FlowBuilder:
             # adding the prev node + arrow + current node
             if prev_task_type == 'IF_ELSE' or prev_task_type == 'LOOP':
                 # if the previous task was an IF-ELSE then the last nodes coming from the branches of IF-ELSE have to be used to connect to the current node
+                directions = set() # it is for avoiding double arrows to the same element
                 for last_node in last_nodes:
-                    diagram_text += '\n' + last_node + ('execution_flow_node_'+str(task_for_one_floor.id) if task_for_one_floor.internal_task=='LOOP' else current_node) + '\n'
+                    node_id_connecting_from = re.findall(r'execution_flow_node_([0-9]+).*', last_node)[0]
+                    arrow = last_node[re.search(r'([0-9]+)', last_node).end():]
+                    real_last_node = str(FlowBuilder.get_real_last_node(node_id_connecting_from, task_for_one_floor))
+                    if real_last_node+'-'+str(task_for_one_floor.id) not in directions:
+                        diagram_text += '\n' + 'execution_flow_node_' + real_last_node + \
+                                        arrow +\
+                                        ('execution_flow_node_'+str(task_for_one_floor.id) if task_for_one_floor.internal_task=='LOOP' else current_node) + '\n'
+                        directions.add(real_last_node+'-'+str(task_for_one_floor.id))
                     last_nodes_to_be_removed.append(last_node)
                 diagram_text += ('\n' + current_node) if task_for_one_floor.internal_task=='LOOP' else ''
                 # the nodes have to be removed from the last_nodes list that were already used (see above)
@@ -240,6 +249,27 @@ class FlowBuilder:
                 'tooltip_loop': tooltip_loop,
                 'styleText': style_text,
                 'lastNodes': last_nodes}
+
+    @staticmethod
+    def are_on_same_level(node1, node2):
+        return node1.primary_task and node2.primary_task and node1.primary_task.id == node2.primary_task.id or\
+               node1.secondary_task and node2.secondary_task and node1.secondary_task.id == node2.secondary_task.id or\
+               node1.execution_flow and node2.execution_flow and node1.execution_flow.id == node2.execution_flow.id
+
+    @staticmethod
+    def get_real_last_node(node_id_connecting_from, node_to_connect_to):
+        node_connecting_from = Task.objects.get(pk=node_id_connecting_from)
+        # if 'node_connecting_from' is on the same level as 'node_to_connect_to' then return
+        if FlowBuilder.are_on_same_level(node_connecting_from, node_to_connect_to):
+            return node_id_connecting_from
+        # else if the parent of 'node_connecting_from' is an IF-ELSE and this parent is on the same level as 'node_to_connect_to' then return
+        parent = node_connecting_from.primary_task if node_connecting_from.primary_task else node_connecting_from.secondary_task
+        if parent and parent.internal_task == 'IF_ELSE' and FlowBuilder.are_on_same_level(parent, node_to_connect_to):
+            return node_connecting_from.id
+        # else go one level up
+        return FlowBuilder.get_real_last_node(
+            node_connecting_from.primary_task.id if node_connecting_from.primary_task else node_connecting_from.secondary_task.id,
+            node_to_connect_to)
 
     @staticmethod
     def dive_into(click_and_tooltip_text, tooltip_loop, current_node, diagram_text, last_nodes, style_text, task_for_one_floor, parent_type):
