@@ -26,7 +26,7 @@ from common.view_utils import FilteredListView
 from monitoring.models import Event
 from .forms import ExecutionFlowForm
 from .mermaid import FlowNodes, FlowBuilder, ParentType
-from .models import ExecutionFlow, Task
+from .models import ExecutionFlow, Task, ParentModel
 from .serializers import TaskSerializer, ExecutionFlowSerializer
 
 logger = logging.getLogger('root')
@@ -179,7 +179,6 @@ def copy_execution_flow(request):
     
 
 # -------------------------------------------------- for REST --------------------------------------------------
-
 class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIView):
     permission_required = 'auth.can_use_admin_execution_flow'
     
@@ -187,7 +186,7 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
         logger.info('Getting a task of the execution flow - task pk={}, request={}'.format(pk, request.data))
         task = get_object_or_404(Task, pk=pk)
         serializer = TaskSerializer(task, many=False)
-        return Response(serializer.data)
+        return Response((serializer.data, ParentModel.SSH_AUTH_TYPE))
 
     # for updating
     def put(self, request, pk, format=None):
@@ -201,7 +200,7 @@ class ExecutionFlowTask(LoginRequiredForRestMixin, PermissionRequiredMixin, APIV
             serializer.save()
             # updating the hosts of the execution flow
             update_hosts(get_execution_flow(task))
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            return Response((serializer.data, ParentModel.SSH_AUTH_TYPE), status=status.HTTP_201_CREATED)
         else:
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -296,7 +295,6 @@ def check_expression(request):
     return Response(status=rest_response.error_code, data=rest_response.message)
 
 # -------------------------------------------------- utility functions --------------------------------------------------
-
 def insert_or_move_task(request, pk):
     # task_source -> the new task to be inserted, the task to be moved or the task to be copied
     # task_destination -> the location to be inserted, moved or copied to
@@ -316,6 +314,8 @@ def insert_or_move_task(request, pk):
                            command=request.data.get('newTask').get('command'),
                            os_user=request.data.get('newTask').get('os_user'),
                            os_password=encrypt_password(request.data.get('newTask').get('os_password')),
+                           ssh_auth_type=request.data.get('newTask').get('ssh_auth_type'),
+                           ssh_key_path=request.data.get('newTask').get('ssh_key_path'),
                            is_pwd_set_manually=request.data.get('newTask').get('is_pwd_set_manually'),
                            output_pattern=request.data.get('newTask').get('output_pattern'),
                            mail_recipients=request.data.get('newTask').get('mail_recipients'),
@@ -469,28 +469,34 @@ def check_incoming_data(new_task, id, preceding_task_id):
         if not new_task.get('os_user'):
             ok = False
             errors['os_user'] = 'This field may not be blank.'
-        if not new_task.get('os_password'):
-            ok = False
-            errors['os_password'] = 'This field may not be blank.'
         if new_task.get('execution_timeout'):
             if not is_num(new_task.get('execution_timeout')) or int(new_task.get('execution_timeout')) == 0 or int(new_task.get('execution_timeout')) < -1:
                 ok = False
                 errors['execution_timeout'] = 'This field must be integer and higher than zero or equal to -1.'
-        if not new_task.get('is_pwd_set_manually'):
-            if id:
-                current_task = Task.objects.get(pk=id)
-                found = False
-                while not found:
-                    parent_task = current_task.primary_task if current_task.primary_task else current_task.secondary_task
-                    if not parent_task:
-                        break
-                    elif parent_task.internal_task == 'LOOP':
-                        found = new_task.get('os_password') == parent_task.loop_placeholder_var_1 or new_task.get('os_password') == parent_task.loop_placeholder_var_2 or \
-                                new_task.get('os_password') == parent_task.loop_placeholder_var_3 or new_task.get('os_password') == parent_task.loop_placeholder_var_4
-                    current_task = parent_task
-                if not found:
+        if new_task.get('ssh_auth_type') == 'USER_PASSWORD':
+            if not new_task.get('is_pwd_set_manually'):
+                if id:
+                    current_task = Task.objects.get(pk=id)
+                    found = False
+                    while not found:
+                        parent_task = current_task.primary_task if current_task.primary_task else current_task.secondary_task
+                        if not parent_task:
+                            break
+                        elif parent_task.internal_task == 'LOOP':
+                            found = new_task.get('os_password') == parent_task.loop_placeholder_var_1 or new_task.get('os_password') == parent_task.loop_placeholder_var_2 or \
+                                    new_task.get('os_password') == parent_task.loop_placeholder_var_3 or new_task.get('os_password') == parent_task.loop_placeholder_var_4
+                        current_task = parent_task
+                    if not found:
+                        ok = False
+                        errors['os_password'] = 'The password should come from a placeholder variable but the specified variable does not exist in any loop above the SSH command.'
+            else:
+                if not new_task.get('os_password'):
                     ok = False
-                    errors['os_password'] = 'The password should come from a placeholder variable but the specified variable does not exist in any loop above the SSH command.'
+                    errors['os_password'] = 'This field may not be blank.'
+        elif new_task.get('ssh_auth_type') == 'SSH_KEY':
+            if not new_task.get('ssh_key_path'):
+                ok = False
+                errors['ssh_key_path'] = 'This field may not be blank.'
     elif new_task.get('internal_task') == 'LOOP':
         if not new_task.get('loop_value_list_1'):
             ok = False

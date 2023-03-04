@@ -27,6 +27,10 @@ class ParentModel(models.Model):
 		('FAILURE', 'Failure task'),
 		('LOOP', 'Loop task'),
 	)
+	SSH_AUTH_TYPE = (
+		('USER_PASSWORD', 'User + password authentication'),
+		('SSH_KEY', 'SSH key'),
+	)
 	OPERATIONS = (
 		('GREATER_THAN', '>'),
 		('GREATER_THAN_OR_EQUAL_TO' , '>='),

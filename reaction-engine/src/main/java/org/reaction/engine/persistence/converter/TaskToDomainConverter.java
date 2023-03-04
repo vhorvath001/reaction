@@ -47,6 +47,8 @@ public class TaskToDomainConverter<A, B> implements SuperConverter<TaskEntity, S
                 CommandUsingSSHTask commandUsingSSHTask = CommandUsingSSHTask.builder().command(t.getCommand())
                                                                                        .osUser(t.getOsUser())
                                                                                        .osPassword(t.getOsPassword())
+                                                                                       .sshAuthType(t.getSshAuthType())
+                                                                                       .sshKeyPath(t.getSshKeyPath())
                                                                                        .isPwdSetManually(t.getIsPwdSetManually())
                                                                                        .host(t.getHost())
                                                                                        .executionTimeout(t.getExecutionTimeout())

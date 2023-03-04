@@ -14,7 +14,7 @@
     unzip it, show config file, start and show log file
 	
 3. add the ref data
-   - create Hermes system (add the maintenance window and some other data to it to show that these are inherited), Hermes0 and HErmes1
+   - create Hermes event source (add the maintenance window and some other data to it to show that these are inherited), Hermes0 and Hermes1
    - create the exec flow to restart the servers
    - create the error detector
    

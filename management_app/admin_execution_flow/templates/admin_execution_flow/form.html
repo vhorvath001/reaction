@@ -151,7 +151,7 @@
             // ---------------------- jQuery for specifying the values of 1st task dialog ----------------------
             $("#specify_first_task_dialog").dialog({
                 autoOpen: false,
-                height: 180,
+                height: 200,
                 width: 700,
                 modal: true,
                 position: { my: 'top', at: 'top+100' },
@@ -238,6 +238,12 @@
                 }
             });            
 
+            // ---------------------- handling the change event on the 's_ssh_auth_type' dropdown ----------------------
+            $("#s_ssh_auth_type").change(function() {
+                $("#tr_os_password").toggle($(this).val() == "USER_PASSWORD");
+                $("#tr_ssh_key_path").toggle($(this).val() == "SSH_KEY");
+            });
+
             // ---------------------- handling the change event on the 's_move_where' dropdown ----------------------
             $("#s_move_where").change(function() {
                 var options = buildTaskDropDown(getExecutionFlowId(), $(this).val());
@@ -301,13 +307,16 @@
                 accepts: {
                     text: "application/json"
                 },
-                success: function (_task, text) {
-                    task = _task;
+                success: function (_data, text) {
+                    task = _data[0];
+                    let sshAuthTypes = _data[1];
                     // hiding the loading DIV
                     $("#loadingDiv").hide();
                     // opening the dialog
                     $( "#execution_flow_task_details_dialog" ).dialog( "open" );
                     $( "#execution_flow_task_details_dialog" ).removeClass("hide");
+                    // populating SSH auth type drop-down
+                    populateSSHAuthType(sshAuthTypes);
                     // based on the task type the info of the other task type has to be hidden and fill the textboxes
                     $("#i_name").val(task.name);
                     if (task.internal_task == 'EMAIL_SENDING') {
@@ -327,6 +336,8 @@
                     $("#tr_command").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_os_user").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_os_password").toggle(task.internal_task == "COMMAND_USING_SSH");
+                    $("#tr_ssh_auth_type").toggle(task.internal_task == "COMMAND_USING_SSH");
+                    $("#tr_ssh_key_path").toggle(task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_host").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_execution_timeout").toggle(task.internal_task == "COMMAND_USING_SSH");
                     $("#tr_output_pattern").toggle(task.internal_task == "COMMAND_BY_WORKER" || task.internal_task == "COMMAND_USING_SSH");
@@ -343,6 +354,8 @@
                     $("#hr_copy_task").toggle(task.internal_task != "IF_ELSE" && task.internal_task != "LOOP");
                     $("#stp_host").addClass("hide");
                     $(".hr-loop-value-list").addClass("hide");
+                    $("#tr_os_password").toggle(false);
+                    $("#tr_ssh_key_path").toggle(false);
                     // setting the textfields
                     if (task.internal_task == "IF_ELSE") {
                         $("#i_if_expression").val(task.if_expression);
@@ -366,9 +379,15 @@
                         $("#i_host").val(task.host);
                         $("#i_execution_timeout").val(task.execution_timeout);
                         $("#i_output_pattern").val(task.output_pattern);
+                        if (task.ssh_auth_type) {
+                            $("#s_ssh_auth_type").val(task.ssh_auth_type);
+                        }
+                        $("#i_ssh_key_path").val(task.ssh_key_path);
                         // displaying star icon for mandatory fields
                         $("#tr_os_user > label > span").addClass("glyphicon-asterisk");
                         $("#stp_host").removeClass("hide");
+                        $("#tr_os_password").toggle($("#s_ssh_auth_type").val() == "USER_PASSWORD");
+                        $("#tr_ssh_key_path").toggle($("#s_ssh_auth_type").val() == "SSH_KEY");
                     } else if (task.internal_task == "EMAIL_SENDING") {
                         $("#i_mail_recipients").val(task.mail_recipients);
                         $("#i_mail_subject").val(task.mail_subject);
@@ -452,6 +471,16 @@
             return options;
         }
 
+        function populateSSHAuthType(sshAuthTypes) {
+            $("#s_ssh_auth_type").empty();
+            $.each(sshAuthTypes, function(i, rec) {
+                $("#s_ssh_auth_type").append(
+                    $('<option></option>').val(rec[0]).html(rec[1])
+                );
+            });
+             $("#s_ssh_auth_type option:not([disabled]):first").attr('selected','selected')
+        }
+
         function getExecutionFlowId() {
             var str = document.documentURI;
             var matches = str.match('administration/execution_flow/([0-9]+)/update$');
@@ -488,6 +517,8 @@
                 }
                 task['output_pattern'] = $("#i_output_pattern").val();
                 task['is_reset_password'] = isResetPassword;
+                task['ssh_auth_type'] = $("#s_ssh_auth_type").val();
+                task['ssh_key_path'] = $("#i_ssh_key_path").val();
             } else if (task.internal_task == "EMAIL_SENDING") {
                 task['mail_recipients'] = $("#i_mail_recipients").val();
                 task['mail_subject'] = $("#i_mail_subject").val();
@@ -547,6 +578,8 @@
                     loop_placeholder_var_2 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_2").val() : null,
                     loop_placeholder_var_3 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_3").val() : null,
                     loop_placeholder_var_4 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_4").val() : null,
+                    ssh_auth_type : taskType == "COMMAND_USING_SSH" ? $("#s_ssh_auth_type").val() : null,
+                    ssh_key_path : taskType == "COMMAND_USING_SSH" ? $("#i_ssh_key_path").val() : null,
                 }
             };
             data.if_else_type = $("#s_insert_if_else_type").val();
@@ -622,6 +655,8 @@
             $("#tr_new_loop_separator_3").toggle(taskType == "LOOP");
             $("#tr_new_loop_value_list_4").toggle(taskType == "LOOP");
             $("#tr_new_loop_separator_4").toggle(taskType == "LOOP");
+            $("#tr_ssh_auth_type").toggle(taskType == "COMMAND_USING_SSH");
+            $("#tr_ssh_key_path").toggle(taskType == "COMMAND_USING_SSH");
             // cleaning the text fields
             $("#i_new_name").val("");
             $("#i_new_command").val("");
@@ -921,7 +956,7 @@
                     <label>The execution flow is frozen.</label>
                 </div>
             {% else %}
-                <label style="color:brown;">The execution flow is INVALID! It cannot be used to add to an error detector.</label>
+                <label style="color:brown;">The execution flow is INVALID! It cannot be used to add to an error detector and it cannot be started.</label>
                 {% if validation_error %}
                     <div class="alert alert-danger" role="alert">
                         <label style="color:red">{{validation_error}}</label>
@@ -966,10 +1001,32 @@
                     <input type="text" id="i_command" class="form-control" required="true">
                 </div>
             </div>
+            <div class="form-group" id="tr_ssh_auth_type">
+                <label class="control-label col-md-2">
+                    SSH authentication type:
+                    <span class="glyphicon glyphicon-asterisk"></span>
+                </label>
+                <div class="col-md-10">
+                    <select id="s_ssh_auth_type" class="form-control-static"></select>
+                </div>
+            </div>
             <div class="form-group" id="tr_os_user">
-                <label class="control-label col-md-2">OS user:<span class="glyphicon"></span><span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command).&#10;The loop variable can be used by adding ##{[loop variable name]}##."></span> </label>
+                <label class="control-label col-md-2">
+                    OS user:
+                    <span class="glyphicon glyphicon-asterisk"></span>
+                    <span id="icon_question_os_user" class="glyphicon glyphicon-question-sign" title="The operation system user that will execute the command (see more at the command).&#10;The loop variable can be used by adding ##{[loop variable name]}##."></span>
+                </label>
                 <div class="col-md-10">
                     <input type="text" id="i_os_user" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_ssh_key_path">
+                <label class="control-label col-md-2">
+                    Path to the SSH key:
+                    <span class="glyphicon glyphicon-asterisk"></span>
+                    <span class="glyphicon"></span><span class="glyphicon glyphicon-question-sign" title="The path to the private key that is used to connect to the server via SSH."></span></label>
+                <div class="col-md-10">
+                    <input type="text" id="i_ssh_key_path" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_os_password">
@@ -996,6 +1053,9 @@
                     </div>
                 </div>
             </div>
+
+
+
             <div class="form-group" id="tr_host">
                 <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span> <span id="stp_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If nothing is set then port 22 will be used.&#10;The loop variable can be used by adding ##{[loop variable name]}##. For example: '##{var_loop_1}##.group.net' where the var_loop_1 is the loop variable name."></span> </label>
                 <div class="col-md-10">
@@ -1367,7 +1427,7 @@
     </div>
 
     <!-- the div element for displaying a dialog to specify the value of $COMMANDOUTPUT to check the expression -->
-    <div id="specify_first_task_dialog" title="Specify the first task!" class="hide">
+    <div id="specify_first_task_dialog" title="Starting to craft the execute flow" class="hide">
         <div class="form-group" class="hide">
             <label>Please specify the first task of the execution flow!</label>
                 <div>It will be a(n)
@@ -1375,6 +1435,7 @@
                     <option value="COMMAND_BY_WORKER">Command executed by Worker</option>
                     <option value="COMMAND_USING_SSH">Command executed using SSH</option>
                     <option value="LOOP">Loop</option>
+                    <option value="IF_ELSE">IF-ELSE expression</option>
                     <option value="EMAIL_SENDING">Email sending</option>
                     <option value="FAILURE">Failure</option>
                 </select> task.

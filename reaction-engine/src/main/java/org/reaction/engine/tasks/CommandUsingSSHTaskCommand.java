@@ -6,6 +6,7 @@ import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Session;
 import lombok.ToString;
 import org.reaction.common.contants.EventStatusEnum;
+import org.reaction.common.contants.SshAuthTypeEnum;
 import org.reaction.common.domain.EventLife;
 import org.reaction.common.domain.task.CommandUsingSSHTask;
 import org.reaction.common.domain.task.SuperTask;
@@ -182,8 +183,14 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 		ChannelExec channel = null;
 
 		try {
+			if (commandUsingSSHTask.getSshAuthType().equals(SshAuthTypeEnum.SSH_KEY)) {
+				jsch.addIdentity(commandUsingSSHTask.getSshKeyPath());
+			}
 			session = jsch.getSession(username, host, port);
-			session.setPassword(password.getBytes(StandardCharsets.UTF_8));
+
+			if (commandUsingSSHTask.getSshAuthType().equals(SshAuthTypeEnum.USER_PASSWORD)) {
+				session.setPassword(password.getBytes(StandardCharsets.UTF_8));
+			}
 			session.setConfig("StrictHostKeyChecking", "no");
 			session.connect();
 

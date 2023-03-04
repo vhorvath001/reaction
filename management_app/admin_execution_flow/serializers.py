@@ -28,7 +28,8 @@ class TaskSerializer(serializers.ModelSerializer):
                   'loop_value_list_2', 'loop_separator_2',  'loop_value_list_3', 'loop_separator_3',
                   'loop_value_list_4', 'loop_separator_4', 'loop_placeholder_var_1', 'loop_placeholder_var_2',
                   'loop_placeholder_var_3', 'loop_placeholder_var_4', 'loop_requires_encryption_1',
-                  'loop_requires_encryption_2', 'loop_requires_encryption_3', 'loop_requires_encryption_4')
+                  'loop_requires_encryption_2', 'loop_requires_encryption_3', 'loop_requires_encryption_4',
+                  'ssh_auth_type', 'ssh_key_path')
 
     def __init__(self, *args, **kwargs):
         # initialize fields
@@ -46,7 +47,6 @@ class TaskSerializer(serializers.ModelSerializer):
                 self.fields['command'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
                 self.fields['host'] = serializers.CharField(allow_blank=False, allow_null=False)
                 self.fields['os_user'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
-                self.fields['os_password'] = serializers.CharField(allow_blank=False, allow_null=False)
             elif self.instance.internal_task == 'IF_ELSE':
                 self.fields['if_expression'] = serializers.CharField(trim_whitespace=False, allow_blank=False, allow_null=False)
             elif self.instance.internal_task == 'LOOP':

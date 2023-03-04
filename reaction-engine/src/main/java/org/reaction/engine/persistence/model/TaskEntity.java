@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.reaction.common.contants.SshAuthTypeEnum;
 import org.reaction.common.contants.TaskEnum;
 
 import javax.persistence.*;
@@ -27,6 +28,11 @@ public class TaskEntity {
 	private Integer order;
 	@Column(name = "COMMAND")
 	private String command;
+	@Column(name = "SSH_AUTH_TYPE")
+	@Enumerated(EnumType.STRING)
+	private SshAuthTypeEnum sshAuthType;
+	@Column(name = "SSH_KEY_PATH")
+	private String sshKeyPath;
 	@Column(name = "OS_USER")
 	private String osUser;
 	@Column(name = "OS_PASSWORD")
