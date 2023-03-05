@@ -183,12 +183,13 @@ public class CommandUsingSSHTaskCommand extends SuperNextCommand {
 		ChannelExec channel = null;
 
 		try {
-			if (commandUsingSSHTask.getSshAuthType().equals(SshAuthTypeEnum.SSH_KEY)) {
+			SshAuthTypeEnum sshAuthType = commandUsingSSHTask.getSshAuthType() == null ? SshAuthTypeEnum.USER_PASSWORD : commandUsingSSHTask.getSshAuthType();
+			if (sshAuthType.equals(SshAuthTypeEnum.SSH_KEY)) {
 				jsch.addIdentity(commandUsingSSHTask.getSshKeyPath());
 			}
 			session = jsch.getSession(username, host, port);
 
-			if (commandUsingSSHTask.getSshAuthType().equals(SshAuthTypeEnum.USER_PASSWORD)) {
+			if (sshAuthType.equals(SshAuthTypeEnum.USER_PASSWORD)) {
 				session.setPassword(password.getBytes(StandardCharsets.UTF_8));
 			}
 			session.setConfig("StrictHostKeyChecking", "no");
