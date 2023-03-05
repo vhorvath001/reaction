@@ -238,6 +238,13 @@ def get_tasks_of_execution_flow(request, pk):
 
 @login_required_for_rest
 @permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
+@api_view(['GET'])
+def get_ssh_auth_types(request):
+    logger.info('Getting the SSH auth types / GET is called - request={}'.format(request.data))
+    return Response(ParentModel.SSH_AUTH_TYPE, status=status.HTTP_200_OK)
+
+@login_required_for_rest
+@permission_required('auth.can_use_admin_execution_flow', raise_exception=True)
 @api_view(['POST'])
 @transaction.atomic
 def insert_task(request):

@@ -244,6 +244,12 @@
                 $("#tr_ssh_key_path").toggle($(this).val() == "SSH_KEY");
             });
 
+            // ---------------------- handling the change event on the 's_new_ssh_auth_type' dropdown ----------------------
+            $("#s_new_ssh_auth_type").change(function() {
+                $("#tr_new_os_password").toggle($(this).val() == "USER_PASSWORD");
+                $("#tr_new_ssh_key_path").toggle($(this).val() == "SSH_KEY");
+            });
+
             // ---------------------- handling the change event on the 's_move_where' dropdown ----------------------
             $("#s_move_where").change(function() {
                 var options = buildTaskDropDown(getExecutionFlowId(), $(this).val());
@@ -316,7 +322,7 @@
                     $( "#execution_flow_task_details_dialog" ).dialog( "open" );
                     $( "#execution_flow_task_details_dialog" ).removeClass("hide");
                     // populating SSH auth type drop-down
-                    populateSSHAuthType(sshAuthTypes);
+                    populateSSHAuthType(sshAuthTypes, 's_ssh_auth_type');
                     // based on the task type the info of the other task type has to be hidden and fill the textboxes
                     $("#i_name").val(task.name);
                     if (task.internal_task == 'EMAIL_SENDING') {
@@ -471,14 +477,14 @@
             return options;
         }
 
-        function populateSSHAuthType(sshAuthTypes) {
-            $("#s_ssh_auth_type").empty();
+        function populateSSHAuthType(sshAuthTypes, idDropDown) {
+            $("#"+idDropDown).empty();
             $.each(sshAuthTypes, function(i, rec) {
-                $("#s_ssh_auth_type").append(
+                $("#"+idDropDown).append(
                     $('<option></option>').val(rec[0]).html(rec[1])
                 );
             });
-             $("#s_ssh_auth_type option:not([disabled]):first").attr('selected','selected')
+             $("#"+idDropDown+" option:not([disabled]):first").attr('selected','selected')
         }
 
         function getExecutionFlowId() {
@@ -560,7 +566,9 @@
                     execution_timeout : taskType == "COMMAND_USING_SSH" ? $("#i_new_execution_timeout").val() : null,
                     command : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_command").val() : null,
                     os_user : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_os_user").val() : null,
-                    os_password :taskType == "COMMAND_USING_SSH" ? $("#i_new_os_password").val() : null,
+                    ssh_auth_type : taskType == "COMMAND_USING_SSH" ? $("#s_new_ssh_auth_type").val() : null,
+                    os_password : taskType == "COMMAND_USING_SSH" ? $("#i_new_os_password").val() : null,
+                    ssh_key_path : taskType == "COMMAND_USING_SSH" ? $("#i_new_ssh_key_path").val() : null,
                     is_pwd_set_manually : taskType == "COMMAND_USING_SSH" ? true : null,
                     output_pattern : taskType == "COMMAND_BY_WORKER" || taskType == "COMMAND_USING_SSH" ? $("#i_new_output_pattern").val() : null,
                     mail_recipients : taskType == "EMAIL_SENDING" ? $("#i_new_mail_recipients").val() : null,
@@ -578,8 +586,6 @@
                     loop_placeholder_var_2 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_2").val() : null,
                     loop_placeholder_var_3 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_3").val() : null,
                     loop_placeholder_var_4 : taskType == "LOOP" ? $("#i_new_loop_placeholder_var_4").val() : null,
-                    ssh_auth_type : taskType == "COMMAND_USING_SSH" ? $("#s_ssh_auth_type").val() : null,
-                    ssh_key_path : taskType == "COMMAND_USING_SSH" ? $("#i_ssh_key_path").val() : null,
                 }
             };
             data.if_else_type = $("#s_insert_if_else_type").val();
@@ -630,6 +636,20 @@
 
 
         function insertTask() {
+            // calling the REST service to get the SSH auth types
+            var url = '{% url "admin_execution_flow_ssh_auth_types" %}';
+            $.ajax({
+                type: 'GET',
+                url: url = url,
+                timeout: 20000,
+                accepts: { text: "application/json" },
+                success: function (_data, text) {
+                    populateSSHAuthType(_data, 's_new_ssh_auth_type');
+                },
+                error: function (request, status, error) {
+                    handleError(request, status, error);
+                }
+            });
             // opening the dialog
             $( "#execution_flow_task_insert_dialog" ).dialog( "open" );
             $( "#execution_flow_task_insert_dialog" ).removeClass("hide");
@@ -655,14 +675,15 @@
             $("#tr_new_loop_separator_3").toggle(taskType == "LOOP");
             $("#tr_new_loop_value_list_4").toggle(taskType == "LOOP");
             $("#tr_new_loop_separator_4").toggle(taskType == "LOOP");
-            $("#tr_ssh_auth_type").toggle(taskType == "COMMAND_USING_SSH");
-            $("#tr_ssh_key_path").toggle(taskType == "COMMAND_USING_SSH");
+            $("#tr_new_ssh_auth_type").toggle(taskType == "COMMAND_USING_SSH");
+            $("#tr_new_ssh_key_path").toggle(false);
             // cleaning the text fields
             $("#i_new_name").val("");
             $("#i_new_command").val("");
             $("#i_new_os_user").val("");
             $("#i_new_os_password").val("");
             $("#i_new_host").val("");
+            $("#i_new_ssh_key_path").val("");
             $("#i_new_execution_timeout").val("");
             $("#i_new_output_pattern").val("");
             $("#i_new_if_expression").val("");
@@ -1053,9 +1074,6 @@
                     </div>
                 </div>
             </div>
-
-
-
             <div class="form-group" id="tr_host">
                 <label class="control-label col-md-2">Host:<span class="glyphicon glyphicon-asterisk"></span> <span id="stp_host" class="glyphicon glyphicon-question-sign hide" title="The port number can be set by putting it at the end of the host name separated by colon. For example: acme.com:26. If nothing is set then port 22 will be used.&#10;The loop variable can be used by adding ##{[loop variable name]}##. For example: '##{var_loop_1}##.group.net' where the var_loop_1 is the loop variable name."></span> </label>
                 <div class="col-md-10">
@@ -1271,10 +1289,29 @@
                     <input type="text" id="i_new_command" class="form-control">
                 </div>
             </div>
+            <div class="form-group" id="tr_new_ssh_auth_type">
+                <label class="control-label col-md-3">
+                    SSH authentication type:
+                    <span class="glyphicon glyphicon-asterisk"></span>
+                </label>
+                <div class="col-md-9">
+                    <select id="s_new_ssh_auth_type" class="form-control-static"></select>
+                </div>
+            </div>
             <div class="form-group" id="tr_new_os_user">
                 <label class="control-label col-md-3">OS user:<span class="glyphicon"></span><span class="glyphicon glyphicon-question-sign" title="The operation event source user that will execute the command (see more at the command).&#10;The loop variable can be used by adding ##{[loop variable name]}##."></span> </label>
                 <div class="col-md-9">
                     <input type="text" id="i_new_os_user" class="form-control">
+                </div>
+            </div>
+            <div class="form-group" id="tr_new_ssh_key_path">
+                <label class="control-label col-md-3">
+                    Path to the SSH key:
+                    <span class="glyphicon glyphicon-asterisk"></span>
+                    <span class="glyphicon glyphicon-question-sign" title="The path to the private key that is used to connect to the server via SSH."></span>
+                </label>
+                <div class="col-md-9">
+                    <input type="text" id="i_new_ssh_key_path" class="form-control">
                 </div>
             </div>
             <div class="form-group" id="tr_new_os_password">
